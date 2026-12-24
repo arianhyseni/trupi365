@@ -111,7 +111,7 @@ function Questions({ saved }: { saved: Account }) {
         )}
         {step === 2 && (
           <>
-            <p>Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh.</p>
+            <p>Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh, dhe për t'i hequr nga programi ushtrimet që ngarkojnë pjesët ku ke dhimbje.</p>
             {healthQuestions.map((q) => (
               <fieldset key={q.key} className="yes-no">
                 <legend>{q.text}</legend>
@@ -124,7 +124,7 @@ function Questions({ saved }: { saved: Account }) {
               </fieldset>
             ))}
             <MultiChoice label="Ku ke dhimbje ose lëndim?" hint="Nëse askund, lëre bosh." options={soreAreas} values={sore} onChange={setSore} />
-            <Checkbox required>Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim. Mund t'i fshij kur të dua. <Link to="/privatesia" target="_blank">Lexo më shumë</Link></Checkbox>
+            <Checkbox required>Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim. Mund t'i fshij kur të dua. <Link to="/privatesia" target="_blank">Lexo më shumë</Link></Checkbox>
           </>
         )}
         <FormError message={incomplete ?? error ?? skip.error} />

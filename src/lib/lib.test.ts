@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseDetails } from '../data/exerciseDetails';
-import { exerciseList } from '../data/exercises';
+import { exerciseList, exercises } from '../data/exercises';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
 import joints from '../data/gobletSquatJoints.json';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
@@ -10,14 +10,14 @@ import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
 describe('weekly volume', () => {
   it('counts a full set for main muscles and half for helping muscles', () => {
-    expect(setsPerMuscle(['goblet', 'bridge'])).toEqual({ quadriceps: 3, gluteal: 6, abs: 1.5, hamstring: 1.5 });
+    expect(setsPerMuscle([exercises.goblet, exercises.bridge])).toEqual({ quadriceps: 3, gluteal: 6, abs: 1.5, hamstring: 1.5 });
   });
   it('colors swimming muscles without counting sets', () => {
-    expect(setsPerMuscle(['free'])).toEqual({});
-    expect(muscleLevels(['free'], 6)).toMatchObject({ 'upper-back': 0.45, triceps: 0.225 });
+    expect(setsPerMuscle([exercises.free])).toEqual({});
+    expect(muscleLevels([exercises.free], 6)).toMatchObject({ 'upper-back': 0.45, triceps: 0.225 });
   });
   it('lists all 11 tracked muscles, most sets first', () => {
-    const rows = weeklyOverview(['goblet']);
+    const rows = weeklyOverview([exercises.goblet]);
     expect(rows).toHaveLength(11);
     expect(rows[0].sets).toBe(3);
     expect(rows.at(-1)?.sets).toBe(0);

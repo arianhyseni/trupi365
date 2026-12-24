@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 
 const PROFILE_COLUMNS = 'first_name, sex, sport, goal, target_date, level, place, equipment, days_per_week, minutes';
 const HEALTH_COLUMNS =
-  'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, other_reason, sore_areas, needs_doctor';
+  'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, other_reason, sore_areas, needs_doctor, doctor_agreed';
 
 export interface Account {
   profile: Profile | null;
@@ -28,6 +28,11 @@ export async function saveProfile(profile: Profile) {
 
 export async function saveHealth(answers: HealthAnswers) {
   const { error } = await supabase.from('health_answers').upsert(answers, { onConflict: 'user_id' });
+  if (error) throw error;
+}
+
+export async function confirmDoctorAgreed(userId: string) {
+  const { error } = await supabase.from('health_answers').update({ doctor_agreed: true }).eq('user_id', userId);
   if (error) throw error;
 }
 

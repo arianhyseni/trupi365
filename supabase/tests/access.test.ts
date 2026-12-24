@@ -86,6 +86,27 @@ it('works out who should see a doctor first', async () => {
   expect(await needsDoctor()).toBe(true);
 });
 
+it("keeps the doctor's yes until a health answer changes, and does not count it as a new consent", async () => {
+  const read = async () => (await as(ANA, 'select doctor_agreed, consented_at from public.health_answers')).rows[0];
+  await as(ANA, saveHealth(true));
+  const before = await read();
+  expect(before.doctor_agreed).toBe(false);
+  await as(ANA, 'update public.health_answers set doctor_agreed = true');
+  expect(await read()).toEqual({ doctor_agreed: true, consented_at: before.consented_at });
+
+  await as(ANA, saveHealth(true));
+  const saved = await read();
+  expect(saved.doctor_agreed).toBe(true);
+  expect(saved.consented_at).not.toEqual(before.consented_at);
+  await as(ANA, saveHealth(false));
+  expect((await read()).doctor_agreed).toBe(false);
+});
+
+it('does not let members confirm for others', async () => {
+  await as(ANA, `update public.health_answers set doctor_agreed = true where user_id = '${BESA}'`);
+  expect((await as(BESA, 'select doctor_agreed from public.health_answers')).rows).toEqual([{ doctor_agreed: false }]);
+});
+
 it('rejects values that the forms do not offer', async () => {
   for (const change of [`goal = 'x'`, `sport = 'x'`, `days_per_week = 7`, `equipment = '{barbell}'`, `first_name = '  '`])
     await expect(as(ANA, `update public.profiles set ${change}`)).rejects.toThrow(/check constraint/);

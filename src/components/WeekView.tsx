@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { exerciseDetails } from '../data/exerciseDetails';
-import { exercises } from '../data/exercises';
 import type { Sex } from '../data/muscles';
-import { plans, shortWeekdays, trainingDays, weekdays, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { shortWeekdays, trainingDays, weekdays, type DaysPerWeek } from '../data/plans';
 import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, weeklyOverview } from '../lib/volume';
+import type { WeekWorkout } from '../lib/week';
 import { BodyMap } from './BodyMap';
 
 /** Sets that give a muscle its full color, for one week and for one day. */
@@ -16,30 +15,32 @@ const FULL_BAR = 14;
 
 interface Props {
   sex: Sex;
-  place: Place;
   days: DaysPerWeek;
+  /** One workout for each training day. */
+  workouts: WeekWorkout[];
+  /** Advice under the exercises of a day, for a personal program. */
+  advice?: string;
   /** The heading above the days. */
   children: ReactNode;
 }
 
+/** Today's workout, or the next one. 0 is Monday. */
+function nextTrainingDay(days: DaysPerWeek): number {
+  const today = (new Date().getDay() + 6) % 7;
+  return trainingDays[days].find((d) => d >= today) ?? trainingDays[days][0];
+}
+
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, place, days, children }: Props) {
-  const planKey = `${place}-${days}`;
-  const [picked, setPicked] = useState<{ planKey: string; day: number | null }>({ planKey, day: null });
-  // A day picked in another plan no longer counts.
-  const day = picked.planKey === planKey ? picked.day : null;
-  const pick = (value: number | null) => setPicked({ planKey, day: value });
+export function WeekView({ sex, days, workouts, advice, children }: Props) {
+  /** The chosen weekday, or null for the whole week. */
+  const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
 
-  const plan = plans[place][days];
-  const workoutOn = (weekday: number) => {
-    const slot = trainingDays[days].indexOf(weekday);
-    return slot < 0 ? null : workouts[plan[slot]];
-  };
-  const selected = day === null ? null : workoutOn(day);
-  const weekIds = plan.flatMap((id) => workouts[id].exercises);
-  const levels = day === null ? muscleLevels(weekIds, FULL_WEEK) : muscleLevels(selected?.exercises ?? [], FULL_DAY);
+  const workoutOn = (weekday: number): WeekWorkout | undefined => workouts[trainingDays[days].indexOf(weekday)];
+  const selected = day === null ? undefined : workoutOn(day);
+  const allExercises = workouts.flatMap((w) => w.exercises);
+  const levels = day === null ? muscleLevels(allExercises, FULL_WEEK) : muscleLevels(selected?.exercises ?? [], FULL_DAY);
 
-  const overview = weeklyOverview(weekIds);
+  const overview = weeklyOverview(allExercises);
   const forgotten = overview.filter((m) => m.sets < LOW_SETS).map((m) => m.name.toLowerCase());
 
   return (
@@ -81,22 +82,25 @@ export function WeekView({ sex, place, days, children }: Props) {
                     </li>
                   ))}
                 </ul>
-                <p>
+                {/* Members can't change a personal program, so it doesn't point out what they train less. */}
+                {!advice && <p>
                   {forgotten.length ? `Pak punë këtë javë: ${forgotten.join(', ')}.` : 'Asnjë muskul i harruar këtë javë.'}
-                  {place === 'swim' && ' Noti ngjyros trupin, por nuk numërohet si seri.'}
-                </p>
+                  {allExercises.some((e) => e.sets === 0) && ' Noti ngjyros trupin, por nuk numërohet si seri.'}
+                </p>}
               </>
             ) : selected ? (
               <>
                 <PanelTitle title={selected.name} note={weekdays[day]} />
+                {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
                 <ul className="day-list">
-                  {selected.exercises.map((id) => (
-                    <li key={id}>
-                      <span><b>{exerciseDetails[exercises[id].slug] ? <Link to={`/ushtrimet/${exercises[id].slug}`}>{exercises[id].name}</Link> : exercises[id].name}</b><small>{exercises[id].equipment}</small></span>
-                      <b>{exercises[id].dose}</b>
+                  {selected.exercises.map((e) => (
+                    <li key={e.name}>
+                      <span><b>{e.link ? <Link to={e.link}>{e.name}</Link> : e.name}</b>{e.detail && <small>{e.detail}</small>}</span>
+                      <b>{e.dose}</b>
                     </li>
                   ))}
                 </ul>
+                {advice && <p>{advice}</p>}
               </>
             ) : (
               <>
