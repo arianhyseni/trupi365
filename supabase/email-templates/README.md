@@ -7,4 +7,4 @@ Supabase sends these, in Albanian. A change here does nothing by itself: paste t
 | Confirm sign up | Konfirmo llogarinë në Trupi365 | `confirm-sign-up.html` |
 | Reset password | Ndrysho fjalëkalimin në Trupi365 | `reset-password.html` |
 
-Supabase replaces `{{ .ConfirmationURL }}` with the member's personal link.
+The buttons open `/konfirmo` on our site, where the member presses once more. Don't use `{{ .ConfirmationURL }}`: that link works once, and Microsoft 365 opens the links in an email before the member does, which uses it up.
