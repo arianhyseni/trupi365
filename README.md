@@ -20,6 +20,10 @@ npm run dev
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
+## Hosting
+
+Cloudflare Workers serves the built files, set up in `wrangler.jsonc`. While the site is in testing, `public/_headers` keeps it out of search engines.
+
 ## Good to know
 
 - This repository is public. Keep passwords, private keys and personal data out of it, including the history.
