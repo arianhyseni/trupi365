@@ -1,3 +1,5 @@
+import cableRow from '../assets/figures/cable-row.webp';
+import cableRowStill from '../assets/figures/cable-row-still.webp';
 import gobletSquat from '../assets/figures/goblet-squat.webp';
 import gobletSquatStill from '../assets/figures/goblet-squat-still.webp';
 import overheadPress from '../assets/figures/overhead-press.webp';
@@ -40,6 +42,7 @@ export const figures: Partial<Record<string, Figure>> = {
   rdl: { sheet: rdl, still: rdlStill, joints: joints.rdl, tempo: { down: 2.4, hold: 0.3, up: 1.5, rest: 0.6 }, phases: ['Poshtë', 'Lart'] },
   lunge: { sheet: reverseLunge, still: reverseLungeStill, joints: joints.reverseLunge, tempo: { down: 1.9, hold: 0.3, up: 1.4, rest: 0.6 }, phases: ['Prapa', 'Kthehu'] },
   plank: { sheet: plank, still: plankStill, joints: joints.plank, tempo: { down: 1.7, hold: 0.15, up: 1.9, rest: 0.15 }, phases: ['Mbaje', 'Mbaje'] },
+  cableRow: { sheet: cableRow, still: cableRowStill, joints: joints.cableRow, tempo: { down: 1.2, hold: 0.6, up: 2.2, rest: 0.4 }, phases: ['Tërhiq', 'Lësho'] },
 };
 
 /** The figures are drawn in this color, the one for fitness. */
