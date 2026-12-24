@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { saveHealth, saveProfile, type Account } from '../account/data';
 import {
@@ -33,11 +33,12 @@ export function OnboardingPage() {
 function Questions({ saved }: { saved: Account }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { state } = useLocation();
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<Profile>(() => {
     const start = saved.profile ?? emptyProfile;
-    // New members chose their sport before signing up.
-    return { ...start, sport: start.sport ?? toSport(user?.user_metadata.sport) };
+    // Members without a saved sport chose one on the first page, just now or before signing up.
+    return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };
   });
   useSportColor(profile.sport);
   const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
