@@ -1,0 +1,18 @@
+import { isAuthError } from '@supabase/supabase-js';
+
+const messages: Record<string, string> = {
+  invalid_credentials: 'Email-i ose fjalëkalimi nuk është i saktë.',
+  email_not_confirmed: 'Konfirmo email-in së pari. Kërko mesazhin tonë edhe te "Spam".',
+  email_address_not_authorized: 'Regjistrimi nuk është hapur ende për këtë adresë. Provo përsëri së shpejti.',
+  email_address_invalid: 'Kjo adresë email-i nuk është e vlefshme.',
+  over_email_send_rate_limit: 'Janë dërguar shumë email-e. Provo përsëri pas një ore.',
+  over_request_rate_limit: 'Shumë përpjekje. Prit pak minuta dhe provo përsëri.',
+  weak_password: 'Zgjidh një fjalëkalim më të fortë, me të paktën 8 shenja.',
+  same_password: 'Fjalëkalimi i ri duhet të jetë ndryshe nga i vjetri.',
+  signup_disabled: 'Regjistrimi nuk është hapur ende.',
+};
+
+export function errorMessage(error: unknown): string {
+  const known = isAuthError(error) && error.code ? messages[error.code] : undefined;
+  return known ?? 'Diçka shkoi keq. Kontrollo internetin dhe provo përsëri.';
+}

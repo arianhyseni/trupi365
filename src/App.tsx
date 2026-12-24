@@ -1,10 +1,17 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { AuthProvider, MembersOnly } from './account/AuthProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ExercisePage } from './pages/ExercisePage';
 import { HomePage } from './pages/HomePage';
+import { PrivacyPage, TermsPage } from './pages/LegalPages';
+import { MyWeekPage } from './pages/MyWeekPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { OnboardingPage } from './pages/OnboardingPage';
+import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
+import { SignInPage } from './pages/SignInPage';
+import { SignUpPage } from './pages/SignUpPage';
 
 /** Scrolls to the #section in the address, or to the top on a new page. */
 function useScrollToSection() {
@@ -18,17 +25,25 @@ function useScrollToSection() {
 export function App() {
   useScrollToSection();
   return (
-    <>
+    <AuthProvider>
       <a className="skip-link" href="#permbajtja">Kalo te përmbajtja</a>
       <Header />
       <main id="permbajtja" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/ushtrimet/:slug" element={<ExercisePage />} />
+          <Route path="/regjistrohu" element={<SignUpPage />} />
+          <Route path="/hyr" element={<SignInPage />} />
+          <Route path="/harrova-fjalekalimin" element={<ForgotPasswordPage />} />
+          <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
+          <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
+          <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
+          <Route path="/privatesia" element={<PrivacyPage />} />
+          <Route path="/kushtet" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <Footer />
-    </>
+    </AuthProvider>
   );
 }

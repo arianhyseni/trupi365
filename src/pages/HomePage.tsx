@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { ExerciseLibrary } from '../components/ExerciseLibrary';
 import { OneRepMax } from '../components/OneRepMax';
 import { ProgramList } from '../components/ProgramList';
@@ -49,8 +50,7 @@ export function HomePage() {
             <h2>Falas për anëtarët themelues</h2>
             <p>Regjistrohu, ruaje javën tënde dhe mbaje zbritjen kur të fillojnë pakot me pagesë.</p>
           </div>
-          {/* TODO: becomes the sign-up link when accounts are built. */}
-          <b className="join__soon">Regjistrimi hapet së shpejti</b>
+          <Link className="button button--dark button--big" to="/regjistrohu">Regjistrohu falas</Link>
         </div>
       </section>
     </>

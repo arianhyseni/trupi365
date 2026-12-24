@@ -1,0 +1,127 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { saveHealth, saveProfile, type Account } from '../account/data';
+import {
+  equipmentOptions, goals, healthQuestions, levels, minuteOptions, soreAreas,
+  type HealthQuestion, type Profile, type SoreArea,
+} from '../account/options';
+import { useSubmit } from '../account/useSubmit';
+import { useAccount } from '../account/useAccount';
+import { Choice, sexOptions } from '../components/Choice';
+import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
+import { dayOptions, placeOptions } from '../data/plans';
+
+const steps = ['Qëllimi yt', 'Java jote', 'Shëndeti yt'];
+
+const emptyProfile: Profile = {
+  first_name: '', sex: 'f', goal: 'fitness', target_date: null, level: 'beginner',
+  place: 'home', equipment: [], days_per_week: 3, minutes: 20,
+};
+
+const today = () => new Date().toLocaleDateString('sv-SE');
+
+/** The goal, week and health questions. Members who come back find their earlier answers. */
+export function OnboardingPage() {
+  const { account, error } = useAccount();
+  if (error) return <FormPage title="Fillimi"><FormError message={error} /></FormPage>;
+  if (!account) return <p className="page-status" role="status">Po hapet…</p>;
+  return <Questions saved={account} />;
+}
+
+function Questions({ saved }: { saved: Account }) {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [profile, setProfile] = useState<Profile>(saved.profile ?? emptyProfile);
+  const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
+  const [sore, setSore] = useState<SoreArea[]>(saved.health?.sore_areas ?? []);
+  const [incomplete, setIncomplete] = useState(false);
+  const headingRef = useRef<HTMLParagraphElement>(null);
+
+  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile((p) => ({ ...p, [key]: value }));
+
+  const storeProfile = () => saveProfile({
+    ...profile,
+    first_name: profile.first_name.trim(),
+    equipment: profile.place === 'home' ? profile.equipment : [],
+  });
+
+  const { busy, error, submit } = useSubmit(async () => {
+    const complete = Object.fromEntries(healthQuestions.map((q) => [q.key, answers[q.key] === true])) as Record<HealthQuestion, boolean>;
+    await storeProfile();
+    await saveHealth({ ...complete, sore_areas: sore });
+    navigate('/java-ime', { replace: true });
+  });
+
+  // Health answers need free consent, so the week also works without them.
+  const skip = useSubmit(async () => {
+    await storeProfile();
+    navigate('/java-ime', { replace: true });
+  });
+
+  // Moves the reader to the top of each new step.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    headingRef.current?.focus();
+  }, [step]);
+
+  const next = (event: FormEvent) => {
+    event.preventDefault();
+    if (step < steps.length - 1) return setStep(step + 1);
+    if (healthQuestions.some((q) => answers[q.key] === undefined)) return setIncomplete(true);
+    setIncomplete(false);
+    submit();
+  };
+
+  return (
+    <FormPage title={steps[step]}>
+      <p className="muted" ref={headingRef} tabIndex={-1}>Hapi {step + 1} nga {steps.length}</p>
+      <form className="form" onSubmit={next}>
+        {step === 0 && (
+          <>
+            <Field label="Si të quajnë?" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            <Choice label="Cilin trup ta vizatojmë?" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
+            <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
+            <Field label="Deri kur? (nëse ke një datë)" type="date" min={today()} value={profile.target_date ?? ''} onChange={(e) => set('target_date', e.target.value || null)} />
+            <Choice label="Sa përvojë ke?" options={levels} value={profile.level} onChange={(v) => set('level', v)} />
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <Choice label="Ku stërvitesh?" options={placeOptions} value={profile.place} onChange={(v) => set('place', v)} />
+            {profile.place === 'home' && (
+              <MultiChoice label="Çfarë ke në shtëpi?" hint="Nëse nuk ke asgjë, lëre bosh." options={equipmentOptions} values={profile.equipment} onChange={(v) => set('equipment', v)} />
+            )}
+            <Choice label="Sa ditë në javë?" options={dayOptions} value={profile.days_per_week} onChange={(v) => set('days_per_week', v)} />
+            <Choice label="Sa minuta ke në ditë?" options={minuteOptions} value={profile.minutes} onChange={(v) => set('minutes', v)} />
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <p>Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh.</p>
+            {healthQuestions.map((q) => (
+              <fieldset key={q.key} className="yes-no">
+                <legend>{q.text}</legend>
+                {[true, false].map((value) => (
+                  <label key={String(value)}>
+                    <input type="radio" name={q.key} checked={answers[q.key] === value} onChange={() => setAnswers((a) => ({ ...a, [q.key]: value }))} />
+                    <span>{value ? 'Po' : 'Jo'}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <MultiChoice label="Ku ke dhimbje ose lëndim?" hint="Nëse askund, lëre bosh." options={soreAreas} values={sore} onChange={setSore} />
+            <Checkbox required>Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim. Mund t'i fshij kur të dua. <Link to="/privatesia" target="_blank">Lexo më shumë</Link></Checkbox>
+          </>
+        )}
+        <FormError message={incomplete ? 'Përgjigju të gjitha pyetjeve me Po ose Jo.' : error ?? skip.error} />
+        <div className="form__buttons">
+          {step > 0 && <button type="button" className="button button--plain button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
+          <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? 'Vazhdo' : busy ? 'Po ruhet…' : 'Ruaje dhe shiko javën'}</button>
+          {step === 2 && !saved.health && <button type="button" className="button button--plain button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
+        </div>
+      </form>
+    </FormPage>
+  );
+}

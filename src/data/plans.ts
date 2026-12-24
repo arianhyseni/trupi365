@@ -50,3 +50,15 @@ export const trainingDays: Record<DaysPerWeek, number[]> = {
 };
 
 export const weekdays = ['E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë', 'E diel'];
+
+export const placeOptions = [
+  { value: 'home', label: 'Shtëpi' },
+  { value: 'gym', label: 'Palestër' },
+  { value: 'swim', label: 'Palestër dhe not' },
+] as const;
+
+export const dayOptions = [
+  { value: 2, label: '2' },
+  { value: 3, label: '3' },
+  { value: 4, label: '4' },
+] as const;

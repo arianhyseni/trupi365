@@ -6,6 +6,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
 
+// Sign-in is saved per address, so everyone uses the one without www.
+if (location.hostname.startsWith('www.')) location.replace(location.href.replace('//www.', '//'));
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

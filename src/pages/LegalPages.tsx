@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+
+// Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
+const UPDATED = '24 dhjetor 2026';
+
+function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="section gutter">
+      <title>{`${title}, Trupi365`}</title>
+      <div className="legal">
+        <h1 className="title">{title}</h1>
+        <p className="muted">Përditësuar më {UPDATED}</p>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function PrivacyPage() {
+  return (
+    <LegalPage title="Privatësia">
+      <h2>Çfarë ruajmë</h2>
+      <ul>
+        <li><b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë.</li>
+        <li><b>Stërvitjen:</b> emrin, qëllimin, përvojën, vendin, pajisjet, ditët dhe minutat që zgjedh.</li>
+        <li><b>Shëndetin:</b> përgjigjet Po ose Jo dhe pjesët e trupit ku ke dhimbje. I ruajmë vetëm nëse pajtohesh.</li>
+      </ul>
+      <h2>Pse i ruajmë</h2>
+      <p>Për të ta treguar javën tënde në çdo pajisje dhe për të të paralajmëruar kur duhet të flasësh me mjekun. Nuk i shesim të dhënat dhe nuk i përdorim për reklama.</p>
+      <h2>Kush i sheh</h2>
+      <p>Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratori i Trupi365 ka qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.</p>
+      <h2>Ku ruhen</h2>
+      <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Shfletuesi yt ruan vetëm hyrjen në llogari, që të mos hysh çdo herë nga e para.</p>
+      <h2>Të drejtat e tua</h2>
+      <p>Te "Java ime" mund t'i shohësh dhe t'i ndryshosh përgjigjet, t'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Fshirja nga baza bëhet menjëherë.</p>
+    </LegalPage>
+  );
+}
+
+export function TermsPage() {
+  return (
+    <LegalPage title="Kushtet">
+      <h2>Për kë është</h2>
+      <p>Trupi365 është për persona 18 vjeç ose më shumë. Tani për tani është falas.</p>
+      <h2>Nuk zëvendëson mjekun</h2>
+      <p>Programet dhe këshillat janë informata të përgjithshme për stërvitjen, jo këshillë mjekësore. Nëse ke dhimbje, sëmundje ose je shtatzënë, pyet mjekun para se të fillosh. Ndalo menjëherë nëse ndien dhimbje të mprehtë, dhimbje në gjoks ose marramendje.</p>
+      <h2>Llogaria jote</h2>
+      <p>Jep një email që e përdor vetë dhe mos ia trego askujt fjalëkalimin. Mund ta fshish llogarinë kur të duash.</p>
+      <h2>Ndryshimet</h2>
+      <p>Trupi365 është ende në ndërtim, prandaj përmbajtja dhe këto kushte mund të ndryshojnë.</p>
+    </LegalPage>
+  );
+}

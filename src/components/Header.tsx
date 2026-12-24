@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
 
 const sections = [
   { id: 'ushtrimet', label: 'Ushtrimet' },
@@ -9,6 +10,7 @@ const sections = [
 
 export function Header() {
   const { pathname } = useLocation();
+  const { status } = useAuth();
   return (
     <header className="site-header gutter">
       <div className="site-header__row">
@@ -21,8 +23,14 @@ export function Header() {
           ))}
         </nav>
         <div className="site-header__account">
-          <Link to="/#anetaresia">Hyr</Link>
-          <Link className="button button--accent" to="/#anetaresia">Regjistrohu falas</Link>
+          {status === 'in' ? (
+            <Link className="button button--accent" to="/java-ime">Java ime</Link>
+          ) : (
+            <>
+              <Link to="/hyr">Hyr</Link>
+              <Link className="button button--accent" to="/regjistrohu">Regjistrohu falas</Link>
+            </>
+          )}
         </div>
       </div>
     </header>

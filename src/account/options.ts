@@ -1,0 +1,76 @@
+import type { Sex } from '../data/muscles';
+import type { DaysPerWeek, Place } from '../data/plans';
+
+export const goals = [
+  { value: 'fitness', label: 'Të jem në formë' },
+  { value: 'weight', label: 'Të bie në peshë' },
+  { value: 'strength', label: 'Të bëhem më i fortë ose më e fortë' },
+  { value: 'muscle', label: 'Të shtoj muskuj' },
+  { value: 'swim', label: 'Të notoj më mirë' },
+] as const;
+
+export const levels = [
+  { value: 'beginner', label: 'Fillestar' },
+  { value: 'middle', label: 'Mesatar' },
+  { value: 'advanced', label: 'I avancuar' },
+] as const;
+
+export const equipmentOptions = [
+  { value: 'chair', label: 'Karrige' },
+  { value: 'bands', label: 'Shirita elastikë' },
+  { value: 'dumbbells', label: 'Dorëza' },
+] as const;
+
+export const minuteOptions = [
+  { value: 10, label: '10' },
+  { value: 20, label: '20' },
+  { value: 30, label: '30' },
+  { value: 45, label: '45' },
+] as const;
+
+// Draft content. The health questions still need the trainer's approval.
+export const healthQuestions = [
+  { key: 'heart_condition', text: 'A ke sëmundje të zemrës ose tension të lartë?' },
+  { key: 'chest_pain', text: 'A ndien dhimbje në gjoks, në qetësi ose kur lodhesh?' },
+  { key: 'dizziness', text: 'A ke pasur marramendje ose humbje të vetëdijes gjatë vitit të fundit?' },
+  { key: 'joint_problem', text: 'A ke problem me kocka, nyja ose shpinë që mund të keqësohet nga stërvitja?' },
+  { key: 'heart_medicine', text: 'A merr ilaçe për zemrën ose për tensionin?' },
+  { key: 'pregnancy', text: 'A je shtatzënë, ose ke lindur gjatë 6 muajve të fundit?' },
+  { key: 'other_reason', text: 'A ka ndonjë arsye tjetër pse nuk duhet të stërvitesh pa pyetur mjekun?' },
+] as const;
+
+export const soreAreas = [
+  { value: 'neck', label: 'Qafa' },
+  { value: 'shoulders', label: 'Supet' },
+  { value: 'wrists', label: 'Kyçet e duarve' },
+  { value: 'back', label: 'Shpina' },
+  { value: 'hips', label: 'Ijet' },
+  { value: 'knees', label: 'Gjunjët' },
+  { value: 'ankles', label: 'Kyçet e këmbëve' },
+] as const;
+
+export type Goal = (typeof goals)[number]['value'];
+export type Level = (typeof levels)[number]['value'];
+export type Equipment = (typeof equipmentOptions)[number]['value'];
+export type Minutes = (typeof minuteOptions)[number]['value'];
+export type HealthQuestion = (typeof healthQuestions)[number]['key'];
+export type SoreArea = (typeof soreAreas)[number]['value'];
+
+export interface Profile {
+  first_name: string;
+  sex: Sex;
+  goal: Goal;
+  target_date: string | null;
+  level: Level;
+  place: Place;
+  equipment: Equipment[];
+  days_per_week: DaysPerWeek;
+  minutes: Minutes;
+}
+
+export type HealthAnswers = Record<HealthQuestion, boolean> & { sore_areas: SoreArea[] };
+export type SavedHealth = HealthAnswers & { needs_doctor: boolean };
+
+export function labelOf<T>(options: readonly { value: T; label: string }[], value: T): string {
+  return options.find((o) => o.value === value)?.label ?? '';
+}

@@ -15,10 +15,15 @@ npm run dev
 
 - `src/data`: exercises, weekly plans, programs and exercise details
 - `src/lib`: calculations (weekly sets, one-rep max, search, squat drawing), with tests
+- `src/account`: sign-in, saved answers and the connection to Supabase
 - `src/components` and `src/pages`: the screens
 - `src/styles.css`: all styles
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
+
+## Database
+
+Supabase holds the accounts. `supabase/migrations` has the tables and access rules, and `supabase/tests` checks that members can only reach their own rows. Run new migrations in the SQL Editor of the trupi365 project before pushing code that needs them.
 
 ## Hosting
 
