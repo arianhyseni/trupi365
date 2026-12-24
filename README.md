@@ -22,7 +22,7 @@ An exercise gets its own page when it has an entry in `src/data/exerciseDetails.
 
 ## Hosting
 
-Cloudflare Workers serves the built files, set up in `wrangler.jsonc`. While the site is in testing, `public/_headers` keeps it out of search engines.
+Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.jsonc`. Every push to `main` goes live. Until launch, `public/_headers` keeps the site out of search engines.
 
 ## Good to know
 

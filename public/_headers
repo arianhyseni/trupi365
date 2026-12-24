@@ -1,4 +1,4 @@
-# Test phase: keep the site out of search engines. Remove X-Robots-Tag at launch.
+# Before launch: keep the site out of search engines. Remove X-Robots-Tag at launch.
 /*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
