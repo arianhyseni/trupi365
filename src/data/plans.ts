@@ -51,6 +51,8 @@ export const trainingDays: Record<DaysPerWeek, number[]> = {
 
 export const weekdays = ['E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë', 'E diel'];
 
+export const shortWeekdays = ['Hë', 'Ma', 'Më', 'En', 'Pr', 'Sh', 'Di'];
+
 export const placeOptions = [
   { value: 'home', label: 'Shtëpi' },
   { value: 'gym', label: 'Palestër' },

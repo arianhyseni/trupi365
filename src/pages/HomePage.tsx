@@ -1,58 +1,68 @@
-import { Link } from 'react-router';
-import { ExerciseLibrary } from '../components/ExerciseLibrary';
-import { OneRepMax } from '../components/OneRepMax';
-import { ProgramList } from '../components/ProgramList';
-import { WeekPlanner } from '../components/WeekPlanner';
+import { Link, useSearchParams } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
+import { toSport } from '../account/options';
+import { SportPicker } from '../components/SportPicker';
+import { WeekPreview } from '../components/WeekPreview';
+import { sportLooks } from '../data/sportLooks';
+import { useSportColor } from '../lib/useSportColor';
 
-const articles = [
-  { title: 'Sa seri në javë i duhen një muskuli?', text: 'Si ta lexosh hartën e trupit dhe kur të shtosh punë.' },
-  { title: 'Not dhe këmbë në të njëjtën javë', text: 'Radha e ditëve që të mos hysh në pishinë me këmbë të lodhura.' },
-  { title: 'HIIT pa kërcime: a funksionon?', text: 'Si ta rritësh pulsin pa zhurmë dhe pa i rënduar gjunjët.' },
+const steps = [
+  { title: 'Zgjedh sportin', text: 'Mund ta ndryshosh kurdo.' },
+  { title: 'Krijon llogarinë', text: 'Përgjigjet ruhen vetëm për ty.' },
+  { title: 'Na tregon qëllimin dhe shëndetin', text: 'Çfarë do të arrish, ku stërvitesh dhe për çfarë duhet pasur kujdes.' },
+  { title: 'Merr javën tënde', text: 'Ushtrimet, seritë dhe përsëritjet, ditë pas dite.' },
+];
+
+const promises = [
+  { title: 'Pa kërcime', text: 'Javët në shtëpi janë pa kërcime, për gjunjët dhe për fqinjët poshtë.' },
+  { title: 'Shëndeti së pari', text: 'Disa pyetje të shkurtra para ditës së parë.' },
+  { title: 'Në shtëpi, në palestër ose në pishinë', text: 'Java ndjek vendin ku stërvitesh dhe ditët që ke.' },
+  { title: 'Me specialist, jo me hamendje', text: 'Ushtrimet dhe programet i kontrollon një specialist i forcës dhe kondicionit, me përvojë edhe në not.' },
 ];
 
 export function HomePage() {
+  const { status } = useAuth();
+  // The choice is in the address, so Back and refresh keep it.
+  const [params, setParams] = useSearchParams();
+  const sport = toSport(params.get('sporti')) ?? 'fitness';
+  useSportColor(sport);
+  const look = sportLooks[sport];
+  const figure = sportLooks[sport === 'other' ? 'aerobics' : 'other'];
+
   return (
     <>
       <title>Trupi365, stërvitje në shqip</title>
-      <WeekPlanner />
-      <ExerciseLibrary />
-      <ProgramList />
+      <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true })} />
 
-      <section id="mjetet" className="section gutter">
-        <div className="container tools">
-          <OneRepMax />
-          <div className="trainer">
-            <div className="photo-slot trainer__photo">Foto e trajnerit</div>
-            <div className="trainer__text">
-              <h2>Një trajner, jo një makinë</h2>
-              <p>Çdo ushtrim dhe çdo program kontrollohet nga një specialist i forcës dhe kondicionit, që stërvitet edhe në palestër edhe në pishinë.</p>
-              {/* TODO: the trainer's name, certificates and photo. */}
-              <p><b>[Emri yt]</b><br />[Certifikimet dhe vitet e përvojës]</p>
-            </div>
+      <section id="si" className="section gutter">
+        <div className="container halves">
+          <WeekPreview />
+          <ol className="plain-list">
+            {steps.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="promise gutter">
+        <div className="container halves">
+          <div className="promise__figure"><img src={figure.image} alt="" width="900" height="1125" loading="lazy" /></div>
+          <div className="promise__text">
+            <h2>Trupi yt vendos ritmin</h2>
+            <ul className="plain-list">
+              {promises.map((p) => <li key={p.title}><h3>{p.title}</h3><p>{p.text}</p></li>)}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section id="artikujt" className="section section--joined gutter">
-        <div className="container articles">
-          <h2 className="title">Lexo para se të ngresh</h2>
-          <ul>
-            {articles.map((a) => (
-              <li key={a.title}><h3>{a.title}</h3><p>{a.text}</p><small>Së shpejti</small></li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="anetaresia" className="join gutter">
-        <div className="join__row">
-          <div>
-            <h2>Falas për anëtarët themelues</h2>
-            <p>Regjistrohu, ruaje javën tënde dhe mbaje zbritjen kur të fillojnë pakot me pagesë.</p>
-          </div>
-          <Link className="button button--dark button--big" to="/regjistrohu">Regjistrohu falas</Link>
-        </div>
-      </section>
+      {status !== 'in' && (
+        <section className="join gutter">
+          <h2>Gati për {look.withName}?</h2>
+          <p className="lead">Krijo llogarinë dhe vazhdo te qëllimi yt. Falas në fillim.</p>
+          <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>Regjistrohu falas</Link>
+          <p><Link to="/hyr">Kam llogari, hyr</Link></p>
+        </section>
+      )}
     </>
   );
 }

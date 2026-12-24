@@ -5,7 +5,7 @@ import type { DaysPerWeek, Place } from '../data/plans';
 export const sports = [
   { value: 'fitness', label: 'Fitnes' },
   { value: 'aerobics', label: 'Aerobi' },
-  { value: 'hiit', label: 'Intensitet i lartë (HIIT)' },
+  { value: 'hiit', label: 'HIIT' },
   { value: 'crossfit', label: 'CrossFit' },
   { value: 'swimming', label: 'Not' },
   { value: 'other', label: 'Tjetër' },

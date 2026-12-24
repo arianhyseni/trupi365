@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { labelOf, sports, toSport, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { Choice } from '../components/Choice';
 import { Checkbox, Field, FormError, FormPage } from '../components/FormParts';
+import { sportLooks } from '../data/sportLooks';
+import { useSportColor } from '../lib/useSportColor';
 
 export const MIN_PASSWORD = 8;
 
-/** Visitors choose a sport first. The choice is in the address, so Back and refresh keep it. */
+/** Visitors choose a sport on the first page. The choice is in the address, so Back and refresh keep it. */
 export function SignUpPage() {
   const { status } = useAuth();
   const sport = toSport(useSearchParams()[0].get('sporti'));
+  useSportColor(sport);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sent, setSent] = useState(false);
@@ -38,7 +40,7 @@ export function SignUpPage() {
     );
   }
 
-  if (!sport) return <SportStep />;
+  if (!sport) return <Navigate to="/" replace />;
 
   return (
     <FormPage title="Regjistrohu falas">
@@ -55,37 +57,15 @@ export function SignUpPage() {
   );
 }
 
-function SportStep() {
-  const navigate = useNavigate();
-  const [sport, setSport] = useState<Sport | null>(null);
-  const [missing, setMissing] = useState(false);
-
-  const next = (event: FormEvent) => {
-    event.preventDefault();
-    if (sport) navigate(`/regjistrohu?sporti=${sport}`);
-    else setMissing(true);
-  };
-
-  return (
-    <FormPage title="Zgjidh sportin tënd">
-      <p className="lead">Fillojmë nga sporti. Pastaj krijon llogarinë falas.</p>
-      <form className="form" onSubmit={next}>
-        <Choice label="Sporti" hideLabel options={sports} value={sport} onChange={setSport} />
-        <FormError message={missing && !sport ? 'Zgjidh një sport.' : null} />
-        <button className="button button--accent button--big">Vazhdo</button>
-      </form>
-      <p>Ke llogari? <Link to="/hyr">Hyr</Link></p>
-    </FormPage>
-  );
-}
-
 function ChosenSport({ sport }: { sport: Sport }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   // The button that was pressed is gone, so keyboard and screen reader users continue here.
   useEffect(() => ref.current?.focus(), []);
   return (
-    <p className="lead" ref={ref} tabIndex={-1}>
-      Sporti yt: <b>{labelOf(sports, sport)}</b>. <Link to="/regjistrohu">Ndrysho</Link>
-    </p>
+    <div className="chosen-sport" ref={ref} tabIndex={-1}>
+      <span className="chosen-sport__picture"><img src={sportLooks[sport].image} alt="" width="900" height="1125" /></span>
+      <p>Sporti yt<b>{labelOf(sports, sport)}</b></p>
+      <Link to={`/?sporti=${sport}`}>Ndrysho</Link>
+    </div>
   );
 }

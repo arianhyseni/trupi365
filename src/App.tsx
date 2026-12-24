@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { AuthProvider, MembersOnly } from './account/AuthProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { ExercisePage } from './pages/ExercisePage';
+import { ExercisesPage } from './pages/ExercisesPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { MyWeekPage } from './pages/MyWeekPage';
@@ -17,10 +18,16 @@ import { SignUpPage } from './pages/SignUpPage';
 /** Scrolls to the #section in the address, or to the top on a new page. */
 function useScrollToSection() {
   const { pathname, hash, key } = useLocation();
+  const type = useNavigationType();
+  const lastPage = useRef('');
   useEffect(() => {
+    // Choosing a sport only replaces the ?query, so the reader stays where they are.
+    const samePage = lastPage.current === pathname;
+    lastPage.current = pathname;
+    if (samePage && type === 'REPLACE') return;
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, hash, key]);
+  }, [pathname, hash, key, type]);
 }
 
 export function App() {
@@ -32,6 +39,7 @@ export function App() {
       <main id="permbajtja" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/ushtrimet" element={<ExercisesPage />} />
           <Route path="/ushtrimet/:slug" element={<ExercisePage />} />
           <Route path="/regjistrohu" element={<SignUpPage />} />
           <Route path="/hyr" element={<SignInPage />} />

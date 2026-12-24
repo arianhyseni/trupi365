@@ -24,10 +24,10 @@ export function ExerciseLibrary() {
   const shown = filter === 'all' && !query.trim() ? found.slice(0, PREVIEW) : found;
 
   return (
-    <section id="ushtrimet" className="section gutter">
+    <section className="section gutter">
       <div className="container">
         <div className="library__top">
-          <h2 className="title">Biblioteka e ushtrimeve</h2>
+          <h1 className="title">Biblioteka e ushtrimeve</h1>
           <div className="field library__search">
             <label htmlFor={inputId}>Kërko ushtrim ose muskul</label>
             <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="p.sh. vithet" />

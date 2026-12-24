@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exerciseList } from '../data/exercises';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
+import joints from '../data/gobletSquatJoints.json';
+import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
 import { searchExercises } from './search';
-import { depthAt, squatPose, timeForDepth } from './squat';
 import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
 describe('weekly volume', () => {
@@ -61,13 +62,20 @@ describe('search', () => {
   });
 });
 
-describe('squat drawing', () => {
-  it('goes from standing to the designed bottom angles', () => {
-    expect(depthAt(0)).toBe(0);
-    expect(depthAt(3.5)).toBe(1);
-    expect(squatPose(1)).toMatchObject({ kneeAngle: 76, hipAngle: 78 });
+describe('moving figure', () => {
+  const tempo: Tempo = { down: 3, hold: 1, up: 1, rest: 1 };
+  it('goes down, holds, comes up and rests', () => {
+    expect(repSeconds(tempo)).toBe(6);
+    expect(positionAt(tempo, 0)).toEqual({ phase: 'down', depth: 0 });
+    expect(positionAt(tempo, 3.5)).toEqual({ phase: 'hold', depth: 1 });
+    expect(positionAt(tempo, 4.5)).toEqual({ phase: 'up', depth: 0.5 });
+    expect(positionAt(tempo, 5.5)).toEqual({ phase: 'rest', depth: 0 });
   });
   it('finds the moment for a depth', () => {
-    for (const d of [0, 0.3, 1]) expect(depthAt(timeForDepth(d))).toBeCloseTo(d);
+    for (const d of [0, 0.3, 1]) expect(positionAt(tempo, timeForDepth(tempo, d)).depth).toBeCloseTo(d);
+  });
+  it('has a point for every joint in every frame', () => {
+    const last = Math.max(...joints.lines.flat(), ...joints.arcs.flat());
+    for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
   });
 });

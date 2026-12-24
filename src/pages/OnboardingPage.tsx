@@ -11,6 +11,7 @@ import { useAccount } from '../account/useAccount';
 import { Choice, sexOptions } from '../components/Choice';
 import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
+import { useSportColor } from '../lib/useSportColor';
 
 const steps = ['Qëllimi yt', 'Java jote', 'Shëndeti yt'];
 
@@ -38,6 +39,7 @@ function Questions({ saved }: { saved: Account }) {
     // New members chose their sport before signing up.
     return { ...start, sport: start.sport ?? toSport(user?.user_metadata.sport) };
   });
+  useSportColor(profile.sport);
   const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
   const [sore, setSore] = useState<SoreArea[]>(saved.health?.sore_areas ?? []);
   const [incomplete, setIncomplete] = useState<string | null>(null);
@@ -84,6 +86,7 @@ function Questions({ saved }: { saved: Account }) {
   return (
     <FormPage title={steps[step]}>
       <p className="muted" ref={headingRef} tabIndex={-1}>Hapi {step + 1} nga {steps.length}</p>
+      <div className="step-bars" aria-hidden="true">{steps.map((name, i) => <span key={name} className={i <= step ? 'is-done' : undefined} />)}</div>
       <form className="form" onSubmit={next}>
         {step === 0 && (
           <>
@@ -125,9 +128,9 @@ function Questions({ saved }: { saved: Account }) {
         )}
         <FormError message={incomplete ?? error ?? skip.error} />
         <div className="form__buttons">
-          {step > 0 && <button type="button" className="button button--plain button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
+          {step > 0 && <button type="button" className="button button--quiet button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
           <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? 'Vazhdo' : busy ? 'Po ruhet…' : 'Ruaje dhe shiko javën'}</button>
-          {step === 2 && !saved.health && <button type="button" className="button button--plain button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
+          {step === 2 && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
         </div>
       </form>
     </FormPage>

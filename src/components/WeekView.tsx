@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import type { Sex } from '../data/muscles';
-import { plans, trainingDays, weekdays, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { plans, shortWeekdays, trainingDays, weekdays, workouts, type DaysPerWeek, type Place } from '../data/plans';
 import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, weeklyOverview } from '../lib/volume';
 import { BodyMap } from './BodyMap';
@@ -16,7 +18,7 @@ interface Props {
   sex: Sex;
   place: Place;
   days: DaysPerWeek;
-  /** The column beside the body. */
+  /** The heading above the days. */
   children: ReactNode;
 }
 
@@ -41,71 +43,69 @@ export function WeekView({ sex, place, days, children }: Props) {
   const forgotten = overview.filter((m) => m.sets < LOW_SETS).map((m) => m.name.toLowerCase());
 
   return (
-    <section id="kreu" className="hero gutter">
-      <div className="hero__columns">
-        <div className="hero__intro">{children}</div>
-
-        <div className="hero__body">
-          <div className="body-pair">
-            <BodyMap sex={sex} side="front" levels={levels} />
-            <BodyMap sex={sex} side="back" levels={levels} />
+    <section className="my-week gutter">
+      <div className="container">
+        {children}
+        <div className="week" role="group" aria-label="Zgjidh ditën">
+          <button type="button" className="week__all" aria-pressed={day === null} onClick={() => pick(null)}>Gjithë java</button>
+          {weekdays.map((name, i) => {
+            const workout = workoutOn(i);
+            return (
+              <button key={name} type="button" className={workout ? 'is-training' : undefined} aria-pressed={day === i} aria-label={`${name}, ${workout?.name ?? 'Pushim'}`} onClick={() => pick(i)}>
+                {shortWeekdays[i]}
+              </button>
+            );
+          })}
+        </div>
+        <div className="halves">
+          <div className="my-week__body">
+            <div className="body-pair">
+              <BodyMap sex={sex} side="front" levels={levels} />
+              <BodyMap sex={sex} side="back" levels={levels} />
+            </div>
+            <div className="heat-key">Pak<span aria-hidden="true" />Shumë seri</div>
           </div>
-          <div className="heat-key">Pak<span aria-hidden="true" />Shumë seri</div>
-        </div>
 
-        <div className="hero__panel" aria-live="polite">
-          {day === null ? (
-            <>
-              <PanelTitle title="Seri për muskul" note="gjithë java" />
-              <ul className="muscle-bars">
-                {overview.map((m) => (
-                  <li key={m.id} className={m.sets < LOW_SETS ? 'is-low' : undefined}>
-                    <span>{m.name}</span>
-                    <span className="muscle-bars__track" aria-hidden="true">
-                      <span style={{ width: `${Math.min(100, (m.sets / FULL_BAR) * 100)}%` }} />
-                    </span>
-                    <b>{formatNumber(m.sets)}</b>
-                  </li>
-                ))}
-              </ul>
-              <p>
-                {forgotten.length ? `Pak punë këtë javë: ${forgotten.join(', ')}.` : 'Asnjë muskul i harruar këtë javë.'}
-                {place === 'swim' && ' Noti ngjyros trupin, por nuk numërohet si seri.'}
-              </p>
-            </>
-          ) : selected ? (
-            <>
-              <PanelTitle title={selected.name} note={weekdays[day]} />
-              <ul className="day-list">
-                {selected.exercises.map((id) => (
-                  <li key={id}>
-                    <span><b>{exercises[id].name}</b><small>{exercises[id].equipment}</small></span>
-                    <b>{exercises[id].dose}</b>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <PanelTitle title={weekdays[day]} />
-              <p className="muted">Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.</p>
-            </>
-          )}
+          <div className="card" aria-live="polite">
+            {day === null ? (
+              <>
+                <PanelTitle title="Seri për muskul" note="gjithë java" />
+                <ul className="muscle-bars">
+                  {overview.map((m) => (
+                    <li key={m.id} className={m.sets < LOW_SETS ? 'is-low' : undefined}>
+                      <span>{m.name}</span>
+                      <span className="muscle-bars__track" aria-hidden="true">
+                        <span style={{ width: `${Math.min(100, (m.sets / FULL_BAR) * 100)}%` }} />
+                      </span>
+                      <b>{formatNumber(m.sets)}</b>
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  {forgotten.length ? `Pak punë këtë javë: ${forgotten.join(', ')}.` : 'Asnjë muskul i harruar këtë javë.'}
+                  {place === 'swim' && ' Noti ngjyros trupin, por nuk numërohet si seri.'}
+                </p>
+              </>
+            ) : selected ? (
+              <>
+                <PanelTitle title={selected.name} note={weekdays[day]} />
+                <ul className="day-list">
+                  {selected.exercises.map((id) => (
+                    <li key={id}>
+                      <span><b>{exerciseDetails[exercises[id].slug] ? <Link to={`/ushtrimet/${exercises[id].slug}`}>{exercises[id].name}</Link> : exercises[id].name}</b><small>{exercises[id].equipment}</small></span>
+                      <b>{exercises[id].dose}</b>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <PanelTitle title={weekdays[day]} />
+                <p className="muted">Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.</p>
+              </>
+            )}
+          </div>
         </div>
-      </div>
-
-      <div className="week" role="group" aria-label="Zgjidh ditën">
-        <button type="button" className="is-training" aria-pressed={day === null} onClick={() => pick(null)}>
-          <span>Përmbledhje</span><b>E gjithë java</b>
-        </button>
-        {weekdays.map((name, i) => {
-          const workout = workoutOn(i);
-          return (
-            <button key={name} type="button" className={workout ? 'is-training' : undefined} aria-pressed={day === i} onClick={() => pick(i)}>
-              <span>{name}</span><b>{workout?.name ?? 'Pushim'}</b>
-            </button>
-          );
-        })}
       </div>
     </section>
   );

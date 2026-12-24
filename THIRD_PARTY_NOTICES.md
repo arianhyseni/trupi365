@@ -27,3 +27,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## MakeHuman
+
+The figures in `src/assets` are our own renders of the MakeHuman base body (http://www.makehumancommunity.org), released under CC0 1.0.
