@@ -1,6 +1,16 @@
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
 
+// Draft names. The sports still need the trainer's approval.
+export const sports = [
+  { value: 'fitness', label: 'Fitnes' },
+  { value: 'aerobics', label: 'Aerobi' },
+  { value: 'hiit', label: 'Intensitet i lartë (HIIT)' },
+  { value: 'crossfit', label: 'CrossFit' },
+  { value: 'swimming', label: 'Not' },
+  { value: 'other', label: 'Tjetër' },
+] as const;
+
 export const goals = [
   { value: 'fitness', label: 'Të jem në formë' },
   { value: 'weight', label: 'Të bie në peshë' },
@@ -49,6 +59,7 @@ export const soreAreas = [
   { value: 'ankles', label: 'Kyçet e këmbëve' },
 ] as const;
 
+export type Sport = (typeof sports)[number]['value'];
 export type Goal = (typeof goals)[number]['value'];
 export type Level = (typeof levels)[number]['value'];
 export type Equipment = (typeof equipmentOptions)[number]['value'];
@@ -59,6 +70,8 @@ export type SoreArea = (typeof soreAreas)[number]['value'];
 export interface Profile {
   first_name: string;
   sex: Sex;
+  /** Empty for members who joined before sports were offered. */
+  sport: Sport | null;
   goal: Goal;
   target_date: string | null;
   level: Level;
@@ -70,6 +83,11 @@ export interface Profile {
 
 export type HealthAnswers = Record<HealthQuestion, boolean> & { sore_areas: SoreArea[] };
 export type SavedHealth = HealthAnswers & { needs_doctor: boolean };
+
+/** Reads a sport from outside the forms, such as the address or the sign-up data. */
+export function toSport(value: unknown): Sport | null {
+  return sports.find((s) => s.value === value)?.value ?? null;
+}
 
 export function labelOf<T>(options: readonly { value: T; label: string }[], value: T): string {
   return options.find((o) => o.value === value)?.label ?? '';

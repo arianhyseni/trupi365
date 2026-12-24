@@ -71,6 +71,14 @@ it('gives visitors nothing', async () => {
     await expect(as(null, sql)).rejects.toThrow(/permission denied/);
 });
 
+it('keeps the chosen sport, and lets older profiles go without one', async () => {
+  const sport = async () => (await as(ANA, 'select sport from public.profiles')).rows[0].sport;
+  expect(await sport()).toBeNull();
+  await as(ANA, `update public.profiles set sport = 'swimming'`);
+  await as(ANA, saveProfile('Ana'));
+  expect(await sport()).toBe('swimming');
+});
+
 it('works out who should see a doctor first', async () => {
   const needsDoctor = async () => (await as(ANA, 'select needs_doctor from public.health_answers')).rows[0].needs_doctor;
   expect(await needsDoctor()).toBe(false);
@@ -79,7 +87,7 @@ it('works out who should see a doctor first', async () => {
 });
 
 it('rejects values that the forms do not offer', async () => {
-  for (const change of [`goal = 'x'`, `days_per_week = 7`, `equipment = '{barbell}'`, `first_name = '  '`])
+  for (const change of [`goal = 'x'`, `sport = 'x'`, `days_per_week = 7`, `equipment = '{barbell}'`, `first_name = '  '`])
     await expect(as(ANA, `update public.profiles set ${change}`)).rejects.toThrow(/check constraint/);
 });
 

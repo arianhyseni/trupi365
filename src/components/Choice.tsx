@@ -3,12 +3,13 @@ interface Props<T extends string | number> {
   /** Hides the label on screen but keeps it for screen readers. */
   hideLabel?: boolean;
   options: readonly { value: T; label: string }[];
-  value: T;
+  /** Null while nothing is selected yet. */
+  value: T | null;
   onChange: (value: T) => void;
   onDark?: boolean;
 }
 
-/** A row of buttons where exactly one is selected. */
+/** A row of buttons where one can be selected. */
 export function Choice<T extends string | number>({ label, hideLabel, options, value, onChange, onDark }: Props<T>) {
   return (
     <div className={onDark ? 'choice choice--dark' : 'choice'} role="group" aria-label={label}>

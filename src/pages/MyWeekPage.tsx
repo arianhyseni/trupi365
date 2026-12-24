@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteAccount, deleteHealth } from '../account/data';
-import { goals, labelOf, soreAreas, type SavedHealth } from '../account/options';
+import { goals, labelOf, soreAreas, sports, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
@@ -27,6 +27,7 @@ export function MyWeekPage() {
       <WeekView sex={profile.sex} place={profile.place} days={profile.days_per_week}>
         <h1>Java jote, {profile.first_name}</h1>
         <dl className="facts">
+          <div><dt>Sporti</dt><dd>{profile.sport ? labelOf(sports, profile.sport) : <Link to="/fillimi">Zgjidh sportin</Link>}</dd></div>
           <div><dt>Qëllimi</dt><dd>{labelOf(goals, profile.goal)}{profile.target_date && `, deri më ${formatDate(profile.target_date)}`}</dd></div>
           <div><dt>Vendi</dt><dd>{labelOf(placeOptions, profile.place)}</dd></div>
           <div><dt>Koha</dt><dd>{profile.days_per_week} ditë në javë, {profile.minutes} minuta</dd></div>

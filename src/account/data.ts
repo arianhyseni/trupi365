@@ -1,7 +1,7 @@
 import type { HealthAnswers, Profile, SavedHealth } from './options';
 import { supabase } from './supabase';
 
-const PROFILE_COLUMNS = 'first_name, sex, goal, target_date, level, place, equipment, days_per_week, minutes';
+const PROFILE_COLUMNS = 'first_name, sex, sport, goal, target_date, level, place, equipment, days_per_week, minutes';
 const HEALTH_COLUMNS =
   'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, other_reason, sore_areas, needs_doctor';
 
