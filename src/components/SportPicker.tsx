@@ -61,12 +61,12 @@ export function SportPicker({ sport, onChange }: Props) {
       <p className="picker__text" aria-live="polite">{look.text}</p>
       <div className="picker__names" role="group" aria-label="Sporti">
         {sports.map((s) => (
-          <button key={s.value} type="button" aria-pressed={s.value === sport} onClick={() => onChange(s.value)}>{s.label}</button>
+          <button key={s.value} type="button" aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
         ))}
       </div>
       <div className="picker__go">
         {status === 'in' ? (
-          <Link className="button button--accent button--big" to="/java-ime">Hap javën time</Link>
+          <Link className="button button--accent button--big" to="/java-ime" state={{ sport }}>Hap javën time</Link>
         ) : (
           <>
             <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>Vazhdo me {look.withName}</Link>

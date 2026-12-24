@@ -6,7 +6,8 @@ export const sports = [
   { value: 'fitness', label: 'Fitnes' },
   { value: 'aerobics', label: 'Aerobi' },
   { value: 'hiit', label: 'HIIT' },
-  { value: 'crossfit', label: 'CrossFit' },
+  // CrossFit is a registered trademark, so members see a general name.
+  { value: 'crossfit', label: 'Stërvitje funksionale' },
   { value: 'swimming', label: 'Not' },
   { value: 'other', label: 'Tjetër' },
 ] as const;
