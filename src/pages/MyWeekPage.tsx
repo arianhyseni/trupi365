@@ -11,9 +11,8 @@ import { WeekView } from '../components/WeekView';
 import { placeOptions } from '../data/plans';
 import { buildFitnessProgram, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
+import { formatDate } from '../lib/date';
 import { programWeek, sampleWeek } from '../lib/week';
-
-const formatDate = (date: string) => date.split('-').reverse().join('.');
 
 export function MyWeekPage() {
   const { account, error, reload } = useAccount();

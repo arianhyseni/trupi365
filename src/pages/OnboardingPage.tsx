@@ -9,8 +9,10 @@ import {
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { Choice, sexOptions } from '../components/Choice';
+import { DateField } from '../components/DateField';
 import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
+import { todayIso } from '../lib/date';
 import { useSportColor } from '../lib/useSportColor';
 
 const steps = ['Qëllimi yt', 'Java jote', 'Shëndeti yt'];
@@ -19,8 +21,6 @@ const emptyProfile: Profile = {
   first_name: '', sex: 'f', sport: null, goal: 'fitness', target_date: null, level: 'beginner',
   place: 'home', equipment: [], days_per_week: 3, minutes: 20,
 };
-
-const today = () => new Date().toLocaleDateString('sv-SE');
 
 /** The goal, week and health questions. Members who come back find their earlier answers. */
 export function OnboardingPage() {
@@ -95,7 +95,7 @@ function Questions({ saved }: { saved: Account }) {
             <Choice label="Cili është sporti yt?" options={sports} value={profile.sport} onChange={(v) => set('sport', v)} />
             <Choice label="Cilin trup ta vizatojmë?" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
             <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
-            <Field label="Deri kur? (nëse ke një datë)" type="date" min={today()} value={profile.target_date ?? ''} onChange={(e) => set('target_date', e.target.value || null)} />
+            <DateField label="Deri kur? (nëse ke një datë)" min={todayIso()} value={profile.target_date} onChange={(v) => set('target_date', v)} />
             <Choice label="Sa përvojë ke?" options={levels} value={profile.level} onChange={(v) => set('level', v)} />
           </>
         )}

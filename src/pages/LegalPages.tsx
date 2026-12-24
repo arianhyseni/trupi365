@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
-const UPDATED = '24 dhjetor 2026';
+const UPDATED = '24/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
