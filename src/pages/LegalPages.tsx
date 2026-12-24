@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <h2>Çfarë ruajmë</h2>
       <ul>
         <li><b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë.</li>
-        <li><b>Stërvitjen:</b> emrin, qëllimin, përvojën, vendin, pajisjet, ditët dhe minutat që zgjedh.</li>
+        <li><b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, vendin, pajisjet, ditët dhe minutat që zgjedh.</li>
         <li><b>Shëndetin:</b> përgjigjet Po ose Jo dhe pjesët e trupit ku ke dhimbje. I ruajmë vetëm nëse pajtohesh.</li>
       </ul>
       <h2>Pse i ruajmë</h2>

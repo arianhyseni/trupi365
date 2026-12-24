@@ -13,8 +13,8 @@ npm run dev
 
 ## Where things are
 
-- `src/data`: exercises, weekly plans, programs and exercise details
-- `src/lib`: calculations (weekly sets, one-rep max, search, squat drawing), with tests
+- `src/data`: exercises, weekly plans, sports and exercise details
+- `src/lib`: calculations (weekly sets, one-rep max, search, movement timing), with tests
 - `src/account`: sign-in, saved answers and the connection to Supabase
 - `src/components` and `src/pages`: the screens
 - `src/styles.css`: all styles
@@ -33,4 +33,5 @@ Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.j
 
 - This repository is public. Keep passwords, private keys and personal data out of it, including the history.
 - The training content is a draft until the trainer approves it.
-- Muscle shapes: see `THIRD_PARTY_NOTICES.md`.
+- `src/assets` holds the 3D figures. The sport colors and texts are in `src/data/sportLooks.ts`. The sport sets the page color through `--h` in `src/styles.css`.
+- Muscle shapes and body model: see `THIRD_PARTY_NOTICES.md`.

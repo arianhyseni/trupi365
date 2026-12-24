@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
 import { saveHealth, saveProfile, type Account } from '../account/data';
 import {
-  equipmentOptions, goals, healthQuestions, levels, minuteOptions, soreAreas,
+  equipmentOptions, goals, healthQuestions, levels, minuteOptions, soreAreas, sports, toSport,
   type HealthQuestion, type Profile, type SoreArea,
 } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
@@ -10,11 +11,12 @@ import { useAccount } from '../account/useAccount';
 import { Choice, sexOptions } from '../components/Choice';
 import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
+import { useSportColor } from '../lib/useSportColor';
 
 const steps = ['Qëllimi yt', 'Java jote', 'Shëndeti yt'];
 
 const emptyProfile: Profile = {
-  first_name: '', sex: 'f', goal: 'fitness', target_date: null, level: 'beginner',
+  first_name: '', sex: 'f', sport: null, goal: 'fitness', target_date: null, level: 'beginner',
   place: 'home', equipment: [], days_per_week: 3, minutes: 20,
 };
 
@@ -30,11 +32,17 @@ export function OnboardingPage() {
 
 function Questions({ saved }: { saved: Account }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
-  const [profile, setProfile] = useState<Profile>(saved.profile ?? emptyProfile);
+  const [profile, setProfile] = useState<Profile>(() => {
+    const start = saved.profile ?? emptyProfile;
+    // New members chose their sport before signing up.
+    return { ...start, sport: start.sport ?? toSport(user?.user_metadata.sport) };
+  });
+  useSportColor(profile.sport);
   const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
   const [sore, setSore] = useState<SoreArea[]>(saved.health?.sore_areas ?? []);
-  const [incomplete, setIncomplete] = useState(false);
+  const [incomplete, setIncomplete] = useState<string | null>(null);
   const headingRef = useRef<HTMLParagraphElement>(null);
 
   const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile((p) => ({ ...p, [key]: value }));
@@ -68,19 +76,22 @@ function Questions({ saved }: { saved: Account }) {
 
   const next = (event: FormEvent) => {
     event.preventDefault();
+    if (!profile.sport) return setIncomplete('Zgjidh një sport.');
+    setIncomplete(null);
     if (step < steps.length - 1) return setStep(step + 1);
-    if (healthQuestions.some((q) => answers[q.key] === undefined)) return setIncomplete(true);
-    setIncomplete(false);
+    if (healthQuestions.some((q) => answers[q.key] === undefined)) return setIncomplete('Përgjigju të gjitha pyetjeve me Po ose Jo.');
     submit();
   };
 
   return (
     <FormPage title={steps[step]}>
       <p className="muted" ref={headingRef} tabIndex={-1}>Hapi {step + 1} nga {steps.length}</p>
+      <div className="step-bars" aria-hidden="true">{steps.map((name, i) => <span key={name} className={i <= step ? 'is-done' : undefined} />)}</div>
       <form className="form" onSubmit={next}>
         {step === 0 && (
           <>
             <Field label="Si të quajnë?" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            <Choice label="Cili është sporti yt?" options={sports} value={profile.sport} onChange={(v) => set('sport', v)} />
             <Choice label="Cilin trup ta vizatojmë?" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
             <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
             <Field label="Deri kur? (nëse ke një datë)" type="date" min={today()} value={profile.target_date ?? ''} onChange={(e) => set('target_date', e.target.value || null)} />
@@ -115,11 +126,11 @@ function Questions({ saved }: { saved: Account }) {
             <Checkbox required>Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim. Mund t'i fshij kur të dua. <Link to="/privatesia" target="_blank">Lexo më shumë</Link></Checkbox>
           </>
         )}
-        <FormError message={incomplete ? 'Përgjigju të gjitha pyetjeve me Po ose Jo.' : error ?? skip.error} />
+        <FormError message={incomplete ?? error ?? skip.error} />
         <div className="form__buttons">
-          {step > 0 && <button type="button" className="button button--plain button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
+          {step > 0 && <button type="button" className="button button--quiet button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
           <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? 'Vazhdo' : busy ? 'Po ruhet…' : 'Ruaje dhe shiko javën'}</button>
-          {step === 2 && !saved.health && <button type="button" className="button button--plain button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
+          {step === 2 && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
         </div>
       </form>
     </FormPage>

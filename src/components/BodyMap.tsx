@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import shapes from '../data/bodyShapes.json';
 import type { Muscle, MuscleLevels, Sex } from '../data/muscles';
 
@@ -12,17 +13,11 @@ const viewBoxes: Record<View, string> = {
   fb: '775 -21 736 1471',
 };
 
-const COOL = [104, 50, 34];
-const HOT = [255, 96, 34];
 const SKIN = /head|hands|feet|ankles|knees|neck/;
 
-function heat(level: number) {
-  return `rgb(${COOL.map((c, i) => Math.round(c + (HOT[i] - c) * Math.min(1, level))).join(',')})`;
-}
-
-function restColor(part: string) {
-  if (part === 'hair') return '#262E32';
-  return SKIN.test(part) ? '#4A555B' : '#3C464B';
+function partClass(part: string) {
+  if (part === 'hair') return 'body-map__hair';
+  return SKIN.test(part) ? 'body-map__skin' : undefined;
 }
 
 interface Props {
@@ -39,7 +34,7 @@ export function BodyMap({ sex, side, levels }: Props) {
       {bodies[view].map(([part, paths]) => {
         const level = levels[part as Muscle] ?? 0;
         return (
-          <g key={part} fill={level > 0 ? heat(level) : restColor(part)} stroke={level > 0 ? '#161C1F' : '#5F6C73'} strokeWidth="2.5" strokeLinejoin="round">
+          <g key={part} className={level > 0 ? 'is-working' : partClass(part)} style={level > 0 ? ({ '--level': `${Math.min(1, level) * 100}%` } as CSSProperties) : undefined}>
             {paths.map((d) => <path key={d} d={d} />)}
           </g>
         );

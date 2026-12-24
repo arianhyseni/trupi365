@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
-import { SquatFigure } from '../components/SquatFigure';
+import { GobletSquatFigure } from '../components/GobletSquatFigure';
 import { exerciseDetails, type ExerciseDetail } from '../data/exerciseDetails';
 import { exerciseList, groupNames, type Exercise } from '../data/exercises';
 import { muscleNames, type Muscle, type Sex } from '../data/muscles';
+import { useSportColor } from '../lib/useSportColor';
 import { NotFoundPage } from './NotFoundPage';
 
-const figures = { gobletSquat: SquatFigure };
+const figures = { gobletSquat: GobletSquatFigure };
 
 export function ExercisePage() {
   const { slug = '' } = useParams();
@@ -31,6 +32,8 @@ function musclesByRole(levels: ExerciseDetail['levels']) {
 function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: ExerciseDetail }) {
   const [sex, setSex] = useState<Sex>('f');
   const [level, setLevel] = useState(0);
+  // The moving figures are drawn in the fitness color.
+  useSportColor('fitness');
   const Figure = figures[detail.figure];
   const muscles = musclesByRole(detail.levels);
   const dose = detail.doses[level];
@@ -42,7 +45,7 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
       <section className="exercise-hero gutter">
         <div className="container">
           <nav className="breadcrumb" aria-label="Vendndodhja">
-            <Link to="/#ushtrimet">Të gjitha ushtrimet</Link> / {groupNames[exercise.group]}
+            <Link to="/ushtrimet">Të gjitha ushtrimet</Link> / {groupNames[exercise.group]}
           </nav>
           <div className="exercise-hero__top">
             <h1>{exercise.name}</h1>
@@ -57,9 +60,9 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
                 <BodyMap sex={sex} side="back" levels={detail.levels} />
               </div>
               <div>
-                <p><b className="accent">Kryesorët:</b> {muscles.main}</p>
+                <p><b className="accent-text">Kryesorët:</b> {muscles.main}</p>
                 <p><b>Ndihmës:</b> {muscles.helping}</p>
-                <Choice onDark hideLabel label="Trupi" options={sexOptions} value={sex} onChange={setSex} />
+                <Choice hideLabel label="Trupi" options={sexOptions} value={sex} onChange={setSex} />
               </div>
             </div>
           </div>
@@ -87,7 +90,7 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
         </div>
       </section>
 
-      <section className="section section--grey gutter">
+      <section className="section gutter">
         <div className="container">
           <h2 className="title">Tri gabimet që shohim më shpesh</h2>
           <ul className="mistakes">
@@ -98,20 +101,11 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
       </section>
 
       <section className="section gutter">
-        <div className="container columns">
-          <div>
-            <h2 className="title">Nuk të përshtatet? Ndërroje</h2>
-            <ul className="swaps">
-              {detail.swaps.map((s) => <li key={s.kind}><b className="accent-text">{s.kind}</b><div><h3>{s.name}</h3><p>{s.text}</p></div></li>)}
-            </ul>
-          </div>
-          <div>
-            <h2 className="title">Në foto</h2>
-            <div className="photos">
-              <div className="photo-slot">Foto: lart</div>
-              <div className="photo-slot">Foto: poshtë</div>
-            </div>
-          </div>
+        <div className="container">
+          <h2 className="title">Nuk të përshtatet? Ndërroje</h2>
+          <ul className="swaps">
+            {detail.swaps.map((s) => <li key={s.kind}><b className="accent-text">{s.kind}</b><div><h3>{s.name}</h3><p>{s.text}</p></div></li>)}
+          </ul>
         </div>
       </section>
     </>
