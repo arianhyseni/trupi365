@@ -83,7 +83,11 @@ export interface Profile {
 }
 
 export type HealthAnswers = Record<HealthQuestion, boolean> & { sore_areas: SoreArea[] };
-export type SavedHealth = HealthAnswers & { needs_doctor: boolean };
+export type SavedHealth = HealthAnswers & {
+  needs_doctor: boolean;
+  /** The member says a doctor agreed. The database clears it when a health answer changes. */
+  doctor_agreed: boolean;
+};
 
 /** Reads a sport from outside the forms, such as the address or the sign-up data. */
 export function toSport(value: unknown): Sport | null {

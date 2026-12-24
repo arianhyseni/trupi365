@@ -7,7 +7,7 @@ import { buildFitnessProgram, secondsFor } from './program';
 const subsets = <T,>(all: readonly T[]) => Array.from({ length: 2 ** all.length }, (_, mask) => all.filter((_, i) => mask & (1 << i)));
 const values = <T,>(options: readonly { value: T }[]) => options.map((o) => o.value);
 const equipmentSets = subsets<Equipment>(values(equipmentOptions));
-const well = (sore_areas: SoreArea[] = []) => ({ needs_doctor: false, pregnancy: false, sore_areas });
+const well = (sore_areas: SoreArea[] = []) => ({ needs_doctor: false, doctor_agreed: false, pregnancy: false, sore_areas });
 const member: Parameters<typeof buildFitnessProgram>[0] = { goal: 'fitness', level: 'middle', place: 'gym', equipment: [], days_per_week: 3, minutes: 30 };
 
 /** Every set of answers that can change the program. */
@@ -55,12 +55,12 @@ describe('buildFitnessProgram', () => {
     const health = { ...well(), needs_doctor: true };
     const advanced: typeof member = { ...member, level: 'advanced', goal: 'strength' };
     expect(buildFitnessProgram(advanced, health)).toEqual({ status: 'doctor' });
-    expect(buildFitnessProgram(advanced, health, true).status).toBe('ready');
-    expect(buildFitnessProgram(advanced, health, true)).toEqual(buildFitnessProgram({ ...advanced, level: 'beginner' }, well()));
+    expect(buildFitnessProgram(advanced, { ...health, doctor_agreed: true }).status).toBe('ready');
+    expect(buildFitnessProgram(advanced, { ...health, doctor_agreed: true })).toEqual(buildFitnessProgram({ ...advanced, level: 'beginner' }, well()));
   });
 
   it('gives no program during and after pregnancy, even when a doctor agrees', () => {
-    expect(buildFitnessProgram(member, { needs_doctor: true, pregnancy: true, sore_areas: [] }, true)).toEqual({ status: 'pregnancy' });
+    expect(buildFitnessProgram(member, { needs_doctor: true, doctor_agreed: true, pregnancy: true, sore_areas: [] })).toEqual({ status: 'pregnancy' });
   });
 
   it('works without health answers, because members may skip them', () => {

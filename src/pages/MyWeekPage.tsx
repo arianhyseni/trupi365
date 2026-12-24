@@ -1,15 +1,17 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { deleteAccount, deleteHealth } from '../account/data';
-import { goals, labelOf, soreAreas, sports, type SavedHealth } from '../account/options';
+import { confirmDoctorAgreed, deleteAccount, deleteHealth, type Account } from '../account/data';
+import { goals, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
-import { FormError, FormPage } from '../components/FormParts';
+import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
 import { placeOptions } from '../data/plans';
+import { buildFitnessProgram, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
+import { programWeek, sampleWeek } from '../lib/week';
 
 const formatDate = (date: string) => date.split('-').reverse().join('.');
 
@@ -27,10 +29,7 @@ export function MyWeekPage() {
   return (
     <>
       <title>Java ime, Trupi365</title>
-      <HealthNotice health={health} />
-      <WeekView sex={profile.sex} place={profile.place} days={profile.days_per_week}>
-        <h1 className="title">Java jote, {profile.first_name}</h1>
-      </WeekView>
+      {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
       <section className="gutter">
         <div className="container card">
           <h2>Përgjigjet e tua</h2>
@@ -48,25 +47,108 @@ export function MyWeekPage() {
   );
 }
 
-function HealthNotice({ health }: { health: SavedHealth | null }) {
-  if (!health) {
-    return (
-      <Notice>
-        <p><b>Nuk ke përgjigje për shëndetin.</b> Nëse ke sëmundje, dhimbje ose je shtatzënë, pyet mjekun para se të fillosh. <Link to="/fillimi">Hap pyetjet</Link></p>
-      </Notice>
-    );
-  }
-  if (!health.needs_doctor && health.sore_areas.length === 0) return null;
-  const areas = health.sore_areas.map((a) => labelOf(soreAreas, a).toLowerCase()).join(', ');
+const Title = ({ profile }: { profile: Profile }) => <h1 className="title">Java jote, {profile.first_name}</h1>;
+
+function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth | null }) {
+  const areas = soreNames(health);
   return (
-    <Notice>
-      {health.needs_doctor && (
-        <p><b>Fol me mjekun para se të fillosh.</b> Sipas përgjigjeve të tua, duhet ta pyesësh mjekun nëse kjo stërvitje është e sigurt për ty.</p>
+    <>
+      {!health && <NoHealthAnswers />}
+      {(health?.needs_doctor || areas) && (
+        <Notice>
+          {health?.needs_doctor && <DoctorFirst />}
+          {areas && <p><b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.</p>}
+        </Notice>
       )}
-      {areas && <p><b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.</p>}
-    </Notice>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)}>
+        <Title profile={profile} />
+      </WeekView>
+    </>
   );
 }
+
+const EFFORT =
+  'Ndalo kur ndien se mund të bësh edhe vetëm 2 ose 3 përsëritje të mira. Kur e arrin numrin më të lartë në çdo seri, shto peshë ose zgjidh variantin më të vështirë.';
+
+function FitnessWeek({ profile, health, reload }: Omit<Account, 'profile'> & { profile: Profile; reload: () => Promise<void> }) {
+  const program = buildFitnessProgram(profile, health);
+  if (program.status !== 'ready') {
+    return (
+      <section className="my-week gutter">
+        <div className="container">
+          <Title profile={profile} />
+          <NoProgram status={program.status} health={health} reload={reload} />
+        </div>
+      </section>
+    );
+  }
+  const areas = soreNames(health);
+  return (
+    <>
+      {!health && <NoHealthAnswers />}
+      {areas && (
+        <Notice>
+          <p><b>Ke shënuar dhimbje: {areas}.</b> I kemi hequr ushtrimet që i ngarkojnë më shumë. Nëse një ushtrim prapë të dhemb, ndalo.</p>
+        </Notice>
+      )}
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={EFFORT}>
+        <Title profile={profile} />
+        {health?.needs_doctor && <p className="muted">Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.</p>}
+        {profile.place === 'swim' && <p className="muted">Ky program është për palestrën. Programi i notit vjen më vonë.</p>}
+      </WeekView>
+    </>
+  );
+}
+
+/** Explains why there is no program, and what the member can do. */
+function NoProgram({ status, health, reload }: { status: Exclude<Program['status'], 'ready'>; health: SavedHealth | null; reload: () => Promise<void> }) {
+  if (status === 'doctor') return <DoctorCheck reload={reload} />;
+  return (
+    <div className="notice">
+      {status === 'pregnancy' ? (
+        <p><b>Për shtatzëninë dhe 6 muajt pas lindjes nuk kemi ende program.</b> Ky program duhet të shkruhet nga një specialist. Deri atëherë, pyet mjekun ose maminë cila lëvizje është e mirë për ty.</p>
+      ) : (
+        <p><b>Ke shënuar dhimbje: {soreNames(health)}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.</p>
+      )}
+      <p><Link to="/fillimi">Ndrysho përgjigjet</Link></p>
+    </div>
+  );
+}
+
+function DoctorCheck({ reload }: { reload: () => Promise<void> }) {
+  const { user } = useAuth();
+  const { busy, error, submit } = useSubmit(async () => {
+    if (!user) return;
+    await confirmDoctorAgreed(user.id);
+    await reload();
+  });
+  return (
+    <>
+      <div className="notice"><DoctorFirst /></div>
+      <form className="confirm" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        <Checkbox required>E kam pyetur mjekun dhe më ka thënë se mund të stërvitem.</Checkbox>
+        <div className="form__buttons">
+          <button className="button button--accent" disabled={busy}>{busy ? 'Po ruhet…' : 'Shfaqe programin tim'}</button>
+        </div>
+        <FormError message={error} />
+      </form>
+    </>
+  );
+}
+
+function soreNames(health: SavedHealth | null): string {
+  return (health?.sore_areas ?? []).map((a) => labelOf(soreAreas, a).toLowerCase()).join(', ');
+}
+
+const DoctorFirst = () => (
+  <p><b>Fol me mjekun para se të fillosh.</b> Sipas përgjigjeve të tua, duhet ta pyesësh mjekun nëse kjo stërvitje është e sigurt për ty.</p>
+);
+
+const NoHealthAnswers = () => (
+  <Notice>
+    <p><b>Nuk ke përgjigje për shëndetin.</b> Nëse ke sëmundje, dhimbje ose je shtatzënë, pyet mjekun para se të fillosh. <Link to="/fillimi">Hap pyetjet</Link></p>
+  </Notice>
+);
 
 function Notice({ children }: { children: ReactNode }) {
   return <div className="gutter"><div className="notice container">{children}</div></div>;

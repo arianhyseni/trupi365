@@ -193,6 +193,7 @@ img { max-width: none; }
 .notice a { color: inherit; }
 .my-week { padding-block: 14px 24px; }
 .my-week .halves { gap: 24px; }
+.my-week h1 + p, .my-week h1 + p + p { margin-top: 8px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 20px 0 24px; }
 .week button { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 62px; border-radius: 16px; background: var(--card); color: var(--soft); }
 .week button:not(.week__all)::after { content: ''; width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
@@ -209,9 +210,10 @@ img { max-width: none; }
 .muscle-bars__track { height: 10px; border-radius: 5px; background: var(--tint); }
 .muscle-bars__track span { display: block; height: 100%; border-radius: 5px; background: var(--main); }
 .muscle-bars .is-low .muscle-bars__track span { background: var(--box); }
+.card > .day-intro + .day-intro { margin-top: 6px; }
 .day-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; border-top: 1px solid var(--line); }
 .day-list li:first-child { border-top: 0; }
-.day-list li > b { text-align: right; font-variant-numeric: tabular-nums; }
+.day-list li > b { flex: none; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .day-list small { display: block; font-size: 15px; color: var(--soft); }
 .body-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .my-week__body .body-pair { max-width: 440px; margin-inline: auto; }

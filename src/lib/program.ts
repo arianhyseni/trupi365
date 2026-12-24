@@ -13,7 +13,6 @@ const levelOrder: Level[] = ['beginner', 'middle', 'advanced'];
 
 export interface ProgramItem {
   id: ProgramExerciseId;
-  name: string;
   sets: number;
   /** One number for seconds, two for a range of repetitions. */
   amount: readonly [number] | readonly [number, number];
@@ -41,11 +40,11 @@ export type Program =
   | { status: 'pain' };
 
 type Answers = Pick<Profile, 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes'>;
-type Health = Pick<SavedHealth, 'needs_doctor' | 'pregnancy' | 'sore_areas'>;
+type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'pregnancy' | 'sore_areas'>;
 
-export function buildFitnessProgram(profile: Answers, health: Health | null, doctorAgreed = false): Program {
+export function buildFitnessProgram(profile: Answers, health: Health | null): Program {
   if (health?.pregnancy) return { status: 'pregnancy' };
-  if (health?.needs_doctor && !doctorAgreed) return { status: 'doctor' };
+  if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
 
   // Members who needed a doctor's yes start as beginners, whatever level they chose.
   const level = health?.needs_doctor ? 'beginner' : profile.level;
@@ -130,7 +129,7 @@ function withDose(id: ProgramExerciseId, sets: number, answers: Answers): Progra
   const weight = weightDoses[level === 'beginner' ? 'beginner' : goal];
   const perSide = exercise.perSide ?? false;
   const rest = isCircuit(answers) ? CIRCUIT_REST : load === 'weight' ? weight.rest : SHORT_REST;
-  const base = { id, name: exercise.name, sets, perSide, rest, loaded: load === 'weight' };
+  const base = { id, sets, perSide, rest, loaded: load === 'weight' };
   if (load === 'hold') return { ...base, amount: [holdSeconds[level]], unit: 'seconds' };
   return { ...base, amount: exercise.reps ?? repsFor(), unit: 'reps' };
 
@@ -143,8 +142,18 @@ function withDose(id: ProgramExerciseId, sets: number, answers: Answers): Progra
 }
 
 /** Work and rest for all sets, counted at the middle of the range. */
-export function secondsFor(item: Omit<ProgramItem, 'id' | 'name'>): number {
+export function secondsFor(item: ProgramItem): number {
   const middle = item.amount.reduce((sum, n) => sum + n, 0) / item.amount.length;
   const each = item.unit === 'seconds' ? 1 : item.loaded ? SECONDS_PER_LOADED_REP : SECONDS_PER_REP;
   return item.sets * (middle * each * (item.perSide ? 2 : 1) + item.rest);
+}
+
+/** The whole workout in minutes, with warm-up and cool-down. */
+export function workoutMinutes({ warmUp, coolDown, items }: ProgramWorkout): number {
+  return Math.round(warmUp + coolDown + items.reduce((sum, item) => sum + secondsFor(item), 0) / 60);
+}
+
+/** The amount for one set, such as "8–10" or "30 s". */
+export function amountText({ amount, unit }: ProgramItem): string {
+  return `${amount.join('–')}${unit === 'seconds' ? '\u00a0s' : ''}`;
 }
