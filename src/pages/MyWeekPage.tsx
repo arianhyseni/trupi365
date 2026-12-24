@@ -4,6 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { confirmDoctorAgreed, deleteAccount, deleteHealth, type Account } from '../account/data';
 import { goals, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
+import { keepOpenWorkout, readOpenWorkout } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
@@ -11,8 +12,9 @@ import { WeekView } from '../components/WeekView';
 import { placeOptions } from '../data/plans';
 import { buildFitnessProgram, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
-import { formatDate } from '../lib/date';
-import { programWeek, sampleWeek } from '../lib/week';
+import { formatDate, todayIso } from '../lib/date';
+import { newDraft } from '../lib/training';
+import { mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
 
 export function MyWeekPage() {
   const { account, error, reload } = useAccount();
@@ -59,10 +61,31 @@ function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth
           {areas && <p><b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.</p>}
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={workout} /> : undefined}>
         <Title profile={profile} />
       </WeekView>
     </>
+  );
+}
+
+/** Starts a workout, or goes back to the one that is still open. */
+function StartButton({ workout }: { workout: WeekWorkout }) {
+  const navigate = useNavigate();
+  const userId = useAuth().user?.id;
+  if (!userId) return null;
+  const open = readOpenWorkout(userId);
+  const start = () => {
+    if (!open) {
+      const draft = newDraft({ ...workout, plans: workout.exercises.map((e) => e.plan) }, todayIso());
+      keepOpenWorkout(userId, { draft, intro: workout.intro, startedAt: Date.now(), current: 0, rest: null });
+    }
+    navigate('/stervitja');
+  };
+  return (
+    <div className="start">
+      <button type="button" className="button button--accent button--big" onClick={start}>{open ? 'Vazhdo stërvitjen e hapur' : 'Fillo stërvitjen'}</button>
+      {open && <p className="muted">{open.draft.name}, {formatDate(open.draft.date)}. Mbaroje para se të fillosh një tjetër.</p>}
+    </div>
   );
 }
 
@@ -90,7 +113,7 @@ function FitnessWeek({ profile, health, reload }: Omit<Account, 'profile'> & { p
           <p><b>Ke shënuar dhimbje: {areas}.</b> I kemi hequr ushtrimet që i ngarkojnë më shumë. Nëse një ushtrim prapë të dhemb, ndalo.</p>
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={EFFORT}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={EFFORT} start={(workout) => <StartButton workout={workout} />}>
         <Title profile={profile} />
         {health?.needs_doctor && <p className="muted">Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.</p>}
         {profile.place === 'swim' && <p className="muted">Ky program është për palestrën. Programi i notit vjen më vonë.</p>}
@@ -168,6 +191,7 @@ function AccountSettings({ hasHealth, onHealthDeleted }: { hasHealth: boolean; o
       await onHealthDeleted();
     } else if (confirming === 'account') {
       await deleteAccount();
+      if (user) keepOpenWorkout(user.id, null);
       navigate('/', { replace: true });
     }
     setConfirming(null);

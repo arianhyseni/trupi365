@@ -28,6 +28,15 @@ const saveHealth = (chestPain: boolean) => `
   values (false, ${chestPain}, false, false, false, false, false)
   on conflict (user_id) do update set chest_pain = excluded.chest_pain`;
 
+const WORKOUT = '00000000-0000-0000-0000-000000000001';
+
+/** The same statement the site's save sends. */
+const saveWorkout = (name: string, exercises = '[]') => `
+  insert into public.workouts (id, name, performed_on, minutes, exercises)
+  values ('${WORKOUT}', '${name}', '2026-12-24', 30, '${exercises}')
+  on conflict (id) do update set id = excluded.id, name = excluded.name, performed_on = excluded.performed_on,
+    minutes = excluded.minutes, exercises = excluded.exercises`;
+
 beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
@@ -66,8 +75,27 @@ it('does not let members choose the owner or the consent time', async () => {
   await expect(as(ANA, `update public.health_answers set consented_at = '2020-01-01'`)).rejects.toThrow(/permission denied/);
 });
 
+it('keeps workouts private to the member who did them', async () => {
+  await as(ANA, saveWorkout('A'));
+  await as(ANA, saveWorkout('B'));
+  expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([{ name: 'B' }]);
+  expect((await as(BESA, 'select name from public.workouts')).rows).toEqual([]);
+  await expect(as(BESA, saveWorkout('X'))).rejects.toThrow(/row-level security/);
+  await as(BESA, `update public.workouts set name = 'X'`);
+  await as(BESA, 'delete from public.workouts');
+  await expect(as(ANA, `update public.workouts set user_id = '${BESA}'`)).rejects.toThrow(/permission denied/);
+  expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([{ name: 'B' }]);
+  await as(ANA, 'delete from public.workouts');
+  expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([]);
+});
+
+it('rejects workouts that are not a list or are far too long', async () => {
+  await expect(as(ANA, saveWorkout('A', '{}'))).rejects.toThrow(/check constraint/);
+  await expect(as(ANA, saveWorkout('A', JSON.stringify(['x'.repeat(60000)])))).rejects.toThrow(/check constraint/);
+});
+
 it('gives visitors nothing', async () => {
-  for (const sql of ['select * from public.profiles', 'select * from public.health_answers', saveProfile('X'), 'select public.delete_my_account()'])
+  for (const sql of ['select * from public.profiles', 'select * from public.health_answers', saveProfile('X'), 'select * from public.workouts', saveWorkout('X'), 'select public.delete_my_account()'])
     await expect(as(null, sql)).rejects.toThrow(/permission denied/);
 });
 
@@ -113,7 +141,9 @@ it('rejects values that the forms do not offer', async () => {
 });
 
 it('deletes the account with all its data, and only that account', async () => {
+  await as(ANA, saveWorkout('A'));
   await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select id from public.workouts')).rows).toEqual([]);
   expect((await db.query('select id from auth.users')).rows).toEqual([{ id: BESA }]);
   for (const table of ['profiles', 'health_answers'])
     expect((await db.query(`select user_id from public.${table}`)).rows).toEqual([{ user_id: BESA }]);

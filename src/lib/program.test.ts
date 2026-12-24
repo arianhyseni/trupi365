@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, soreAreas, type Equipment, type SoreArea } from '../account/options';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { dayOptions, placeOptions } from '../data/plans';
-import { buildFitnessProgram, secondsFor } from './program';
+import { buildFitnessProgram, secondsFor, swapChoices } from './program';
 
 const subsets = <T,>(all: readonly T[]) => Array.from({ length: 2 ** all.length }, (_, mask) => all.filter((_, i) => mask & (1 << i)));
 const values = <T,>(options: readonly { value: T }[]) => options.map((o) => o.value);
@@ -65,5 +65,20 @@ describe('buildFitnessProgram', () => {
 
   it('works without health answers, because members may skip them', () => {
     expect(buildFitnessProgram(member, null)).toEqual(buildFitnessProgram(member, well()));
+  });
+});
+
+describe('swapChoices', () => {
+  const used = ['gobletSquat', 'cableRow'];
+  it('offers only exercises for the same slot that suit the member and are not in the workout yet', () => {
+    const choices = swapChoices({ id: 'gobletSquat', slot: 'squat', sets: 3 }, used, { ...member, level: 'beginner' }, well(['knees'])).map((c) => c.id);
+    expect(choices).toEqual([]);
+    const ids = swapChoices({ id: 'gobletSquat', slot: 'squat', sets: 3 }, used, { ...member, level: 'beginner' }, well()).map((c) => c.id);
+    expect(ids).toEqual(['legPress', 'bodySquat']);
+  });
+  it("keeps members with a doctor's yes at the beginner level", () => {
+    const health = { ...well(), needs_doctor: true, doctor_agreed: true };
+    const ids = swapChoices({ id: 'gobletSquat', slot: 'squat', sets: 3 }, used, { ...member, level: 'advanced' }, health).map((c) => c.id);
+    expect(ids).not.toContain('barbellSquat');
   });
 });

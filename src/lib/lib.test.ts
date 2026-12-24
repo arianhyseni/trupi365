@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exerciseList, exercises } from '../data/exercises';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
-import joints from '../data/gobletSquatJoints.json';
+import figureJoints from '../data/figureJoints.json';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
 import { searchExercises } from './search';
@@ -75,7 +75,9 @@ describe('moving figure', () => {
     for (const d of [0, 0.3, 1]) expect(positionAt(tempo, timeForDepth(tempo, d)).depth).toBeCloseTo(d);
   });
   it('has a point for every joint in every frame', () => {
-    const last = Math.max(...joints.lines.flat(), ...joints.arcs.flat());
-    for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
+    for (const joints of Object.values(figureJoints)) {
+      const last = Math.max(...joints.lines.flat(), ...joints.farLines.flat(), ...joints.arcs.flat());
+      for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
+    }
   });
 });

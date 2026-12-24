@@ -9,7 +9,10 @@ export function Header() {
       <div className="site-header__row">
         <Link className="brand" to="/">Trupi365</Link>
         {status === 'in' ? (
-          <Link to="/java-ime">Java ime</Link>
+          <nav aria-label="Menyja">
+            <Link to="/java-ime" aria-current={pathname === '/java-ime' ? 'page' : undefined}>Java ime</Link>
+            <Link to="/kalendari" aria-current={pathname === '/kalendari' ? 'page' : undefined}>Kalendari</Link>
+          </nav>
         ) : pathname === '/' ? (
           <Link to={{ search, hash: 'si' }}>Si funksionon</Link>
         ) : (
