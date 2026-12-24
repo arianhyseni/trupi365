@@ -1,0 +1,130 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useAccount } from '../account/useAccount';
+import { useSubmit } from '../account/useSubmit';
+import { deleteWorkout, saveWorkout, useWorkouts } from '../account/workouts';
+import { Choice } from '../components/Choice';
+import { ConfirmBox } from '../components/ConfirmBox';
+import { DateField } from '../components/DateField';
+import { FormError, FormPage } from '../components/FormParts';
+import { SetTable } from '../components/SetTable';
+import { todayIso } from '../lib/date';
+import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
+import { useSportColor } from '../lib/useSportColor';
+import { memberWorkouts, type WeekWorkout } from '../lib/week';
+
+const FIRST_DAY = '2000-01-01';
+
+export function EditWorkoutPage() {
+  const { id } = useParams();
+  const { account } = useAccount();
+  const { workouts, error } = useWorkouts();
+  useSportColor(account?.profile?.sport);
+  if (error) return <FormPage title="Stërvitja"><FormError message={error} /></FormPage>;
+  if (!workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  const workout = workouts.find((w) => w.id === id);
+  if (!workout) return <Navigate to="/kalendari" replace />;
+  return <WorkoutForm key={workout.id} title={workout.name} start={draftOf(workout)} saved={workout} history={workouts} />;
+}
+
+export function AddWorkoutPage() {
+  const { account, error } = useAccount();
+  const history = useWorkouts();
+  const [picked, setPicked] = useState<number | null>(null);
+  const [params] = useSearchParams();
+  useSportColor(account?.profile?.sport);
+  const title = 'Shto stërvitje të kaluar';
+  const problem = error ?? history.error;
+  if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
+  if (!account || !history.workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  if (!account.profile) return <Navigate to="/fillimi" replace />;
+
+  // Some weeks repeat a workout.
+  const workouts = memberWorkouts(account.profile, account.health).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
+  if (!workouts.length) {
+    return (
+      <FormPage title={title}>
+        <p className="lead">Tani nuk ke program, prandaj nuk ka çfarë të shtosh. Arsyeja është te java jote.</p>
+        <p><Link className="button button--quiet" to="/java-ime">Hap javën time</Link></p>
+      </FormPage>
+    );
+  }
+  const asked = params.get('data') ?? '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
+  const choice = <Choice label="Cila stërvitje?" options={workouts.map((w, value) => ({ value, label: w.name }))} value={picked} onChange={setPicked} />;
+  if (picked === null) return <FormPage title={title}><div className="form">{choice}</div></FormPage>;
+  return <NewWorkout key={picked} title={title} workout={workouts[picked]} date={date} history={history.workouts}>{choice}</NewWorkout>;
+}
+
+function NewWorkout({ title, workout, date, history, children }: { title: string; workout: WeekWorkout; date: string; history: SavedWorkout[]; children: ReactNode }) {
+  const [start] = useState(() => newDraft({ ...workout, plans: workout.exercises.map((e) => e.plan) }, date));
+  return <WorkoutForm title={title} start={start} history={history}>{children}</WorkoutForm>;
+}
+
+interface FormProps {
+  title: string;
+  start: Draft;
+  /** The workout being changed. Without it, this is a new one. */
+  saved?: SavedWorkout;
+  history: SavedWorkout[];
+  children?: ReactNode;
+}
+
+/** All exercises of a workout on one page, without the rest timer. */
+function WorkoutForm({ title, start, saved, history, children }: FormProps) {
+  const navigate = useNavigate();
+  const [draft, setDraft] = useState(start);
+  const [date, setDate] = useState<string | null>(start.date);
+  const [deleting, setDeleting] = useState(false);
+  const [empty, setEmpty] = useState(false);
+
+  const save = useSubmit(async () => {
+    if (!date) return;
+    await saveWorkout(toSaved({ ...draft, date }, saved?.minutes ?? null));
+    navigate('/kalendari', { state: { saved: draft.name, month: date } });
+  });
+  const remove = useSubmit(async () => {
+    if (!saved) return;
+    await deleteWorkout(saved.id);
+    navigate('/kalendari', { replace: true, state: { month: saved.performed_on } });
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const none = draft.exercises.every((e) => doneSets(e) === 0);
+    setEmpty(none);
+    if (!none) save.submit();
+  };
+
+  return (
+    <FormPage title={title}>
+      <form className="form" onSubmit={submit}>
+        {children}
+        <DateField label="Data" min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
+        <p className="muted">Shëno me ✓ seritë që i ke bërë. Ruhen vetëm ato.</p>
+        {draft.exercises.map((exercise, i) => (
+          <section key={exercise.id} className="card logged">
+            <h2>{exercise.name}</h2>
+            <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && 'Për çdo anë'].filter(Boolean).join('. ')}</p>
+            <SetTable
+              exercise={exercise}
+              last={lastTime(history, { id: draft.id, date: date ?? draft.date }, exercise.id)}
+              onChange={(sets) => setDraft({ ...draft, exercises: draft.exercises.map((e, n) => (n === i ? { ...e, sets } : e)) })}
+            />
+          </section>
+        ))}
+        <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? 'Po ruhet…' : 'Ruaje stërvitjen'}</button>
+        <FormError message={empty ? 'Shëno së paku një seri.' : save.error} />
+      </form>
+      {saved && (deleting ? (
+        <ConfirmBox label="Fshi stërvitjen" no="Jo, mbaje" yes={remove.busy ? 'Po fshihet…' : 'Po, fshije'} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
+          <b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa.
+        </ConfirmBox>
+      ) : (
+        <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>Fshi stërvitjen</button>
+      ))}
+      <FormError message={remove.error} />
+      <p><Link to="/kalendari">Kthehu te kalendari</Link></p>
+    </FormPage>
+  );
+}

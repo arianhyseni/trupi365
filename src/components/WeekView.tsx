@@ -20,6 +20,8 @@ interface Props {
   workouts: WeekWorkout[];
   /** Advice under the exercises of a day, for a personal program. */
   advice?: string;
+  /** The button that starts a workout. */
+  start?: (workout: WeekWorkout) => ReactNode;
   /** The heading above the days. */
   children: ReactNode;
 }
@@ -31,7 +33,7 @@ function nextTrainingDay(days: DaysPerWeek): number {
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, start, children }: Props) {
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
 
@@ -92,6 +94,7 @@ export function WeekView({ sex, days, workouts, advice, children }: Props) {
               <>
                 <PanelTitle title={selected.name} note={weekdays[day]} />
                 {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
+                {start?.(selected)}
                 <ul className="day-list">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>

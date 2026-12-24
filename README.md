@@ -19,6 +19,8 @@ npm run dev
 - `src/components` and `src/pages`: the screens
 - `src/styles.css`: all styles
 
+A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. Moving figures are listed in `src/data/figures.ts`.
+
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
 ## Database

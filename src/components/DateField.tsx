@@ -10,25 +10,30 @@ interface Props {
   value: string | null;
   /** The first day that can be chosen, yyyy-mm-dd. */
   min: string;
+  /** The last day that can be chosen, yyyy-mm-dd. */
+  max?: string;
+  /** The form can't be sent without a date. */
+  required?: boolean;
   onChange: (value: string | null) => void;
 }
 
-const problemWith = (text: string, min: string) => {
+const problemWith = (text: string, min: string, max?: string) => {
   if (!text) return '';
   const date = parseDate(text);
   if (!date) return 'Shkruaje datën si dd/mm/yyyy, për shembull 05/03/2027.';
+  if (max && date > max) return `Zgjidh një datë deri më ${formatDate(max)}.`;
   return date < min ? `Zgjidh një datë nga ${formatDate(min)} e tutje.` : '';
 };
 
 /** A date that can be typed as dd/mm/yyyy or picked from a calendar. */
-export function DateField({ label, value, min, onChange }: Props) {
+export function DateField({ label, value, min, max, required, onChange }: Props) {
   const id = useId();
   const [text, setText] = useState(value ? formatDate(value) : '');
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const problem = problemWith(text, min);
+  const problem = problemWith(text, min, max);
 
   // The browser then stops the form and shows this message at the field.
   useEffect(() => { inputRef.current?.setCustomValidity(problem); }, [problem]);
@@ -44,7 +49,7 @@ export function DateField({ label, value, min, onChange }: Props) {
 
   const update = (next: string) => {
     setText(next);
-    onChange(problemWith(next, min) ? null : parseDate(next));
+    onChange(problemWith(next, min, max) ? null : parseDate(next));
   };
 
   const type = ({ target }: ChangeEvent<HTMLInputElement>) => {
@@ -73,22 +78,22 @@ export function DateField({ label, value, min, onChange }: Props) {
       <label htmlFor={id}>{label}</label>
       <div className="date-field__box">
         <input
-          id={id} ref={inputRef} value={text} placeholder="dd/mm/yyyy" inputMode="numeric" autoComplete="off" maxLength={10}
+          id={id} ref={inputRef} value={text} placeholder="dd/mm/yyyy" inputMode="numeric" autoComplete="off" maxLength={10} required={required}
           onChange={type} onBlur={() => { const date = parseDate(text); if (date) setText(formatDate(date)); }}
         />
         <button ref={buttonRef} type="button" aria-label="Hap kalendarin" aria-expanded={open} onClick={() => setOpen(!open)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" /></svg>
         </button>
       </div>
-      {open && <Calendar value={problem ? null : value} min={min} onPick={pick} />}
+      {open && <Calendar value={problem ? null : value} min={min} max={max} clearable={!required} onPick={pick} />}
     </div>
   );
 }
 
-function Calendar({ value, min, onPick }: { value: string | null; min: string; onPick: (date: string | null) => void }) {
+function Calendar({ value, min, max, clearable, onPick }: { value: string | null; min: string; max?: string; clearable: boolean; onPick: (date: string | null) => void }) {
   const today = todayIso();
   // The day the arrow keys are on. Its month is the one shown.
-  const [active, setActive] = useState(value ?? min);
+  const [active, setActive] = useState(value ?? max ?? min);
   const calendarRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(true);
   const { year, month } = partsOf(active);
@@ -102,7 +107,7 @@ function Calendar({ value, min, onPick }: { value: string | null; min: string; o
   }, [active]);
 
   const goTo = (date: string, focusDay: boolean) => {
-    const next = date < min ? min : date;
+    const next = date < min ? min : max && date > max ? max : date;
     if (next === active) return;
     moveFocus.current = focusDay;
     setActive(next);
@@ -131,7 +136,7 @@ function Calendar({ value, min, onPick }: { value: string | null; min: string; o
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
         </button>
         <b aria-live="polite">{monthNames[month]} {year}</b>
-        <button type="button" aria-label="Muaji tjetër" onClick={() => goTo(addMonths(active, 1), false)}>
+        <button type="button" aria-label="Muaji tjetër" disabled={max !== undefined && addDays(first, days.length - 1) >= max} onClick={() => goTo(addMonths(active, 1), false)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
         </button>
       </div>
@@ -139,7 +144,7 @@ function Calendar({ value, min, onPick }: { value: string | null; min: string; o
       <div className="calendar__days" onKeyDown={onKeyDown}>
         {days.map((date, i) => (
           <button
-            key={date} type="button" disabled={date < min} tabIndex={date === active ? 0 : -1}
+            key={date} type="button" disabled={date < min || (max !== undefined && date > max)} tabIndex={date === active ? 0 : -1}
             style={i === 0 ? { gridColumnStart: weekdayOf(date) + 1 } : undefined}
             aria-label={`${weekdays[weekdayOf(date)]}, ${formatDate(date)}`}
             aria-pressed={date === value} aria-current={date === today ? 'date' : undefined}
@@ -149,7 +154,7 @@ function Calendar({ value, min, onPick }: { value: string | null; min: string; o
           </button>
         ))}
       </div>
-      {value && <button type="button" className="calendar__clear" onClick={() => onPick(null)}>Hiqe datën</button>}
+      {value && clearable && <button type="button" className="calendar__clear" onClick={() => onPick(null)}>Hiqe datën</button>}
     </div>
   );
 }

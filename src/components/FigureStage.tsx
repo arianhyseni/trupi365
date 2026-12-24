@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Figure, FigureJoints } from '../data/figures';
+import { positionAt, repSeconds, type Phase } from '../lib/movement';
+
+const FRAME = { width: 440, height: 550, perRow: 8 };
+
+type Point = [number, number];
+
+/** Body lines, the angles that matter, then the joints on top. */
+function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: number, blend: number) {
+  const from = joints.frames[frame];
+  const to = joints.frames[Math.min(frame + 1, joints.frames.length - 1)];
+  const at = (joint: number): Point => {
+    const [x, y] = [from[2 * joint], from[2 * joint + 1]];
+    return [x + (to[2 * joint] - x) * blend, y + (to[2 * joint + 1] - y) * blend];
+  };
+  const direction = (center: Point, p: Point) => Math.atan2(p[1] - center[1], p[0] - center[0]);
+  // Figures seen from the front show both sides, so their lines are finer.
+  const frontView = joints.lines.length > 2;
+
+  c.lineCap = c.lineJoin = 'round';
+  const drawLines = (lines: number[][], width: number, alpha: number) => {
+    c.strokeStyle = `rgba(232, 242, 250, ${alpha})`;
+    c.lineWidth = width;
+    for (const line of lines) {
+      c.beginPath();
+      line.forEach((joint) => c.lineTo(...at(joint)));
+      c.stroke();
+    }
+  };
+  drawLines(joints.farLines, 3, 0.5);
+  drawLines(joints.lines, frontView ? 3.5 : 4.5, 0.88);
+
+  c.strokeStyle = '#fff';
+  c.lineWidth = 3;
+  for (const [center, a, b] of joints.arcs) {
+    const p = at(center);
+    c.beginPath();
+    c.arc(...p, frontView ? 30 : 42, direction(p, at(a)), direction(p, at(b)));
+    c.stroke();
+  }
+
+  c.fillStyle = '#07151f';
+  const drawPoints = (lines: number[][], radius: number) => {
+    c.lineWidth = radius / 1.9;
+    for (const joint of new Set(lines.flat())) {
+      c.beginPath();
+      c.arc(...at(joint), radius, 0, 2 * Math.PI);
+      c.fill();
+      c.stroke();
+    }
+  };
+  drawPoints(joints.farLines, 6);
+  drawPoints(joints.lines, frontView ? 6.5 : 8.5);
+}
+
+function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: FigureJoints, depth: number) {
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  const position = depth * (joints.frames.length - 1);
+  const frame = Math.floor(position);
+  const blend = position - frame;
+  const paint = (n: number, alpha: number) => {
+    c.globalAlpha = alpha;
+    c.drawImage(
+      sheet, (n % FRAME.perRow) * FRAME.width, Math.floor(n / FRAME.perRow) * FRAME.height, FRAME.width, FRAME.height,
+      0, 0, FRAME.width, FRAME.height,
+    );
+  };
+  c.setTransform(canvas.width / FRAME.width, 0, 0, canvas.height / FRAME.height, 0, 0);
+  c.clearRect(0, 0, FRAME.width, FRAME.height);
+  paint(frame, 1);
+  if (blend > 0.02) {
+    // Fades to the next frame inside the body, then fills in the edge it moves into.
+    c.globalCompositeOperation = 'source-atop';
+    paint(frame + 1, blend);
+    c.globalCompositeOperation = 'destination-over';
+    paint(frame + 1, blend);
+    c.globalCompositeOperation = 'source-over';
+  }
+  c.globalAlpha = 1;
+  drawJoints(c, joints, frame, blend);
+}
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
+
+export interface Movement {
+  /** False until the moving picture has loaded. */
+  ready: boolean;
+  running: boolean;
+  setRunning: (running: boolean) => void;
+  phase: Phase;
+  depth: number;
+  setTime: (seconds: number) => void;
+  sheet: HTMLImageElement | null;
+}
+
+/** Loads a figure and runs its clock. Starts at the end of the movement, where the still picture is. */
+export function useMovement({ sheet: url, tempo }: Figure): Movement {
+  const [sheet, setSheet] = useState<HTMLImageElement | null>(null);
+  const [time, setTime] = useState(tempo.down);
+  const [running, setRunning] = useState(() => !reducedMotion().matches);
+
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => setSheet(image);
+    image.src = url;
+    return () => { image.onload = null; };
+  }, [url]);
+
+  useEffect(() => {
+    const query = reducedMotion();
+    const stop = () => { if (query.matches) setRunning(false); };
+    query.addEventListener('change', stop);
+    return () => query.removeEventListener('change', stop);
+  }, []);
+
+  useEffect(() => {
+    if (!running || !sheet) return;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      frame = requestAnimationFrame(step);
+      const seconds = Math.max(0, Math.min(now - last, 60)) / 1000;
+      last = now;
+      setTime((t) => (t + seconds) % repSeconds(tempo));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [running, sheet, tempo]);
+
+  return { ready: sheet !== null, running, setRunning, setTime, sheet, ...positionAt(tempo, time) };
+}
+
+export function FigureStage({ figure, movement, label }: { figure: Figure; movement: Movement; label: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { sheet, depth } = movement;
+
+  useEffect(() => {
+    if (sheet && canvasRef.current) drawFigure(canvasRef.current, sheet, figure.joints, depth);
+  }, [figure, sheet, depth]);
+
+  return (
+    <div className="movement__stage" role="img" aria-label={label}>
+      {/* The still picture shows until the moving one has loaded, or if it never does. */}
+      {!sheet && <img src={figure.still} alt="" width={FRAME.width} height={FRAME.height} />}
+      <canvas ref={canvasRef} width={FRAME.width * 2} height={FRAME.height * 2} hidden={!sheet} />
+    </div>
+  );
+}

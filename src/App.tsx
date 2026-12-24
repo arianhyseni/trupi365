@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { AuthProvider, MembersOnly } from './account/AuthProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { CalendarPage } from './pages/CalendarPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { ExercisePage } from './pages/ExercisePage';
 import { ExercisesPage } from './pages/ExercisesPage';
@@ -14,6 +15,8 @@ import { OnboardingPage } from './pages/OnboardingPage';
 import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
+import { TrainingPage } from './pages/TrainingPage';
+import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 
 /** Scrolls to the #section in the address, or to the top on a new page. */
 function useScrollToSection() {
@@ -48,6 +51,10 @@ export function App() {
           <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
           <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
           <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
+          <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
+          <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
+          <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
+          <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
           <Route path="/privatesia" element={<PrivacyPage />} />
           <Route path="/kushtet" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
