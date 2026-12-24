@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteAccount, deleteHealth } from '../account/data';
 import { goals, labelOf, soreAreas, sports, type SavedHealth } from '../account/options';
@@ -16,11 +16,13 @@ const formatDate = (date: string) => date.split('-').reverse().join('.');
 export function MyWeekPage() {
   const { account, error, reload } = useAccount();
   useSportColor(account?.profile?.sport);
+  // The sport chosen on the first page, on its way to the questions.
+  const { state } = useLocation();
   if (error) return <FormPage title="Java ime"><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">Po hapet…</p>;
 
   const { profile, health } = account;
-  if (!profile) return <Navigate to="/fillimi" replace />;
+  if (!profile) return <Navigate to="/fillimi" replace state={state} />;
 
   return (
     <>
@@ -33,7 +35,7 @@ export function MyWeekPage() {
         <div className="container card">
           <h2>Përgjigjet e tua</h2>
           <dl className="facts">
-            <div><dt>Sporti</dt><dd>{profile.sport ? labelOf(sports, profile.sport) : <Link to="/fillimi">Zgjidh sportin</Link>}</dd></div>
+            <div><dt>Sporti</dt><dd>{profile.sport ? labelOf(sports, profile.sport) : <Link to="/fillimi" state={state}>Zgjidh sportin</Link>}</dd></div>
             <div><dt>Qëllimi</dt><dd>{labelOf(goals, profile.goal)}{profile.target_date && `, deri më ${formatDate(profile.target_date)}`}</dd></div>
             <div><dt>Vendi</dt><dd>{labelOf(placeOptions, profile.place)}</dd></div>
             <div><dt>Koha</dt><dd>{profile.days_per_week} ditë në javë, {profile.minutes} minuta</dd></div>

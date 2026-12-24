@@ -13,6 +13,8 @@ export interface SportLook {
   alt: string;
   /** Finishes "Vazhdo me ...". */
   withName: string;
+  /** For the narrow row of names on the first page, when the full name is too long. */
+  shortName?: string;
   text: string;
   muscles: string;
   /** Size and place of the figure and its label in the picture. */
@@ -39,7 +41,7 @@ export const sportLooks: Record<Sport, SportLook> = {
     place: { height: '108%', wideHeight: '104%', top: '-3%', label: { right: '18px', top: '78%' } },
   },
   crossfit: {
-    hue: 262, image: crossfit, alt: 'Figurë që shtyn shtangën mbi kokë', withName: 'CrossFit',
+    hue: 262, image: crossfit, alt: 'Figurë që shtyn shtangën mbi kokë', withName: 'stërvitje funksionale', shortName: 'Funksionale',
     text: 'Forcë dhe kondicion bashkë, në raunde.', muscles: 'Supet, kofshët',
     place: { height: '108%', wideHeight: '100%', top: '2%', label: { left: '14px', top: '50%' } },
   },
