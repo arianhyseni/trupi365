@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { AuthProvider, MembersOnly } from './account/AuthProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { EmailLinkPage } from './pages/EmailLinkPage';
 import { ExercisePage } from './pages/ExercisePage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
@@ -34,6 +35,7 @@ export function App() {
           <Route path="/ushtrimet/:slug" element={<ExercisePage />} />
           <Route path="/regjistrohu" element={<SignUpPage />} />
           <Route path="/hyr" element={<SignInPage />} />
+          <Route path="/konfirmo" element={<EmailLinkPage />} />
           <Route path="/harrova-fjalekalimin" element={<ForgotPasswordPage />} />
           <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
           <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
