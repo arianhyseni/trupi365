@@ -55,6 +55,9 @@ describe('search', () => {
   it('ignores ë, letter case and outer spaces', () => {
     expect(searchExercises(exerciseList, ' TERHEQJE ', 'all').map((e) => e.name)).toContain('Tërheqje me shirit');
   });
+  it('finds an exercise by its English name', () => {
+    expect(searchExercises(exerciseList, 'deadlift', 'all').map((e) => e.slug)).toContain(exercises.dead.slug);
+  });
   it('combines the text with the group', () => {
     const found = searchExercises(exerciseList, 'supet', 'swim');
     expect(found.length).toBeGreaterThan(0);

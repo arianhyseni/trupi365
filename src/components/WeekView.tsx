@@ -6,6 +6,7 @@ import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, weeklyOverview } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { BodyMap } from './BodyMap';
+import { ExerciseName } from './ExerciseName';
 
 /** Sets that give a muscle its full color, for one week and for one day. */
 const FULL_WEEK = 12;
@@ -98,7 +99,7 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
                 <ul className="day-list">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
-                      <span><b>{e.link ? <Link to={e.link}>{e.name}</Link> : e.name}</b>{e.detail && <small>{e.detail}</small>}</span>
+                      <span><b>{e.link ? <Link to={e.link}><ExerciseName name={e.name} /></Link> : <ExerciseName name={e.name} />}</b>{e.detail && <small>{e.detail}</small>}</span>
                       <b>{e.dose}</b>
                     </li>
                   ))}

@@ -4,6 +4,7 @@ import { exerciseDetails } from '../data/exerciseDetails';
 import { exerciseList, groupNames, type ExerciseGroup } from '../data/exercises';
 import { muscleList, searchExercises } from '../lib/search';
 import { Choice } from './Choice';
+import { ExerciseName } from './ExerciseName';
 
 type Filter = ExerciseGroup | 'all';
 
@@ -37,7 +38,7 @@ export function ExerciseLibrary() {
         <ul className="library__list">
           {shown.map((e) => (
             <li key={e.slug}>
-              {exerciseDetails[e.slug] ? <Link to={`/ushtrimet/${e.slug}`}>{e.name}</Link> : <b>{e.name}</b>}
+              {exerciseDetails[e.slug] ? <Link to={`/ushtrimet/${e.slug}`}><ExerciseName name={e.name} /></Link> : <b><ExerciseName name={e.name} /></b>}
               <span className="library__dose">{e.dose}</span>
               <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
               <span className="library__equipment">{e.equipment}</span>
