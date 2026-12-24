@@ -1,0 +1,60 @@
+import type { Muscle } from './muscles';
+
+export type ExerciseGroup = 'legs' | 'push' | 'pull' | 'core' | 'swim';
+
+export interface Exercise {
+  slug: string;
+  name: string;
+  /** Sets per workout. Swimming has 0: it colors the body but is not counted as sets. */
+  sets: number;
+  dose: string;
+  equipment: string;
+  /** Each set counts as one full set. */
+  main: Muscle[];
+  /** Each set counts as half a set. */
+  helping: Muscle[];
+  group: ExerciseGroup;
+}
+
+// Draft content. Names, doses and muscles still need the trainer's approval.
+export const exercises = {
+  goblet: { slug: 'ulje-me-peshe-ne-gjoks', name: 'Ulje me peshë në gjoks', sets: 3, dose: '3 × 10', equipment: 'Dorëz', main: ['quadriceps', 'gluteal'], helping: ['abs'], group: 'legs' },
+  bridge: { slug: 'ngritje-e-vitheve-ne-dysheme', name: 'Ngritje e vitheve në dysheme', sets: 3, dose: '3 × 12', equipment: 'Pa pajisje', main: ['gluteal'], helping: ['hamstring'], group: 'legs' },
+  lunge: { slug: 'hap-prapa', name: 'Hap prapa', sets: 3, dose: '3 × 8 për këmbë', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['hamstring'], group: 'legs' },
+  plank: { slug: 'derrasa-plank', name: 'Dërrasa (plank)', sets: 3, dose: '3 × 40 s', equipment: 'Pa pajisje', main: ['abs', 'obliques'], helping: ['deltoids'], group: 'core' },
+  push: { slug: 'pompa', name: 'Pompa', sets: 3, dose: '3 × 8–12', equipment: 'Pa pajisje', main: ['chest'], helping: ['triceps', 'deltoids'], group: 'push' },
+  brow: { slug: 'terheqje-me-shirit', name: 'Tërheqje me shirit', sets: 3, dose: '3 × 12', equipment: 'Shirit', main: ['upper-back'], helping: ['biceps'], group: 'pull' },
+  press: { slug: 'shtytje-mbi-koke', name: 'Shtytje mbi kokë', sets: 3, dose: '3 × 10', equipment: 'Dorëza', main: ['deltoids'], helping: ['triceps'], group: 'push' },
+  apart: { slug: 'hapje-me-shirit', name: 'Hapje me shirit', sets: 3, dose: '3 × 15', equipment: 'Shirit', main: ['upper-back'], helping: ['deltoids', 'trapezius'], group: 'pull' },
+  rdl: { slug: 'perkulje-me-peshe-rdl', name: 'Përkulje me peshë (RDL)', sets: 3, dose: '3 × 10', equipment: 'Dorëza ose shtangë', main: ['hamstring', 'gluteal'], helping: ['lower-back'], group: 'legs' },
+  calf: { slug: 'ngritje-ne-maje-te-gishtave', name: 'Ngritje në majë të gishtave', sets: 3, dose: '3 × 15', equipment: 'Pa pajisje', main: ['calves'], helping: [], group: 'legs' },
+  march: { slug: 'marshim-i-shpejte', name: 'Marshim i shpejtë', sets: 4, dose: '4 × 40 s', equipment: 'Pa pajisje', main: ['quadriceps'], helping: ['abs', 'calves'], group: 'core' },
+  thrust: { slug: 'ulje-dhe-shtytje-mbi-koke', name: 'Ulje dhe shtytje mbi kokë', sets: 4, dose: '4 × 40 s', equipment: 'Dorëza të lehta', main: ['quadriceps', 'gluteal'], helping: ['deltoids'], group: 'legs' },
+  taps: { slug: 'derrasa-me-prekje-supi', name: 'Dërrasa me prekje supi', sets: 4, dose: '4 × 40 s', equipment: 'Pa pajisje', main: ['abs'], helping: ['deltoids', 'obliques'], group: 'core' },
+  side: { slug: 'hap-anash', name: 'Hap anash', sets: 4, dose: '4 × 40 s', equipment: 'Pa pajisje', main: ['gluteal'], helping: ['adductors', 'quadriceps'], group: 'legs' },
+  bench: { slug: 'shtytje-ne-stol-bench-press', name: 'Shtytje në stol (bench press)', sets: 4, dose: '4 × 6–8', equipment: 'Shtangë', main: ['chest'], helping: ['triceps', 'deltoids'], group: 'push' },
+  incline: { slug: 'shtytje-e-pjerret', name: 'Shtytje e pjerrët', sets: 3, dose: '3 × 10', equipment: 'Dorëza', main: ['chest'], helping: ['deltoids', 'triceps'], group: 'push' },
+  tri: { slug: 'triceps-ne-kabllo', name: 'Triceps në kabllo', sets: 3, dose: '3 × 12', equipment: 'Kabllo', main: ['triceps'], helping: [], group: 'push' },
+  pullup: { slug: 'terheqje-ne-shufer', name: 'Tërheqje në shufër', sets: 4, dose: '4 × 6', equipment: 'Shufër', main: ['upper-back'], helping: ['biceps', 'forearm'], group: 'pull' },
+  row: { slug: 'terheqje-me-shtange-row', name: 'Tërheqje me shtangë (row)', sets: 3, dose: '3 × 8', equipment: 'Shtangë', main: ['upper-back'], helping: ['biceps', 'lower-back', 'trapezius'], group: 'pull' },
+  curl: { slug: 'biceps-me-doreza', name: 'Biceps me dorëza', sets: 3, dose: '3 × 10', equipment: 'Dorëza', main: ['biceps'], helping: ['forearm'], group: 'pull' },
+  squat: { slug: 'ulje-me-shtange-squat', name: 'Ulje me shtangë (squat)', sets: 4, dose: '4 × 6', equipment: 'Shtangë', main: ['quadriceps', 'gluteal'], helping: ['lower-back', 'adductors'], group: 'legs' },
+  dead: { slug: 'ngritje-nga-toka-deadlift', name: 'Ngritje nga toka (deadlift)', sets: 3, dose: '3 × 5', equipment: 'Shtangë', main: ['hamstring', 'gluteal', 'lower-back'], helping: ['trapezius', 'forearm'], group: 'legs' },
+  raise: { slug: 'ngritje-e-kembeve-ne-varje', name: 'Ngritje e këmbëve në varje', sets: 3, dose: '3 × 10', equipment: 'Shufër', main: ['abs'], helping: ['obliques'], group: 'core' },
+  free: { slug: 'kroll', name: 'Kroll', sets: 0, dose: '8 × 50 m', equipment: 'Pishinë', main: ['upper-back', 'deltoids'], helping: ['triceps', 'abs'], group: 'swim' },
+  backs: { slug: 'not-ne-shpine', name: 'Not në shpinë', sets: 0, dose: '4 × 50 m', equipment: 'Pishinë', main: ['upper-back'], helping: ['deltoids', 'gluteal'], group: 'swim' },
+  kick: { slug: 'kembe-me-derrase-noti', name: 'Këmbë me dërrasë noti', sets: 0, dose: '4 × 50 m', equipment: 'Pishinë', main: ['quadriceps'], helping: ['gluteal', 'calves'], group: 'swim' },
+  easy: { slug: 'kroll-i-lehte', name: 'Kroll i lehtë', sets: 0, dose: '200 m', equipment: 'Pishinë', main: [], helping: ['upper-back', 'deltoids'], group: 'swim' },
+} satisfies Record<string, Exercise>;
+
+export type ExerciseId = keyof typeof exercises;
+
+export const exerciseList: Exercise[] = Object.values(exercises);
+
+export const groupNames: Record<ExerciseGroup, string> = {
+  legs: 'Këmbë dhe vithe',
+  push: 'Shtytje',
+  pull: 'Tërheqje',
+  core: 'Bark dhe HIIT',
+  swim: 'Not',
+};

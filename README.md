@@ -1,1 +1,27 @@
-# trupi365
+# Trupi365
+
+Albanian fitness website: home, gym and swimming workouts. The first phase is the website, the apps come later.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+`npm test` runs the tests and `npm run build` type-checks and builds the site into `dist`.
+
+## Where things are
+
+- `src/data`: exercises, weekly plans, programs and exercise details
+- `src/lib`: calculations (weekly sets, one-rep max, search, squat drawing), with tests
+- `src/components` and `src/pages`: the screens
+- `src/styles.css`: all styles
+
+An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
+
+## Good to know
+
+- This repository is public. Keep passwords, private keys and personal data out of it, including the history.
+- The training content is a draft until the trainer approves it.
+- Muscle shapes: see `THIRD_PARTY_NOTICES.md`.

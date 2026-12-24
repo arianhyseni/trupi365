@@ -1,0 +1,14 @@
+import type { Exercise, ExerciseGroup } from '../data/exercises';
+import { muscleNames, type Muscle } from '../data/muscles';
+import { plain } from './text';
+
+export const muscleList = (muscles: Muscle[]) => muscles.map((m) => muscleNames[m]).join(', ');
+
+export function searchExercises(list: Exercise[], query: string, group: ExerciseGroup | 'all'): Exercise[] {
+  const wanted = plain(query.trim());
+  return list.filter(
+    (e) =>
+      (group === 'all' || e.group === group) &&
+      plain([e.name, muscleList(e.main), muscleList(e.helping), e.equipment].join(' ')).includes(wanted),
+  );
+}
