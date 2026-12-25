@@ -79,7 +79,7 @@ export function programPlan(item: ProgramItem): ExercisePlan {
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
     const { circuit, warmUp, coolDown, items } = workout;
-    const extra = coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : `ngrohjen (${warmUp}\u00a0min)`;
+    const extra = coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : t('ngrohjen ({warmUp}\u00a0min)', { warmUp });
     const intro = [t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', { workout: workoutMinutes(workout), extra })];
     if (circuit) intro.push(t('Bëji ushtrimet radhazi, me {rest} sekonda pushim pas secilit. Përsërite rrethin {sets} herë.', { rest: items[0].rest, sets: items[0].sets }));
     return {

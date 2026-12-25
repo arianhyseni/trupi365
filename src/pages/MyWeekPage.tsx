@@ -16,7 +16,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { formatDate, todayIso } from '../lib/date';
 import { newDraft } from '../lib/training';
 import { mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 export function MyWeekPage() {
@@ -74,7 +74,7 @@ function StartButton({ workout }: { workout: WeekWorkout }) {
   const start = () => {
     if (!open) {
       const draft = newDraft({ ...workout, plans: workout.exercises.map((e) => e.plan) }, todayIso());
-      keepOpenWorkout(userId, { draft, intro: workout.intro, startedAt: Date.now(), current: 0, rest: null });
+      keepOpenWorkout(userId, { draft, lang, intro: workout.intro, startedAt: Date.now(), current: 0, rest: null });
     }
     navigate('/stervitja');
   };

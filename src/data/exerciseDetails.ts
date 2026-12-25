@@ -27,9 +27,9 @@ export const exerciseDetails: Record<string, ExerciseDetail> = {
       { title: t('Ndalo një sekondë, pastaj ngrihu'), text: t('Shtyje dyshemenë me gjithë shputën. Nxirre frymën duke u ngritur.') },
     ],
     doses: [
-      { level: t('Fillestar'), dose: '3 × 8', note: t('Me një peshë dore të lehtë, derisa teknika të jetë e sigurt.'), rest: '60 sekonda' },
-      { level: t('Mesatar'), dose: '3 × 10', note: t('Me tempon 3-1-1. Shto peshë kur i bën të gjitha 10 me teknikë të pastër.'), rest: '75 sekonda' },
-      { level: t('I avancuar'), dose: '4 × 8', note: t('Me 2 sekonda ndalesë poshtë dhe peshën e dorës më të rëndë që e kontrollon.'), rest: '90 sekonda' },
+      { level: t('Fillestar'), dose: '3 × 8', note: t('Me një peshë dore të lehtë, derisa teknika të jetë e sigurt.'), rest: t('60 sekonda') },
+      { level: t('Mesatar'), dose: '3 × 10', note: t('Me tempon 3-1-1. Shto peshë kur i bën të gjitha 10 me teknikë të pastër.'), rest: t('75 sekonda') },
+      { level: t('I avancuar'), dose: '4 × 8', note: t('Me 2 sekonda ndalesë poshtë dhe peshën e dorës më të rëndë që e kontrollon.'), rest: t('90 sekonda') },
     ],
     effort: t('Zgjidh një peshë që në fund të serisë të mbeten edhe 2 ose 3 përsëritje në rezervë.'),
     mistakes: [

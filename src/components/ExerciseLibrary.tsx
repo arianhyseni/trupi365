@@ -34,7 +34,7 @@ export function ExerciseLibrary() {
           <h1 className="title">{t('Biblioteka e ushtrimeve')}</h1>
           <div className="field library__search">
             <label htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
-            <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="p.sh. vithet" />
+            <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('p.sh. vithet')} />
           </div>
         </div>
         <Choice label={t('Filtro')} hideLabel options={filters} value={filter} onChange={setFilter} />

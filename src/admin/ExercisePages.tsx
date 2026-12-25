@@ -94,7 +94,7 @@ function ApproveBar({ ids, edits, onClear, onDone }: { ids: string[]; edits: Exe
     const approve = asking === 'approve';
     const changed = await approveExercises(approve ? open : approved, approve);
     await loadExerciseEdits();
-    onDone(approve ? `U miratuan ${exerciseCount(changed)}.` : t('U hoq miratimi për {changed}.', { changed: exerciseCount(changed) }));
+    onDone(approve ? t('U miratuan {changed}.', { changed: exerciseCount(changed) }) : t('U hoq miratimi për {changed}.', { changed: exerciseCount(changed) }));
   });
 
   return (

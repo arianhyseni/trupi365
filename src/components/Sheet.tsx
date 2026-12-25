@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { t } from '../i18n';
 
 interface Props {
   title: string;
@@ -24,7 +25,7 @@ export function Sheet({ title, subtitle, keepOpen, className = '', onClose, chil
           <h2 id={titleId}>{title}</h2>
           {subtitle}
         </div>
-        <button type="button" className="button button--quiet" onClick={() => dialog.current?.close()}>Mbyll</button>
+        <button type="button" className="button button--quiet" onClick={() => dialog.current?.close()}>{t('Mbyll')}</button>
       </div>
       <div className="sheet__body">{children}</div>
     </dialog>

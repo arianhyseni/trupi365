@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { lang, type Language } from '../i18n';
 import type { Draft, SavedWorkout } from '../lib/training';
 import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
@@ -52,6 +53,8 @@ export function useWorkouts() {
 /** The workout in progress. It stays on this device until it is finished, so a lost connection in the gym costs nothing. */
 export interface OpenWorkout {
   draft: Draft;
+  /** The language of the intro. */
+  lang?: Language;
   /** What the week says about the workout, such as the warm-up. */
   intro: string[];
   startedAt: number;
@@ -64,7 +67,9 @@ const key = (userId: string) => `trupi365:stervitja:${userId}`;
 
 export function readOpenWorkout(userId: string): OpenWorkout | null {
   try {
-    return JSON.parse(localStorage.getItem(key(userId)) ?? 'null');
+    const open: OpenWorkout | null = JSON.parse(localStorage.getItem(key(userId)) ?? 'null');
+    // Exercises get their name from the id, but the intro is only text. Workouts from before the English site are Albanian.
+    return open && (open.lang ?? 'sq') !== lang ? { ...open, lang, intro: [] } : open;
   } catch {
     return null;
   }

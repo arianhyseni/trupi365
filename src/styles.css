@@ -136,6 +136,9 @@ img { max-width: none; }
 .site-header__row { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1240px; height: var(--header); margin-inline: auto; }
 .site-header a { display: inline-flex; align-items: center; min-height: 46px; text-decoration: none; }
 /* On a phone only the page you are on shows its name. The others keep theirs for screen readers. */
+.site-header__visitor { display: flex; align-items: center; gap: 18px; }
+.site-header .language { justify-content: center; min-width: 46px; border: 1px solid var(--edge); border-radius: 16px; background: var(--tint); color: var(--ink); }
+.site-header .language:hover { background: var(--glow); }
 .site-header nav { position: relative; display: flex; gap: 6px; white-space: nowrap; }
 .site-header nav a { justify-content: center; gap: 8px; min-width: 46px; border: 1px solid var(--edge); border-radius: 16px; background: var(--tint); color: var(--ink); }
 .site-header nav a:hover { background: var(--glow); }

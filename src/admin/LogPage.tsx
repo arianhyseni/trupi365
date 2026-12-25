@@ -14,7 +14,7 @@ const actions: Record<LogAction, string> = {
   delete: t('Fshiu një llogari'),
   make_admin: t('Shtoi një admin'),
   remove_admin: t('Hoqi një admin'),
-  exercise: 'Ndryshoi një ushtrim',
+  exercise: t('Ndryshoi një ushtrim'),
   announcement: t('Ndryshoi njoftimin'),
   approve: t('Miratoi ushtrime'),
   unapprove: t('Hoqi miratimin'),
