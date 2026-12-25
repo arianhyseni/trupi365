@@ -6,6 +6,8 @@ import { formatNumber } from './text';
 export type Field = 'kg' | 'reps' | 'seconds' | 'meters';
 export type LoggedSet = Partial<Record<Field, number>>;
 
+export type Feeling = 'easy' | 'right' | 'hard';
+
 export interface LoggedExercise {
   id: string;
   /** Kept with the results, so old workouts still read well after a name changes. */
@@ -22,6 +24,8 @@ export interface SavedWorkout {
   performed_on: string;
   minutes: number | null;
   exercises: LoggedExercise[];
+  /** How an aerobics class felt. */
+  feeling?: Feeling | null;
 }
 
 /** How an exercise of the week is trained and written down. */
@@ -64,13 +68,14 @@ export const fieldsOf: Record<LogKind, Field[]> = {
   weight: ['kg', 'reps'],
   reps: ['reps'],
   time: ['seconds'],
+  clock: ['seconds'],
   distance: ['meters', 'seconds'],
 };
 
 const limits: Record<Field, number> = { kg: 999, reps: 999, seconds: 5999, meters: 9999 };
 
-/** A swim time reads as minutes and seconds, a hold only as seconds. */
-const isClock = (kind: LogKind, field: Field) => kind === 'distance' && field === 'seconds';
+/** The time of a swim or a class reads as minutes and seconds, a hold only as seconds. */
+export const isClock = (kind: LogKind, field: Field) => (kind === 'distance' || kind === 'clock') && field === 'seconds';
 
 export const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -185,6 +190,7 @@ export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
 export function setText(kind: LogKind, set: LoggedSet): string {
   if (kind === 'weight') return set.kg === undefined ? `${set.reps}` : `${formatNumber(set.kg)}\u00a0kg × ${set.reps}`;
   if (kind === 'time') return `${set.seconds}\u00a0s`;
+  if (kind === 'clock') return formatClock(set.seconds ?? 0);
   if (kind === 'distance') return `${set.meters}\u00a0m, ${formatClock(set.seconds ?? 0)}`;
   return `${set.reps}`;
 }

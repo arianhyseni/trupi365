@@ -5,7 +5,7 @@ import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
 import { supabase } from './supabase';
 
-const COLUMNS = 'id, name, performed_on, minutes, exercises';
+const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling';
 
 /** Newest first. */
 async function loadWorkouts(): Promise<SavedWorkout[]> {

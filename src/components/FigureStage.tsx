@@ -83,7 +83,18 @@ function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: 
   drawJoints(c, joints, frame, blend);
 }
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
+export type LoadedFigure = { sheet: HTMLImageElement; joints: FigureJoints };
+
+/** Loads the moving picture and its joints. */
+export async function loadFigure({ sheet: url, loadJoints }: Figure): Promise<LoadedFigure> {
+  const sheet = new Image();
+  const picture = new Promise((loaded, failed) => { sheet.onload = loaded; sheet.onerror = failed; });
+  sheet.src = url;
+  const [joints] = await Promise.all([loadJoints(), picture]);
+  return { sheet, joints };
+}
+
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export interface Movement {
   /** False until the moving picture has loaded. */
@@ -98,20 +109,18 @@ export interface Movement {
 }
 
 /** Loads a figure and runs its clock. Starts at the end of the movement, where the still picture is. */
-export function useMovement({ sheet: url, loadJoints, tempo }: Figure): Movement {
+export function useMovement(figure: Figure): Movement {
+  const { tempo } = figure;
   const [{ sheet, joints }, setLoaded] = useState<Pick<Movement, 'sheet' | 'joints'>>({ sheet: null, joints: null });
   const [time, setTime] = useState(tempo.down);
   const [running, setRunning] = useState(() => !reducedMotion().matches);
 
   useEffect(() => {
     let current = true;
-    const image = new Image();
-    const picture = new Promise((loaded) => { image.onload = loaded; });
-    image.src = url;
-    // If either fails to load, the still picture stays.
-    Promise.all([loadJoints(), picture]).then(([points]) => { if (current) setLoaded({ sheet: image, joints: points }); }, () => {});
+    // If it fails to load, the still picture stays.
+    loadFigure(figure).then((loaded) => { if (current) setLoaded(loaded); }, () => {});
     return () => { current = false; };
-  }, [url, loadJoints]);
+  }, [figure]);
 
   useEffect(() => {
     const query = reducedMotion();
@@ -135,7 +144,7 @@ export function useMovement({ sheet: url, loadJoints, tempo }: Figure): Movement
   return { ready: sheet !== null, running, setRunning, setTime, sheet, joints, ...positionAt(tempo, time) };
 }
 
-export function FigureStage({ figure, movement, label }: { figure: Figure; movement: Movement; label: string }) {
+export function FigureStage({ figure, movement, label }: { figure: Figure; movement: Pick<Movement, 'sheet' | 'joints' | 'depth'>; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { sheet, joints, depth } = movement;
 

@@ -4,6 +4,8 @@ import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
 import { plans, workoutName, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { classLog, aerobicsMuscles } from '../data/aerobicsProgram';
+import { WALK_DAY, buildAerobicsProgram, classDays, type AerobicsClass } from './aerobics';
 import { todayIso } from './date';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
 import type { ExercisePlan, SavedWorkout } from './training';
@@ -103,12 +105,49 @@ export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   });
 }
 
+/** What is written down for a class: the time of the aerobics and of the floor part. */
+export function classPlans({ parts, floor }: AerobicsClass): ExercisePlan[] {
+  const plan = (id: keyof typeof classLog, minutes: number): ExercisePlan =>
+    ({ id, name: t(classLog[id]), kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 });
+  return [plan('aerobics', parts.warmUp + parts.aerobics), ...(floor.length ? [plan('aerobics-floor', parts.floor)] : [])];
+}
+
+export const className = ({ hiLo }: Pick<AerobicsClass, 'hiLo'>) => (hiLo ? t('Orë Hi-Lo') : t('Orë aerobie'));
+
+/** One class for each training day, and fast walking on the fourth. */
+export function aerobicsWeek(lesson: AerobicsClass, days: DaysPerWeek): WeekWorkout[] {
+  const [aerobics] = classPlans(lesson);
+  const workout: WeekWorkout = {
+    name: className(lesson),
+    circuit: false,
+    intro: [],
+    exercises: [
+      { name: aerobics.name, link: '', dose: aerobics.target, sets: 0, ...aerobicsMuscles, plan: aerobics },
+      ...lesson.floor.map((item) => {
+        const { name, main, helping }: ProgramExercise = programExercises[item.id];
+        return { name, link: linkTo(programSlug(item.id)), dose: `${item.sets} × ${amountText(item)}`, sets: item.sets, main, helping, plan: programPlan(item) };
+      }),
+    ],
+  };
+  const week = Array.from({ length: classDays(days) }, () => workout);
+  if (days > week.length) week.splice(WALK_DAY, 0, { name: t('Ecje e shpejtë'), circuit: false, intro: [], exercises: [] });
+  return week;
+}
+
 /** Members who should ask a doctor or a specialist first can't start a workout from the site. */
 export const mayTrain = (health: SavedHealth | null) => !health?.pregnancy && (!health?.needs_doctor || health.doctor_agreed);
 
 /** The workouts this member can start. Empty when they have none. */
 export function memberWorkouts(profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): WeekWorkout[] {
   if (!mayTrain(health)) return [];
+  if (profile.sport === 'aerobics') {
+    const program = buildAerobicsProgram(profile, health, { today: todayIso(), workouts: history });
+    if (program.status !== 'ready') return [];
+    return [program.class, program.hiLo].flatMap((lesson) => (lesson ? [{
+      name: className(lesson), circuit: false, intro: [],
+      exercises: classPlans(lesson).map((plan) => ({ name: plan.name, link: '', dose: plan.target, sets: 0, main: [], helping: [], plan })),
+    }] : []));
+  }
   if (profile.sport !== 'fitness') return sampleWeek(profile.place, profile.days_per_week);
   const program = buildFitnessProgram(profile, health, { today: todayIso(), workouts: history });
   return program.status === 'ready' ? programWeek(program.workouts) : [];

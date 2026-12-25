@@ -185,7 +185,7 @@ const totalSeconds = (items: ProgramItem[]) => items.reduce((sum, item) => sum +
 const fits = (items: ProgramItem[], at: number, choice: ProgramItem, stage: Stage) =>
   totalSeconds(items.map((item, i) => (i === at ? choice : item))) <= availableSeconds(stage);
 
-function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): boolean {
+export function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): boolean {
   const exercise: ProgramExercise = programExercises[id];
   const { level, place, equipment, sore, afterBirth, senior } = stage;
   if (exercise.barbell && (isCircuit(stage) || afterBirth)) return false;
@@ -257,7 +257,7 @@ function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
   return workouts;
 }
 
-function withDose({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem {
+export function withDose({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem {
   const { goal, level, senior, gentle, afterBirth } = stage;
   const exercise: ProgramExercise = programExercises[id];
   const { load } = exercise;

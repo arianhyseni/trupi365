@@ -10,7 +10,7 @@ const step = (file: string, beats: number): Figure => ({
   sharp: true,
 });
 
-// Drafts: the trainer has not checked the technique yet.
+// The trainer approved the technique in December 2026.
 /** Moving figures of the low impact aerobics steps: one foot is always on the floor. */
 export const aerobicsFigures = {
   march: step('march', 2),
