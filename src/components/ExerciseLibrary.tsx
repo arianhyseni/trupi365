@@ -1,62 +1,115 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import allMuscles from '../assets/muscles/all.webp';
 import { useExerciseEdits } from '../account/exerciseEdits';
-import { groupNames, type ExerciseGroup } from '../data/exercises';
+import { bodyAreas } from '../data/bodyAreas';
 import { figures } from '../data/figures';
-import { library } from '../data/library';
-import { levelsOf } from '../data/muscles';
+import { library, type LibraryExercise } from '../data/library';
+import { levelsOf, muscleNames, type Muscle } from '../data/muscles';
 import { withEdit } from '../lib/exerciseEdit';
-import { muscleList, searchExercises } from '../lib/search';
+import { exercisesOfArea, muscleList, searchExercises } from '../lib/search';
 import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
 import { ExerciseNames } from './ExerciseName';
 import { t } from '../i18n';
 
-type Filter = ExerciseGroup | 'all';
+const countText = (count: number) => t('{count} ushtrime', { count });
 
-const filters: { value: Filter; label: string }[] = [
-  { value: 'all', label: t('Të gjitha') },
-  ...(Object.keys(groupNames) as ExerciseGroup[]).map((value) => ({ value, label: groupNames[value] })),
-];
-
+/** First the parts of the body, then the exercises of the chosen one. The choice is in the address, so the back button works. */
 export function ExerciseLibrary() {
+  const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
   const inputId = useId();
   const edits = useExerciseEdits();
   const shown = library.filter((e) => !edits.get(e.id)?.hidden).map((e) => withEdit(e, edits.get(e.id)));
-  const found = searchExercises(shown, query, filter);
 
+  const part = params.get('pjesa');
+  const area = bodyAreas.find((a) => a.id === part);
+  if (area) {
+    const ofArea = exercisesOfArea(shown, area);
+    const muscles = area.muscles.filter((m) => ofArea.some((e) => e.main.includes(m)));
+    const muscle = muscles.find((m) => m === params.get('muskuli')) ?? 'all';
+    const choose = (next: Muscle | 'all') => setParams({ pjesa: area.id, ...(next !== 'all' && { muskuli: next }) }, { replace: true });
+    const found = muscle === 'all' ? ofArea : ofArea.filter((e) => e.main.includes(muscle));
+    return (
+      <section className="section gutter">
+        <div className="container">
+          <div className="library__top">
+            <div>
+              <nav className="breadcrumb" aria-label={t('Vendndodhja')}><Link to="/ushtrimet">{t('Biblioteka e ushtrimeve')}</Link> / {area.name}</nav>
+              <h1 className="title">{area.name}</h1>
+            </div>
+          </div>
+          {muscles.length > 1 && (
+            <Choice label={t('Muskujt')} hideLabel options={[{ value: 'all', label: t('Të gjitha') }, ...muscles.map((value) => ({ value, label: muscleNames[value] }))]} value={muscle} onChange={choose} />
+          )}
+          <p className="library__count muted" role="status">{countText(found.length)}</p>
+          <ExerciseCards exercises={found} />
+        </div>
+      </section>
+    );
+  }
+
+  const listed = part === 'all' || query.trim() !== '';
+  const found = searchExercises(shown, query);
   return (
     <section className="section gutter">
       <div className="container">
         <div className="library__top">
-          <h1 className="title">{t('Biblioteka e ushtrimeve')}</h1>
+          <div>
+            {part === 'all' && <nav className="breadcrumb" aria-label={t('Vendndodhja')}><Link to="/ushtrimet">{t('Biblioteka e ushtrimeve')}</Link> / {t('Të gjitha')}</nav>}
+            <h1 className="title">{part === 'all' ? t('Të gjitha ushtrimet') : t('Biblioteka e ushtrimeve')}</h1>
+          </div>
           <div className="field library__search">
             <label htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
             <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('p.sh. vithet')} />
           </div>
         </div>
-        <Choice label={t('Filtro')} hideLabel options={filters} value={filter} onChange={setFilter} />
         <p className="library__count muted" role="status">
-          {found.length ? t('{count} ushtrime', { count: found.length }) : t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.')}
+          {listed && (found.length ? countText(found.length) : t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'))}
         </p>
-        <ul className="library__list">
-          {found.map((e) => (
-            <li key={e.id}>
-              <Link to={`/ushtrimet/${e.slug}`}>
-                <span className="library__picture" aria-hidden="true">
-                  {figures[e.id]
-                    ? <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />
-                    : <><BodyMap sex="f" side="front" levels={levelsOf(e)} /><BodyMap sex="f" side="back" levels={levelsOf(e)} /></>}
-                </span>
-                <b><ExerciseNames {...e} /></b>
-                <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {listed ? <ExerciseCards exercises={found} /> : (
+          <>
+            <h2>{t('Çfarë do të stërvitësh?')}</h2>
+            <ul className="library__areas">
+              {bodyAreas.map((a) => <AreaLink key={a.id} id={a.id} name={a.name} image={a.image} count={exercisesOfArea(shown, a).length} />)}
+              <AreaLink id="all" name={t('Të gjitha')} image={allMuscles} count={shown.length} />
+            </ul>
+          </>
+        )}
       </div>
     </section>
+  );
+}
+
+function AreaLink({ id, name, image, count }: { id: string; name: string; image: string; count: number }) {
+  return (
+    <li>
+      <Link to={`/ushtrimet?pjesa=${id}`}>
+        <img src={image} alt="" width="360" height="360" />
+        <b>{name}</b>
+        <small>{countText(count)}</small>
+      </Link>
+    </li>
+  );
+}
+
+function ExerciseCards({ exercises }: { exercises: LibraryExercise[] }) {
+  return (
+    <ul className="library__list">
+      {exercises.map((e) => (
+        <li key={e.id}>
+          <Link to={`/ushtrimet/${e.slug}`}>
+            <span className="library__picture" aria-hidden="true">
+              {figures[e.id]
+                ? <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />
+                : <><BodyMap sex="f" side="front" levels={levelsOf(e)} /><BodyMap sex="f" side="back" levels={levelsOf(e)} /></>}
+            </span>
+            <b><ExerciseNames {...e} /></b>
+            <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

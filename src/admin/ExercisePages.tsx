@@ -41,7 +41,7 @@ export function ExerciseListPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [message, setMessage] = useState('');
-  const found = searchExercises(library.map((e) => withEdit(e, edits.get(e.id))), query, 'all').filter((e) => matches[filter](edits.get(e.id)));
+  const found = searchExercises(library.map((e) => withEdit(e, edits.get(e.id))), query).filter((e) => matches[filter](edits.get(e.id)));
   const approved = library.filter((e) => edits.get(e.id)?.approved).length;
   const allChosen = found.length > 0 && chosen.size === found.length;
   const everything = found.length === library.length;
