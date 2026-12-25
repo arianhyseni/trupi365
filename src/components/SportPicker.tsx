@@ -1,18 +1,20 @@
 import { useEffect, useRef, type CSSProperties, type TouchEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { sports, type Sport } from '../account/options';
+import { choicesQuery, sports, type Sport } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
 import { Rich } from './Rich';
 
 interface Props {
   sport: Sport;
+  /** The age from the first page goes along to sign-up. */
+  age: number | null;
   onChange: (sport: Sport) => void;
 }
 
 /** Inside the window that slides up: swipe between the sports or press their names. */
-export function SportPicker({ sport, onChange }: Props) {
+export function SportPicker({ sport, age, onChange }: Props) {
   const { status } = useAuth();
   const deckRef = useRef<HTMLDivElement>(null);
   /** The slide we are scrolling to ourselves. Slides passed on the way are not a choice. */
@@ -78,7 +80,7 @@ export function SportPicker({ sport, onChange }: Props) {
           <Link className="button button--big button--glass" to="/java-ime" state={{ sport }}>{t('Hap javën time')}</Link>
         ) : (
           <>
-            <Link className="button button--big button--glass" to={`/regjistrohu?sporti=${sport}`}>{t('Vazhdo me {withName}', { withName: look.withName })}</Link>
+            <Link className="button button--big button--glass" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Vazhdo me {withName}', { withName: look.withName })}</Link>
             <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
           </>
         )}

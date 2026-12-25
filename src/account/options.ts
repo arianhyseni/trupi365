@@ -119,6 +119,9 @@ export function toSport(value: unknown): Sport | null {
   return sports.find((s) => s.value === value)?.value ?? null;
 }
 
+/** What a visitor chose on the first page, for the address of the next one. */
+export const choicesQuery = (sport: Sport, age: number | null): string => `sporti=${sport}${age === null ? '' : `&mosha=${age}`}`;
+
 export function labelOf<T>(options: readonly { value: T; label: string }[], value: T): string {
   return options.find((o) => o.value === value)?.label ?? '';
 }

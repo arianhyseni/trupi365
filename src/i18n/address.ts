@@ -9,7 +9,7 @@ const pages = {
   anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log',
 };
 /** Names in the ?query. */
-const names = { sporti: 'sport', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days' };
+const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days' };
 /** Parts of a page, after the #. */
 const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account' };
 

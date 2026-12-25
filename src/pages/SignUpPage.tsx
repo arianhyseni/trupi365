@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { labelOf, sports, toSport, type Sport } from '../account/options';
+import { choicesQuery, labelOf, sports, toSport, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
 import { GoogleButton } from '../components/GoogleButton';
 import { lang } from '../i18n';
 import { linkTo } from '../i18n/address';
+import { toAge } from '../data/ageLooks';
 import { sportLooks } from '../data/sportLooks';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
@@ -15,10 +16,12 @@ import { Rich } from '../components/Rich';
 
 export const MIN_PASSWORD = 8;
 
-/** Visitors choose a sport on the first page. The choice is in the address, so Back and refresh keep it. */
+/** Visitors choose an age and a sport on the first page. The choices are in the address, so Back and refresh keep it. */
 export function SignUpPage() {
   const { status } = useAuth();
-  const sport = toSport(useSearchParams()[0].get('sporti'));
+  const [params] = useSearchParams();
+  const sport = toSport(params.get('sporti'));
+  const age = toAge(params.get('mosha'));
   useSportColor(sport);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,14 +30,14 @@ export function SignUpPage() {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      // The sport waits on the account until the profile exists, since the email may be opened on another device.
-      options: { emailRedirectTo: linkTo('/fillimi'), data: { sport, lang } },
+      // The choices wait on the account until the profile exists, since the email may be opened on another device.
+      options: { emailRedirectTo: linkTo('/fillimi'), data: { sport, age, lang } },
     });
     if (error) throw error;
     setSent(true);
   });
 
-  if (status === 'in') return <Navigate to="/java-ime" replace state={{ sport }} />;
+  if (status === 'in') return <Navigate to="/java-ime" replace state={{ sport, age }} />;
 
   if (sent) {
     return (
@@ -49,7 +52,7 @@ export function SignUpPage() {
 
   return (
     <FormPage title={t('Regjistrohu falas')}>
-      <ChosenSport sport={sport} />
+      <ChosenSport sport={sport} age={age} />
       <GoogleButton text="signup_with" />
       <form className="form" onSubmit={submit}>
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -63,7 +66,7 @@ export function SignUpPage() {
   );
 }
 
-function ChosenSport({ sport }: { sport: Sport }) {
+function ChosenSport({ sport, age }: { sport: Sport; age: number | null }) {
   const ref = useRef<HTMLDivElement>(null);
   // The button that was pressed is gone, so keyboard and screen reader users continue here.
   useEffect(() => ref.current?.focus(), []);
@@ -71,7 +74,7 @@ function ChosenSport({ sport }: { sport: Sport }) {
     <div className="chosen-sport" ref={ref} tabIndex={-1}>
       <span className="chosen-sport__picture"><img src={sportLooks[sport].small} alt="" width="480" height="480" /></span>
       <p><Rich text={'Sporti yt<b>{sport}</b>'} values={{ sport: labelOf(sports, sport) }} /></p>
-      <Link to={`/?sporti=${sport}#sporti`}>{t('Ndrysho')}</Link>
+      <Link to={`/?${choicesQuery(sport, age)}#sporti`}>{t('Ndrysho')}</Link>
     </div>
   );
 }

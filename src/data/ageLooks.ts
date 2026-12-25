@@ -24,4 +24,9 @@ export const ageLooks: AgeLook[] = [
 ];
 
 export const lookForAge = (age: number): AgeLook => ageLooks.findLast((look) => age >= look.from) ?? ageLooks[0];
+/** The age someone chose on the first page, from the address or the account. Null when they never moved the number. */
+export function toAge(value: unknown): number | null {
+  const age = typeof value === 'string' && value ? Number(value) : value;
+  return typeof age === 'number' && Number.isInteger(age) && age >= MIN_AGE && age <= MAX_AGE ? age : null;
+}
 export const clampAge = (age: number): number => Math.max(MIN_AGE, Math.min(MAX_AGE, Math.round(age)));
