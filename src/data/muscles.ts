@@ -19,6 +19,8 @@ const otherMuscles = {
   adductors: 'Kofsha e brendshme',
   trapezius: 'Trapezi',
   forearm: 'Parakrahu',
+  neck: 'Qafa',
+  tibialis: 'Kërciri përpara',
 } as const;
 
 export const muscleNames = { ...trackedMuscles, ...otherMuscles };

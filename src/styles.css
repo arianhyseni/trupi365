@@ -266,8 +266,39 @@ img { max-width: none; }
 .body-map .body-map__skin { fill: oklch(0.42 0.045 var(--h)); }
 .body-map .body-map__hair { fill: oklch(0.27 0.03 var(--h)); }
 .body-map .is-working { fill: color-mix(in oklab, oklch(0.76 0.15 var(--h)) var(--level), oklch(0.38 0.07 var(--h))); stroke: var(--bg); }
-.heat-key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 15px; color: var(--soft); }
+.body-map--buttons [role='button'] { cursor: pointer; }
+.body-map--buttons [role='button']:hover { filter: brightness(1.2); }
+.body-map--buttons [role='button']:focus { outline: none; }
+.body-map--buttons [role='button']:focus-visible, .body-map--buttons .is-picked { stroke: var(--ink); stroke-width: 7; }
+.body-map--buttons g:not([role='button'], .body-map__reach) { pointer-events: none; }
+.body-map .body-map__reach { fill: none; stroke: none; stroke-width: 36; pointer-events: stroke; cursor: pointer; }
+.heat-title { margin-top: 16px; text-align: center; font-weight: 500; }
+.heat-hint { margin-top: 10px; text-align: center; font-size: 15px; color: var(--soft); }
+.heat-key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 15px; color: var(--soft); }
 .heat-key span { width: 130px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.42 0.08 var(--h)), oklch(0.76 0.15 var(--h))); }
+
+/* One muscle, over the page: from the bottom on a phone, in the middle on a computer. */
+html:has(.muscle-sheet[open]) { overflow: hidden; }
+.muscle-sheet { width: 100%; max-width: 560px; max-height: 82dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--card); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.muscle-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+.muscle-sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 12px; background: var(--card); }
+.muscle-sheet__top h2 { font-size: 28px; }
+.muscle-sheet__top p { margin-top: 4px; font-size: 15px; font-style: italic; color: var(--soft); }
+.muscle-sheet__top .button { flex: none; min-height: 44px; padding-inline: 16px; }
+.muscle-sheet__body { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+.muscle-sheet__sets { margin-top: 14px; padding: 12px 16px; border-radius: 16px; background: var(--tint); }
+.muscle-sheet__sets small { display: block; font-size: 15px; color: var(--soft); }
+.muscle-sheet h3 { margin: 26px 0 6px; }
+.muscle-sheet li + li { border-top: 1px solid var(--line); }
+.muscle-sheet li a { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 86px; padding-block: 8px; color: var(--ink); text-decoration: none; }
+.muscle-sheet li a:hover b { color: var(--link); }
+.muscle-sheet li img { width: 56px; height: 70px; object-fit: contain; }
+.muscle-sheet li b { display: block; font-weight: 500; line-height: 1.25; }
+.muscle-sheet li a > span:last-child { grid-column: 2; }
+.muscle-sheet__week { display: block; margin-top: 3px; font-size: 15px; color: var(--main); }
+.muscle-sheet__more { width: 100%; margin-top: 10px; }
+@keyframes sheet-in { from { translate: 0 40px; opacity: 0; } }
+
 .facts { display: grid; gap: 14px; margin-block: 16px 20px; }
 .facts dt { font-size: 15px; color: var(--soft); }
 .facts dd { font-weight: 500; }
@@ -552,6 +583,9 @@ img { max-width: none; }
   .my-week .halves { gap: 48px; }
   .week { grid-template-columns: 1.6fr repeat(7, 1fr); }
   .week .week__all { grid-column: auto; min-height: 62px; }
+  .muscle-sheet { margin: auto; border-radius: 28px; }
+  .muscle-sheet__top { padding: 28px 28px 12px; }
+  .muscle-sheet__body { padding: 0 28px 28px; }
   .muscle-bars li { grid-template-columns: 160px minmax(0, 1fr) 34px; font-size: 16px; }
   .facts { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px; }
   .library__top { grid-template-columns: 1fr 420px; align-items: end; }
@@ -570,4 +604,5 @@ img { max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
+  .muscle-sheet { animation: none; }
 }

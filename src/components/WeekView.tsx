@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { Sex } from '../data/muscles';
+import type { Muscle, Sex } from '../data/muscles';
 import { shortWeekdays, trainingDays, weekdays, type DaysPerWeek } from '../data/plans';
 import { formatNumber } from '../lib/text';
-import { LOW_SETS, muscleLevels, weeklyOverview } from '../lib/volume';
+import { LOW_SETS, muscleLevels, setsPerMuscle, weeklyOverview } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { BodyMap } from './BodyMap';
 import { ExerciseName } from './ExerciseName';
+
+// This holds the exercise pictures, so it loads only when someone taps a muscle.
+const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ default: sheet.MuscleSheet })));
 
 /** Sets that give a muscle its full color, for one week and for one day. */
 const FULL_WEEK = 12;
@@ -37,11 +40,13 @@ function nextTrainingDay(days: DaysPerWeek): number {
 export function WeekView({ sex, days, workouts, advice, start, children }: Props) {
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
+  const [muscle, setMuscle] = useState<Muscle | null>(null);
 
   const workoutOn = (weekday: number): WeekWorkout | undefined => workouts[trainingDays[days].indexOf(weekday)];
   const selected = day === null ? undefined : workoutOn(day);
   const allExercises = workouts.flatMap((w) => w.exercises);
-  const levels = day === null ? muscleLevels(allExercises, FULL_WEEK) : muscleLevels(selected?.exercises ?? [], FULL_DAY);
+  const shown = day === null ? allExercises : selected?.exercises ?? [];
+  const levels = muscleLevels(shown, day === null ? FULL_WEEK : FULL_DAY);
 
   const overview = weeklyOverview(allExercises);
   const forgotten = overview.filter((m) => m.sets < LOW_SETS).map((m) => m.name.toLowerCase());
@@ -64,10 +69,12 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
         <div className="halves">
           <div className="my-week__body">
             <div className="body-pair">
-              <BodyMap sex={sex} side="front" levels={levels} />
-              <BodyMap sex={sex} side="back" levels={levels} />
+              <BodyMap sex={sex} side="front" levels={levels} onPick={setMuscle} picked={muscle} />
+              <BodyMap sex={sex} side="back" levels={levels} onPick={setMuscle} picked={muscle} />
             </div>
-            <div className="heat-key">Pak<span aria-hidden="true" />Shumë seri</div>
+            <p className="heat-title">Sa seri bën për çdo muskul</p>
+            <div className="heat-key">Pak seri<span aria-hidden="true" />Shumë seri</div>
+            <p className="heat-hint">Prek një muskul për të parë emrin dhe ushtrimet.</p>
           </div>
 
           <div className="card" aria-live="polite">
@@ -114,6 +121,18 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
             )}
           </div>
         </div>
+        {muscle && (
+          <Suspense>
+            <MuscleSheet
+              muscle={muscle}
+              period={day === null ? 'Gjithë java' : weekdays[day]}
+              sets={setsPerMuscle(shown)[muscle] ?? 0}
+              swims={shown.some((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle))}
+              weekLinks={new Set(allExercises.map((e) => e.link))}
+              onClose={() => setMuscle(null)}
+            />
+          </Suspense>
+        )}
       </div>
     </section>
   );
