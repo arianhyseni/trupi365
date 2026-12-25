@@ -16,6 +16,7 @@ npm run dev
 - `src/data`: exercises, weekly plans, sports and exercise details
 - `src/lib`: calculations (weekly sets, one-rep max, search, movement timing), with tests
 - `src/account`: sign-in, saved answers and the connection to Supabase
+- `src/admin`: the admin panel, at `/admin`
 - `src/components` and `src/pages`: the screens
 - `src/styles.css`: all styles
 
@@ -26,6 +27,20 @@ An exercise gets its own page when it has an entry in `src/data/exerciseDetails.
 ## Database
 
 Supabase holds the accounts. `supabase/migrations` has the tables and access rules, and `supabase/tests` checks that members can only reach their own rows. Run new migrations in the SQL Editor of the trupi365 project before pushing code that needs them.
+
+### Admin panel
+
+Everyone in the `admins` table sees "Admin" in the menu. Every admin function in the database checks the role itself and writes changes to `admin_log`. Health answers are never shown there. The super admin can also delete members and choose other admins.
+
+The first super admin needs an account with a confirmed email. Add them once in the SQL Editor, and don't save the address in this repository:
+
+```sql
+insert into public.admins (user_id, role)
+select id, 'super' from auth.users where email = 'THE ADDRESS' and email_confirmed_at is not null
+on conflict (user_id) do update set role = 'super';
+```
+
+Exercise names, steps and visibility changed in the panel are in `exercise_edits` and replace the texts in the code. Doses and program rules are only in the code.
 
 ## Hosting
 

@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react';
+import { NavLink, Route, Routes } from 'react-router';
+import { useAdminRole } from '../account/useAdminRole';
+import { FormError } from '../components/FormParts';
+import { NotFoundPage } from '../pages/NotFoundPage';
+import { AdminsPage } from './AdminsPage';
+import { AnnouncementPage } from './AnnouncementPage';
+import { ExerciseEditPage, ExerciseListPage } from './ExercisePages';
+import { LogPage } from './LogPage';
+import { MemberPage } from './MemberPage';
+import { MembersPage } from './MembersPage';
+import { OverviewPage } from './OverviewPage';
+
+const tabs = [
+  { to: '/admin', label: 'Përmbledhja' },
+  { to: '/admin/anetaret', label: 'Anëtarët' },
+  { to: '/admin/ushtrimet', label: 'Ushtrimet' },
+  { to: '/admin/njoftimi', label: 'Njoftimi' },
+  { to: '/admin/administratoret', label: 'Administratorët' },
+  { to: '/admin/ditari', label: 'Ditari' },
+];
+
+/** The admin panel. For everyone else the address does not exist. The database checks the role again on every call. */
+export function AdminPages() {
+  const role = useAdminRole();
+  if (role === undefined) return <p className="page-status" role="status">Po hapet…</p>;
+  if (role === null) return <NotFoundPage />;
+  const isSuper = role === 'super';
+  return (
+    <div className="admin gutter">
+      <div className="container">
+        <nav className="admin__tabs" aria-label="Paneli i administrimit">
+          {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}</NavLink>)}
+        </nav>
+        <Routes>
+          <Route index element={<OverviewPage />} />
+          <Route path="anetaret" element={<MembersPage />} />
+          <Route path="anetaret/:id" element={<MemberPage isSuper={isSuper} />} />
+          <Route path="ushtrimet" element={<ExerciseListPage />} />
+          <Route path="ushtrimet/:id" element={<ExerciseEditPage />} />
+          <Route path="njoftimi" element={<AnnouncementPage />} />
+          <Route path="administratoret" element={<AdminsPage isSuper={isSuper} />} />
+          <Route path="ditari" element={<LogPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </div>
+    </div>
+  );
+}
+
+/** The heading of an admin page, and its content once it has loaded. */
+export function AdminPage({ title, error, loading, children }: { title: string; error?: string | null; loading?: boolean; children?: ReactNode }) {
+  return (
+    <>
+      <title>{`${title}, Admin, Trupi365`}</title>
+      <h1 className="title">{title}</h1>
+      <FormError message={error ?? null} />
+      {loading ? !error && <p className="page-status" role="status">Po hapet…</p> : children}
+    </>
+  );
+}

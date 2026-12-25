@@ -18,6 +18,8 @@ import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 // These hold the moving figures, so they load only when someone opens them.
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage').then((page) => ({ default: page.ExercisesPage })));
 const ExercisePage = lazy(() => import('./pages/ExercisePage').then((page) => ({ default: page.ExercisePage })));
+// Only admins open this.
+const AdminPages = lazy(() => import('./admin/AdminPages').then((page) => ({ default: page.AdminPages })));
 const TrainingPage = lazy(() => import('./pages/TrainingPage').then((page) => ({ default: page.TrainingPage })));
 
 /** Scrolls to the #section in the address, or to the top on a new page. */
@@ -58,6 +60,7 @@ export function App() {
             <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
             <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
+            <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
             <Route path="/privatesia" element={<PrivacyPage />} />
             <Route path="/kushtet" element={<TermsPage />} />
             <Route path="*" element={<NotFoundPage />} />
