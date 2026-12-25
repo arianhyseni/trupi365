@@ -13,6 +13,7 @@ import { SetTable } from '../components/SetTable';
 import { StopSigns } from '../components/StopSigns';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
+import { workoutName } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
 import { stageOf, swapChoices } from '../lib/program';
 import { weightChange, type WeightChange } from '../lib/progress';
@@ -21,7 +22,8 @@ import { changedWeight } from '../lib/weights';
 import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
-import { ExerciseName } from '../components/ExerciseName';
+import { ExerciseName, exerciseName } from '../components/ExerciseName';
+import { t } from '../i18n';
 
 /** A workout that stayed open for longer than this was forgotten, so its length says nothing. */
 const LONGEST_MINUTES = 300;
@@ -35,21 +37,21 @@ export function TrainingPage() {
 
   if (!userId || !opened) {
     return (
-      <FormPage title="Stërvitja">
-        <p className="lead">Nuk ke stërvitje të hapur. Zgjidh ditën te java jote dhe fillo.</p>
-        <p><Link className="button button--accent" to="/java-ime">Hap javën time</Link></p>
+      <FormPage title={t('Stërvitja')}>
+        <p className="lead">{t('Nuk ke stërvitje të hapur. Zgjidh ditën te java jote dhe fillo.')}</p>
+        <p><Link className="button button--accent" to="/java-ime">{t('Hap javën time')}</Link></p>
       </FormPage>
     );
   }
   // The workout itself is on this device, so it opens even when the connection fails.
-  if ((!account && !error) || (!history.workouts && !history.error)) return <p className="page-status" role="status">Po hapet…</p>;
+  if ((!account && !error) || (!history.workouts && !history.error)) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return <Training userId={userId} opened={opened} account={account} history={history.workouts} />;
 }
 
 const reasons: Record<WeightChange, string> = {
-  up: 'Dy herë radhazi e arrite numrin më të lartë në çdo seri.',
-  down: 'Dy herë radhazi pesha ishte pak e rëndë. Me më pak, bën përsëritje më të mira.',
-  break: 'Ke bërë pushim mbi dy javë, prandaj nis më lehtë.',
+  up: t('Dy herë radhazi e arrite numrin më të lartë në çdo seri.'),
+  down: t('Dy herë radhazi pesha ishte pak e rëndë. Me më pak, bën përsëritje më të mira.'),
+  break: t('Ke bërë pushim mbi dy javë, prandaj nis më lehtë.'),
 };
 
 interface Props {
@@ -113,22 +115,22 @@ function Training({ userId, opened, account, history }: Props) {
   const finish = useSubmit(async () => {
     const minutes = Math.max(1, Math.round((Date.now() - workout.startedAt) / 60000));
     await saveWorkout(toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes));
-    leave('/kalendari', { saved: draft.name });
+    leave('/kalendari', { saved: workoutName(draft.name) });
   });
   const askToFinish = () => (missing ? setAsking('finish') : finish.submit());
 
   return (
     <section className="training gutter">
-      <title>{`${draft.name}, Trupi365`}</title>
+      <title>{`${workoutName(draft.name)}, Trupi365`}</title>
       <div className="training__top">
-        <p className="muted">{draft.name}</p>
-        <ol className="training__steps" aria-label="Ushtrimet">
+        <p className="muted">{workoutName(draft.name)}</p>
+        <ol className="training__steps" aria-label={t('Ushtrimet')}>
           {exercises.map((e, i) => {
             const done = doneSets(e);
             const all = done === e.sets.length;
             return (
               <li key={e.id}>
-                <button type="button" className={all ? 'is-done' : undefined} aria-current={i === current ? 'step' : undefined} aria-label={`${i + 1}. ${e.name}, ${done} nga ${e.sets.length} seri`} onClick={() => goTo(i)}>
+                <button type="button" className={all ? 'is-done' : undefined} aria-current={i === current ? 'step' : undefined} aria-label={t('{n}. {name}, {done} nga {sets} seri', { n: i + 1, name: exerciseName(e.id, e.name), done, sets: e.sets.length })} onClick={() => goTo(i)}>
                   {all ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : i + 1}
                   <span style={{ width: `${(done / e.sets.length) * 100}%` }} />
                 </button>
@@ -139,27 +141,27 @@ function Training({ userId, opened, account, history }: Props) {
       </div>
 
       <div className="training__columns">
-        <ExerciseFigure id={exercise.id} name={exercise.name} sex={profile?.sex ?? 'f'} hue={profile?.sport ? sportLooks[profile.sport].hue : FIGURE_HUE} />
+        <ExerciseFigure id={exercise.id} name={exerciseName(exercise.id, exercise.name)} sex={profile?.sex ?? 'f'} hue={profile?.sport ? sportLooks[profile.sport].hue : FIGURE_HUE} />
 
         <div className="training__work">
           <div className="training__name">
             <div>
-              <h1 ref={headingRef} tabIndex={-1}><ExerciseName name={exercise.name} /></h1>
-              <p className="muted">{exercise.sets.length} × {exercise.target}{exercise.perSide && ' për çdo anë'}. Punojnë: {mainMuscles(exercise.id)}</p>
+              <h1 ref={headingRef} tabIndex={-1}><ExerciseName id={exercise.id} name={exercise.name} /></h1>
+              <p className="muted">{exercise.sets.length} × {exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}. {t('Punojnë: {muscles}', { muscles: mainMuscles(exercise.id) })}</p>
             </div>
-            {swaps.length > 0 && <button type="button" className="button button--quiet" aria-expanded={asking === 'swap'} onClick={() => setAsking(asking === 'swap' ? null : 'swap')}>Ndërro</button>}
+            {swaps.length > 0 && <button type="button" className="button button--quiet" aria-expanded={asking === 'swap'} onClick={() => setAsking(asking === 'swap' ? null : 'swap')}>{t('Ndërro')}</button>}
           </div>
 
           {asking === 'swap' && (
-            <div className="card swap" role="group" aria-label="Ndërro ushtrimin">
-              <p>Vetëm për sot.{doneSets(exercise) > 0 && <b> Seritë që ke shënuar për këtë ushtrim fshihen.</b>}</p>
+            <div className="card swap" role="group" aria-label={t('Ndërro ushtrimin')}>
+              <p>{t('Vetëm për sot.')}{doneSets(exercise) > 0 && <b> {t('Seritë që ke shënuar për këtë ushtrim fshihen.')}</b>}</p>
               <ul>
                 {swaps.map((item) => {
                   const plan = programPlan(item);
                   return (
                     <li key={item.id}>
                       <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); setAsking(null); headingRef.current?.focus({ preventScroll: true }); }}>
-                        <b><ExerciseName name={plan.name} /></b><small>{plan.target}{plan.perSide && ' për çdo anë'}</small>
+                        <b><ExerciseName id={plan.id} name={plan.name} /></b><small>{plan.target}{plan.perSide && <> {t('për çdo anë')}</>}</small>
                       </button>
                     </li>
                   );
@@ -170,37 +172,37 @@ function Training({ userId, opened, account, history }: Props) {
 
           {!anyDone && workout.intro.length > 0 && <p className="training__intro">{workout.intro.join(' ')}</p>}
           <div className="card">
-            {change && suggested && <p><b>Sot provo {formatNumber(suggested)}&nbsp;kg.</b> {reasons[change.change]}</p>}
-            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} suggested={suggested ?? undefined} unit={circuit ? 'Raundi' : 'Seria'} onChange={changeSets} />
-            {!history && <p>Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.</p>}
+            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {reasons[change.change]}</p>}
+            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} suggested={suggested ?? undefined} circuit={circuit} onChange={changeSets} />
+            {!history && <p>{t('Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.')}</p>}
           </div>
 
           {asking === 'finish' ? (
-            <ConfirmBox label="Mbaro stërvitjen" no="Vazhdo stërvitjen" yes={finish.busy ? 'Po ruhet…' : 'Mbaro dhe ruaj'} busy={finish.busy} onNo={() => setAsking(null)} onYes={() => finish.submit()}>
-              <b>{missing === 1 ? 'Ke edhe 1 seri pa shënuar.' : `Ke edhe ${missing} seri pa shënuar.`}</b> Ruhen vetëm seritë e shënuara.
+            <ConfirmBox label={t('Mbaro stërvitjen')} no={t('Vazhdo stërvitjen')} yes={finish.busy ? t('Po ruhet…') : t('Mbaro dhe ruaj')} busy={finish.busy} onNo={() => setAsking(null)} onYes={() => finish.submit()}>
+              <b>{missing === 1 ? t('Ke edhe 1 seri pa shënuar.') : t('Ke edhe {missing} seri pa shënuar.', { missing })}</b> {t('Ruhen vetëm seritë e shënuara.')}
             </ConfirmBox>
           ) : asking === 'discard' ? (
-            <ConfirmBox label="Hidhe stërvitjen" no="Jo, mbaje" yes="Po, hidhe" danger onNo={() => setAsking(null)} onYes={() => leave('/java-ime')}>
-              <b>Ta hedhim këtë stërvitje?</b> {anyDone ? 'Seritë e shënuara humbin.' : 'Nuk ke shënuar ende asnjë seri.'}
+            <ConfirmBox label={t('Hidhe stërvitjen')} no={t('Jo, mbaje')} yes={t('Po, hidhe')} danger onNo={() => setAsking(null)} onYes={() => leave('/java-ime')}>
+              <b>{t('Ta hedhim këtë stërvitje?')}</b> {anyDone ? t('Seritë e shënuara humbin.') : t('Nuk ke shënuar ende asnjë seri.')}
             </ConfirmBox>
           ) : (
             <div className="training__buttons">
               {next === null && anyDone ? (
-                <button type="button" className="button button--accent button--big" disabled={finish.busy} onClick={askToFinish}>{finish.busy ? 'Po ruhet…' : 'Mbaro stërvitjen'}</button>
+                <button type="button" className="button button--accent button--big" disabled={finish.busy} onClick={askToFinish}>{finish.busy ? t('Po ruhet…') : t('Mbaro stërvitjen')}</button>
               ) : next !== null && (
                 <>
-                  <button type="button" className="button button--accent button--big" onClick={() => goTo(next)}>Ushtrimi tjetër</button>
-                  <p className="muted">Pastaj: {exercises[next].name}</p>
+                  <button type="button" className="button button--accent button--big" onClick={() => goTo(next)}>{t('Ushtrimi tjetër')}</button>
+                  <p className="muted">{t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) })}</p>
                 </>
               )}
               <div className="form__buttons">
-                {next !== null && anyDone && <button type="button" className="button button--quiet" disabled={finish.busy} onClick={askToFinish}>Mbaro tani</button>}
-                <button type="button" className="button button--quiet" onClick={() => setAsking('discard')}>Hidhe</button>
+                {next !== null && anyDone && <button type="button" className="button button--quiet" disabled={finish.busy} onClick={askToFinish}>{t('Mbaro tani')}</button>}
+                <button type="button" className="button button--quiet" onClick={() => setAsking('discard')}>{t('Hidhe')}</button>
               </div>
             </div>
           )}
           <StopSigns />
-          <FormError message={finish.error && `${finish.error} Stërvitja është ende në këtë pajisje.`} />
+          <FormError message={finish.error && `${finish.error} ${t('Stërvitja është ende në këtë pajisje.')}`} />
         </div>
       </div>
       {rest && <RestTimer rest={rest} onChange={(r) => update({ rest: r })} />}

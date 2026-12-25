@@ -6,8 +6,12 @@ import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
 import { GoogleButton } from '../components/GoogleButton';
+import { lang } from '../i18n';
+import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
 import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 export const MIN_PASSWORD = 8;
 
@@ -24,7 +28,7 @@ export function SignUpPage() {
       email: email.trim(),
       password,
       // The sport waits on the account until the profile exists, since the email may be opened on another device.
-      options: { emailRedirectTo: `${location.origin}/fillimi`, data: { sport } },
+      options: { emailRedirectTo: linkTo('/fillimi'), data: { sport, lang } },
     });
     if (error) throw error;
     setSent(true);
@@ -34,9 +38,9 @@ export function SignUpPage() {
 
   if (sent) {
     return (
-      <FormPage title="Shiko email-in">
-        <p className="lead" role="status">Të dërguam një lidhje te <b>{email.trim()}</b>. Hape për ta konfirmuar llogarinë, pastaj vazhdojmë me qëllimin tënd.</p>
-        <p>Nuk erdhi? Kërko te "Spam". Nëse ke llogari me këtë email, <Link to="/hyr">hyr këtu</Link>.</p>
+      <FormPage title={t('Shiko email-in')}>
+        <p className="lead" role="status"><Rich text={'Të dërguam një lidhje te <b>{email}</b>. Hape për ta konfirmuar llogarinë, pastaj vazhdojmë me qëllimin tënd.'} values={{ email: email.trim() }} /></p>
+        <p><Rich text={'Nuk erdhi? Kërko te "Spam". Nëse ke llogari me këtë email, <a>hyr këtu</a>.'} tags={{ a: <Link to="/hyr" /> }} /></p>
       </FormPage>
     );
   }
@@ -44,17 +48,17 @@ export function SignUpPage() {
   if (!sport) return <Navigate to="/#sporti" replace />;
 
   return (
-    <FormPage title="Regjistrohu falas">
+    <FormPage title={t('Regjistrohu falas')}>
       <ChosenSport sport={sport} />
       <GoogleButton text="signup_with" />
       <form className="form" onSubmit={submit}>
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Fjalëkalimi" hint={`Të paktën ${MIN_PASSWORD} shenja.`} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field label={t('Fjalëkalimi')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
         <AgreeToTerms />
         <FormError message={error} />
-        <button className="button button--accent button--big" disabled={busy}>{busy ? 'Po krijohet…' : 'Krijo llogarinë'}</button>
+        <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po krijohet…') : t('Krijo llogarinë')}</button>
       </form>
-      <p>Ke llogari? <Link to="/hyr">Hyr</Link></p>
+      <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
     </FormPage>
   );
 }
@@ -66,8 +70,8 @@ function ChosenSport({ sport }: { sport: Sport }) {
   return (
     <div className="chosen-sport" ref={ref} tabIndex={-1}>
       <span className="chosen-sport__picture"><img src={sportLooks[sport].small} alt="" width="480" height="480" /></span>
-      <p>Sporti yt<b>{labelOf(sports, sport)}</b></p>
-      <Link to={`/?sporti=${sport}#sporti`}>Ndrysho</Link>
+      <p><Rich text={'Sporti yt<b>{sport}</b>'} values={{ sport: labelOf(sports, sport) }} /></p>
+      <Link to={`/?sporti=${sport}#sporti`}>{t('Ndrysho')}</Link>
     </div>
   );
 }

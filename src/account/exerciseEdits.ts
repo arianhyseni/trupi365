@@ -8,6 +8,7 @@ export interface ExerciseEdit {
   english: string | null;
   /** One step per line. */
   steps: string | null;
+  english_steps: string | null;
   hidden: boolean;
   approved: boolean;
 }
@@ -21,7 +22,7 @@ const listeners = new Set<() => void>();
 
 export async function loadExerciseEdits() {
   const { data, error } = await supabase
-    .from('exercise_edits').select('exercise_id, name, english, steps, hidden, approved')
+    .from('exercise_edits').select('exercise_id, name, english, steps, english_steps, hidden, approved')
     .overrideTypes<ExerciseEdit[], { merge: false }>();
   if (error) throw error;
   latest = new Map(data.map((edit) => [edit.exercise_id, edit]));

@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { weekdays } from '../data/plans';
+import { calendarWeekdays, weekdays } from '../data/plans';
 import {
   addDays, addMonths, addSlashes, formatDate, monthNames, parseDate, partsOf, todayIso, toIso, weekdayOf,
 } from '../lib/date';
+import { t } from '../i18n';
 
 interface Props {
   label: string;
@@ -20,9 +21,9 @@ interface Props {
 const problemWith = (text: string, min: string, max?: string) => {
   if (!text) return '';
   const date = parseDate(text);
-  if (!date) return 'Shkruaje datën si dd/mm/yyyy, për shembull 05/03/2027.';
-  if (max && date > max) return `Zgjidh një datë deri më ${formatDate(max)}.`;
-  return date < min ? `Zgjidh një datë nga ${formatDate(min)} e tutje.` : '';
+  if (!date) return t('Shkruaje datën si dd/mm/yyyy, për shembull 05/03/2027.');
+  if (max && date > max) return t('Zgjidh një datë deri më {max}.', { max: formatDate(max) });
+  return date < min ? t('Zgjidh një datë nga {min} e tutje.', { min: formatDate(min) }) : '';
 };
 
 /** A date that can be typed as dd/mm/yyyy or picked from a calendar. */
@@ -81,7 +82,7 @@ export function DateField({ label, value, min, max, required, onChange }: Props)
           id={id} ref={inputRef} value={text} placeholder="dd/mm/yyyy" inputMode="numeric" autoComplete="off" maxLength={10} required={required}
           onChange={type} onBlur={() => { const date = parseDate(text); if (date) setText(formatDate(date)); }}
         />
-        <button ref={buttonRef} type="button" aria-label="Hap kalendarin" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button ref={buttonRef} type="button" aria-label={t('Hap kalendarin')} aria-expanded={open} onClick={() => setOpen(!open)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" /></svg>
         </button>
       </div>
@@ -130,17 +131,17 @@ function Calendar({ value, min, max, clearable, onPick }: { value: string | null
   };
 
   return (
-    <div className="calendar" ref={calendarRef} role="dialog" aria-label="Zgjidh datën">
+    <div className="calendar" ref={calendarRef} role="dialog" aria-label={t('Zgjidh datën')}>
       <div className="calendar__top">
-        <button type="button" aria-label="Muaji i kaluar" disabled={first <= min} onClick={() => goTo(addMonths(active, -1), false)}>
+        <button type="button" aria-label={t('Muaji i kaluar')} disabled={first <= min} onClick={() => goTo(addMonths(active, -1), false)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
         </button>
         <b aria-live="polite">{monthNames[month]} {year}</b>
-        <button type="button" aria-label="Muaji tjetër" disabled={max !== undefined && addDays(first, days.length - 1) >= max} onClick={() => goTo(addMonths(active, 1), false)}>
+        <button type="button" aria-label={t('Muaji tjetër')} disabled={max !== undefined && addDays(first, days.length - 1) >= max} onClick={() => goTo(addMonths(active, 1), false)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
         </button>
       </div>
-      <div className="calendar__names" aria-hidden="true">{weekdays.map((name) => <span key={name}>{name.slice(2, 5)}</span>)}</div>
+      <div className="calendar__names" aria-hidden="true">{calendarWeekdays.map((name) => <span key={name}>{name}</span>)}</div>
       <div className="calendar__days" onKeyDown={onKeyDown}>
         {days.map((date, i) => (
           <button
@@ -154,7 +155,7 @@ function Calendar({ value, min, max, clearable, onPick }: { value: string | null
           </button>
         ))}
       </div>
-      {value && clearable && <button type="button" className="calendar__clear" onClick={() => onPick(null)}>Hiqe datën</button>}
+      {value && clearable && <button type="button" className="calendar__clear" onClick={() => onPick(null)}>{t('Hiqe datën')}</button>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { formatNumber } from '../lib/text';
 import { parseField } from '../lib/training';
 import { stepWeight, weightChoices } from '../lib/weights';
+import { t } from '../i18n';
 
 interface Props {
   id: string;
@@ -40,9 +41,9 @@ export function WeightPicker({ id, exerciseId, name, value, optional, onChange, 
   };
 
   return (
-    <div ref={box} id={id} className="weights" role="group" aria-label={`${name}, zgjidh peshën`} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+    <div ref={box} id={id} className="weights" role="group" aria-label={t('{name}, zgjidh peshën', { name })} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <div className="weights__exact">
-        <button type="button" aria-label="Më pak" disabled={stepWeight(exerciseId, current, -1) === null} onClick={() => step(-1)}>−</button>
+        <button type="button" aria-label={t('Më pak')} disabled={stepWeight(exerciseId, current, -1) === null} onClick={() => step(-1)}>−</button>
         <label>
           <input
             value={value} inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={6} placeholder="–" aria-label={`${name}, kg`}
@@ -50,14 +51,14 @@ export function WeightPicker({ id, exerciseId, name, value, optional, onChange, 
           />
           kg
         </label>
-        <button type="button" aria-label="Më shumë" onClick={() => step(1)}>+</button>
+        <button type="button" aria-label={t('Më shumë')} onClick={() => step(1)}>+</button>
       </div>
       <div className="weights__choices">
         {choices.map((kg) => (
           <button key={kg} type="button" aria-pressed={kg === current} aria-label={`${formatNumber(kg)} kg`} onClick={() => choose(formatNumber(kg))}>{formatNumber(kg)}</button>
         ))}
       </div>
-      {optional && <button type="button" className="weights__none" aria-pressed={current === null} onClick={() => choose('')}>Pa peshë</button>}
+      {optional && <button type="button" className="weights__none" aria-pressed={current === null} onClick={() => choose('')}>{t('Pa peshë')}</button>}
     </div>
   );
 }

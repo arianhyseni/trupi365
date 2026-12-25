@@ -1,3 +1,5 @@
+import { t, type Text } from '../i18n';
+import { localized } from '../i18n/content';
 import type { Muscle } from './muscles';
 
 export type ExerciseGroup = 'legs' | 'push' | 'pull' | 'core' | 'swim';
@@ -9,7 +11,7 @@ export interface Exercise {
   /** Sets per workout. Swimming has 0: it colors the body but is not counted as sets. */
   sets: number;
   dose: string;
-  equipment: string;
+  equipment: Text;
   /** Each set counts as one full set. */
   main: Muscle[];
   /** Each set counts as half a set. */
@@ -18,7 +20,7 @@ export interface Exercise {
 }
 
 // Draft content. Names, doses and muscles still need the trainer's approval.
-export const exercises = {
+export const exercises = localized({
   goblet: { slug: 'ulje-me-peshe-ne-gjoks', name: 'Ulje me peshë në gjoks', english: 'Goblet squat', sets: 3, dose: '3 × 10', equipment: 'Peshë dore', main: ['quadriceps', 'gluteal'], helping: ['abs'], group: 'legs' },
   bridge: { slug: 'ngritje-e-vitheve-ne-dysheme', name: 'Ngritje e vitheve në dysheme', english: 'Glute bridge', sets: 3, dose: '3 × 12', equipment: 'Pa pajisje', main: ['gluteal'], helping: ['hamstring'], group: 'legs' },
   lunge: { slug: 'hap-prapa', name: 'Hap prapa', english: 'Reverse lunge', sets: 3, dose: '3 × 8 për këmbë', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['hamstring'], group: 'legs' },
@@ -46,14 +48,14 @@ export const exercises = {
   backs: { slug: 'not-ne-shpine', name: 'Not në shpinë', english: 'Backstroke', sets: 0, dose: '4 × 50 m', equipment: 'Pishinë', main: ['upper-back'], helping: ['deltoids', 'gluteal'], group: 'swim' },
   kick: { slug: 'kembe-me-derrase-noti', name: 'Këmbë me dërrasë noti', english: 'Kickboard kick', sets: 0, dose: '4 × 50 m', equipment: 'Pishinë', main: ['quadriceps'], helping: ['gluteal', 'calves'], group: 'swim' },
   easy: { slug: 'kroll-i-lehte', name: 'Kroll i lehtë', english: 'Easy front crawl', sets: 0, dose: '200 m', equipment: 'Pishinë', main: [], helping: ['upper-back', 'deltoids'], group: 'swim' },
-} satisfies Record<string, Exercise>;
+} satisfies Record<string, Exercise>);
 
 export type ExerciseId = keyof typeof exercises;
 
 export const groupNames: Record<ExerciseGroup, string> = {
-  legs: 'Këmbë dhe vithe',
-  push: 'Shtytje (Push)',
-  pull: 'Tërheqje (Pull)',
-  core: 'Bark dhe HIIT',
-  swim: 'Not',
+  legs: t('Këmbë dhe vithe'),
+  push: t('Shtytje (Push)'),
+  pull: t('Tërheqje (Pull)'),
+  core: t('Bark dhe HIIT'),
+  swim: t('Not'),
 };

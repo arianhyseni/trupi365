@@ -5,15 +5,16 @@ import { AdminPage } from './AdminPages';
 import { loadMembers, loadOverview, type MemberPage, type MemberRow } from './data';
 import { dayOf, daysAgo } from './format';
 import { useLoad } from './useLoad';
+import { t } from '../i18n';
 
-const joined = (m: MemberRow) => `U regjistrua ${daysAgo(dayOf(m.created_at))}`;
-const trained = (m: MemberRow) => (m.last_workout ? `U stërvit ${daysAgo(m.last_workout)}` : joined(m));
+const joined = (m: MemberRow) => t('U regjistrua {day}', { day: daysAgo(dayOf(m.created_at)) });
+const trained = (m: MemberRow) => (m.last_workout ? t('U stërvit {day}', { day: daysAgo(m.last_workout) }) : joined(m));
 
 /** Every member is in exactly one group. */
 const groups = [
-  { state: 'active', title: 'Po stërviten', about: 'në 7 ditët e fundit', none: 'Askush në 7 ditët e fundit.', say: trained },
-  { state: 'stopped', title: 'Kanë ndaluar', about: 'asnjë stërvitje në 7 ditët e fundit', none: 'Askush nuk ka ndaluar.', say: trained },
-  { state: 'idle', title: 'Ende pa filluar', about: 'u regjistruan, por nuk janë stërvitur', none: 'Të gjithë kanë filluar.', say: joined },
+  { state: 'active', title: t('Po stërviten'), about: t('në 7 ditët e fundit'), none: t('Askush në 7 ditët e fundit.'), say: trained },
+  { state: 'stopped', title: t('Kanë ndaluar'), about: t('asnjë stërvitje në 7 ditët e fundit'), none: t('Askush nuk ka ndaluar.'), say: trained },
+  { state: 'idle', title: t('Ende pa filluar'), about: t('u regjistruan, por nuk janë stërvitur'), none: t('Të gjithë kanë filluar.'), say: joined },
 ] as const;
 
 const SHOWN = 5;
@@ -28,24 +29,24 @@ async function load() {
 
 export function OverviewPage() {
   const { data, error } = useLoad(load);
-  if (!data) return <AdminPage title="Përmbledhja" error={error} loading />;
+  if (!data) return <AdminPage title={t('Përmbledhja')} error={error} loading />;
 
   const members = '/admin/anetaret';
   const numbers = [
-    { label: 'Anëtarë', value: data.members, to: members, note: `${data.new_members} të rinj në 7 ditët e fundit`, noteTo: `${members}?gjendja=new` },
-    { label: 'Me përgjigje', value: data.with_profile, to: `${members}?gjendja=finished`, note: `${data.members - data.with_profile} nuk i kanë plotësuar ende`, noteTo: `${members}?gjendja=unfinished` },
-    { label: 'U stërvitën', value: data.trained, to: `${members}?gjendja=active`, note: 'anëtarë në 7 ditët e fundit' },
-    { label: 'Stërvitje', value: data.workouts, to: '/admin/stervitjet?ditet=7', note: 'të shënuara në 7 ditët e fundit' },
+    { label: t('Anëtarë'), value: data.members, to: members, note: t('{new_members} të rinj në 7 ditët e fundit', { new_members: data.new_members }), noteTo: `${members}?gjendja=new` },
+    { label: t('Me përgjigje'), value: data.with_profile, to: `${members}?gjendja=finished`, note: t('{n} nuk i kanë plotësuar ende', { n: data.members - data.with_profile }), noteTo: `${members}?gjendja=unfinished` },
+    { label: t('U stërvitën'), value: data.trained, to: `${members}?gjendja=active`, note: t('anëtarë në 7 ditët e fundit') },
+    { label: t('Stërvitje'), value: data.workouts, to: '/admin/stervitjet?ditet=7', note: t('të shënuara në 7 ditët e fundit') },
   ];
 
   return (
-    <AdminPage title="Përmbledhja" error={error}>
+    <AdminPage title={t('Përmbledhja')} error={error}>
       <dl className="admin__numbers">
         {numbers.map((n) => (
           <div key={n.label} className="card">
             <dt>{n.label}</dt>
             <dd>
-              <Link className="admin__number" to={n.to} aria-label={`${n.label}: ${n.value}. Hap listën`}>{n.value}</Link>
+              <Link className="admin__number" to={n.to} aria-label={t('{label}: {value}. Hap listën', { label: n.label, value: n.value })}>{n.value}</Link>
               {n.noteTo ? <Link className="admin__note" to={n.noteTo}>{n.note}</Link> : n.note}
             </dd>
           </div>
@@ -55,9 +56,9 @@ export function OverviewPage() {
         {groups.map((g, i) => <Group key={g.state} {...g} page={data.groups[i]} />)}
       </div>
       <div className="admin__columns admin__columns--three">
-        <Bars title="Sporti" rows={sports.map((o) => ({ label: o.label, value: data.sports[o.value] ?? 0, to: `${members}?sporti=${o.value}` }))} />
-        <Bars title="Qëllimi" rows={goals.map((o) => ({ label: o.label, value: data.goals[o.value] ?? 0, to: `${members}?qellimi=${o.value}` }))} />
-        <Bars title="Vendi" rows={placeOptions.map((o) => ({ label: o.label, value: data.places[o.value] ?? 0, to: `${members}?vendi=${o.value}` }))} />
+        <Bars title={t('Sporti')} rows={sports.map((o) => ({ label: o.label, value: data.sports[o.value] ?? 0, to: `${members}?sporti=${o.value}` }))} />
+        <Bars title={t('Qëllimi')} rows={goals.map((o) => ({ label: o.label, value: data.goals[o.value] ?? 0, to: `${members}?qellimi=${o.value}` }))} />
+        <Bars title={t('Vendi')} rows={placeOptions.map((o) => ({ label: o.label, value: data.places[o.value] ?? 0, to: `${members}?vendi=${o.value}` }))} />
       </div>
     </AdminPage>
   );
@@ -75,7 +76,7 @@ function Group({ state, title, about, none, say, page }: (typeof groups)[number]
           ))}
         </ul>
       )}
-      {page.total > SHOWN && <Link className="admin__note" to={`/admin/anetaret?gjendja=${state}`}>Shiko të {page.total}</Link>}
+      {page.total > SHOWN && <Link className="admin__note" to={`/admin/anetaret?gjendja=${state}`}>{t('Shiko të {total}', { total: page.total })}</Link>}
     </section>
   );
 }

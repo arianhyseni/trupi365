@@ -1,35 +1,36 @@
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
+import { t } from '../i18n';
 
 // Draft names. The sports still need the trainer's approval.
 export const sports = [
-  { value: 'fitness', label: 'Fitnes' },
-  { value: 'aerobics', label: 'Aerobi' },
+  { value: 'fitness', label: t('Fitnes') },
+  { value: 'aerobics', label: t('Aerobi') },
   { value: 'hiit', label: 'HIIT' },
   // CrossFit is a registered trademark, so members see a general name.
-  { value: 'crossfit', label: 'Stërvitje funksionale' },
-  { value: 'swimming', label: 'Not' },
-  { value: 'other', label: 'Tjetër' },
+  { value: 'crossfit', label: t('Stërvitje funksionale') },
+  { value: 'swimming', label: t('Not') },
+  { value: 'other', label: t('Tjetër') },
 ] as const;
 
 export const goals = [
-  { value: 'fitness', label: 'Të jem në formë' },
-  { value: 'weight', label: 'Të bie në peshë' },
-  { value: 'strength', label: 'Të bëhem më i fortë ose më e fortë' },
-  { value: 'muscle', label: 'Të shtoj muskuj' },
-  { value: 'swim', label: 'Të notoj më mirë' },
+  { value: 'fitness', label: t('Të jem në formë') },
+  { value: 'weight', label: t('Të bie në peshë') },
+  { value: 'strength', label: t('Të bëhem më i fortë ose më e fortë') },
+  { value: 'muscle', label: t('Të shtoj muskuj') },
+  { value: 'swim', label: t('Të notoj më mirë') },
 ] as const;
 
 export const levels = [
-  { value: 'beginner', label: 'Fillestar' },
-  { value: 'middle', label: 'Mesatar' },
-  { value: 'advanced', label: 'I avancuar' },
+  { value: 'beginner', label: t('Fillestar') },
+  { value: 'middle', label: t('Mesatar') },
+  { value: 'advanced', label: t('I avancuar') },
 ] as const;
 
 export const equipmentOptions = [
-  { value: 'chair', label: 'Karrige' },
-  { value: 'bands', label: 'Shirita elastikë' },
-  { value: 'dumbbells', label: 'Pesha dore' },
+  { value: 'chair', label: t('Karrige') },
+  { value: 'bands', label: t('Shirita elastikë') },
+  { value: 'dumbbells', label: t('Pesha dore') },
 ] as const;
 
 export const minuteOptions = [
@@ -41,27 +42,27 @@ export const minuteOptions = [
 
 // Draft content. The health questions still need the trainer's approval.
 export const healthQuestions = [
-  { key: 'heart_condition', text: 'A ke sëmundje të zemrës, tension të lartë, diabet ose sëmundje të veshkave?' },
-  { key: 'chest_pain', text: 'A ndien dhimbje në gjoks, në qetësi ose kur lodhesh?' },
-  { key: 'dizziness', text: 'A ke pasur marramendje ose humbje të vetëdijes gjatë vitit të fundit?' },
-  { key: 'joint_problem', text: 'A ke problem me kocka, nyja ose shpinë që mund të keqësohet nga stërvitja?' },
-  { key: 'heart_medicine', text: 'A merr ilaçe për zemrën ose për tensionin?' },
-  { key: 'pregnancy', text: 'A je shtatzënë?', onlyWomen: true },
-  { key: 'recent_birth', text: 'A ke lindur gjatë 12 muajve të fundit?', onlyWomen: true },
-  { key: 'other_reason', text: 'A ka ndonjë arsye tjetër pse nuk duhet të stërvitesh pa pyetur mjekun?' },
+  { key: 'heart_condition', text: t('A ke sëmundje të zemrës, tension të lartë, diabet ose sëmundje të veshkave?') },
+  { key: 'chest_pain', text: t('A ndien dhimbje në gjoks, në qetësi ose kur lodhesh?') },
+  { key: 'dizziness', text: t('A ke pasur marramendje ose humbje të vetëdijes gjatë vitit të fundit?') },
+  { key: 'joint_problem', text: t('A ke problem me kocka, nyja ose shpinë që mund të keqësohet nga stërvitja?') },
+  { key: 'heart_medicine', text: t('A merr ilaçe për zemrën ose për tensionin?') },
+  { key: 'pregnancy', text: t('A je shtatzënë?'), onlyWomen: true },
+  { key: 'recent_birth', text: t('A ke lindur gjatë 12 muajve të fundit?'), onlyWomen: true },
+  { key: 'other_reason', text: t('A ka ndonjë arsye tjetër pse nuk duhet të stërvitesh pa pyetur mjekun?') },
 ] as const satisfies readonly { key: string; text: string; onlyWomen?: true }[];
 
 /** Goes up when the questions change, so members with older answers are asked again. */
 export const HEALTH_VERSION = 2;
 
 export const soreAreas = [
-  { value: 'neck', label: 'Qafa' },
-  { value: 'shoulders', label: 'Supet' },
-  { value: 'wrists', label: 'Kyçet e duarve' },
-  { value: 'back', label: 'Shpina' },
-  { value: 'hips', label: 'Ijet' },
-  { value: 'knees', label: 'Gjunjët' },
-  { value: 'ankles', label: 'Kyçet e këmbëve' },
+  { value: 'neck', label: t('Qafa') },
+  { value: 'shoulders', label: t('Supet') },
+  { value: 'wrists', label: t('Kyçet e duarve') },
+  { value: 'back', label: t('Shpina') },
+  { value: 'hips', label: t('Ijet') },
+  { value: 'knees', label: t('Gjunjët') },
+  { value: 'ankles', label: t('Kyçet e këmbëve') },
 ] as const;
 
 export type Sport = (typeof sports)[number]['value'];

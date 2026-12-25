@@ -8,11 +8,14 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { FormError, FormPage } from '../components/FormParts';
 import { SetTable } from '../components/SetTable';
+import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
 import { ExerciseName } from '../components/ExerciseName';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 const FIRST_DAY = '2000-01-01';
 
@@ -21,11 +24,11 @@ export function EditWorkoutPage() {
   const { account } = useAccount();
   const { workouts, error } = useWorkouts();
   useSportColor(account?.profile?.sport);
-  if (error) return <FormPage title="Stërvitja"><FormError message={error} /></FormPage>;
-  if (!workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  if (error) return <FormPage title={t('Stërvitja')}><FormError message={error} /></FormPage>;
+  if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;
-  return <WorkoutForm key={workout.id} title={workout.name} start={draftOf(workout)} saved={workout} history={workouts} />;
+  return <WorkoutForm key={workout.id} title={workoutName(workout.name)} start={draftOf(workout)} saved={workout} history={workouts} />;
 }
 
 export function AddWorkoutPage() {
@@ -34,10 +37,10 @@ export function AddWorkoutPage() {
   const [picked, setPicked] = useState<number | null>(null);
   const [params] = useSearchParams();
   useSportColor(account?.profile?.sport);
-  const title = 'Shto stërvitje të kaluar';
+  const title = t('Shto stërvitje të kaluar');
   const problem = error ?? history.error;
   if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
-  if (!account || !history.workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
 
   // Some weeks repeat a workout.
@@ -45,14 +48,14 @@ export function AddWorkoutPage() {
   if (!workouts.length) {
     return (
       <FormPage title={title}>
-        <p className="lead">Tani nuk ke program, prandaj nuk ka çfarë të shtosh. Arsyeja është te java jote.</p>
-        <p><Link className="button button--quiet" to="/java-ime">Hap javën time</Link></p>
+        <p className="lead">{t('Tani nuk ke program, prandaj nuk ka çfarë të shtosh. Arsyeja është te java jote.')}</p>
+        <p><Link className="button button--quiet" to="/java-ime">{t('Hap javën time')}</Link></p>
       </FormPage>
     );
   }
   const asked = params.get('data') ?? '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
-  const choice = <Choice label="Cila stërvitje?" options={workouts.map((w, value) => ({ value, label: w.name }))} value={picked} onChange={setPicked} />;
+  const choice = <Choice label={t('Cila stërvitje?')} options={workouts.map((w, value) => ({ value, label: w.name }))} value={picked} onChange={setPicked} />;
   if (picked === null) return <FormPage title={title}><div className="form">{choice}</div></FormPage>;
   return <NewWorkout key={picked} title={title} workout={workouts[picked]} date={date} history={history.workouts}>{choice}</NewWorkout>;
 }
@@ -82,7 +85,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
   const save = useSubmit(async () => {
     if (!date) return;
     await saveWorkout(toSaved({ ...draft, date }, saved?.minutes ?? null));
-    navigate('/kalendari', { state: { saved: draft.name, month: date } });
+    navigate('/kalendari', { state: { saved: workoutName(draft.name), month: date } });
   });
   const remove = useSubmit(async () => {
     if (!saved) return;
@@ -101,12 +104,12 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
     <FormPage title={title}>
       <form className="form" onSubmit={submit}>
         {children}
-        <DateField label="Data" min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
-        <p className="muted">Shëno me ✓ seritë që i ke bërë. Ruhen vetëm ato.</p>
+        <DateField label={t('Data')} min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
+        <p className="muted">{t('Shëno me ✓ seritë që i ke bërë. Ruhen vetëm ato.')}</p>
         {draft.exercises.map((exercise, i) => (
           <section key={exercise.id} className="card logged">
-            <h2><ExerciseName name={exercise.name} /></h2>
-            <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && 'Për çdo anë'].filter(Boolean).join('. ')}</p>
+            <h2><ExerciseName id={exercise.id} name={exercise.name} /></h2>
+            <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && t('Për çdo anë')].filter(Boolean).join('. ')}</p>
             <SetTable
               exercise={exercise}
               last={lastTime(history, { id: draft.id, date: date ?? draft.date }, exercise.id)}
@@ -114,18 +117,18 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
             />
           </section>
         ))}
-        <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? 'Po ruhet…' : 'Ruaje stërvitjen'}</button>
-        <FormError message={empty ? 'Shëno së paku një seri.' : save.error} />
+        <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? t('Po ruhet…') : t('Ruaje stërvitjen')}</button>
+        <FormError message={empty ? t('Shëno së paku një seri.') : save.error} />
       </form>
       {saved && (deleting ? (
-        <ConfirmBox label="Fshi stërvitjen" no="Jo, mbaje" yes={remove.busy ? 'Po fshihet…' : 'Po, fshije'} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-          <b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa.
+        <ConfirmBox label={t('Fshi stërvitjen')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
+          <Rich text="<b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa." />
         </ConfirmBox>
       ) : (
-        <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>Fshi stërvitjen</button>
+        <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi stërvitjen')}</button>
       ))}
       <FormError message={remove.error} />
-      <p><Link to="/kalendari">Kthehu te kalendari</Link></p>
+      <p><Link to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
     </FormPage>
   );
 }

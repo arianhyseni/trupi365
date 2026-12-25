@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { exercises } from '../data/exercises';
-import { dayOptions, plans, shortWeekdays, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
+import { dayOptions, plans, shortWeekdays, trainingDays, workoutName, workouts, type DaysPerWeek } from '../data/plans';
 import { Choice } from './Choice';
+import { t } from '../i18n';
 
 /** Sets that fill a whole bar. */
 const FULL_BAR = 18;
@@ -10,11 +11,13 @@ const FULL_BAR = 18;
 export function WeekPreview() {
   const [days, setDays] = useState<DaysPerWeek>(3);
   const plan = plans.home[days].map((id) => workouts[id]);
+  const names = plan.map((w) => workoutName(w.name)).join(', ');
+  const rest = 7 - days;
 
   return (
     <div className="week-preview">
-      <h2>Java jote, sipas kohës që ke</h2>
-      <Choice label="Ditë në javë" options={dayOptions} value={days} onChange={setDays} />
+      <h2>{t('Java jote, sipas kohës që ke')}</h2>
+      <Choice label={t('Ditë në javë')} options={dayOptions} value={days} onChange={setDays} />
       <ul className="week-preview__bars" aria-hidden="true">
         {shortWeekdays.map((name, i) => {
           const workout = plan[trainingDays[days].indexOf(i)];
@@ -27,7 +30,7 @@ export function WeekPreview() {
         })}
       </ul>
       <p className="muted" aria-live="polite">
-        Shembull në shtëpi: {plan.map((w) => w.name).join(', ')}. {7 - days} ditë pushim.
+        {t('Shembull në shtëpi: {names}. {rest} ditë pushim.', { names, rest })}
       </p>
     </div>
   );

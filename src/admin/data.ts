@@ -80,6 +80,8 @@ export interface LogRow {
 
 export interface Announcement {
   text: string;
+  /** Empty while there is no English text. Then nobody sees the message in English. */
+  english: string;
   active: boolean;
   ends_on: string | null;
 }
@@ -123,12 +125,12 @@ export const loadAdmins = () => call<AdminRow[]>('admin_list_admins');
 export const loadLog = () => call<LogRow[]>('admin_list_log');
 
 export const loadAnnouncement = () => call<Announcement | null>('admin_announcement');
-export const saveAnnouncement = ({ text, active, ends_on }: Announcement) =>
-  call<void>('admin_save_announcement', { new_text: text, is_active: active, last_day: ends_on });
+export const saveAnnouncement = ({ text, english, active, ends_on }: Announcement) =>
+  call<void>('admin_save_announcement', { new_text: text, new_english: english, is_active: active, last_day: ends_on });
 
-export const saveExerciseEdit = (id: string, edit: { name: string; english: string; steps: string; hidden: boolean; approved: boolean }) =>
+export const saveExerciseEdit = (id: string, edit: { name: string; english: string; steps: string; englishSteps: string; hidden: boolean; approved: boolean }) =>
   call<void>('admin_save_exercise', {
-    id, new_name: edit.name, new_english: edit.english, new_steps: edit.steps, is_hidden: edit.hidden, is_approved: edit.approved,
+    id, new_name: edit.name, new_english: edit.english, new_steps: edit.steps, new_english_steps: edit.englishSteps, is_hidden: edit.hidden, is_approved: edit.approved,
   });
 
 /** Changes only the approved mark. Answers how many exercises really changed. */

@@ -11,8 +11,9 @@ import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormPart
 import { GoalFields, HealthFields, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
 import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/body';
 import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
 
-const steps = ['Rreth teje', 'Java jote', 'Shëndeti yt'];
+const steps = [t('Rreth teje'), t('Java jote'), t('Shëndeti yt')];
 
 /** The answers while the form is open. A new member has not chosen a gender yet. */
 type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileAnswers['sex'] | null };
@@ -25,8 +26,8 @@ const emptyProfile: ProfileDraft = {
 /** The goal, week and health questions. Members who come back find their earlier answers. */
 export function OnboardingPage() {
   const { account, error } = useAccount();
-  if (error) return <FormPage title="Fillimi"><FormError message={error} /></FormPage>;
-  if (!account) return <p className="page-status" role="status">Po hapet…</p>;
+  if (error) return <FormPage title={t('Fillimi')}><FormError message={error} /></FormPage>;
+  if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return <Questions saved={account} />;
 }
 
@@ -110,14 +111,14 @@ function Questions({ saved }: { saved: Account }) {
 
   return (
     <FormPage title={steps[step]}>
-      <p className="muted" ref={headingRef} tabIndex={-1}>Hapi {step + 1} nga {steps.length}</p>
+      <p className="muted" ref={headingRef} tabIndex={-1}>{t('Hapi {n} nga {count}', { n: step + 1, count: steps.length })}</p>
       <div className="step-bars" aria-hidden="true">{steps.map((name, i) => <span key={name} className={i <= step ? 'is-done' : undefined} />)}</div>
       <form className="form" onSubmit={next}>
         {step === 0 && (
           <>
-            <Field label="Si të quajnë?" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => change({ first_name: e.target.value })} />
+            <Field label={t('Si të quajnë?')} autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => change({ first_name: e.target.value })} />
             <BodyFields sex={profile.sex} text={body} onSex={(sex) => change({ sex })} onText={setBody} />
-            <Field label="Viti i lindjes" inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+            <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
             <GoalFields value={profile} onChange={change} />
             {mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           </>
@@ -126,9 +127,9 @@ function Questions({ saved }: { saved: Account }) {
         {step === 2 && <HealthFields sex={profile.sex} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))} />}
         <FormError message={incomplete ?? error ?? skip.error} />
         <div className="form__buttons">
-          {step > 0 && <button type="button" className="button button--quiet button--big" onClick={() => setStep(step - 1)}>Mbrapa</button>}
-          <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? 'Vazhdo' : busy ? 'Po ruhet…' : 'Ruaje dhe shiko javën'}</button>
-          {step === 2 && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>Vazhdo pa u përgjigjur</button>}
+          {step > 0 && <button type="button" className="button button--quiet button--big" onClick={() => setStep(step - 1)}>{t('Mbrapa')}</button>}
+          <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? t('Vazhdo') : busy ? t('Po ruhet…') : t('Ruaje dhe shiko javën')}</button>
+          {step === 2 && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>{t('Vazhdo pa u përgjigjur')}</button>}
         </div>
       </form>
     </FormPage>

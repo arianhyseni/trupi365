@@ -14,6 +14,8 @@ import { stepLines, withEdit } from '../lib/exerciseEdit';
 import { muscleList } from '../lib/search';
 import { useSportColor } from '../lib/useSportColor';
 import { NotFoundPage } from './NotFoundPage';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 /** Dumbbells had another Albanian name before, so some pages had another address. */
 const newAddress = (slug: string) => slug.replace('doreza', 'pesha-dore').replace('dorez', 'peshe-dore');
@@ -24,10 +26,11 @@ export function ExercisePage() {
   const exercise = library.find((e) => e.slug === slug);
   if (!exercise) {
     const renamed = newAddress(slug);
-    return library.some((e) => e.slug === renamed) ? <Navigate to={`/ushtrimet/${renamed}`} replace /> : <NotFoundPage />;
+    const moved = library.find((e) => e.slug === renamed || e.otherSlug === slug);
+    return moved ? <Navigate to={`/ushtrimet/${moved.slug}`} replace /> : <NotFoundPage />;
   }
   const edit = edits.get(exercise.id);
-  return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={stepLines(edit?.steps)} />;
+  return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={stepLines(edit)} />;
 }
 
 /** Every exercise shows its movement and muscles. Some also have written details, or steps from the admin panel. */
@@ -44,8 +47,8 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
 
       <section className="exercise-hero gutter">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Vendndodhja">
-            <Link to="/ushtrimet">Të gjitha ushtrimet</Link> / {groupNames[exercise.group]}
+          <nav className="breadcrumb" aria-label={t('Vendndodhja')}>
+            <Link to="/ushtrimet">{t('Të gjitha ushtrimet')}</Link> / {groupNames[exercise.group]}
           </nav>
           <div className="exercise-hero__top">
             <h1><ExerciseNames {...exercise} /></h1>
@@ -54,15 +57,15 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
           <div className="exercise-hero__columns">
             {figure && <FigurePlayer figure={figure} name={exercise.name} phaseNames={detail?.phaseNames} />}
             <div className="exercise-muscles">
-              <h2>Muskujt që punojnë</h2>
+              <h2>{t('Muskujt që punojnë')}</h2>
               <div className="body-pair">
                 <BodyMap sex={sex} side="front" levels={levels} />
                 <BodyMap sex={sex} side="back" levels={levels} />
               </div>
               <div>
-                {exercise.main.length > 0 && <p><b className="accent-text">Kryesorët:</b> {muscleList(exercise.main).toLowerCase()}</p>}
-                {exercise.helping.length > 0 && <p><b>Ndihmës:</b> {muscleList(exercise.helping).toLowerCase()}</p>}
-                <Choice hideLabel label="Trupi" options={sexOptions} value={sex} onChange={setSex} />
+                {exercise.main.length > 0 && <p><b className="accent-text">{t('Kryesorët:')}</b> {muscleList(exercise.main).toLowerCase()}</p>}
+                {exercise.helping.length > 0 && <p><b>{t('Ndihmës:')}</b> {muscleList(exercise.helping).toLowerCase()}</p>}
+                <Choice hideLabel label={t('Trupi')} options={sexOptions} value={sex} onChange={setSex} />
               </div>
             </div>
           </div>
@@ -79,7 +82,7 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
 function Steps({ steps }: { steps: string[] }) {
   return (
     <>
-      <h2 className="title">Si bëhet</h2>
+      <h2 className="title">{t('Si bëhet')}</h2>
       <ol className="steps">{steps.map((text, i) => <li key={i}><div>{text}</div></li>)}</ol>
     </>
   );
@@ -95,7 +98,7 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
           <div className="columns__wide">
             {steps.length > 0 ? <Steps steps={steps} /> : (
               <>
-                <h2 className="title">Si bëhet</h2>
+                <h2 className="title">{t('Si bëhet')}</h2>
                 <ol className="steps">
                   {detail.steps.map((s) => <li key={s.title}><div><h3>{s.title}</h3><p>{s.text}</p></div></li>)}
                 </ol>
@@ -103,12 +106,12 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
             )}
           </div>
           <div>
-            <h2 className="title">Sa duhet të bësh</h2>
-            <Choice hideLabel label="Niveli" options={detail.doses.map((d, value) => ({ value, label: d.level }))} value={level} onChange={setLevel} />
+            <h2 className="title">{t('Sa duhet të bësh')}</h2>
+            <Choice hideLabel label={t('Niveli')} options={detail.doses.map((d, value) => ({ value, label: d.level }))} value={level} onChange={setLevel} />
             <div className="dose" aria-live="polite">
               <b>{dose.dose}</b>
               <p>{dose.note}</p>
-              <p>Pushim mes serive: <strong>{dose.rest}</strong></p>
+              <p><Rich text={'Pushim mes serive: <b>{rest}</b>'} values={{ rest: dose.rest }} tags={{ b: <strong /> }} /></p>
             </div>
             <p>{detail.effort}</p>
           </div>
@@ -117,17 +120,17 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
 
       <section className="section gutter">
         <div className="container">
-          <h2 className="title">Tri gabimet që shohim më shpesh</h2>
+          <h2 className="title">{t('Tri gabimet që shohim më shpesh')}</h2>
           <ul className="mistakes">
-            {detail.mistakes.map((m) => <li key={m.title}><h3>{m.title}</h3><p><b className="accent-text">Rregullo:</b> {m.fix}</p></li>)}
+            {detail.mistakes.map((m) => <li key={m.title}><h3>{m.title}</h3><p><b className="accent-text">{t('Rregullo:')}</b> {m.fix}</p></li>)}
           </ul>
-          <p className="lead"><b>Nëse ndien dhimbje të mprehtë, ndalo.</b> Lodhja e muskulit është normale, dhimbja në gju ose në shpinë jo. Nëse vazhdon, shko te mjeku.</p>
+          <p className="lead"><Rich text="<b>Nëse ndien dhimbje të mprehtë, ndalo.</b> Lodhja e muskulit është normale, dhimbja në gju ose në shpinë jo. Nëse vazhdon, shko te mjeku." /></p>
         </div>
       </section>
 
       <section className="section gutter">
         <div className="container">
-          <h2 className="title">Nuk të përshtatet? Ndërroje</h2>
+          <h2 className="title">{t('Nuk të përshtatet? Ndërroje')}</h2>
           <ul className="swaps">
             {detail.swaps.map((s) => <li key={s.kind}><b className="accent-text">{s.kind}</b><div><h3>{s.name}</h3><p>{s.text}</p></div></li>)}
           </ul>

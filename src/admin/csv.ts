@@ -1,4 +1,5 @@
 import { labelOf, sports } from '../account/options';
+import { t } from '../i18n';
 import { formatDate } from '../lib/date';
 import type { MemberRow } from './data';
 import { formatDay } from './format';
@@ -14,9 +15,9 @@ function cell(value: string | number): string {
 export function membersCsv(members: MemberRow[]): string {
   const rows = members.map((m) => [
     m.first_name ?? '', m.email ?? '', m.sport ? labelOf(sports, m.sport) : '', formatDay(m.created_at),
-    m.workouts, m.last_workout ? formatDate(m.last_workout) : '', m.blocked ? 'Po' : 'Jo',
+    m.workouts, m.last_workout ? formatDate(m.last_workout) : '', m.blocked ? t('Po') : t('Jo'),
   ]);
-  return [['Emri', 'Email', 'Sporti', 'Regjistruar', 'Stërvitje', 'Stërvitja e fundit', 'I bllokuar'], ...rows]
+  return [[t('Emri'), 'Email', t('Sporti'), t('Regjistruar'), t('Stërvitje'), t('Stërvitja e fundit'), t('I bllokuar')], ...rows]
     .map((row) => row.map(cell).join(';')).join('\r\n');
 }
 

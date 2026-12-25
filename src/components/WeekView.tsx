@@ -8,6 +8,7 @@ import type { WeekWorkout } from '../lib/week';
 import { ExerciseName } from './ExerciseName';
 import { StopSigns } from './StopSigns';
 import { MuscleMap } from './MuscleMap';
+import { t } from '../i18n';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
 const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ default: sheet.MuscleSheet })));
@@ -58,12 +59,12 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
     <section className="my-week gutter">
       <div className="container">
         {children}
-        <div className="week" role="group" aria-label="Zgjidh ditën">
-          <button type="button" className="week__all" aria-pressed={day === null} onClick={() => pick(null)}>Gjithë java</button>
+        <div className="week" role="group" aria-label={t('Zgjidh ditën')}>
+          <button type="button" className="week__all" aria-pressed={day === null} onClick={() => pick(null)}>{t('Gjithë java')}</button>
           {weekdays.map((name, i) => {
             const workout = workoutOn(i);
             return (
-              <button key={name} type="button" className={workout ? 'is-training' : undefined} aria-pressed={day === i} aria-label={`${name}, ${workout?.name ?? 'Pushim'}`} onClick={() => pick(i)}>
+              <button key={name} type="button" className={workout ? 'is-training' : undefined} aria-pressed={day === i} aria-label={`${name}, ${workout?.name ?? t('Pushim')}`} onClick={() => pick(i)}>
                 {shortWeekdays[i]}
               </button>
             );
@@ -75,7 +76,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
           <div className="card" aria-live="polite">
             {day === null ? (
               <>
-                <PanelTitle title="Seri për muskul" note="gjithë java" />
+                <PanelTitle title={t('Seri për muskul')} note={t('gjithë java')} />
                 <ul className="muscle-bars">
                   {overview.map((m) => (
                     <li key={m.id} className={m.sets < LOW_SETS ? 'is-low' : undefined}>
@@ -89,8 +90,8 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
                 </ul>
                 {/* Members can't change a personal program, so it doesn't point out what they train less. */}
                 {!advice && <p>
-                  {forgotten.length ? `Pak punë këtë javë: ${forgotten.join(', ')}.` : 'Asnjë muskul i harruar këtë javë.'}
-                  {allExercises.some((e) => e.sets === 0) && ' Noti ngjyros trupin, por nuk numërohet si seri.'}
+                  {forgotten.length ? t('Pak punë këtë javë: {forgotten}.', { forgotten: forgotten.join(', ') }) : t('Asnjë muskul i harruar këtë javë.')}
+                  {allExercises.some((e) => e.sets === 0) && <> {t('Noti ngjyros trupin, por nuk numërohet si seri.')}</>}
                 </p>}
               </>
             ) : selected ? (
@@ -101,7 +102,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
                 <ul className="day-list exercise-rows">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
-                      <Link to={e.link}><ExerciseName name={e.name} /></Link>
+                      <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
                       <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
                     </li>
                   ))}
@@ -113,7 +114,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
               <>
                 <PanelTitle title={weekdays[day]} />
                 {cardio && <p>{cardio}</p>}
-                <p className="muted">{cardio ? 'Gjumi dhe ushqimi i mirë ndihmojnë' : 'Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë'}. Muskuli rritet kur pushon.</p>
+                <p className="muted">{cardio ? t('Gjumi dhe ushqimi i mirë ndihmojnë. Muskuli rritet kur pushon.') : t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>
               </>
             )}
           </div>
@@ -122,7 +123,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
           <Suspense>
             <MuscleSheet
               muscle={muscle}
-              period={day === null ? 'Gjithë java' : weekdays[day]}
+              period={day === null ? t('Gjithë java') : weekdays[day]}
               sets={setsPerMuscle(shown)[muscle] ?? 0}
               swims={shown.some((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle))}
               weekLinks={new Set(allExercises.map((e) => e.link))}

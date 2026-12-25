@@ -6,30 +6,31 @@ import { AdminPage } from './AdminPages';
 import { loadLog, type LogAction, type LogRow } from './data';
 import { exerciseCount, formatMoment } from './format';
 import { useLoad } from './useLoad';
+import { t } from '../i18n';
 
 const actions: Record<LogAction, string> = {
-  block: 'Bllokoi një llogari',
-  unblock: 'Zhbllokoi një llogari',
-  delete: 'Fshiu një llogari',
-  make_admin: 'Shtoi një admin',
-  remove_admin: 'Hoqi një admin',
-  exercise: 'Ndryshoi një ushtrim',
-  announcement: 'Ndryshoi njoftimin',
-  approve: 'Miratoi ushtrime',
-  unapprove: 'Hoqi miratimin',
+  block: t('Bllokoi një llogari'),
+  unblock: t('Zhbllokoi një llogari'),
+  delete: t('Fshiu një llogari'),
+  make_admin: t('Shtoi një admin'),
+  remove_admin: t('Hoqi një admin'),
+  exercise: t('Ndryshoi një ushtrim'),
+  announcement: t('Ndryshoi njoftimin'),
+  approve: t('Miratoi ushtrime'),
+  unapprove: t('Hoqi miratimin'),
 };
 
 export function LogPage() {
   const { data, error } = useLoad(loadLog);
   return (
-    <AdminPage title="Ditari" error={error} loading={!data}>
-      <p className="lead">200 ndryshimet e fundit në panel. Llogaritë e fshira nuk kanë më emër këtu.</p>
-      {data?.length === 0 && <p>Ende asnjë ndryshim.</p>}
+    <AdminPage title={t('Ditari')} error={error} loading={!data}>
+      <p className="lead">{t('200 ndryshimet e fundit në panel. Llogaritë e fshira nuk kanë më emër këtu.')}</p>
+      {data?.length === 0 && <p>{t('Ende asnjë ndryshim.')}</p>}
       <ul className="day-list">
         {data?.map((row) => (
           <li key={row.id}>
             <span><b>{actions[row.action]}</b><Subject row={row} /></span>
-            <span className="admin__end"><small>{formatMoment(row.created_at)}</small><small>{row.admin ?? 'Llogari e fshirë'}</small></span>
+            <span className="admin__end"><small>{formatMoment(row.created_at)}</small><small>{row.admin ?? t('Llogari e fshirë')}</small></span>
           </li>
         ))}
       </ul>

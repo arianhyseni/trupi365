@@ -1,26 +1,28 @@
+import { t } from '../i18n';
+
 /** Muscles counted in the weekly overview. */
 export const trackedMuscles = {
-  gluteal: 'Vithet',
-  quadriceps: 'Kofsha përpara',
-  hamstring: 'Kofsha prapa',
-  calves: 'Pulpat',
-  chest: 'Gjoksi',
-  'upper-back': 'Shpina e sipërme',
-  'lower-back': 'Shpina e poshtme',
-  deltoids: 'Supet',
-  biceps: 'Bicepsi',
-  triceps: 'Tricepsi',
-  abs: 'Barku',
+  gluteal: t('Vithet'),
+  quadriceps: t('Kofsha përpara'),
+  hamstring: t('Kofsha prapa'),
+  calves: t('Pulpat'),
+  chest: t('Gjoksi'),
+  'upper-back': t('Shpina e sipërme'),
+  'lower-back': t('Shpina e poshtme'),
+  deltoids: t('Supet'),
+  biceps: t('Bicepsi'),
+  triceps: t('Tricepsi'),
+  abs: t('Barku'),
 } as const;
 
 /** Muscles that are drawn and searchable, but not counted. */
 const otherMuscles = {
-  obliques: 'Barku anash',
-  adductors: 'Kofsha e brendshme',
-  trapezius: 'Trapezi',
-  forearm: 'Parakrahu',
-  neck: 'Qafa',
-  tibialis: 'Kërciri përpara',
+  obliques: t('Barku anash'),
+  adductors: t('Kofsha e brendshme'),
+  trapezius: t('Trapezi'),
+  forearm: t('Parakrahu'),
+  neck: t('Qafa'),
+  tibialis: t('Kërciri përpara'),
 } as const;
 
 export const muscleNames = { ...trackedMuscles, ...otherMuscles };
