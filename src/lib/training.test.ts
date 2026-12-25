@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exercises, type ExerciseId } from '../data/exercises';
 import { figures } from '../data/figures';
 import { programExercises } from '../data/fitnessProgram';
+import { library } from '../data/library';
 import { libraryId, musclesOf, programIdOf } from '../data/logging';
 import { trainedDays, weekStreak } from './streak';
 import {
@@ -110,7 +111,8 @@ describe('exercises to write down', () => {
     for (const id of ids) if (!programIdOf(id)) expect(programExercises).not.toHaveProperty(libraryId(id));
   });
   it('has figures only for exercises that exist', () => {
-    for (const id of Object.keys(figures)) expect(programExercises).toHaveProperty(id);
+    const known = new Set(library.map((e) => e.id));
+    for (const id of Object.keys(figures)) expect(known, id).toContain(id);
   });
   it('has a figure, with its pictures, for every exercise of the program', () => {
     for (const id of Object.keys(programExercises)) {

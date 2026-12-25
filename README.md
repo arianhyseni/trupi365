@@ -22,7 +22,7 @@ npm run dev
 
 Sign in with Google uses Google's own button (`src/account/google.ts`) and hands its answer to Supabase. The client ID is public and lives in that file. The same ID must be listed under Authentication, Sign In / Providers, Google in Supabase, and Google only accepts it from the addresses listed for it in Google Cloud.
 
-A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. Moving figures are listed in `src/data/figures.ts`.
+A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. Moving figures are listed in `src/data/figures.ts`. Exercises that are only in the library are in `src/data/moreExercises.ts`, and each names one of the movement speeds in `src/data/motions.ts`.
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 

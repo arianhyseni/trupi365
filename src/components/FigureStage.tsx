@@ -93,20 +93,24 @@ export interface Movement {
   depth: number;
   setTime: (seconds: number) => void;
   sheet: HTMLImageElement | null;
+  joints: FigureJoints | null;
 }
 
 /** Loads a figure and runs its clock. Starts at the end of the movement, where the still picture is. */
-export function useMovement({ sheet: url, tempo }: Figure): Movement {
-  const [sheet, setSheet] = useState<HTMLImageElement | null>(null);
+export function useMovement({ sheet: url, loadJoints, tempo }: Figure): Movement {
+  const [{ sheet, joints }, setLoaded] = useState<Pick<Movement, 'sheet' | 'joints'>>({ sheet: null, joints: null });
   const [time, setTime] = useState(tempo.down);
   const [running, setRunning] = useState(() => !reducedMotion().matches);
 
   useEffect(() => {
+    let current = true;
     const image = new Image();
-    image.onload = () => setSheet(image);
+    const picture = new Promise((loaded) => { image.onload = loaded; });
     image.src = url;
-    return () => { image.onload = null; };
-  }, [url]);
+    // If either fails to load, the still picture stays.
+    Promise.all([loadJoints(), picture]).then(([points]) => { if (current) setLoaded({ sheet: image, joints: points }); }, () => {});
+    return () => { current = false; };
+  }, [url, loadJoints]);
 
   useEffect(() => {
     const query = reducedMotion();
@@ -127,16 +131,16 @@ export function useMovement({ sheet: url, tempo }: Figure): Movement {
     return () => cancelAnimationFrame(frame);
   }, [running, sheet, tempo]);
 
-  return { ready: sheet !== null, running, setRunning, setTime, sheet, ...positionAt(tempo, time) };
+  return { ready: sheet !== null, running, setRunning, setTime, sheet, joints, ...positionAt(tempo, time) };
 }
 
 export function FigureStage({ figure, movement, label }: { figure: Figure; movement: Movement; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { sheet, depth } = movement;
+  const { sheet, joints, depth } = movement;
 
   useEffect(() => {
-    if (sheet && canvasRef.current) drawFigure(canvasRef.current, sheet, figure.joints, depth);
-  }, [figure, sheet, depth]);
+    if (sheet && joints && canvasRef.current) drawFigure(canvasRef.current, sheet, joints, depth);
+  }, [sheet, joints, depth]);
 
   return (
     <div className="movement__stage" role="img" aria-label={label}>
