@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Muscle, Sex } from '../data/muscles';
-import { shortWeekdays, trainingDays, weekdays, type DaysPerWeek } from '../data/plans';
+import { shortWeekdays, weekdays } from '../data/plans';
 import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, setsPerMuscle, weeklyOverview } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
@@ -21,8 +21,9 @@ const FULL_BAR = 14;
 
 interface Props {
   sex: Sex;
-  days: DaysPerWeek;
-  /** One workout for each training day. */
+  /** The weekdays with a workout. 0 is Monday. */
+  days: number[];
+  /** One workout for each of these days. */
   workouts: WeekWorkout[];
   /** Advice under the exercises of a day, for a personal program. */
   advice?: string | ((workout: WeekWorkout) => string);
@@ -39,9 +40,9 @@ interface Props {
 }
 
 /** Today's workout, or the next one. 0 is Monday. */
-function nextTrainingDay(days: DaysPerWeek): number {
+function nextTrainingDay(days: number[]): number {
   const today = (new Date().getDay() + 6) % 7;
-  return trainingDays[days].find((d) => d >= today) ?? trainingDays[days][0];
+  return days.find((d) => d >= today) ?? days[0];
 }
 
 /** Says how a muscle works in swimming or aerobics, which have no sets. */
@@ -55,8 +56,14 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
+  // New training days show the next workout again.
+  const [shownDays, setShownDays] = useState(days);
+  if (days.join() !== shownDays.join()) {
+    setShownDays(days);
+    pick(nextTrainingDay(days));
+  }
 
-  const workoutOn = (weekday: number): WeekWorkout | undefined => workouts[trainingDays[days].indexOf(weekday)];
+  const workoutOn = (weekday: number): WeekWorkout | undefined => workouts[days.indexOf(weekday)];
   const selected = day === null ? undefined : workoutOn(day);
   const allExercises = workouts.flatMap((w) => w.exercises);
   const shown = day === null ? allExercises : selected?.exercises ?? [];

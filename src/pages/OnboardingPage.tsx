@@ -8,7 +8,7 @@ import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { BodyFields } from '../components/BodyFields';
 import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
-import { GoalFields, HealthFields, SportLine, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
+import { GoalFields, HealthFields, SportLine, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { BIRTH_YEAR_PROBLEM, birthYearsFor, bodyText, readBirthYear, readBody } from '../lib/body';
 import { toAge } from '../data/ageLooks';
 import { useSportColor } from '../lib/useSportColor';
@@ -21,7 +21,7 @@ type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileA
 
 const emptyProfile: ProfileDraft = {
   first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, level: 'beginner', trained_lately: null,
-  place: 'home', equipment: [], days_per_week: 3, minutes: 20,
+  place: 'home', equipment: [], days_per_week: 3, training_days: null, minutes: 20,
 };
 
 /** The goal, week and health questions. Members who come back find their earlier answers. */
@@ -108,7 +108,7 @@ function Questions({ saved }: { saved: Account }) {
     event.preventDefault();
     const read = readBody(profile.sex, body);
     if ('problem' in read) return setIncomplete(read.problem);
-    const problem = readBirthYear(birthYear) === null ? BIRTH_YEAR_PROBLEM : goalProblem(profile);
+    const problem = readBirthYear(birthYear) === null ? BIRTH_YEAR_PROBLEM : goalProblem(profile) ?? (step > 0 ? weekProblem(profile.sport, profile) : null);
     if (problem) return setIncomplete(problem);
     setIncomplete(null);
     if (step < steps.length - 1) return setStep(step + 1);
@@ -132,7 +132,7 @@ function Questions({ saved }: { saved: Account }) {
             {mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           </>
         )}
-        {step === 1 && <WeekFields value={profile} onChange={change} />}
+        {step === 1 && <WeekFields sport={profile.sport} value={profile} onChange={change} />}
         {step === 2 && <HealthFields sex={profile.sex} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))} />}
         <FormError message={incomplete ?? error ?? skip.error} />
         <div className="form__buttons">

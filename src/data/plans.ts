@@ -65,7 +65,7 @@ export const plans: Record<Place, Record<DaysPerWeek, WorkoutId[]>> = {
   },
 };
 
-/** Weekdays with a workout. 0 is Monday. */
+/** Weekdays with a workout, until the member chooses their own. 0 is Monday. */
 export const trainingDays: Record<DaysPerWeek, number[]> = {
   2: [0, 3],
   3: [0, 2, 4],

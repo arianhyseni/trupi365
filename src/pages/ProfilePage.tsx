@@ -1,24 +1,27 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteAccount, deleteHealth, saveHealth, updateProfile } from '../account/data';
 import { goals, healthQuestions, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
+import { useUserId } from '../account/useUserId';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout } from '../account/workouts';
 import { BodyFields } from '../components/BodyFields';
 import { sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
+import { EditForm } from '../components/EditForm';
 import { Field, FormError, FormPage } from '../components/FormParts';
-import { GoalFields, HealthFields, SportField, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
+import { GoalFields, HealthFields, SportField, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Sheet } from '../components/Sheet';
-import { placeOptions, trainingDays } from '../data/plans';
+import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
 import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/body';
 import { formatDate } from '../lib/date';
 import { formatNumber } from '../lib/text';
+import { trainingDaysOf } from '../lib/trainingDays';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
@@ -138,10 +141,11 @@ function PersonTile({ profile, onOpen }: SummaryProps) {
 }
 
 function WeekTile({ profile, onOpen }: SummaryProps) {
+  const days = trainingDaysOf(profile);
   return (
     <Tile part="java" onOpen={onOpen}>
       <span className="tile__days" aria-hidden="true">
-        {Array.from({ length: 7 }, (_, day) => <i key={day} className={trainingDays[profile.days_per_week].includes(day) ? 'is-training' : undefined} />)}
+        {Array.from({ length: 7 }, (_, day) => <i key={day} className={days.includes(day) ? 'is-training' : undefined} />)}
       </span>
       <b>{t('{days_per_week} ditë', { days_per_week: profile.days_per_week })}</b>
       <small>{t('{place}, {minutes}\u00a0min', { place: labelOf(placeOptions, profile.place), minutes: profile.minutes })}</small>
@@ -157,40 +161,6 @@ function painText(health: SavedHealth | null): string {
   return health.sore_areas.length > 0 ? t('Dhimbje: {areas}', { areas: areaNames(health).toLowerCase() }) : t('Pa dhimbje');
 }
 
-interface EditFormProps {
-  /** Says what is missing or wrong, before anything is saved. */
-  check: () => string | null;
-  save: () => Promise<void>;
-  reload: () => Promise<void>;
-  close: () => void;
-  children: ReactNode;
-}
-
-function EditForm({ check, save, reload, close, children }: EditFormProps) {
-  const [problem, setProblem] = useState<string | null>(null);
-  const { busy, error, submit } = useSubmit(async () => {
-    await save();
-    await reload();
-    close();
-  });
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const found = check();
-    setProblem(found);
-    if (!found) submit();
-  };
-  return (
-    <form className="form" onSubmit={onSubmit}>
-      {children}
-      <FormError message={problem ?? error} />
-      <div className="form__buttons">
-        <button type="button" className="button button--quiet" onClick={close}>{t('Anulo')}</button>
-        <button className="button button--accent" disabled={busy}>{busy ? t('Po ruhet…') : t('Ruaj')}</button>
-      </div>
-    </form>
-  );
-}
-
 function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
   return <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
@@ -198,13 +168,6 @@ function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
 interface PartProps {
   profile: Profile;
   reload: () => Promise<void>;
-}
-
-/** The signed-in member. Every form here is behind MembersOnly. */
-function useUserId(): string {
-  const { user } = useAuth();
-  if (!user) throw new Error('Not signed in');
-  return user.id;
 }
 
 function PersonForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null; close: () => void }) {
@@ -261,11 +224,11 @@ function GoalForm({ profile, reload, close }: PartProps & { close: () => void })
 
 function WeekForm({ profile, reload, close }: PartProps & { close: () => void }) {
   const userId = useUserId();
-  const { place, equipment, days_per_week, minutes } = profile;
-  const [value, setValue] = useState({ place, equipment, days_per_week, minutes });
+  const { sport, place, equipment, days_per_week, training_days, minutes } = profile;
+  const [value, setValue] = useState({ place, equipment, days_per_week, training_days: training_days && trainingDaysOf(profile), minutes });
   return (
-    <EditForm check={() => null} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
-      <WeekFields value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+    <EditForm check={() => weekProblem(sport, value)} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
+      <WeekFields sport={sport} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
     </EditForm>
   );
 }
