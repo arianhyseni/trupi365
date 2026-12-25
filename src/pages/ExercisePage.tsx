@@ -2,41 +2,31 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
-import { GobletSquatFigure } from '../components/GobletSquatFigure';
+import { ExerciseName } from '../components/ExerciseName';
+import { FigurePlayer } from '../components/FigurePlayer';
 import { exerciseDetails, type ExerciseDetail } from '../data/exerciseDetails';
-import { exerciseList, groupNames, type Exercise } from '../data/exercises';
-import { muscleNames, type Muscle, type Sex } from '../data/muscles';
+import { groupNames } from '../data/exercises';
+import { figures } from '../data/figures';
+import { library, type LibraryExercise } from '../data/library';
+import { levelsOf, type Sex } from '../data/muscles';
+import { muscleList } from '../lib/search';
 import { useSportColor } from '../lib/useSportColor';
 import { NotFoundPage } from './NotFoundPage';
 
-const figures = { gobletSquat: GobletSquatFigure };
-
 export function ExercisePage() {
   const { slug = '' } = useParams();
-  const exercise = exerciseList.find((e) => e.slug === slug);
-  const detail = exerciseDetails[slug];
-  if (!exercise || !detail) return <NotFoundPage />;
-  return <ExerciseView key={slug} exercise={exercise} detail={detail} />;
+  const exercise = library.find((e) => e.slug === slug);
+  if (!exercise) return <NotFoundPage />;
+  return <ExerciseView key={slug} exercise={exercise} detail={exerciseDetails[slug]} />;
 }
 
-/** Muscles with full color are main muscles, the rest help. */
-function musclesByRole(levels: ExerciseDetail['levels']) {
-  const names = (main: boolean) =>
-    (Object.keys(levels) as Muscle[])
-      .filter((m) => (levels[m] === 1) === main)
-      .map((m) => muscleNames[m].toLowerCase())
-      .join(', ');
-  return { main: names(true), helping: names(false) };
-}
-
-function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: ExerciseDetail }) {
+/** Every exercise shows its movement and muscles. Some also have written details. */
+function ExerciseView({ exercise, detail }: { exercise: LibraryExercise; detail?: ExerciseDetail }) {
   const [sex, setSex] = useState<Sex>('f');
-  const [level, setLevel] = useState(0);
   // The moving figures are drawn in the fitness color.
   useSportColor('fitness');
-  const Figure = figures[detail.figure];
-  const muscles = musclesByRole(detail.levels);
-  const dose = detail.doses[level];
+  const figure = figures[exercise.id];
+  const levels = levelsOf(exercise);
 
   return (
     <>
@@ -48,20 +38,20 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
             <Link to="/ushtrimet">Të gjitha ushtrimet</Link> / {groupNames[exercise.group]}
           </nav>
           <div className="exercise-hero__top">
-            <h1>{exercise.name}</h1>
-            <ul><li>{detail.otherName}</li><li>{detail.equipment}</li><li>{detail.audience}</li></ul>
+            <h1><ExerciseName name={exercise.name} /></h1>
+            <ul><li>{detail?.equipment ?? exercise.equipment}</li>{detail && <li>{detail.audience}</li>}</ul>
           </div>
           <div className="exercise-hero__columns">
-            <Figure />
+            {figure && <FigurePlayer figure={figure} name={exercise.name} phaseNames={detail?.phaseNames} />}
             <div className="exercise-muscles">
               <h2>Muskujt që punojnë</h2>
               <div className="body-pair">
-                <BodyMap sex={sex} side="front" levels={detail.levels} />
-                <BodyMap sex={sex} side="back" levels={detail.levels} />
+                <BodyMap sex={sex} side="front" levels={levels} />
+                <BodyMap sex={sex} side="back" levels={levels} />
               </div>
               <div>
-                <p><b className="accent-text">Kryesorët:</b> {muscles.main}</p>
-                <p><b>Ndihmës:</b> {muscles.helping}</p>
+                {exercise.main.length > 0 && <p><b className="accent-text">Kryesorët:</b> {muscleList(exercise.main).toLowerCase()}</p>}
+                {exercise.helping.length > 0 && <p><b>Ndihmës:</b> {muscleList(exercise.helping).toLowerCase()}</p>}
                 <Choice hideLabel label="Trupi" options={sexOptions} value={sex} onChange={setSex} />
               </div>
             </div>
@@ -69,6 +59,16 @@ function ExerciseView({ exercise, detail }: { exercise: Exercise; detail: Exerci
         </div>
       </section>
 
+      {detail && <Details detail={detail} />}
+    </>
+  );
+}
+
+function Details({ detail }: { detail: ExerciseDetail }) {
+  const [level, setLevel] = useState(0);
+  const dose = detail.doses[level];
+  return (
+    <>
       <section className="section gutter">
         <div className="container columns">
           <div className="columns__wide">

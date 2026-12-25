@@ -50,8 +50,6 @@ export const exercises = {
 
 export type ExerciseId = keyof typeof exercises;
 
-export const exerciseList: Exercise[] = Object.values(exercises);
-
 export const groupNames: Record<ExerciseGroup, string> = {
   legs: 'Këmbë dhe vithe',
   push: 'Shtytje',

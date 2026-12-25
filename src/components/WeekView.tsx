@@ -99,7 +99,7 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
                 <ul className="day-list">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
-                      <span><b>{e.link ? <Link to={e.link}><ExerciseName name={e.name} /></Link> : <ExerciseName name={e.name} />}</b>{e.detail && <small>{e.detail}</small>}</span>
+                      <span><b><Link to={e.link}><ExerciseName name={e.name} /></Link></b>{e.detail && <small>{e.detail}</small>}</span>
                       <b>{e.dose}</b>
                     </li>
                   ))}

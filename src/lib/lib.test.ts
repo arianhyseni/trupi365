@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseDetails } from '../data/exerciseDetails';
-import { exerciseList, exercises } from '../data/exercises';
+import { exercises } from '../data/exercises';
+import { library } from '../data/library';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
 import figureJoints from '../data/figureJoints.json';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
@@ -34,7 +35,7 @@ describe('content', () => {
       }
   });
   it('has unique slugs, and details only for exercises that exist', () => {
-    const slugs = exerciseList.map((e) => e.slug);
+    const slugs = library.map((e) => e.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     Object.keys(exerciseDetails).forEach((slug) => expect(slugs).toContain(slug));
   });
@@ -53,13 +54,13 @@ describe('one-rep max', () => {
 
 describe('search', () => {
   it('ignores ë, letter case and outer spaces', () => {
-    expect(searchExercises(exerciseList, ' TERHEQJE ', 'all').map((e) => e.name)).toContain('Tërheqje me shirit');
+    expect(searchExercises(library, ' TERHEQJE ', 'all').map((e) => e.name)).toContain('Tërheqje me shirit');
   });
   it('finds an exercise by its English name', () => {
-    expect(searchExercises(exerciseList, 'deadlift', 'all').map((e) => e.slug)).toContain(exercises.dead.slug);
+    expect(searchExercises(library, 'deadlift', 'all').map((e) => e.slug)).toContain(exercises.dead.slug);
   });
   it('combines the text with the group', () => {
-    const found = searchExercises(exerciseList, 'supet', 'swim');
+    const found = searchExercises(library, 'supet', 'swim');
     expect(found.length).toBeGreaterThan(0);
     expect(found.every((e) => e.group === 'swim')).toBe(true);
   });

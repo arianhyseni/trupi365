@@ -5,7 +5,6 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { CalendarPage } from './pages/CalendarPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
-import { ExercisesPage } from './pages/ExercisesPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { MyWeekPage } from './pages/MyWeekPage';
@@ -17,6 +16,7 @@ import { SignUpPage } from './pages/SignUpPage';
 import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 
 // These hold the moving figures, so they load only when someone opens them.
+const ExercisesPage = lazy(() => import('./pages/ExercisesPage').then((page) => ({ default: page.ExercisesPage })));
 const ExercisePage = lazy(() => import('./pages/ExercisePage').then((page) => ({ default: page.ExercisePage })));
 const TrainingPage = lazy(() => import('./pages/TrainingPage').then((page) => ({ default: page.TrainingPage })));
 

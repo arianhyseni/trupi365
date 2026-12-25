@@ -1,8 +1,11 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { exerciseDetails } from '../data/exerciseDetails';
-import { exerciseList, groupNames, type ExerciseGroup } from '../data/exercises';
+import { groupNames, type ExerciseGroup } from '../data/exercises';
+import { figures } from '../data/figures';
+import { library } from '../data/library';
+import { levelsOf } from '../data/muscles';
 import { muscleList, searchExercises } from '../lib/search';
+import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
 import { ExerciseName } from './ExerciseName';
 
@@ -13,16 +16,11 @@ const filters: { value: Filter; label: string }[] = [
   ...(Object.keys(groupNames) as ExerciseGroup[]).map((value) => ({ value, label: groupNames[value] })),
 ];
 
-/** How many exercises to show before the visitor searches or filters. */
-const PREVIEW = 10;
-
 export function ExerciseLibrary() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const inputId = useId();
-
-  const found = searchExercises(exerciseList, query, filter);
-  const shown = filter === 'all' && !query.trim() ? found.slice(0, PREVIEW) : found;
+  const found = searchExercises(library, query, filter);
 
   return (
     <section className="section gutter">
@@ -35,19 +33,24 @@ export function ExerciseLibrary() {
           </div>
         </div>
         <Choice label="Filtro" hideLabel options={filters} value={filter} onChange={setFilter} />
+        <p className="library__count muted" role="status">
+          {found.length ? `${found.length} ushtrime` : 'Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'}
+        </p>
         <ul className="library__list">
-          {shown.map((e) => (
-            <li key={e.slug}>
-              {exerciseDetails[e.slug] ? <Link to={`/ushtrimet/${e.slug}`}><ExerciseName name={e.name} /></Link> : <b><ExerciseName name={e.name} /></b>}
-              <span className="library__dose">{e.dose}</span>
-              <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
-              <span className="library__equipment">{e.equipment}</span>
+          {found.map((e) => (
+            <li key={e.id}>
+              <Link to={`/ushtrimet/${e.slug}`}>
+                <span className="library__picture" aria-hidden="true">
+                  {figures[e.id]
+                    ? <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />
+                    : <><BodyMap sex="f" side="front" levels={levelsOf(e)} /><BodyMap sex="f" side="back" levels={levelsOf(e)} /></>}
+                </span>
+                <b><ExerciseName name={e.name} /></b>
+                <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
+              </Link>
             </li>
           ))}
         </ul>
-        <p className="muted" role="status">
-          {found.length ? `${shown.length} nga ${found.length} ushtrime.` : 'Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'}
-        </p>
       </div>
     </section>
   );

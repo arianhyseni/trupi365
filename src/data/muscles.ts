@@ -29,3 +29,11 @@ export type Muscle = keyof typeof muscleNames;
 /** How hard each muscle works, from 0 to 1. */
 export type MuscleLevels = Partial<Record<Muscle, number>>;
 export type Sex = 'f' | 'm';
+
+/** Main muscles in full color, helping muscles lighter. */
+export function levelsOf({ main, helping }: { main: Muscle[]; helping: Muscle[] }): MuscleLevels {
+  const levels: MuscleLevels = {};
+  for (const m of helping) levels[m] = 0.35;
+  for (const m of main) levels[m] = 1;
+  return levels;
+}
