@@ -36,6 +36,7 @@ export function PrivacyPage() {
       <h2>{t('Ku ruhen')}</h2>
       <p>{t('Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh. Ruan edhe nëse e ke kthyer trupin me rrëshqitje, që këshilla të mos dalë më.')}</p>
       <p>{t('Shfletuesi yt ruan edhe gjuhën që zgjedh. Kur ke llogari, e ruajmë edhe aty, që email-et tona të vijnë në atë gjuhë.')}</p>
+      <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
       <h2>{t('Të drejtat e tua')}</h2>
       <p>{t('Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.')}</p>
     </LegalPage>

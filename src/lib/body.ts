@@ -51,6 +51,12 @@ export function readBody(sex: Body['sex'] | null, { height, weight }: BodyText):
 
 export const BIRTH_YEAR_PROBLEM = t('Shkruaje vitin e lindjes me katër shifra, për shembull 1990. Trupi365 është për 18 vjeç e lart.');
 
+/** An age fits two birth years. The likelier one, by how much of the year had passed when the age was chosen, comes first. */
+export function birthYearsFor(age: number, on: Date): [likely: number, other: number] {
+  const year = on.getFullYear() - age;
+  return on.getMonth() >= 6 ? [year, year - 1] : [year - 1, year];
+}
+
 /** Members are at least 18. The limits also catch typing mistakes. */
 export function readBirthYear(text: string, thisYear = new Date().getFullYear()): number | null {
   const year = parseNumber(text);

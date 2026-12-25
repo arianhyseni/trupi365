@@ -9,7 +9,8 @@ import { useAccount } from '../account/useAccount';
 import { BodyFields } from '../components/BodyFields';
 import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
 import { GoalFields, HealthFields, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
-import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/body';
+import { BIRTH_YEAR_PROBLEM, birthYearsFor, bodyText, readBirthYear, readBody } from '../lib/body';
+import { toAge } from '../data/ageLooks';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
@@ -50,7 +51,14 @@ function Questions({ saved }: { saved: Account }) {
   });
   useSportColor(profile.sport);
   const [body, setBody] = useState(() => bodyText(saved.profile));
-  const [birthYear, setBirthYear] = useState(saved.profile?.birth_year?.toString() ?? '');
+  // New members chose an age on the first page, just now or before signing up. It is only a first guess at the year.
+  const [ageGuess] = useState(() => {
+    const age = saved.profile || !user ? null : toAge(state?.age) ?? toAge(user.user_metadata.age);
+    if (age === null) return null;
+    const [year, other] = birthYearsFor(age, new Date(user!.created_at));
+    return { age, year: String(year), other };
+  });
+  const [birthYear, setBirthYear] = useState(saved.profile?.birth_year?.toString() ?? ageGuess?.year ?? '');
   // Members who signed up with Google never saw the sign-up form, so they agree to the terms here.
   const mustAgree = !saved.profile && user?.app_metadata.provider === 'google';
   const [agreed, setAgreed] = useState(false);
@@ -118,7 +126,7 @@ function Questions({ saved }: { saved: Account }) {
           <>
             <Field label={t('Si të quajnë?')} autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => change({ first_name: e.target.value })} />
             <BodyFields sex={profile.sex} text={body} onSex={(sex) => change({ sex })} onText={setBody} />
-            <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+            <Field label={t('Viti i lindjes')} hint={ageGuess && birthYear === ageGuess.year ? t('E plotësuam nga mosha që zgjedhe, {age} vjeç. Nëse ke lindur në vitin {other}, ndërroje.', ageGuess) : undefined} inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
             <GoalFields value={profile} onChange={change} />
             {mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           </>

@@ -1,11 +1,12 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { toSport } from '../account/options';
+import { choicesQuery, toSport } from '../account/options';
 import { AgeHero } from '../components/AgeHero';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { WeekPreview } from '../components/WeekPreview';
+import { toAge } from '../data/ageLooks';
 import { sportLooks } from '../data/sportLooks';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
@@ -32,16 +33,18 @@ export function HomePage() {
   const [choosing, setChoosing] = useState(useLocation().hash === '#sporti');
   const sport = toSport(params.get('sporti')) ?? 'fitness';
   useSportColor(sport);
+  const age = toAge(params.get('mosha'));
+  const keep = (changes: Record<string, string>) => setParams((now) => ({ ...Object.fromEntries(now), ...changes }), { replace: true, preventScrollReset: true });
   const look = sportLooks[sport];
   const picture = sportLooks[sport === 'other' ? 'swimming' : 'other'];
 
   return (
     <>
       <title>{t('Trupi365, stërvitje në shqip')}</title>
-      <AgeHero onNext={() => setChoosing(true)} />
+      <AgeHero chosen={age} onNext={(picked) => { if (picked) keep({ mosha: String(picked) }); setChoosing(true); }} />
       {choosing && (
         <Sheet className="sheet--sports" title={t('Zgjidh sportin tënd')} onClose={() => setChoosing(false)}>
-          <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true, preventScrollReset: true })} />
+          <SportPicker sport={sport} age={age} onChange={(value) => keep({ sporti: value })} />
         </Sheet>
       )}
 
@@ -70,7 +73,7 @@ export function HomePage() {
         <section className="join gutter">
           <h2>{t('Gati për {withName}?', { withName: look.withName })}</h2>
           <p className="lead">{t('Krijo llogarinë dhe vazhdo te qëllimi yt. Falas në fillim.')}</p>
-          <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>{t('Regjistrohu falas')}</Link>
+          <Link className="button button--accent button--big" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Regjistrohu falas')}</Link>
           <p><Link to="/hyr">{t('Kam llogari, hyr')}</Link></p>
         </section>
       )}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ageLooks, clampAge, lookForAge } from './ageLooks';
+import { ageLooks, clampAge, lookForAge, toAge } from './ageLooks';
 import { figures } from './figures';
 
 test('every age has one look', () => {
@@ -12,4 +12,9 @@ test('ages stay on the scale', () => {
 
 test('every look has a moving figure', () => {
   for (const look of ageLooks) expect(figures[look.exercise], look.exercise).toBeDefined();
+});
+
+test('an age from the address or the account is only used when it is on the scale', () => {
+  expect(['24', 24, '18', '75'].map(toAge)).toEqual([24, 24, 18, 75]);
+  expect([null, undefined, '', 'abc', '17', '76', '24.5', {}].map(toAge)).toEqual(Array(8).fill(null));
 });

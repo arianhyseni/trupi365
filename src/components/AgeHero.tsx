@@ -10,17 +10,20 @@ const YEAR = 14;
 const ages = Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => MIN_AGE + i);
 
 interface Props {
-  /** The button under the number was pressed. */
-  onNext: () => void;
+  /** The age chosen earlier, or null. */
+  chosen: number | null;
+  /** The button under the number was pressed. The age is null when nobody chose one. */
+  onNext: (age: number | null) => void;
 }
 
 /** The first screen: slide the number to your age, then choose an activity. */
-export function AgeHero({ onNext }: Props) {
-  const [age, setAge] = useState(21);
+export function AgeHero({ chosen, onNext }: Props) {
+  const [picked, setPicked] = useState(chosen);
+  const age = picked ?? 21;
   const look = lookForAge(age);
   const figure = figures[look.exercise] as Figure;
   const movement = useMovement(figure);
-  const choose = (next: number) => setAge(clampAge(next));
+  const choose = (next: number) => setPicked(clampAge(next));
 
   const dragRef = useRef<{ x: number; age: number } | null>(null);
   const drag = {
@@ -59,7 +62,7 @@ export function AgeHero({ onNext }: Props) {
         ))}
       </div>
       <div className="age-hero__go">
-        <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={onNext}>{t('Zgjidh aktivitetin')}</button>
+        <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={() => onNext(picked)}>{t('Zgjidh aktivitetin')}</button>
       </div>
     </section>
   );
