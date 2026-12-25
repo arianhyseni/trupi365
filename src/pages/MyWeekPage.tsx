@@ -1,18 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { confirmDoctorAgreed, deleteAccount, deleteHealth, type Account } from '../account/data';
-import { HEALTH_VERSION, goals, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
-import { supabase } from '../account/supabase';
+import { confirmDoctorAgreed, type Account } from '../account/data';
+import { HEALTH_VERSION, labelOf, soreAreas, type Profile, type SavedHealth } from '../account/options';
 import { keepOpenWorkout, readOpenWorkout, useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
-import { BodyCard } from '../components/BodyCard';
-import { Fold } from '../components/Fold';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
-import { placeOptions } from '../data/plans';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
@@ -30,29 +26,18 @@ export function MyWeekPage() {
 
   const { profile, health } = account;
   if (!profile) return <Navigate to="/fillimi" replace state={state} />;
-  const sport = profile.sport && labelOf(sports, profile.sport);
-  const time = `${profile.days_per_week} ditë në javë`;
 
   return (
     <>
       <title>Java ime, Trupi365</title>
       <Announcement />
+      {!profile.sport && <Notice><p><b>Nuk ke zgjedhur ende sport.</b> <Link to="/fillimi" state={state}>Zgjidh sportin</Link></p></Notice>}
       {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
-      <section className="gutter">
-        <div className="container card folds">
-          <BodyCard profile={profile} onSaved={reload} />
-          <Fold title="Përgjigjet e tua" note={[sport ?? 'Zgjidh sportin', labelOf(goals, profile.goal), time].join(', ')} open={!sport}>
-            <dl className="facts">
-              <div><dt>Sporti</dt><dd>{sport ?? <Link to="/fillimi" state={state}>Zgjidh sportin</Link>}</dd></div>
-              <div><dt>Qëllimi</dt><dd>{labelOf(goals, profile.goal)}{profile.target_date && `, deri më ${formatDate(profile.target_date)}`}</dd></div>
-              <div><dt>Vendi</dt><dd>{labelOf(placeOptions, profile.place)}</dd></div>
-              <div><dt>Koha</dt><dd>{time}, {profile.minutes} minuta</dd></div>
-            </dl>
-            <Link className="button button--quiet" to="/fillimi">Ndrysho përgjigjet</Link>
-          </Fold>
-          <AccountSettings hasHealth={health !== null} onHealthDeleted={reload} />
+      <div className="gutter">
+        <div className="container">
+          <Link className="button button--quiet" to="/profili">Ndrysho sportin, qëllimin ose ditët</Link>
         </div>
-      </section>
+      </div>
     </>
   );
 }
@@ -156,7 +141,7 @@ function NoProgram({ status, health, reload }: { status: Exclude<Program['status
       ) : (
         <p><b>Ke shënuar dhimbje: {soreNames(health)}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.</p>
       )}
-      <p><Link to="/fillimi">Ndrysho përgjigjet</Link></p>
+      <p><Link to="/profili#shendeti">Ndrysho përgjigjet</Link></p>
     </div>
   );
 }
@@ -192,55 +177,10 @@ const DoctorFirst = () => (
 
 const NoHealthAnswers = () => (
   <Notice>
-    <p><b>Nuk ke përgjigje për shëndetin.</b> Nëse ke sëmundje, dhimbje ose je shtatzënë, pyet mjekun para se të fillosh. <Link to="/fillimi">Hap pyetjet</Link></p>
+    <p><b>Nuk ke përgjigje për shëndetin.</b> Nëse ke sëmundje, dhimbje ose je shtatzënë, pyet mjekun para se të fillosh. <Link to="/profili#shendeti">Hap pyetjet</Link></p>
   </Notice>
 );
 
 function Notice({ children }: { children: ReactNode }) {
   return <div className="gutter"><div className="notice container">{children}</div></div>;
-}
-
-function AccountSettings({ hasHealth, onHealthDeleted }: { hasHealth: boolean; onHealthDeleted: () => Promise<void> }) {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const [confirming, setConfirming] = useState<'health' | 'account' | null>(null);
-
-  const signOut = useSubmit(async () => {
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-  });
-  const remove = useSubmit(async () => {
-    if (confirming === 'health' && user) {
-      await deleteHealth(user.id);
-      await onHealthDeleted();
-    } else if (confirming === 'account') {
-      await deleteAccount();
-      if (user) keepOpenWorkout(user.id, null);
-      navigate('/', { replace: true });
-    }
-    setConfirming(null);
-  });
-
-  return (
-    <Fold title="Llogaria" note={user?.email}>
-      {confirming ? (
-        <div className="confirm" role="group" aria-label="Konfirmo fshirjen">
-          <p>
-            <b>{confirming === 'health' ? 'T\'i fshijmë përgjigjet për shëndetin?' : 'Ta fshijmë llogarinë dhe të gjitha të dhënat e tua?'}</b> Kjo nuk kthehet mbrapa.
-          </p>
-          <div className="form__buttons">
-            <button type="button" className="button button--quiet" autoFocus onClick={() => setConfirming(null)}>Jo, mbaji</button>
-            <button type="button" className="button button--danger" disabled={remove.busy} onClick={() => remove.submit()}>{remove.busy ? 'Po fshihet…' : 'Po, fshiji'}</button>
-          </div>
-        </div>
-      ) : (
-        <div className="form__buttons">
-          <button type="button" className="button button--quiet" disabled={signOut.busy} onClick={() => signOut.submit()}>Dil</button>
-          {hasHealth && <button type="button" className="button button--quiet" onClick={() => setConfirming('health')}>Fshi përgjigjet për shëndetin</button>}
-          <button type="button" className="button button--quiet" onClick={() => setConfirming('account')}>Fshi llogarinë</button>
-        </div>
-      )}
-      <FormError message={remove.error ?? signOut.error} />
-    </Fold>
-  );
 }

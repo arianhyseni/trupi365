@@ -11,6 +11,7 @@ import { MyWeekPage } from './pages/MyWeekPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
+import { ProfilePage } from './pages/ProfilePage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
@@ -56,6 +57,7 @@ export function App() {
             <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
             <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
             <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
+            <Route path="/profili" element={<MembersOnly><ProfilePage /></MembersOnly>} />
             <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
             <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
