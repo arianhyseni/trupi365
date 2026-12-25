@@ -479,6 +479,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .knowledge__decided .button, .knowledge__source .button { min-height: 44px; padding-inline: 14px; font-size: var(--t-small); }
 .knowledge__source { flex-wrap: wrap; }
 .knowledge__source > :first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.knowledge__source > [role='alert'] { flex-basis: 100%; }
 .knowledge__source > [role='alert']:empty { display: none; }
 .knowledge__row-buttons { display: flex; gap: 8px; }
 .knowledge__note { white-space: pre-line; overflow-wrap: anywhere; }

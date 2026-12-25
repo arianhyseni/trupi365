@@ -148,7 +148,12 @@ export interface Source {
   created_at: string;
   read_at: string | null;
   proposals: number;
+  /** The last time Claude read it by itself. */
+  reading: { finished: boolean; error: ReadingProblem | null } | null;
 }
+
+/** Why Claude could not read a source by itself. "partial" means that some parts of it were read. */
+export type ReadingProblem = 'limit' | 'credit' | 'key' | 'too_big' | 'unreadable' | 'partial' | 'failed';
 
 export type ProposalStatus = 'open' | 'commented' | 'approved' | 'declined';
 
@@ -163,13 +168,13 @@ export type Proposal = {
   decided_at: string | null;
 } & ({ kind: 'rule'; change: RuleChange } | { kind: 'exercise'; change: ExerciseChange } | { kind: 'option'; change: null });
 
-export const loadKnowledge = () => call<{ sources: Source[]; proposals: Proposal[] }>('admin_knowledge');
+export const loadKnowledge = () => call<{ sources: Source[]; proposals: Proposal[]; spent: number; limit: number }>('admin_knowledge');
 export const addLink = (title: string, url: string) => call<void>('admin_add_source', { kind: 'link', title, url });
 export const addNote = (title: string, body: string) => call<void>('admin_add_source', { kind: 'note', title, body });
 
 /** The same limit as the storage has. */
 export const MAX_FILE_MB = 50;
-const files = supabase.storage.from('knowledge');
+export const files = supabase.storage.from('knowledge');
 
 export async function addFile(file: File) {
   const ending = /\.(\w{1,8})$/.exec(file.name)?.[1].toLowerCase() ?? 'bin';
