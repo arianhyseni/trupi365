@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 
 // Public by design: Google only accepts this ID from the addresses listed in its console.
-export const googleClientId: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+export const googleClientId: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '845516021801-eiu1p8ll51vqe4g691dbp1b8q3k4c5qb.apps.googleusercontent.com';
 
 interface GoogleId {
   initialize(config: { client_id: string; nonce: string; callback: (response: { credential: string }) => void }): void;
