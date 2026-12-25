@@ -56,7 +56,12 @@ Every member has a `member_number` from the database. It picks among equally goo
 
 ### Knowledge
 
-On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. Nothing reads them automatically: Claude reads the new ones when the trainer asks, and adds its proposals to the `proposals` table in the SQL Editor. Then it sets `read_at` of the source. The super admin approves, changes or declines each one, and can take it back.
+On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:
+
+- By itself: the Edge Function `supabase/functions/read-sources` sends the source to Claude as a message batch, paid with the trainer's own API key in the function secret `ANTHROPIC_API_KEY`. It starts when the super admin adds a source. The page asks every minute whether it is done, and also when it is opened later. `reading_limit()` in the database is the most it may cost in a calendar month. Books are cut into parts of 150 pages in the browser. The function is not part of the build: after a change, paste the file into the function `read-sources` in the Supabase dashboard and deploy it, with "Verify JWT" on.
+- By hand, when that secret is missing or the money has run out: Claude reads the new sources when the trainer asks in the project, adds its proposals in the SQL Editor, and sets `read_at` of the source.
+
+The super admin approves, changes or declines each one, and can take it back.
 
 - `kind = 'rule'`, `change = {"rule": "rest.strength", "value": 180}`: a number from `src/data/programRules.ts`, or two for repetitions. Numbers outside its limits are ignored.
 - `kind = 'exercise'`, `change = {"exercise": "farmersWalk", "beside": ["plank"], "load": "hold", "needs": ["gym"], "avoid": ["back"]}`: an exercise from `src/data/moreExercises.ts` that some members get instead of the ones in `beside`. Always fill in `avoid`, the painful areas that rule it out.

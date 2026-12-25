@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { soreAreas } from '../account/options';
 import { reloadProgramChanges } from '../account/programChanges';
+import { errorMessage } from '../account/messages';
 import { useSubmit } from '../account/useSubmit';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Field, FormError } from '../components/FormParts';
@@ -9,8 +10,9 @@ import { library } from '../data/library';
 import { fitsRule, programRules, ruleText, type Rule } from '../data/programRules';
 import { problemOf } from '../lib/programChanges';
 import { AdminPage } from './AdminPages';
-import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type Source } from './data';
+import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type ReadingProblem, type Source } from './data';
 import { formatDay } from './format';
+import { checkReadings, startReading } from './reading';
 import { useLoad } from './useLoad';
 import { t } from '../i18n';
 
@@ -25,12 +27,41 @@ const nameOf = (id: string) => library.find((e) => e.id === id)?.name ?? id;
 const ruleOf = (p: Proposal): Rule | undefined => (p.kind === 'rule' && !problemOf(p.change) ? programRules[p.change.rule] : undefined);
 const isWaiting = ({ status }: Proposal) => status === 'open' || status === 'commented';
 
+const problems: Record<ReadingProblem, string> = {
+  limit: t('Kufiri i muajit nuk lejon më lexime. Provo muajin tjetër, ose kërkoje te projekti.'),
+  credit: t('Kreditet e Claude mbaruan. Provo kur të vijnë të rejat, ose kërkoje te projekti.'),
+  key: t('Çelësi i Claude nuk punon. Kontrolloje, ose kërkoje te projekti.'),
+  too_big: t('Është shumë i gjatë. Ndaje në disa skedarë.'),
+  unreadable: t('Claude nuk e hap dot. Ruaje si PDF pa fjalëkalim, ose kërkoje te projekti.'),
+  partial: t('Një pjesë nuk u lexua. Për pjesën tjetër, kërkoje te projekti.'),
+  failed: t('Leximi nuk shkoi. Provoje përsëri.'),
+};
+const isReading = ({ reading }: Source) => reading?.finished === false;
+const CHECK_EVERY = 60_000;
+
 export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   // The cards show the numbers that count now, so the approved changes come first.
   const { data, error, reload } = useLoad(async () => {
     const [knowledge] = await Promise.all([loadKnowledge(), reloadProgramChanges()]);
     return knowledge;
   });
+  // Whether Claude reads by itself. Only the super admin starts it, because it costs money.
+  const [automatic, setAutomatic] = useState(false);
+  const reading = data?.sources.some(isReading) ?? false;
+  useEffect(() => {
+    if (!isSuper) return;
+    let gone = false;
+    const check = async () => {
+      const ready = await checkReadings();
+      if (gone) return;
+      if (ready !== null) setAutomatic(ready);
+      if (ready && reading) await reload();
+    };
+    void check();
+    const timer = reading ? setInterval(check, CHECK_EVERY) : undefined;
+    return () => { gone = true; clearInterval(timer); };
+  }, [isSuper, reading, reload]);
+
   const [message, setMessage] = useState('');
   // It floats over the page, so it goes away by itself.
   useEffect(() => {
@@ -39,18 +70,41 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     return () => clearTimeout(timer);
   }, [message]);
   const done = async (text: string) => { await reload(); setMessage(text); };
+
+  // A long book is cut into parts here first, which takes a moment.
+  const [sending, setSending] = useState<string[]>([]);
+  const [failed, setFailed] = useState<Record<string, string>>({});
+  const read = async (sources: Source[]) => {
+    setSending((ids) => [...ids, ...sources.map((s) => s.id)]);
+    for (const source of sources) {
+      const problem = await startReading(source).then((found) => (found ? problems[found] : ''), errorMessage);
+      setFailed((all) => ({ ...all, [source.id]: problem }));
+      await reload();
+      setSending((ids) => ids.filter((id) => id !== source.id));
+    }
+  };
+  const added = async () => {
+    if (!automatic) return done(t('U ruajt. Tani shkruaji Claude te projekti: "Lexo burimet e reja".'));
+    const before = new Set(data?.sources.map((s) => s.id));
+    const { sources } = await loadKnowledge();
+    await done(t('U ruajt. Claude po e lexon. Kjo zgjat zakonisht deri në një orë, dhe mund ta mbyllësh faqen kur të shkruajë "Po lexohet".'));
+    void read(sources.filter((s) => !before.has(s.id) && !s.read_at));
+  };
+
   const waiting = data?.proposals.filter(isWaiting) ?? [];
   const decided = (data?.proposals.filter((p) => !isWaiting(p)) ?? []).sort((a, b) => (b.decided_at ?? '').localeCompare(a.decided_at ?? ''));
 
   return (
     <AdminPage title={t('Njohuritë')} error={error} loading={!data}>
-      <p className="lead">{t('Shto çfarë di. Claude e lexon kur t’i thuash te projekti dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')}</p>
-      <AddSource onDone={() => done(t('U ruajt. Tani shkruaji Claude te projekti: "Lexo burimet e reja".'))} />
+      <p className="lead">{automatic
+        ? t('Shto çfarë di. Claude e lexon vetë dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')
+        : t('Shto çfarë di. Claude e lexon kur t’i thuash te projekti dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')}</p>
+      <AddSource onDone={added} />
       <p className="knowledge__message" role="status">{message}</p>
 
       <section className="knowledge__part">
         <h2>{isSuper ? t('Presin vendimin tënd: {count}', { count: waiting.length }) : t('Presin vendimin e super adminit: {count}', { count: waiting.length })}</h2>
-        {waiting.length === 0 && <p className="muted">{t('Ende asnjë propozim. Shto një burim dhe kërko nga Claude ta lexojë.')}</p>}
+        {waiting.length === 0 && <p className="muted">{automatic ? t('Ende asnjë propozim.') : t('Ende asnjë propozim. Shto një burim dhe kërko nga Claude ta lexojë.')}</p>}
         <div className="knowledge__cards">{waiting.map((p) => <ProposalCard key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</div>
       </section>
 
@@ -63,8 +117,11 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
 
       <section className="knowledge__part">
         <h2>{t('Burimet')}</h2>
+        {automatic && data && <p className="muted">{t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })}</p>}
         {data?.sources.length === 0 && <p className="muted">{t('Ende asnjë burim.')}</p>}
-        <ul className="day-list">{data?.sources.map((s) => <SourceRow key={s.id} source={s} onDeleted={() => done('')} />)}</ul>
+        <ul className="day-list">{data?.sources.map((s) => (
+          <SourceRow key={s.id} source={s} sending={sending.includes(s.id)} problem={failed[s.id] || (s.reading?.error ? problems[s.reading.error] : null)} onRead={automatic ? () => read([s]) : undefined} onDeleted={() => done('')} />
+        ))}</ul>
       </section>
     </AdminPage>
   );
@@ -243,7 +300,7 @@ function Comment({ id, saved, onDone, onClose }: { id: number; saved: string; on
       <div className="field">
         <label htmlFor={field}>{t('Çfarë duhet ndryshuar?')}</label>
         <textarea id={field} rows={4} required maxLength={1000} aria-describedby={`${field}-hint`} value={comment} onChange={(e) => setComment(e.target.value)} />
-        <small id={`${field}-hint`}>{t('Claude e sheh herën tjetër që lexon burimet.')}</small>
+        <small id={`${field}-hint`}>{t('Claude e rregullon kur ia kërkon te projekti.')}</small>
       </div>
       <FormError message={error} />
       <button className="button button--accent" disabled={busy || !comment.trim()}>{busy ? t('Po ruhet…') : t('Ruaje shënimin')}</button>
@@ -273,8 +330,11 @@ function Decided({ proposal: p, isSuper, onDone }: ProposalProps) {
   );
 }
 
-function SourceRow({ source, onDeleted }: { source: Source; onDeleted: () => Promise<void> }) {
+interface SourceProps { source: Source; sending: boolean; problem: string | null; onRead?: () => void; onDeleted: () => Promise<void> }
+
+function SourceRow({ source, sending, problem, onRead, onDeleted }: SourceProps) {
   const { kind, title, url, body, file_path, created_at, read_at, proposals } = source;
+  const busy = sending || isReading(source);
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const show = useSubmit(async () => {
@@ -296,14 +356,15 @@ function SourceRow({ source, onDeleted }: { source: Source; onDeleted: () => Pro
         <b>{title}</b>
         <small>{[sourceKinds[kind], formatDay(created_at), read_at && t('{n} {n:propozim|propozime}', { n: proposals })].filter(Boolean).join('. ')}</small>
       </span>
-      <span className={read_at ? 'tag tag--good' : 'tag tag--warn'}>{read_at ? t('U lexua') : t('Pret leximin')}</span>
+      <span className={read_at ? 'tag tag--good' : busy ? 'tag' : 'tag tag--warn'}>{read_at ? t('U lexua') : sending ? t('Po dërgohet…') : busy ? t('Po lexohet') : t('Pret leximin')}</span>
       <span className="knowledge__row-buttons">
+        {onRead && !read_at && !busy && <button type="button" className="button button--accent" aria-label={t('Lexo: {name}', { name: title })} onClick={onRead}>{t('Lexoje')}</button>}
         {kind === 'link'
           ? <a className="button button--quiet" href={url!} target="_blank" rel="noreferrer" aria-label={t('Hap: {name}', { name: title })}>{t('Hape')}</a>
           : <button type="button" className="button button--quiet" disabled={show.busy} aria-label={t('Hap: {name}', { name: title })} onClick={() => (kind === 'note' ? setOpen(true) : show.submit())}>{t('Hape')}</button>}
-        <button type="button" className="button button--quiet" aria-label={t('Fshi: {name}', { name: title })} onClick={() => setAsking(true)}>{t('Fshi')}</button>
+        {!busy && <button type="button" className="button button--quiet" aria-label={t('Fshi: {name}', { name: title })} onClick={() => setAsking(true)}>{t('Fshi')}</button>}
       </span>
-      <FormError message={show.error} />
+      <FormError message={show.error ?? (busy ? null : problem)} />
       {open && <Sheet title={title} onClose={() => setOpen(false)}><p className="knowledge__note">{body}</p></Sheet>}
       {asking && (
         <Sheet title={t('Fshi burimin')} onClose={() => setAsking(false)}>

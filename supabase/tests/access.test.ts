@@ -39,7 +39,7 @@ const saveWorkout = (name: string, exercises = '[]') => `
 
 beforeAll(async () => {
   await db.exec(`
-    create role anon; create role authenticated;
+    create role anon; create role authenticated; create role service_role;
     create schema auth;
     create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), email_confirmed_at timestamptz default now(), banned_until timestamptz);
     create table auth.sessions (user_id uuid references auth.users (id) on delete cascade);
@@ -202,7 +202,7 @@ const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`,
-  'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`,
+  'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -416,4 +416,47 @@ it('changes programs only after the yes of the super admin, and takes it back', 
   expect(proposals.map((p: { status: string; comment: string | null }) => [p.status, p.comment])).toEqual([['commented', 'Shorter'], ['open', null], ['declined', null]]);
   await expect(as(null, 'select public.program_changes()')).rejects.toThrow(/permission denied/);
   await db.exec('delete from public.proposals');
+});
+
+it('lets only the super admin start a reading, inside the monthly limit, and saves the result once', async () => {
+  await makeAdmin(ANA, 'super');
+  await makeAdmin(BESA, 'admin');
+  await call(ANA, `admin_add_source('note', 'Rest', body => 'Rest longer')`);
+  const state = async () => {
+    const { sources: [source], proposals, spent } = await call(ANA, 'admin_knowledge()');
+    return { id: source.id, read: source.read_at !== null, reading: source.reading, found: proposals.length, spent };
+  };
+  const { id, reading: none } = await state();
+  expect(none).toBeNull();
+  const start = (cost: number, user = ANA) => call(user, `admin_start_reading('${id}', ${cost})`);
+  await expect(start(1, BESA)).rejects.toThrow(/Not allowed/);
+  for (const cost of [80.01, 0, -5]) await expect(start(cost)).rejects.toThrow(/Monthly limit/);
+
+  const first = await start(50);
+  await expect(start(1)).rejects.toThrow(/one_at_a_time/);
+  expect(await state()).toMatchObject({ read: false, reading: { finished: false, error: null }, spent: 50 });
+
+  const finish = (reading: string, cost: number, problem: string | null, found: object[]) =>
+    db.query('select public.finish_reading($1, $2, $3, $4)', [reading, cost, problem, JSON.stringify(found)]);
+  const found = [
+    { kind: 'rule', title: 'T', reason: 'R', audience: 'A', origin: 'O', change: { rule: 'rest.strength', value: 180 } },
+    { kind: 'option', title: 'T', reason: 'R', audience: 'A', origin: 'O', change: null },
+  ];
+  await finish(first, 0, 'credit', []);
+  expect(await state()).toMatchObject({ read: false, reading: { finished: true, error: 'credit' }, found: 0, spent: 0 });
+
+  const second = await start(80);
+  await finish(second, 1.25, null, found);
+  await finish(second, 9, null, found);
+  expect(await state()).toMatchObject({ read: true, reading: { finished: true, error: null }, found: 2, spent: 1.25 });
+
+  // Last month doesn't count, and a deleted source still does.
+  await call(ANA, `admin_delete_source('${id}')`);
+  expect((await call(ANA, 'admin_knowledge()')).spent).toBe(1.25);
+  await db.exec(`update public.knowledge_readings set started_at = now() - interval '32 days'`);
+  expect((await call(ANA, 'admin_knowledge()')).spent).toBe(0);
+
+  for (const user of [ANA, null])
+    for (const sql of ['select * from public.knowledge_readings', `select public.finish_reading('${second}', 0, null, '[]')`]) await expect(as(user, sql)).rejects.toThrow(/permission denied/);
+  await db.exec('delete from public.proposals; delete from public.knowledge_readings');
 });
