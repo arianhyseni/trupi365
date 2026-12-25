@@ -108,6 +108,15 @@ it('keeps the chosen sport, and lets older profiles go without one', async () =>
   expect(await sport()).toBe('swimming');
 });
 
+it('keeps height and weight, and lets members leave them empty', async () => {
+  const body = async () => (await as(ANA, 'select height_cm, weight_kg::float from public.profiles')).rows[0];
+  expect(await body()).toEqual({ height_cm: null, weight_kg: null });
+  await as(ANA, 'update public.profiles set height_cm = 172, weight_kg = 68.5');
+  expect(await body()).toEqual({ height_cm: 172, weight_kg: 68.5 });
+  await as(ANA, 'update public.profiles set height_cm = null, weight_kg = null');
+  expect(await body()).toEqual({ height_cm: null, weight_kg: null });
+});
+
 it('works out who should see a doctor first', async () => {
   const needsDoctor = async () => (await as(ANA, 'select needs_doctor from public.health_answers')).rows[0].needs_doctor;
   expect(await needsDoctor()).toBe(false);
@@ -137,7 +146,7 @@ it('does not let members confirm for others', async () => {
 });
 
 it('rejects values that the forms do not offer', async () => {
-  for (const change of [`goal = 'x'`, `sport = 'x'`, `days_per_week = 7`, `equipment = '{barbell}'`, `first_name = '  '`])
+  for (const change of [`goal = 'x'`, `sport = 'x'`, `days_per_week = 7`, `height_cm = 17`, `weight_kg = 685`, `equipment = '{barbell}'`, `first_name = '  '`])
     await expect(as(ANA, `update public.profiles set ${change}`)).rejects.toThrow(/check constraint/);
 });
 

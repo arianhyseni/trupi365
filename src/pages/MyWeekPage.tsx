@@ -8,12 +8,14 @@ import { keepOpenWorkout, readOpenWorkout } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
+import { sexOptions } from '../components/Choice';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
 import { placeOptions } from '../data/plans';
 import { buildFitnessProgram, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
 import { formatDate, todayIso } from '../lib/date';
+import { formatNumber } from '../lib/text';
 import { newDraft } from '../lib/training';
 import { mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
 
@@ -37,6 +39,9 @@ export function MyWeekPage() {
         <div className="container card">
           <h2>Përgjigjet e tua</h2>
           <dl className="facts">
+            <div><dt>Gjinia</dt><dd>{labelOf(sexOptions, profile.sex)}</dd></div>
+            <div><dt>Gjatësia</dt><dd>{profile.height_cm === null ? <Link to="/fillimi">Shto gjatësinë</Link> : `${profile.height_cm} cm`}</dd></div>
+            <div><dt>Pesha</dt><dd>{profile.weight_kg === null ? <Link to="/fillimi">Shto peshën</Link> : `${formatNumber(profile.weight_kg)} kg`}</dd></div>
             <div><dt>Sporti</dt><dd>{profile.sport ? labelOf(sports, profile.sport) : <Link to="/fillimi" state={state}>Zgjidh sportin</Link>}</dd></div>
             <div><dt>Qëllimi</dt><dd>{labelOf(goals, profile.goal)}{profile.target_date && `, deri më ${formatDate(profile.target_date)}`}</dd></div>
             <div><dt>Vendi</dt><dd>{labelOf(placeOptions, profile.place)}</dd></div>
