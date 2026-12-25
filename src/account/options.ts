@@ -95,6 +95,8 @@ export interface Profile {
   place: Place;
   equipment: Equipment[];
   days_per_week: DaysPerWeek;
+  /** Chosen weekdays from Monday (0), one for each of `days_per_week`. Empty while the member keeps the suggested ones. */
+  training_days: number[] | null;
   minutes: Minutes;
 }
 

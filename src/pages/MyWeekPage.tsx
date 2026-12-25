@@ -8,6 +8,7 @@ import { useAccount } from '../account/useAccount';
 import { StartButton } from '../components/StartButton';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
+import { ChangeDays } from '../components/ChangeDays';
 import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
 import { HiitPlan } from '../components/HiitPlan';
@@ -22,6 +23,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { todayIso } from '../lib/date';
 import { aerobicsWeek, hiitWeek, isHiit, mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
+import { trainingDaysOf } from '../lib/trainingDays';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -41,10 +43,10 @@ export function MyWeekPage() {
       <title>{t('Java ime, Trupi365')}</title>
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
-      {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'aerobics' ? <AerobicsWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'hiit' ? <HiitWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
+      {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'aerobics' ? <AerobicsWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'hiit' ? <HiitWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} reload={reload} />}
       <div className="gutter">
         <div className="container">
-          <Link className="button button--quiet" to="/profili">{t('Ndrysho sportin, qëllimin ose ditët')}</Link>
+          <Link className="button button--quiet" to="/profili">{t('Ndrysho sportin ose qëllimin')}</Link>
         </div>
       </div>
     </>
@@ -53,7 +55,11 @@ export function MyWeekPage() {
 
 const Title = ({ profile }: { profile: Profile }) => <h1 className="title">{t('Java jote, {first_name}', { first_name: profile.first_name })}</h1>;
 
-function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth | null }) {
+const WeekTop = ({ profile, reload }: Pick<OwnWeek, 'profile' | 'reload'>) => (
+  <div className="my-week__top"><Title profile={profile} /><ChangeDays profile={profile} reload={reload} /></div>
+);
+
+function SampleWeek({ profile, health, reload }: OwnWeek) {
   const areas = soreNames(health);
   return (
     <>
@@ -64,8 +70,8 @@ function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth
           {areas && <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.'} values={{ areas }} /></p>}
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}>
-        <Title profile={profile} />
+      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}>
+        <WeekTop profile={profile} reload={reload} />
       </WeekView>
     </>
   );
@@ -91,7 +97,7 @@ function AerobicsWeek({ profile, health, reload }: OwnWeek) {
     <>
       <ProgramNotices profile={profile} health={health} />
       <WeekView
-        sex={profile.sex} days={days} workouts={aerobicsWeek(lesson, days)}
+        sex={profile.sex} days={trainingDaysOf(profile)} workouts={aerobicsWeek(lesson, days)}
         advice={stage.senior ? SENIOR_AEROBICS : AEROBICS_EFFORT} cardio={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)}
         start={(workout) => !isWalk(workout) && (
           <div className="start"><Link className="button button--accent button--big" to={`/ora-e-aerobise${lesson.hiLo ? '?lloji=hi-lo' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
@@ -101,7 +107,7 @@ function AerobicsWeek({ profile, health, reload }: OwnWeek) {
           : <ClassPlan lesson={lesson} floor={workout.exercises.filter((e) => e.sets > 0)} />)}
         summary={<WeekSummary minutes={weeklyMinutes(lesson, days)} advice={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)} />}
       >
-        <Title profile={profile} />
+        <WeekTop profile={profile} reload={reload} />
         {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
         {(profile.goal === 'strength' || profile.goal === 'muscle') && <p className="muted"><Rich text="Për forcë dhe muskuj, aerobia nuk mjafton. Shto dy ditë Fitnes në javë. <a>Ndrysho sportin</a>" tags={{ a: <Link to="/profili" /> }} /></p>}
@@ -125,14 +131,14 @@ function HiitWeek({ profile, health, reload }: OwnWeek) {
     <>
       <ProgramNotices profile={profile} health={health} />
       <WeekView
-        sex={profile.sex} days={profile.days_per_week} workouts={hiitWeek(lesson, strength, profile.days_per_week)} cardio={cardioAdvice(stage, profile)}
+        sex={profile.sex} days={trainingDaysOf(profile)} workouts={hiitWeek(lesson, strength, trainingDaysOf(profile))} cardio={cardioAdvice(stage, profile)}
         advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => (isWalk(workout) ? null : isHiit(workout)
           ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
           : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
       >
-        <Title profile={profile} />
+        <WeekTop profile={profile} reload={reload} />
         {strength.length > 0 && stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
         {base && <p className="muted">{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
@@ -194,8 +200,8 @@ function FitnessWeek({ profile, health, reload }: OwnWeek) {
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}>
-        <Title profile={profile} />
+      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={programWeek(program.workouts)} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}>
+        <WeekTop profile={profile} reload={reload} />
         {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
         {stage.easierWeek && <p className="muted">{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}

@@ -2,7 +2,7 @@ import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './opti
 import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
 
-const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, minutes';
+const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, training_days, minutes';
 const HEALTH_COLUMNS =
   'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, recent_birth, other_reason, questions_version, sore_areas, needs_doctor, doctor_agreed, doctor_agreed_on';
 
