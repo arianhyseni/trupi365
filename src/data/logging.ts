@@ -2,8 +2,8 @@ import { exercises, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
 import type { Muscle } from './muscles';
 
-/** What is written down for a set. */
-export type LogKind = 'weight' | 'reps' | 'time' | 'distance';
+/** What is written down for a set. time: seconds. clock: minutes and seconds. */
+export type LogKind = 'weight' | 'reps' | 'time' | 'clock' | 'distance';
 
 /** Small-muscle exercises done with a weight that the member chooses. */
 const lightWithWeight: ProgramExerciseId[] = [

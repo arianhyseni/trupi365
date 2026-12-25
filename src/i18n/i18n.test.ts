@@ -29,7 +29,7 @@ it('has an English text for everything written in Albanian on the pages', () => 
   const src = new URL('../', import.meta.url);
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
     // Exercise names have their English name next to them.
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n\/en\.ts|data\/(exercises|moreExercises|fitnessProgram)\.ts/.test(file));
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n[\\/]en\.ts|data[\\/](exercises|moreExercises|fitnessProgram)\.ts/.test(file));
   const known = texts.map(([albanian]) => albanian).sort((a, b) => b.length - a.length);
   for (const file of files) {
     let code = readFileSync(new URL(file, src), 'utf8').replaceAll("\\'", "'").replaceAll('\\u00a0', '\u00a0');

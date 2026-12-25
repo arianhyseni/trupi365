@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { soreAreas } from '../account/options';
 import { reloadProgramChanges } from '../account/programChanges';
 import { useSubmit } from '../account/useSubmit';
@@ -32,6 +32,12 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     return knowledge;
   });
   const [message, setMessage] = useState('');
+  // It floats over the page, so it goes away by itself.
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(''), 8000);
+    return () => clearTimeout(timer);
+  }, [message]);
   const done = async (text: string) => { await reload(); setMessage(text); };
   const waiting = data?.proposals.filter(isWaiting) ?? [];
   const decided = (data?.proposals.filter((p) => !isWaiting(p)) ?? []).sort((a, b) => (b.decided_at ?? '').localeCompare(a.decided_at ?? ''));

@@ -20,15 +20,15 @@ interface Props {
   period: string;
   /** Sets for this muscle in that period. */
   sets: number;
-  /** Swimming works the muscle in that period. It has no sets. */
-  swims: boolean;
+  /** For swimming and aerobics, which work the muscle but have no sets. */
+  withoutSets?: string;
   /** The pages of the exercises in the member's week. */
   weekLinks: ReadonlySet<string>;
   onClose: () => void;
 }
 
 /** What a muscle is called, what it does, and the exercises that train it. */
-export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }: Props) {
+export function MuscleSheet({ muscle, period, sets, withoutSets, weekLinks, onClose }: Props) {
   const edits = useExerciseEdits();
 
   const shown = library.filter((e) => !edits.get(e.id)?.hidden).map((e) => withEdit(e, edits.get(e.id)));
@@ -43,7 +43,7 @@ export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }:
         <div>
           <p>{text}</p>
           <p className="muscle-sheet__sets">
-            {period}: <b>{sets === 0 && swims ? t('punon gjatë notit') : t('{sets} seri', { sets: formatNumber(sets) })}</b>
+            {period}: <b>{sets === 0 && withoutSets ? withoutSets : t('{sets} seri', { sets: formatNumber(sets) })}</b>
             {!Number.isInteger(sets) && <small>{t('Kur muskuli vetëm ndihmon, seria numërohet gjysmë.')}</small>}
           </p>
         </div>

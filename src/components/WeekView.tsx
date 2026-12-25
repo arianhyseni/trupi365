@@ -28,6 +28,10 @@ interface Props {
   advice?: string;
   /** Walking and other cardio for the days without a workout. */
   cardio?: string;
+  /** Replaces the list of exercises of a day, for sports that are not only sets. */
+  details?: (workout: WeekWorkout) => ReactNode;
+  /** Replaces the sets for each muscle of the whole week. */
+  summary?: ReactNode;
   /** The button that starts a workout. */
   start?: (workout: WeekWorkout) => ReactNode;
   /** The heading above the days. */
@@ -40,8 +44,14 @@ function nextTrainingDay(days: DaysPerWeek): number {
   return trainingDays[days].find((d) => d >= today) ?? trainingDays[days][0];
 }
 
+/** Says how a muscle works in swimming or aerobics, which have no sets. */
+function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle): string | undefined {
+  const exercise = exercises.find((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle));
+  return exercise && (exercise.plan.id === 'aerobics' ? t('punon gjatë aerobisë') : t('punon gjatë notit'));
+}
+
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, start, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, details, summary, start, children }: Props) {
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
@@ -74,7 +84,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
           <MuscleMap sex={sex} levels={levels} picked={muscle} onPick={setMuscle} />
 
           <div className="card" aria-live="polite">
-            {day === null ? (
+            {day === null ? summary ?? (
               <>
                 <PanelTitle title={t('Seri për muskul')} note={t('gjithë java')} />
                 <ul className="muscle-bars">
@@ -99,14 +109,14 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
                 <PanelTitle title={selected.name} note={weekdays[day]} />
                 {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
                 {start?.(selected)}
-                <ul className="day-list exercise-rows">
+                {details ? details(selected) : <ul className="day-list exercise-rows">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
                       <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
                       <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
                     </li>
                   ))}
-                </ul>
+                </ul>}
                 {advice && <p className="advice">{advice}</p>}
                 {advice && <StopSigns />}
               </>
@@ -125,7 +135,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, start, children 
               muscle={muscle}
               period={day === null ? t('Gjithë java') : weekdays[day]}
               sets={setsPerMuscle(shown)[muscle] ?? 0}
-              swims={shown.some((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle))}
+              withoutSets={workingWithoutSets(shown, muscle)}
               weekLinks={new Set(allExercises.map((e) => e.link))}
               onClose={() => setMuscle(null)}
             />

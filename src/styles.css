@@ -566,6 +566,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .exercise-figure { position: relative; height: 300px; margin-block: 12px 6px; }
 .exercise-figure .movement__stage { width: 240px; height: 300px; translate: -34px 0; }
 .exercise-figure .movement__stage > * { filter: hue-rotate(var(--turn)); }
+.exercise-figure--class { --tall: clamp(190px, 34svh, 300px); height: var(--tall); }
+.exercise-figure--class .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); margin-inline: auto; translate: 0 0; }
 .exercise-figure.body-pair { justify-content: center; grid-template-columns: repeat(2, auto); gap: 24px; }
 .exercise-figure .body-map { width: auto; height: 300px; }
 .exercise-figure__side { position: absolute; right: 0; bottom: 8px; display: grid; justify-items: end; gap: 8px; font-size: var(--t-body); font-weight: 500; }
@@ -590,6 +592,32 @@ html:has(.sheet[open]) { overflow: hidden; }
 .training__buttons > p { text-align: center; }
 .training__buttons .form__buttons { justify-content: center; }
 .training__work > .stop-signs { margin-top: 16px; }
+
+/* An aerobics class */
+.class-plan > * + * { margin-top: 20px; }
+.class-plan > p { color: var(--soft); }
+.class-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; counter-reset: step; }
+.class-steps li { display: flex; align-items: center; gap: 10px; line-height: 1.3; counter-increment: step; }
+.class-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); font-size: var(--t-small); font-weight: 550; }
+.class-minutes b { font-size: var(--t-number); line-height: 1.1; color: var(--ink); }
+.my-week h1 ~ .choice { margin-top: 18px; }
+.lesson__line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; color: var(--soft); }
+.lesson__bar { height: 8px; margin-top: 10px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+.lesson__bar i { display: block; height: 100%; background: var(--main); transform-origin: left; }
+/* The text keeps its height, so the buttons stay in place when the step changes. */
+.lesson__now { min-height: 118px; margin-top: 14px; padding-bottom: 12px; }
+.lesson__now h1 { font-size: var(--t-title); }
+.lesson__now p { margin-top: 6px; color: var(--soft); }
+.lesson__count { min-height: 52px; font-size: var(--t-number); font-weight: 550; line-height: 52px; font-variant-numeric: tabular-nums; }
+.lesson__beats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.lesson__beats i { display: grid; place-items: center; height: 52px; border-radius: 14px; background: var(--card); color: var(--soft); font-style: normal; font-weight: 550; }
+.lesson__beats .is-now { background: var(--main); color: var(--on-main); }
+.lesson .muted { margin-top: 14px; }
+.lesson__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.lesson__steps li { display: grid; align-items: center; min-height: 52px; padding: 6px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--card); line-height: 1.3; }
+.lesson__steps [aria-current] { border-color: var(--main); }
+.lesson--text { max-width: 620px; }
+.feelings { display: grid; gap: 10px; margin-block: 20px; }
 
 .sets__row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 60px 54px 50px; gap: 7px; align-items: center; min-height: 64px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .sets[data-fields='1'] .sets__row { grid-template-columns: 24px minmax(0, 1fr) 96px 50px; }
@@ -826,9 +854,12 @@ html:has(.sheet[open]) { overflow: hidden; }
   .training__columns { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; margin-top: 20px; }
   .exercise-figure { height: 550px; }
   .exercise-figure .movement__stage { width: 440px; max-width: 100%; height: 550px; translate: 0 0; }
+  .exercise-figure--class { --tall: clamp(300px, calc(100svh - 210px), 550px); height: var(--tall); }
+  .exercise-figure--class .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); }
   .exercise-figure .body-map { height: 440px; }
   .exercise-figure.body-pair { align-items: center; }
   .training .card { padding: 10px 24px 18px; }
+  .lesson--text { display: block; }
   .history__columns { grid-template-columns: 5fr 6fr; gap: 6vw; align-items: start; }
   .month { padding: 24px; }
   .my-week .halves { gap: 48px; }
