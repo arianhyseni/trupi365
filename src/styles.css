@@ -94,6 +94,10 @@ img { max-width: none; }
 .choice__label { margin-bottom: 10px; }
 .choice__options { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice button { min-height: 50px; min-width: 54px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.choice--days .choice__options { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.choice--days button { min-width: 0; padding-inline: 0; }
+.choice--days button:disabled { opacity: 0.45; }
+.choice__advice:not(:empty) { margin: 10px 0 0; }
 .choice button:hover { border-color: var(--box); }
 .choice button[aria-pressed='true'] { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 550; }
 
@@ -311,7 +315,8 @@ img { max-width: none; }
 .notice a { color: inherit; }
 .my-week { padding-block: 18px 32px; }
 .my-week .halves { gap: 32px; }
-.my-week h1 + p, .my-week h1 + p + p { margin-top: 8px; }
+.my-week__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.my-week__top + p, .my-week__top + p + p { margin-top: 8px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 20px 0 24px; }
 .week button { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 62px; border-radius: 16px; background: var(--card); color: var(--soft); }
 .week button:not(.week__all)::after { content: ''; width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
@@ -669,7 +674,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .class-steps li { display: flex; align-items: center; gap: 10px; line-height: 1.3; counter-increment: step; }
 .class-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); font-size: var(--t-small); font-weight: 550; }
 .class-minutes b { font-size: var(--t-number); line-height: 1.1; color: var(--ink); }
-.my-week h1 ~ .choice { margin-top: 18px; }
+.my-week__top ~ .choice { margin-top: 18px; }
 .lesson__line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; color: var(--soft); }
 .lesson__bar { height: 8px; margin-top: 10px; border-radius: 4px; background: var(--tint); overflow: hidden; }
 .lesson__bar i { display: block; height: 100%; background: var(--main); transform-origin: left; }

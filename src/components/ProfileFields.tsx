@@ -3,10 +3,11 @@ import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import {
   HEALTH_VERSION, equipmentOptions, goals, healthQuestions, labelOf, levels, minuteOptions, soreAreas, sports,
-  type HealthAnswers, type HealthQuestion, type Profile, type ProfileAnswers, type SavedHealth, type SoreArea,
+  type HealthAnswers, type HealthQuestion, type Profile, type ProfileAnswers, type SavedHealth, type SoreArea, type Sport,
 } from '../account/options';
-import { dayOptions, placeOptions } from '../data/plans';
+import { dayOptions, placeOptions, shortWeekdays, trainingDays, weekdays } from '../data/plans';
 import { todayIso } from '../lib/date';
+import { daysAdvice, daysProblem, isDaysPerWeek } from '../lib/trainingDays';
 import { Choice } from './Choice';
 import { DateField } from './DateField';
 import { Checkbox, MultiChoice } from './FormParts';
@@ -14,7 +15,8 @@ import { t } from '../i18n';
 import { Rich } from './Rich';
 
 export type GoalAnswers = Pick<ProfileAnswers, 'sport' | 'goal' | 'target_date' | 'level' | 'trained_lately'>;
-export type WeekAnswers = Pick<ProfileAnswers, 'place' | 'equipment' | 'days_per_week' | 'minutes'>;
+export type WeekAnswers = Pick<ProfileAnswers, 'place' | 'equipment' | 'days_per_week' | 'training_days' | 'minutes'>;
+export type DayAnswers = Pick<WeekAnswers, 'days_per_week' | 'training_days'>;
 
 interface Props<T> {
   value: T;
@@ -82,15 +84,45 @@ export function goalProblem({ sport, trained_lately }: GoalAnswers): string | nu
   return null;
 }
 
+const chosenDays = ({ days_per_week, training_days }: DayAnswers) => training_days ?? trainingDays[days_per_week];
+
+/** How many days, and which ones. The number suggests days, and the days set the number. */
+export function DayFields({ sport, value, onChange }: Props<DayAnswers> & { sport: Sport | null }) {
+  const days = chosenDays(value);
+  const full = days.length === Math.max(...dayOptions.map((o) => o.value));
+  const advice = daysAdvice(sport, days);
+  const toggle = (day: number) => {
+    const training_days = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort();
+    onChange({ training_days, ...(isDaysPerWeek(training_days.length) && { days_per_week: training_days.length }) });
+  };
+  return (
+    <>
+      <Choice label={t('Sa ditë në javë?')} options={dayOptions} value={isDaysPerWeek(days.length) ? days.length : null} onChange={(days_per_week) => onChange({ days_per_week, training_days: null })} />
+      <div className="choice choice--days" role="group" aria-label={`${t('Cilat ditë?')} ${t('Prek një ditë për ta hequr, pastaj tjetrën.')}`}>
+        <div className="choice__label" aria-hidden="true">{t('Cilat ditë?')}<small>{t('Prek një ditë për ta hequr, pastaj tjetrën.')}</small></div>
+        <div className="choice__options">
+          {weekdays.map((name, day) => {
+            const chosen = days.includes(day);
+            return <button key={name} type="button" aria-label={name} aria-pressed={chosen} disabled={full && !chosen} onClick={() => toggle(day)}>{shortWeekdays[day]}</button>;
+          })}
+        </div>
+        <p className="choice__advice" role="status">{advice}</p>
+      </div>
+    </>
+  );
+}
+
+export const weekProblem = (sport: Sport | null, value: DayAnswers) => daysProblem(sport, chosenDays(value));
+
 /** Place, equipment, days and minutes. */
-export function WeekFields({ value, onChange }: Props<WeekAnswers>) {
+export function WeekFields({ sport, value, onChange }: Props<WeekAnswers> & { sport: Sport | null }) {
   return (
     <>
       <Choice label={t('Ku stërvitesh?')} options={placeOptions} value={value.place} onChange={(place) => onChange({ place })} />
       {value.place === 'home' && (
         <MultiChoice label={t('Çfarë ke në shtëpi?')} hint={t('Nëse nuk ke asgjë, lëre bosh.')} options={equipmentOptions} values={value.equipment} onChange={(equipment) => onChange({ equipment })} />
       )}
-      <Choice label={t('Sa ditë në javë?')} options={dayOptions} value={value.days_per_week} onChange={(days_per_week) => onChange({ days_per_week })} />
+      <DayFields sport={sport} value={value} onChange={onChange} />
       <Choice label={t('Sa minuta ke në ditë?')} options={minuteOptions} value={value.minutes} onChange={(minutes) => onChange({ minutes })} />
     </>
   );

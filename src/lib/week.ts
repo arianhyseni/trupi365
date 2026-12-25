@@ -8,9 +8,10 @@ import { classLog, aerobicsMuscles } from '../data/aerobicsProgram';
 import { WALK_DAY, buildAerobicsProgram, classDays, type AerobicsClass } from './aerobics';
 import { todayIso } from './date';
 import { moves, type Move, type MoveId } from '../data/hiitProgram';
-import { HIIT_DAYS, buildHiitProgram, intervalMinutes, type HiitClass } from './hiit';
+import { buildHiitProgram, intervalMinutes, type HiitClass } from './hiit';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
 import type { ExercisePlan, SavedWorkout } from './training';
+import { hiitDays } from './trainingDays';
 import type { WorkoutSets } from './volume';
 import { t } from '../i18n';
 
@@ -126,7 +127,7 @@ const floorExercise = (item: ProgramItem): WeekExercise => {
 const walk = (): WeekWorkout => ({ name: t('Ecje e shpejtë'), circuit: false, intro: [], exercises: [] });
 
 /** Two HIIT classes with other days between them. Strength fills those days, or walking when pain rules it out. */
-export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: DaysPerWeek): WeekWorkout[] {
+export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: number[]): WeekWorkout[] {
   const times = new Map<MoveId, number>();
   for (const id of lesson.rounds.flat()) times.set(id, (times.get(id) ?? 0) + 1);
   const hiit: WeekWorkout = {
@@ -144,8 +145,8 @@ export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: Da
     ],
   };
   const others = programWeek(strength);
-  const other = (i: number) => others[i] ?? walk();
-  return days === HIIT_DAYS ? [hiit, hiit] : days === 3 ? [hiit, other(0), hiit] : [hiit, other(0), hiit, other(1)];
+  const hard = hiitDays(days);
+  return days.map((_, i) => (hard.includes(i) ? hiit : others.shift() ?? walk()));
 }
 
 export const isHiit = ({ name }: WeekWorkout) => name === hiitName({ jumps: false }) || name === hiitName({ jumps: true });
