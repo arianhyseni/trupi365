@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { NavLink, Route, Routes } from 'react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { NavLink, Route, Routes, useLocation } from 'react-router';
 import { useAdminRole } from '../account/useAdminRole';
 import { FormError } from '../components/FormParts';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -25,13 +25,21 @@ const tabs = [
 /** The admin panel. For everyone else the address does not exist. The database checks the role again on every call. */
 export function AdminPages() {
   const role = useAdminRole();
+  const { pathname } = useLocation();
+  const tabsRef = useRef<HTMLElement>(null);
+  // On a phone the tabs slide sideways, so the open one is brought into view.
+  useEffect(() => {
+    const row = tabsRef.current;
+    const open = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+  }, [pathname, role]);
   if (role === undefined) return <p className="page-status" role="status">Po hapet…</p>;
   if (role === null) return <NotFoundPage />;
   const isSuper = role === 'super';
   return (
     <div className="admin gutter">
       <div className="container">
-        <nav className="admin__tabs" aria-label="Paneli i administrimit">
+        <nav ref={tabsRef} className="admin__tabs" aria-label="Paneli i administrimit">
           {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}</NavLink>)}
         </nav>
         <Routes>

@@ -95,15 +95,15 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
                 <PanelTitle title={selected.name} note={weekdays[day]} />
                 {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
                 {start?.(selected)}
-                <ul className="day-list">
+                <ul className="day-list exercise-rows">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
-                      <span><b><Link to={e.link}><ExerciseName name={e.name} /></Link></b>{e.detail && <small>{e.detail}</small>}</span>
-                      <b>{e.dose}</b>
+                      <Link to={e.link}><ExerciseName name={e.name} /></Link>
+                      <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
                     </li>
                   ))}
                 </ul>
-                {advice && <p>{advice}</p>}
+                {advice && <p className="advice">{advice}</p>}
               </>
             ) : (
               <>
