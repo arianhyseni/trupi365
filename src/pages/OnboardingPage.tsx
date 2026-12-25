@@ -9,13 +9,13 @@ import {
 } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
-import { Choice, sexOptions } from '../components/Choice';
+import { BodyFields } from '../components/BodyFields';
+import { Choice } from '../components/Choice';
 import { DateField } from '../components/DateField';
 import { AgreeToTerms, Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
-import { parseHeight, parseWeight } from '../lib/body';
+import { bodyText, readBody } from '../lib/body';
 import { todayIso } from '../lib/date';
-import { formatNumber } from '../lib/text';
 import { useSportColor } from '../lib/useSportColor';
 
 const steps = ['Rreth teje', 'Java jote', 'Shëndeti yt'];
@@ -49,8 +49,7 @@ function Questions({ saved }: { saved: Account }) {
     return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };
   });
   useSportColor(profile.sport);
-  const [height, setHeight] = useState(saved.profile?.height_cm?.toString() ?? '');
-  const [weight, setWeight] = useState(saved.profile?.weight_kg == null ? '' : formatNumber(saved.profile.weight_kg));
+  const [body, setBody] = useState(() => bodyText(saved.profile));
   // Members who signed up with Google never saw the sign-up form, so they agree to the terms here.
   const mustAgree = !saved.profile && user?.app_metadata.provider === 'google';
   const [agreed, setAgreed] = useState(false);
@@ -62,14 +61,12 @@ function Questions({ saved }: { saved: Account }) {
   const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => setProfile((p) => ({ ...p, [key]: value }));
 
   const storeProfile = async () => {
-    const { sex } = profile;
-    if (!sex) return; // The first step does not let anyone past without it.
+    const read = readBody(profile.sex, body);
+    if ('problem' in read) return; // The first step does not let anyone past with a problem.
     await saveProfile({
       ...profile,
-      sex,
+      ...read,
       first_name: profile.first_name.trim(),
-      height_cm: parseHeight(height),
-      weight_kg: parseWeight(weight),
       equipment: profile.place === 'home' ? profile.equipment : [],
     });
   };
@@ -97,9 +94,8 @@ function Questions({ saved }: { saved: Account }) {
 
   const next = (event: FormEvent) => {
     event.preventDefault();
-    if (!profile.sex) return setIncomplete('Zgjidh gjininë.');
-    if (height.trim() && parseHeight(height) === null) return setIncomplete('Shkruaje gjatësinë në centimetra, për shembull 172.');
-    if (weight.trim() && parseWeight(weight) === null) return setIncomplete('Shkruaje peshën në kilogramë, për shembull 68,5.');
+    const read = readBody(profile.sex, body);
+    if ('problem' in read) return setIncomplete(read.problem);
     if (!profile.sport) return setIncomplete('Zgjidh një sport.');
     setIncomplete(null);
     if (step < steps.length - 1) return setStep(step + 1);
@@ -115,14 +111,7 @@ function Questions({ saved }: { saved: Account }) {
         {step === 0 && (
           <>
             <Field label="Si të quajnë?" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => set('first_name', e.target.value)} />
-            <Choice label="Gjinia" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
-            <div>
-              <div className="field-pair">
-                <Field label="Gjatësia (cm)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={height} onChange={(e) => setHeight(e.target.value)} />
-                <Field label="Pesha (kg)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={weight} onChange={(e) => setWeight(e.target.value)} />
-              </div>
-              <small id="body-hint">Mund t'i lësh bosh. I ruajmë për ta përshtatur programin tënd më vonë.</small>
-            </div>
+            <BodyFields sex={profile.sex} text={body} onSex={(v) => set('sex', v)} onText={setBody} />
             <Choice label="Cili është sporti yt?" options={sports} value={profile.sport} onChange={(v) => set('sport', v)} />
             <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
             <DateField label="Deri kur? (nëse ke një datë)" min={todayIso()} value={profile.target_date} onChange={(v) => set('target_date', v)} />

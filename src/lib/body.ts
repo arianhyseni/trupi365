@@ -1,3 +1,6 @@
+import type { Profile } from '../account/options';
+import { formatNumber } from './text';
+
 // The limits match the checks in the database.
 const HEIGHT = { min: 100, max: 250 };
 const WEIGHT = { min: 30, max: 350 };
@@ -20,4 +23,27 @@ export function parseHeight(text: string): number | null {
 export function parseWeight(text: string): number | null {
   const value = parseNumber(text);
   return value === null ? null : within(Math.round(value * 10) / 10, WEIGHT);
+}
+
+/** Height and weight as typed. */
+export interface BodyText {
+  height: string;
+  weight: string;
+}
+
+export type Body = Pick<Profile, 'sex' | 'height_cm' | 'weight_kg'>;
+
+export const bodyText = (body: Pick<Body, 'height_cm' | 'weight_kg'> | null): BodyText => ({
+  height: body?.height_cm?.toString() ?? '',
+  weight: body?.weight_kg == null ? '' : formatNumber(body.weight_kg),
+});
+
+/** Reads the answers about the body, or says what is wrong. Height and weight can be empty. */
+export function readBody(sex: Body['sex'] | null, { height, weight }: BodyText): Body | { problem: string } {
+  if (!sex) return { problem: 'Zgjidh gjininë.' };
+  const height_cm = parseHeight(height);
+  const weight_kg = parseWeight(weight);
+  if (height.trim() && height_cm === null) return { problem: 'Shkruaje gjatësinë në centimetra, për shembull 172.' };
+  if (weight.trim() && weight_kg === null) return { problem: 'Shkruaje peshën në kilogramë, për shembull 68,5.' };
+  return { sex, height_cm, weight_kg };
 }
