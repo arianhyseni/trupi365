@@ -149,13 +149,16 @@ img { max-width: none; }
 .picker__slide { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
 .picker__figure { position: absolute; inset: 0; overflow: hidden; }
 .picker__figure--fade { -webkit-mask-image: linear-gradient(#000 78%, transparent 99%); mask-image: linear-gradient(#000 78%, transparent 99%); }
-.picker__figure img { position: absolute; left: 50%; top: var(--top); width: auto; height: var(--size); aspect-ratio: 4 / 5; translate: -50% 0; }
-.picker__label { position: absolute; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: color-mix(in oklab, var(--card) 88%, transparent); font-size: 14px; line-height: 1.3; color: var(--soft); }
+.picker__figure img { position: absolute; left: 66%; top: var(--top); width: auto; height: min(var(--size) * 0.92, var(--widest, 138vw)); aspect-ratio: 4 / 5; translate: -50% 0; }
+.picker__label { position: absolute; right: var(--side); bottom: 10px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: color-mix(in oklab, var(--card) 88%, transparent); font-size: 14px; line-height: 1.3; color: var(--soft); }
 .picker__label b { display: block; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
 .picker__text { min-height: 62px; padding: 6px var(--side) 8px; font-size: 16px; color: var(--soft); }
-.picker__names { display: flex; justify-content: space-between; padding: 0 12px; }
-.picker__names button { min-height: 48px; padding: 0 9px; border-radius: 14px; font-size: clamp(13.5px, 3.85vw, 15.5px); color: var(--soft); transition: background 0.3s; }
-.picker__names button[aria-pressed='true'] { background: var(--glow); color: var(--ink); font-weight: 550; }
+/* The sports stand beside the figure as a list, well away from the main button. The chosen one grows. */
+.picker__stage { position: relative; display: grid; min-height: 0; }
+.picker__names { position: absolute; z-index: 1; left: calc(var(--side) - 8px); top: 50%; display: grid; touch-action: pan-y; justify-items: start; translate: 0 -50%; }
+.picker__names button { min-height: 48px; padding: 0 8px; font-size: 19px; color: var(--soft); text-align: left; text-shadow: 0 0 10px var(--bg), 0 0 3px var(--bg); transform-origin: 8px 50%; transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s; }
+.picker__names button:hover { color: var(--ink); }
+.picker__names button[aria-pressed='true'] { color: var(--ink); font-weight: 550; letter-spacing: -0.02em; scale: 1.42; }
 .picker__go { padding: 10px var(--side) 6px; text-align: center; }
 .picker__go .button { width: 100%; }
 .picker__go p { font-size: 16px; white-space: nowrap; }
@@ -364,15 +367,25 @@ img { max-width: none; }
 .sets__head span:nth-child(n + 3) { text-align: center; }
 .sets__head span:first-child { overflow: visible; font-size: 0; }
 .sets__last { font-size: 14.5px; line-height: 1.3; color: var(--soft); }
-.sets input { width: 100%; height: 48px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 14px; background: var(--bg); text-align: center; font-size: 18px; font-weight: 550; }
-.sets input::placeholder { color: var(--soft); opacity: 1; font-size: 15px; font-weight: 350; }
-.sets input:focus-visible { border-color: var(--main); outline-width: 2px; outline-offset: 0; }
-.sets input[aria-invalid] { border-color: #ff8a7a; }
-.sets .is-done input { border-color: transparent; background: transparent; }
+.sets__row input, .sets__kg { width: 100%; height: 48px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 14px; background: var(--bg); text-align: center; font-size: 18px; font-weight: 550; }
+.sets__row input::placeholder, .sets__kg span { color: var(--soft); opacity: 1; font-size: 15px; font-weight: 350; }
+.sets__row input:focus-visible, .sets__kg:focus-visible, .sets__kg[aria-expanded='true'] { border-color: var(--main); outline-width: 2px; outline-offset: 0; }
+.sets__row input[aria-invalid], .sets__kg.is-wrong { border-color: #ff8a7a; }
+.sets .is-done input, .sets .is-done .sets__kg:not([aria-expanded='true']) { border-color: transparent; background: transparent; }
 .tick { display: grid; place-items: center; width: 50px; height: 50px; border: 2px solid var(--box); border-radius: 16px; transition: background 0.2s, border-color 0.2s; }
 .tick svg { width: 23px; height: 23px; fill: none; stroke: var(--on-main); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .tick[aria-pressed='true'] { border-color: var(--main); background: var(--main); }
 .tick[aria-pressed='true'] svg { opacity: 1; }
+.weights { display: grid; gap: 12px; padding: 4px 0 18px; scroll-margin: 90px 0 24px; font-variant-numeric: tabular-nums; }
+.weights button { min-height: 48px; border-radius: 14px; background: var(--tint); font-size: 18px; font-weight: 500; }
+.weights button[aria-pressed='true'] { background: var(--main); color: var(--on-main); }
+.weights button:disabled { opacity: 0.4; }
+.weights__exact { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px; }
+.weights__exact > button { font-size: 26px; }
+.weights__exact label { display: flex; align-items: baseline; justify-content: center; gap: 6px; border: 1px solid var(--edge); border-radius: 14px; background: var(--bg); color: var(--soft); }
+.weights__exact label:focus-within { border-color: var(--main); }
+.weights__exact input { width: 3.4em; height: 46px; border: 0; background: none; color: var(--ink); text-align: right; font-size: 22px; font-weight: 550; outline: 0; }
+.weights__choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .sets__problem { padding-bottom: 10px; font-size: 15px; color: #ffb4a8; }
 .sets__add { width: 100%; min-height: 46px; border-top: 1px solid var(--line); color: var(--link); }
 .logged { padding: 20px 16px 8px; }
@@ -469,11 +482,6 @@ img { max-width: none; }
   .picker__text { display: none; }
 }
 
-@media (max-width: 440px) {
-  .picker__names { padding: 0 8px; }
-  .picker__names button { padding: 0 6px; font-size: clamp(12.5px, 3.6vw, 15px); }
-}
-
 @media (min-width: 900px) {
   :root { --header: 84px; }
   h1, h2 { font-size: clamp(42px, 3.8vw, 56px); letter-spacing: -0.035em; }
@@ -489,12 +497,13 @@ img { max-width: none; }
     background: radial-gradient(46% 47% at 72% 50%, var(--glow), transparent), var(--bg);
   }
   .picker h1 { grid-area: 1 / 1; align-self: end; padding: 0 0 26px var(--side); font-size: clamp(54px, 5.2vw, 78px); line-height: 1.03; letter-spacing: -0.04em; }
+  .picker__stage { display: contents; }
   .picker__deck { grid-area: 1 / 2 / 6 / 3; margin-right: calc(var(--side) - 48px); }
-  .picker__figure img { top: 0; height: var(--size-wide); }
-  .picker__label { padding: 14px 20px; border-radius: 20px; font-size: 16px; }
+  .picker__figure img { left: 50%; top: 0; height: var(--size-wide); }
+  .picker__label { inset: var(--label-top) var(--label-right, auto) auto var(--label-left, auto); padding: 14px 20px; border-radius: 20px; font-size: 16px; }
   .picker__label b { font-size: 20px; }
-  .picker__names { grid-area: 2 / 1; flex-wrap: wrap; justify-content: start; gap: 4px; padding: 0 0 0 calc(var(--side) - 16px); }
-  .picker__names button { padding: 0 clamp(8px, 1.1vw, 16px); font-size: 17px; }
+  .picker__names { position: static; grid-area: 2 / 1; padding-left: calc(var(--side) - 8px); translate: none; }
+  .picker__names button { font-size: 22px; }
   .picker__text { grid-area: 3 / 1; min-height: 0; padding: 20px 20px 0 var(--side); font-size: 19px; }
   .picker__go { grid-area: 4 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 26px 0 0 var(--side); }
   .picker__go .button { width: auto; }
