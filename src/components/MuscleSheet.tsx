@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useExerciseEdits } from '../account/exerciseEdits';
 import { figures } from '../data/figures';
@@ -9,6 +9,7 @@ import { withEdit } from '../lib/exerciseEdit';
 import { exercisesFor } from '../lib/search';
 import { formatNumber } from '../lib/text';
 import { ExerciseNames } from './ExerciseName';
+import { Sheet } from './Sheet';
 
 const pageOf = (exercise: LibraryExercise) => `/ushtrimet/${exercise.slug}`;
 
@@ -27,9 +28,7 @@ interface Props {
 
 /** What a muscle is called, what it does, and the exercises that train it. */
 export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const edits = useExerciseEdits();
-  useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal(); }, []);
 
   const shown = library.filter((e) => !edits.get(e.id)?.hidden).map((e) => withEdit(e, edits.get(e.id)));
   // The exercises the member already does come first.
@@ -38,16 +37,8 @@ export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }:
   const { latin, text } = muscleInfo[muscle];
 
   return (
-    // A click on the dialog itself, not on something in it, is a click beside the sheet.
-    <dialog ref={dialog} className="muscle-sheet" aria-labelledby="muscle-name" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <div className="muscle-sheet__top">
-        <div>
-          <h2 id="muscle-name">{muscleNames[muscle]}</h2>
-          <p lang="la">{latin}</p>
-        </div>
-        <button type="button" className="button button--quiet" onClick={() => dialog.current?.close()}>Mbyll</button>
-      </div>
-      <div className="muscle-sheet__body">
+    <Sheet title={muscleNames[muscle]} subtitle={<p lang="la">{latin}</p>} onClose={onClose}>
+      <div className="muscle-sheet">
         <p>{text}</p>
         <p className="muscle-sheet__sets">
           {period}: <b>{sets === 0 && swims ? 'punon gjatë notit' : `${formatNumber(sets)} seri`}</b>
@@ -57,7 +48,7 @@ export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }:
         {helping.length > 0 && <ExerciseLinks title="Ushtrime ku ndihmon" exercises={helping} inWeek={inWeek} />}
         {main.length + helping.length === 0 && <p className="muscle-sheet__sets">Ende nuk kemi ushtrime për këtë muskul.</p>}
       </div>
-    </dialog>
+    </Sheet>
   );
 }
 
