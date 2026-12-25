@@ -532,6 +532,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .exercise-figure { position: relative; height: 300px; margin-block: 12px 6px; }
 .exercise-figure .movement__stage { width: 240px; height: 300px; translate: -34px 0; }
 .exercise-figure .movement__stage > * { filter: hue-rotate(var(--turn)); }
+.exercise-figure--class { --tall: clamp(190px, 34svh, 300px); height: var(--tall); }
+.exercise-figure--class .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); margin-inline: auto; translate: 0 0; }
 .exercise-figure.body-pair { justify-content: center; grid-template-columns: repeat(2, auto); gap: 24px; }
 .exercise-figure .body-map { width: auto; height: 300px; }
 .exercise-figure__side { position: absolute; right: 0; bottom: 8px; display: grid; justify-items: end; gap: 8px; font-size: var(--t-body); font-weight: 500; }
@@ -817,6 +819,8 @@ html:has(.sheet[open]) { overflow: hidden; }
   .training__columns { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; margin-top: 20px; }
   .exercise-figure { height: 550px; }
   .exercise-figure .movement__stage { width: 440px; max-width: 100%; height: 550px; translate: 0 0; }
+  .exercise-figure--class { --tall: clamp(300px, calc(100svh - 210px), 550px); height: var(--tall); }
+  .exercise-figure--class .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); }
   .exercise-figure .body-map { height: 440px; }
   .exercise-figure.body-pair { align-items: center; }
   .training .card { padding: 10px 24px 18px; }

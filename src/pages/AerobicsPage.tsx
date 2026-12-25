@@ -4,6 +4,7 @@ import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { saveWorkout, useWorkouts } from '../account/workouts';
+import { ClassFigure, hasStepFigure } from '../components/ClassFigure';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ExerciseFigure } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
@@ -88,7 +89,7 @@ function useClassClock(segments: Segment[], sound: boolean) {
       if (position.current >= total) setRunning(false);
       else if (sound) player.plan(segments, position.current);
     };
-    const timer = setInterval(tick, 60);
+    const timer = setInterval(tick, 40);
     return () => { clearInterval(timer); player.stop(); };
   }, [running, sound, segments, total]);
 
@@ -183,7 +184,9 @@ function Class({ lesson, sex }: { lesson: AerobicsClass; sex: Profile['sex'] }) 
   };
 
   const shown = segment.kind === 'rest' ? next : segment;
-  const hasFigure = shown?.id !== undefined && figures[shown.id] !== undefined;
+  const moves = hasStepFigure(shown?.id);
+  const hasFigure = moves || (shown?.id !== undefined && figures[shown.id] !== undefined);
+  const soon = [next?.id, ...(combination ? lesson.combinations[combination.number] : [])].filter((id) => id !== undefined);
 
   return (
     <section className="training lesson gutter">
@@ -196,7 +199,8 @@ function Class({ lesson, sex }: { lesson: AerobicsClass; sex: Profile['sex'] }) 
         <div className="lesson__bar" aria-hidden="true"><i style={{ scale: `${elapsed / total} 1` }} /></div>
       </div>
       <div className={hasFigure ? 'training__columns' : 'training__columns lesson--text'}>
-        {hasFigure && <ExerciseFigure id={shown.id!} name={shown.name} sex={sex} hue={sportLooks.aerobics.hue} />}
+        {moves && <ClassFigure id={shown.id!} name={shown.name} beats={segment.speed ? (inside * segment.speed) / 60 : 0} soon={soon} />}
+        {hasFigure && !moves && <ExerciseFigure id={shown.id!} name={shown.name} sex={sex} hue={sportLooks.aerobics.hue} />}
         <div className="training__work">
           <div className="lesson__now" aria-live={segment.combination?.joined ? 'off' : 'polite'}>
             <h1>{segment.name}</h1>
