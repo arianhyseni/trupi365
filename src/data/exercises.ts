@@ -52,8 +52,8 @@ export type ExerciseId = keyof typeof exercises;
 
 export const groupNames: Record<ExerciseGroup, string> = {
   legs: 'Këmbë dhe vithe',
-  push: 'Shtytje',
-  pull: 'Tërheqje',
+  push: 'Shtytje (Push)',
+  pull: 'Tërheqje (Pull)',
   core: 'Bark dhe HIIT',
   swim: 'Not',
 };
