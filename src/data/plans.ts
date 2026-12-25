@@ -1,6 +1,7 @@
 import { lang, t, type Text } from '../i18n';
 import { en } from '../i18n/en';
 import type { ExerciseId } from './exercises';
+import { readyNames } from './readyWorkouts';
 
 export type Place = 'home' | 'gym' | 'swim';
 export type DaysPerWeek = 2 | 3 | 4;
@@ -28,6 +29,7 @@ const workoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
   'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
+  ...readyNames,
 ];
 
 /** The name of a workout in the language of the page. Saved workouts keep the name of the language they were done in. */
@@ -35,6 +37,9 @@ export function workoutName(name: string): string {
   const text = workoutNames.find((known) => known === name || en[known] === name);
   return text ? t(text) : name;
 }
+
+/** Ready workouts come on top of the week, so they never count as a planned day. */
+export const isExtra = (name: string) => readyNames.some((known) => known === name || en[known] === name);
 
 export type WorkoutId = keyof typeof workouts;
 

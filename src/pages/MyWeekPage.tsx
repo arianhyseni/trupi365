@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { confirmDoctorAgreed, type Account } from '../account/data';
 import { HEALTH_VERSION, labelOf, soreAreas, type Profile, type SavedHealth } from '../account/options';
-import { keepOpenWorkout, readOpenWorkout, useWorkouts } from '../account/workouts';
+import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
+import { StartButton } from '../components/StartButton';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
 import { Choice } from '../components/Choice';
@@ -16,13 +17,11 @@ import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
 import { buildHiitProgram } from '../lib/hiit';
 import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
-import { workoutName } from '../data/plans';
 import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
-import { formatDate, todayIso } from '../lib/date';
-import { newDraft } from '../lib/training';
+import { todayIso } from '../lib/date';
 import { aerobicsWeek, hiitWeek, isHiit, mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
-import { lang, t } from '../i18n';
+import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 export function MyWeekPage() {
@@ -64,31 +63,10 @@ function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth
           {areas && <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.'} values={{ areas }} /></p>}
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={workout} /> : undefined}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}>
         <Title profile={profile} />
       </WeekView>
     </>
-  );
-}
-
-/** Starts a workout, or goes back to the one that is still open. */
-function StartButton({ workout }: { workout: WeekWorkout }) {
-  const navigate = useNavigate();
-  const userId = useAuth().user?.id;
-  if (!userId) return null;
-  const open = readOpenWorkout(userId);
-  const start = () => {
-    if (!open) {
-      const draft = newDraft({ ...workout, plans: workout.exercises.map((e) => e.plan) }, todayIso());
-      keepOpenWorkout(userId, { draft, lang, intro: workout.intro, startedAt: Date.now(), current: 0, rest: null });
-    }
-    navigate('/stervitja');
-  };
-  return (
-    <div className="start">
-      <button type="button" className="button button--accent button--big" onClick={start}>{open ? t('Vazhdo stërvitjen e hapur') : t('Fillo stërvitjen')}</button>
-      {open && <p className="muted">{t('{name}, {date}. Mbaroje para se të fillosh një tjetër.', { name: workoutName(open.draft.name), date: formatDate(open.draft.date) })}</p>}
-    </div>
   );
 }
 
@@ -219,7 +197,7 @@ function FitnessWeek({ profile, health, reload }: OwnWeek) {
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? effort(3, 4) : effort(2, 3)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={workout} />}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? effort(3, 4) : effort(2, 3)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}>
         <Title profile={profile} />
         {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {stage.easierWeek && <p className="muted">{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}

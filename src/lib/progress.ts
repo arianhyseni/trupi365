@@ -1,4 +1,5 @@
 import type { Range } from '../data/fitnessProgram';
+import { isExtra } from '../data/plans';
 import { addDays, partsOf } from './date';
 import type { LoggedSet, SavedWorkout } from './training';
 
@@ -28,18 +29,21 @@ const daysBetween = (from: string, to: string) => dayNumber(to) - dayNumber(from
 /** Days with a workout up to today, oldest first. */
 const daysTrained = ({ today, workouts }: Training) => workouts.map((w) => w.performed_on).filter((d) => d <= today).sort();
 
+/** The same without ready workouts, which are not part of the program. */
+const daysOfProgram = ({ today, workouts }: Training) => daysTrained({ today, workouts: workouts.filter((w) => !isExtra(w.name)) });
+
 const weekSince = (start: string | undefined, today: string) => (start ? Math.floor(daysBetween(start, today) / 7) + 1 : 1);
 
 /** The week of the program, from 1. It starts with the first workout on or after `from`, not with the answers. */
 export function programWeekNumber(training: Training, from: string): number {
   // The database keeps the date in UTC, which can be a day ahead of the member.
   const first = addDays(from, -1);
-  return weekSince(daysTrained(training).find((d) => d >= first), training.today);
+  return weekSince(daysOfProgram(training).find((d) => d >= first), training.today);
 }
 
 /** Every fifth week in a row is an easier one. A break starts the count again. */
 export function isEasierWeek(training: Training): boolean {
-  const days = [...daysTrained(training), training.today];
+  const days = [...daysOfProgram(training), training.today];
   let start = days[0];
   days.forEach((day, i) => { if (i > 0 && daysBetween(days[i - 1], day) >= BREAK_DAYS) start = day; });
   return weekSince(start, training.today) % (HARD_WEEKS + 1) === 0;
