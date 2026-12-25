@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
-import { ageLooks, clampAge, lookForAge, toAge } from './ageLooks';
-import { figures } from './figures';
+import { clampAge, lookForAge, MAX_AGE, MIN_AGE, toAge } from './ageLooks';
 
 test('every age has one look', () => {
   expect([18, 24, 25, 34, 35, 44, 45, 75].map((age) => lookForAge(age).id)).toEqual(['young', 'young', 'busy', 'busy', 'steady', 'steady', 'strong', 'strong']);
@@ -10,8 +9,10 @@ test('ages stay on the scale', () => {
   expect([3, 18, 30.6, 99].map(clampAge)).toEqual([18, 18, 31, 75]);
 });
 
-test('every look has a moving figure', () => {
-  for (const look of ageLooks) expect(figures[look.exercise], look.exercise).toBeDefined();
+test('every age has a picture of its number', () => {
+  const pictures = Object.keys(import.meta.glob('../assets/numbers/*.webp', { query: '?url' }));
+  const ages = Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => MIN_AGE + i);
+  expect(pictures.sort()).toEqual(ages.map((age) => `../assets/numbers/${age}.webp`));
 });
 
 test('an age from the address or the account is only used when it is on the scale', () => {
