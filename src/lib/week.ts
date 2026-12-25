@@ -1,7 +1,7 @@
 import type { Profile, SavedHealth } from '../account/options';
-import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
+import { programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
 import { plans, workouts, type DaysPerWeek, type Place } from '../data/plans';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
@@ -10,8 +10,8 @@ import type { WorkoutSets } from './volume';
 
 export interface WeekExercise extends WorkoutSets {
   name: string;
-  /** Set for exercises that have their own page. */
-  link?: string;
+  /** The page of the exercise. */
+  link: string;
   detail?: string;
   dose: string;
   /** How it is trained and written down. */
@@ -30,7 +30,7 @@ export interface WeekWorkout {
 /** The sample week has no approved rest times. Members can change the rest while it runs. */
 const SAMPLE_REST = 60;
 
-const linkTo = (slug?: string) => (slug && exerciseDetails[slug] ? `/ushtrimet/${slug}` : undefined);
+const linkTo = (slug: string) => `/ushtrimet/${slug}`;
 
 /** Reads a dose of the sample week, such as "3 × 8 për këmbë", "4 × 40 s" or "200 m". */
 export function samplePlan(id: ExerciseId): ExercisePlan {
@@ -87,7 +87,7 @@ export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
         const exercise: ProgramExercise = programExercises[item.id];
         return {
           name: exercise.name,
-          link: linkTo(exercise.slug),
+          link: linkTo(programSlug(item.id)),
           detail: [item.perSide && 'Për çdo anë', !circuit && `Pushim ${item.rest} s`].filter(Boolean).join('. '),
           dose: circuit ? amountText(item) : `${item.sets} × ${amountText(item)}`,
           sets: item.sets,

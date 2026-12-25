@@ -1,13 +1,11 @@
+import type { Phase } from '../lib/movement';
 import { exercises } from './exercises';
-import type { MuscleLevels } from './muscles';
 
 export interface ExerciseDetail {
-  otherName: string;
   equipment: string;
   audience: string;
-  /** Which animated drawing to show. */
-  figure: 'gobletSquat';
-  levels: MuscleLevels;
+  /** What to do in each part of the movement. */
+  phaseNames: Record<Phase, string>;
   steps: { title: string; text: string }[];
   doses: { level: string; dose: string; note: string; rest: string }[];
   effort: string;
@@ -18,11 +16,9 @@ export interface ExerciseDetail {
 // Draft content. Steps, angles and doses still need the trainer's approval.
 export const exerciseDetails: Record<string, ExerciseDetail> = {
   [exercises.goblet.slug]: {
-    otherName: 'Goblet squat',
     equipment: 'Dorëz ose kettlebell',
     audience: 'Fillestar dhe lart',
-    figure: 'gobletSquat',
-    levels: { quadriceps: 1, gluteal: 1, abs: 0.35, adductors: 0.35 },
+    phaseNames: { down: 'Ulja, 3 sekonda', hold: 'Ndalo poshtë, 1 sekondë', up: 'Ngritja, 1 sekondë', rest: 'Lart, merr frymë' },
     steps: [
       { title: 'Mbaje peshën te gjoksi', text: 'Kape dorëzën vertikalisht me të dy duart. Bërrylat drejt dyshemesë.' },
       { title: 'Vendos këmbët', text: 'Sa gjerësia e shpatullave, me gishtat pak jashtë. Merr frymë dhe shtrëngo barkun.' },

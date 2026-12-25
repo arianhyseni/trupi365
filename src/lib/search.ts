@@ -1,10 +1,11 @@
-import type { Exercise, ExerciseGroup } from '../data/exercises';
+import type { ExerciseGroup } from '../data/exercises';
+import type { LibraryExercise } from '../data/library';
 import { muscleNames, type Muscle } from '../data/muscles';
 import { plain } from './text';
 
 export const muscleList = (muscles: Muscle[]) => muscles.map((m) => muscleNames[m]).join(', ');
 
-export function searchExercises(list: Exercise[], query: string, group: ExerciseGroup | 'all'): Exercise[] {
+export function searchExercises(list: LibraryExercise[], query: string, group: ExerciseGroup | 'all'): LibraryExercise[] {
   const wanted = plain(query.trim());
   return list.filter(
     (e) =>

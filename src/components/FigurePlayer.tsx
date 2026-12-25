@@ -1,23 +1,24 @@
-import { figures } from '../data/figures';
+import type { Figure } from '../data/figures';
 import { timeForDepth, type Phase } from '../lib/movement';
 import { FigureStage, useMovement } from './FigureStage';
 
-const figure = figures.gobletSquat!;
+interface Props {
+  figure: Figure;
+  name: string;
+  /** Fuller words for the four parts of the movement. */
+  phaseNames?: Record<Phase, string>;
+}
 
-const phaseNames: Record<Phase, string> = {
-  down: 'Ulja, 3 sekonda',
-  hold: 'Ndalo poshtë, 1 sekondë',
-  up: 'Ngritja, 1 sekondë',
-  rest: 'Lart, merr frymë',
-};
-
-export function GobletSquatFigure() {
+/** A large moving figure that can be stopped and moved by hand. */
+export function FigurePlayer({ figure, name, phaseNames }: Props) {
   const movement = useMovement(figure);
   const { ready, running, setRunning, phase, depth, setTime } = movement;
+  const [there, back] = figure.phases;
+  const words = phaseNames ?? { down: there, hold: there, up: back, rest: back };
   return (
     <div className="movement">
-      <FigureStage figure={figure} movement={movement} label="Figurë që tregon uljen me peshë në gjoks, me pikat e nyjave dhe këndet e ijeve dhe të gjurit" />
-      <p className="movement__phase">{ready ? phaseNames[phase] : 'Po hapet lëvizja…'}</p>
+      <FigureStage figure={figure} movement={movement} label={`${name}: figura tregon lëvizjen, me pikat e nyjave`} />
+      <p className="movement__phase">{ready ? words[phase] : 'Po hapet lëvizja…'}</p>
       <div className="movement__controls">
         <button type="button" className="button button--quiet" disabled={!ready} onClick={() => setRunning(!running)}>{running ? 'Ndalo' : 'Luaj'}</button>
         <input
@@ -26,7 +27,7 @@ export function GobletSquatFigure() {
           max="100"
           value={Math.round(depth * 100)}
           disabled={!ready}
-          aria-label="Thellësia e uljes"
+          aria-label="Lëvize figurën me dorë"
           onChange={(e) => { setRunning(false); setTime(timeForDepth(figure.tempo, Number(e.target.value) / 100)); }}
         />
       </div>

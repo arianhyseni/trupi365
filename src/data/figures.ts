@@ -60,7 +60,7 @@ export const figures: Partial<Record<string, Figure>> = {
   pushUp: figure('push-up', 'pushUp', seconds(2, 0.3, 1.2, 0.5), ['Poshtë', 'Shtyj']),
   kneePushUp: figure('knee-push-up', 'kneePushUp', seconds(2, 0.3, 1.2, 0.5), ['Poshtë', 'Shtyj']),
   wallPushUp: figure('wall-push-up', 'wallPushUp', seconds(2, 0.3, 1.2, 0.5), ['Afrohu', 'Shtyj']),
-  overheadPress: figure('overhead-press', 'overheadPress', seconds(1.5, 0.25, 1.5, 0.25), ['Majtas', 'Djathtas']),
+  overheadPress: figure('overhead-press', 'overheadPress', lift, ['Shtyj', 'Lësho']),
   bandPress: figure('band-press', 'bandPress', lift, ['Shtyj', 'Lësho']),
   pullUp: figure('pull-up', 'pullUp', seconds(1.4, 0.5, 2.4, 0.6), ['Lart', 'Poshtë']),
   latPulldown: figure('lat-pulldown', 'latPulldown', lift, ['Tërhiq', 'Lësho']),

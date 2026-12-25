@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { figures, FIGURE_HUE, type Figure } from '../data/figures';
 import { musclesOf } from '../data/logging';
-import { muscleNames, type MuscleLevels, type Sex } from '../data/muscles';
+import { levelsOf, muscleNames, type Sex } from '../data/muscles';
 import { BodyMap } from './BodyMap';
 import { FigureStage, useMovement } from './FigureStage';
 
@@ -20,9 +20,7 @@ export function ExerciseFigure({ id, name, sex, hue }: Props) {
 
   const muscles = musclesOf(id);
   if (!muscles) return null;
-  const levels: MuscleLevels = {};
-  for (const m of muscles.helping) levels[m] = 0.35;
-  for (const m of muscles.main) levels[m] = 1;
+  const levels = levelsOf(muscles);
   return (
     <div className="exercise-figure body-pair">
       <BodyMap sex={sex} side="front" levels={levels} />
