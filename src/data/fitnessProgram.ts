@@ -16,6 +16,7 @@ export type Load = 'weight' | 'body' | 'light' | 'hold';
 
 export interface ProgramExercise {
   name: string;
+  english: string;
   /** The exercise page, for exercises that are also in the library. */
   slug?: string;
   /** Each set counts as one full set. */
@@ -36,46 +37,46 @@ export interface ProgramExercise {
   reps?: Range;
 }
 
-const known = ({ name, slug, main, helping }: Exercise) => ({ name, slug, main, helping });
+const known = ({ name, english, slug, main, helping }: Exercise) => ({ name, english, slug, main, helping });
 
 export const programExercises = {
   barbellSquat: { ...known(exercises.squat), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
   gobletSquat: { ...known(exercises.goblet), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['knees', 'hips', 'ankles', 'back', 'wrists'] },
-  legPress: { name: 'Shtytje me këmbë në aparat (leg press)', main: ['quadriceps', 'gluteal'], helping: ['adductors'], load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back'] },
-  pauseSquat: { name: 'Ulje pa peshë, me ndalesë', main: ['quadriceps', 'gluteal'], helping: ['abs'], load: 'body', from: 'middle', avoid: ['knees', 'hips', 'ankles'] },
-  chairSquat: { name: 'Ulje deri te karrigia', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', needs: ['chair'], avoid: ['knees', 'hips'] },
-  bodySquat: { name: 'Ulje pa peshë', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', avoid: ['knees', 'hips', 'ankles'] },
+  legPress: { name: 'Shtytje me këmbë në aparat (leg press)', english: 'Leg press', main: ['quadriceps', 'gluteal'], helping: ['adductors'], load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back'] },
+  pauseSquat: { name: 'Ulje pa peshë, me ndalesë', english: 'Pause squat', main: ['quadriceps', 'gluteal'], helping: ['abs'], load: 'body', from: 'middle', avoid: ['knees', 'hips', 'ankles'] },
+  chairSquat: { name: 'Ulje deri te karrigia', english: 'Chair squat', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', needs: ['chair'], avoid: ['knees', 'hips'] },
+  bodySquat: { name: 'Ulje pa peshë', english: 'Bodyweight squat', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', avoid: ['knees', 'hips', 'ankles'] },
   deadlift: { ...known(exercises.dead), load: 'weight', needs: ['gym'], from: 'advanced', avoid: ['back', 'hips', 'knees', 'neck', 'wrists'], barbell: true },
   rdl: { ...known(exercises.rdl), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['back', 'hips', 'neck', 'wrists'] },
-  hipThrust: { name: 'Ngritje e vitheve me shtangë (hip thrust)', main: ['gluteal'], helping: ['hamstring'], load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'hips', 'neck'], barbell: true },
-  singleBridge: { name: 'Ngritje e vitheve me një këmbë', main: ['gluteal'], helping: ['hamstring', 'abs'], load: 'body', from: 'middle', avoid: ['back', 'hips', 'knees', 'neck'], perSide: true },
+  hipThrust: { name: 'Ngritje e vitheve me shtangë (hip thrust)', english: 'Hip thrust', main: ['gluteal'], helping: ['hamstring'], load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'hips', 'neck'], barbell: true },
+  singleBridge: { name: 'Ngritje e vitheve me një këmbë', english: 'Single-leg glute bridge', main: ['gluteal'], helping: ['hamstring', 'abs'], load: 'body', from: 'middle', avoid: ['back', 'hips', 'knees', 'neck'], perSide: true },
   bridge: { ...known(exercises.bridge), load: 'light', avoid: ['neck'] },
-  splitSquat: { name: 'Ulje me një këmbë prapa në karrige ose stol', main: ['quadriceps', 'gluteal'], helping: ['hamstring'], load: 'body', needs: ['gym', 'chair'], from: 'middle', avoid: ['knees', 'hips', 'ankles'], perSide: true },
+  splitSquat: { name: 'Ulje me një këmbë prapa në karrige ose stol', english: 'Bulgarian split squat', main: ['quadriceps', 'gluteal'], helping: ['hamstring'], load: 'body', needs: ['gym', 'chair'], from: 'middle', avoid: ['knees', 'hips', 'ankles'], perSide: true },
   lunge: { ...known(exercises.lunge), load: 'body', avoid: ['knees', 'hips', 'ankles'], perSide: true },
-  sideLeg: { name: 'Ngritje anash e këmbës, shtrirë', main: ['gluteal'], helping: [], load: 'light', avoid: ['hips'], perSide: true },
+  sideLeg: { name: 'Ngritje anash e këmbës, shtrirë', english: 'Side-lying leg raise', main: ['gluteal'], helping: [], load: 'light', avoid: ['hips'], perSide: true },
   calfRaise: { ...known(exercises.calf), load: 'light', avoid: ['ankles'] },
   bench: { ...known(exercises.bench), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['shoulders', 'wrists', 'neck'], barbell: true },
-  chestMachine: { name: 'Shtytje gjoksi në aparat', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym'], avoid: ['shoulders'] },
-  floorPress: { name: 'Shtytje me dorëza, shtrirë në dysheme', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck'] },
+  chestMachine: { name: 'Shtytje gjoksi në aparat', english: 'Chest press machine', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym'], avoid: ['shoulders'] },
+  floorPress: { name: 'Shtytje me dorëza, shtrirë në dysheme', english: 'Dumbbell floor press', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck'] },
   pushUp: { ...known(exercises.push), load: 'body', from: 'middle', avoid: ['shoulders', 'wrists', 'neck', 'back'] },
-  kneePushUp: { name: 'Pompa në gjunjë', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'body', avoid: ['shoulders', 'wrists', 'neck', 'knees'] },
-  wallPushUp: { name: 'Pompa në mur', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'body', avoid: ['shoulders', 'wrists'] },
+  kneePushUp: { name: 'Pompa në gjunjë', english: 'Knee push-up', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'body', avoid: ['shoulders', 'wrists', 'neck', 'knees'] },
+  wallPushUp: { name: 'Pompa në mur', english: 'Wall push-up', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'body', avoid: ['shoulders', 'wrists'] },
   overheadPress: { ...known(exercises.press), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck', 'back'] },
-  bandPress: { name: 'Shtytje mbi kokë me shirit', main: ['deltoids'], helping: ['triceps'], load: 'light', needs: ['bands'], avoid: ['shoulders', 'neck', 'back'] },
+  bandPress: { name: 'Shtytje mbi kokë me shirit', english: 'Band overhead press', main: ['deltoids'], helping: ['triceps'], load: 'light', needs: ['bands'], avoid: ['shoulders', 'neck', 'back'] },
   pullUp: { ...known(exercises.pullup), load: 'weight', reps: [5, 8], needs: ['gym'], from: 'advanced', avoid: ['shoulders', 'neck', 'wrists'] },
-  latPulldown: { name: 'Tërheqje poshtë në kabllo (lat pulldown)', main: ['upper-back'], helping: ['biceps'], load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck'] },
+  latPulldown: { name: 'Tërheqje poshtë në kabllo (lat pulldown)', english: 'Lat pulldown', main: ['upper-back'], helping: ['biceps'], load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck'] },
   barbellRow: { ...known(exercises.row), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'neck', 'wrists'], barbell: true },
-  cableRow: { name: 'Tërheqje ulur në kabllo', main: ['upper-back'], helping: ['biceps', 'trapezius'], load: 'weight', needs: ['gym'], avoid: [] },
-  dumbbellRow: { name: 'Tërheqje me një dorë, me dorëz', main: ['upper-back'], helping: ['biceps', 'trapezius'], load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck', 'wrists'], perSide: true },
+  cableRow: { name: 'Tërheqje ulur në kabllo', english: 'Seated cable row', main: ['upper-back'], helping: ['biceps', 'trapezius'], load: 'weight', needs: ['gym'], avoid: [] },
+  dumbbellRow: { name: 'Tërheqje me një dorë, me dorëz', english: 'One-arm dumbbell row', main: ['upper-back'], helping: ['biceps', 'trapezius'], load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck', 'wrists'], perSide: true },
   bandRow: { ...known(exercises.brow), load: 'light', needs: ['bands'], avoid: [] },
   bandApart: { ...known(exercises.apart), load: 'light', needs: ['bands'], avoid: ['shoulders'] },
-  proneRaise: { name: 'Ngritje e krahëve, shtrirë në bark', main: ['upper-back'], helping: ['deltoids', 'trapezius'], load: 'light', avoid: ['shoulders', 'neck', 'back'] },
+  proneRaise: { name: 'Ngritje e krahëve, shtrirë në bark', english: 'Prone Y raise', main: ['upper-back'], helping: ['deltoids', 'trapezius'], load: 'light', avoid: ['shoulders', 'neck', 'back'] },
   curl: { ...known(exercises.curl), load: 'light', needs: ['gym', 'dumbbells'], avoid: ['wrists'] },
   triceps: { ...known(exercises.tri), load: 'light', needs: ['gym'], avoid: ['wrists'] },
   plank: { ...known(exercises.plank), load: 'hold', avoid: ['shoulders', 'back', 'neck'] },
-  sidePlank: { name: 'Dërrasa anash', main: ['obliques', 'abs'], helping: ['deltoids'], load: 'hold', from: 'middle', avoid: ['shoulders', 'neck', 'back'], perSide: true },
-  deadBug: { name: 'Krah e këmbë të kundërta, shtrirë (dead bug)', main: ['abs'], helping: ['obliques'], load: 'body', avoid: ['neck'], perSide: true },
-  birdDog: { name: 'Krah e këmbë të kundërta, në gjunjë (bird dog)', main: ['abs', 'lower-back'], helping: ['gluteal'], load: 'body', avoid: ['wrists', 'knees'], perSide: true },
+  sidePlank: { name: 'Dërrasa anash', english: 'Side plank', main: ['obliques', 'abs'], helping: ['deltoids'], load: 'hold', from: 'middle', avoid: ['shoulders', 'neck', 'back'], perSide: true },
+  deadBug: { name: 'Krah e këmbë të kundërta, shtrirë (dead bug)', english: 'Dead bug', main: ['abs'], helping: ['obliques'], load: 'body', avoid: ['neck'], perSide: true },
+  birdDog: { name: 'Krah e këmbë të kundërta, në gjunjë (bird dog)', english: 'Bird dog', main: ['abs', 'lower-back'], helping: ['gluteal'], load: 'body', avoid: ['wrists', 'knees'], perSide: true },
 } satisfies Record<string, ProgramExercise>;
 
 export type ProgramExerciseId = keyof typeof programExercises;

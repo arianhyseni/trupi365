@@ -264,6 +264,7 @@ img { max-width: none; }
 
 /* Exercise list and calculator */
 .library__top { display: grid; gap: 22px; margin-bottom: 18px; }
+.english-name { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; line-height: 1.35; letter-spacing: 0; color: var(--soft); }
 .library__list { display: grid; column-gap: 48px; margin: 18px 0 16px; }
 .library__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding-block: 15px; border-bottom: 1px solid var(--line); }
 .library__list li > :first-child { font-weight: 500; line-height: 1.3; }

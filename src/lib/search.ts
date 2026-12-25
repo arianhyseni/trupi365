@@ -9,6 +9,6 @@ export function searchExercises(list: Exercise[], query: string, group: Exercise
   return list.filter(
     (e) =>
       (group === 'all' || e.group === group) &&
-      plain([e.name, muscleList(e.main), muscleList(e.helping), e.equipment].join(' ')).includes(wanted),
+      plain([e.name, e.english, muscleList(e.main), muscleList(e.helping), e.equipment].join(' ')).includes(wanted),
   );
 }

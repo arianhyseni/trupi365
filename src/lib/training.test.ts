@@ -112,6 +112,13 @@ describe('exercises to write down', () => {
   it('has figures only for exercises that exist', () => {
     for (const id of Object.keys(figures)) expect(programExercises).toHaveProperty(id);
   });
+  it('has a figure, with its pictures, for every exercise of the program', () => {
+    for (const id of Object.keys(programExercises)) {
+      expect(figures[id], id).toBeDefined();
+      expect(figures[id]!.sheet, id).toBeTruthy();
+      expect(figures[id]!.still, id).toBeTruthy();
+    }
+  });
 });
 
 describe('weeks in a row', () => {

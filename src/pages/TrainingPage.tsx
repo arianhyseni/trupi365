@@ -17,6 +17,7 @@ import { swapChoices } from '../lib/program';
 import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
+import { ExerciseName } from '../components/ExerciseName';
 
 /** A workout that stayed open for longer than this was forgotten, so its length says nothing. */
 const LONGEST_MINUTES = 300;
@@ -128,7 +129,7 @@ function Training({ userId, opened, account, history }: Props) {
         <div className="training__work">
           <div className="training__name">
             <div>
-              <h1 ref={headingRef} tabIndex={-1}>{exercise.name}</h1>
+              <h1 ref={headingRef} tabIndex={-1}><ExerciseName name={exercise.name} /></h1>
               <p className="muted">{exercise.sets.length} × {exercise.target}{exercise.perSide && ' për çdo anë'}. Punojnë: {mainMuscles(exercise.id)}</p>
             </div>
             {swaps.length > 0 && <button type="button" className="button button--quiet" aria-expanded={asking === 'swap'} onClick={() => setAsking(asking === 'swap' ? null : 'swap')}>Ndërro</button>}
@@ -143,7 +144,7 @@ function Training({ userId, opened, account, history }: Props) {
                   return (
                     <li key={item.id}>
                       <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); setAsking(null); headingRef.current?.focus({ preventScroll: true }); }}>
-                        <b>{plan.name}</b><small>{plan.target}{plan.perSide && ' për çdo anë'}</small>
+                        <b><ExerciseName name={plan.name} /></b><small>{plan.target}{plan.perSide && ' për çdo anë'}</small>
                       </button>
                     </li>
                   );

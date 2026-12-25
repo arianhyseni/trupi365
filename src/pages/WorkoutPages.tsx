@@ -12,6 +12,7 @@ import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
+import { ExerciseName } from '../components/ExerciseName';
 
 const FIRST_DAY = '2000-01-01';
 
@@ -104,7 +105,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
         <p className="muted">Shëno me ✓ seritë që i ke bërë. Ruhen vetëm ato.</p>
         {draft.exercises.map((exercise, i) => (
           <section key={exercise.id} className="card logged">
-            <h2>{exercise.name}</h2>
+            <h2><ExerciseName name={exercise.name} /></h2>
             <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && 'Për çdo anë'].filter(Boolean).join('. ')}</p>
             <SetTable
               exercise={exercise}
