@@ -1,7 +1,7 @@
 import type { Level, Profile, SavedHealth } from '../account/options';
 import {
   CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MAX_EXERCISES, MIN_EXERCISES, MUSCLE_MOST_SETS, ONLY_BIG_MINUTES, SENIOR_AGE, SHORT_REST, SMALL_WEEKLY_SETS,
-  afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, gentleReps, harderVersion, holdSeconds, lightReps,
+  added, afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, firstWeightDoses, gentleReps, harderVersion, holdSeconds, lightReps,
   notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses, workoutPlans,
   type ProgramExercise, type ProgramExerciseId, type Range, type Slot,
 } from '../data/fitnessProgram';
@@ -63,6 +63,8 @@ export interface Stage extends Answers {
   senior: boolean;
   /** One set less of everything, after some weeks of normal training. */
   easierWeek: boolean;
+  /** Doses changed in the admin panel leave too few exercises in these minutes, so the member keeps the first ones. */
+  firstDoses?: boolean;
   training: Training;
 }
 
@@ -91,13 +93,19 @@ export function buildFitnessProgram(profile: Answers, health: Health | null, tra
   if (health?.pregnancy) return { status: 'pregnancy' };
   if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
 
-  const stage = stageOf(profile, health, training);
+  let stage = stageOf(profile, health, training);
   const week = workoutPlans[profile.days_per_week]
     .map((plan) => plan.map(({ name, slots }) => ({ name, picks: pickExercises(slots, stage) })))
     .find((plan) => plan.every(({ picks }) => picks.length >= MIN_EXERCISES));
   if (!week) return { status: 'pain' };
 
-  const items = progress(vary(fitToTime(week.map(({ picks }) => picks), stage), stage), stage);
+  const picks = week.map((workout) => workout.picks);
+  let fitted = fitToTime(picks, stage);
+  if (fitted.some((workout) => workout.length < MIN_EXERCISES)) {
+    stage = { ...stage, firstDoses: true };
+    fitted = fitToTime(picks, stage);
+  }
+  const items = progress(vary(fitted, stage), stage);
   const workouts = week.map(({ name }, i) => ({
     name,
     circuit: isCircuit(stage),
@@ -147,9 +155,19 @@ function vary(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
       const block = changingSlots.includes(item.slot) ? blockOf(stage.week) : 0;
       items[i] = choices[((rest % choices.length) + block) % choices.length];
       rest = Math.floor(rest / choices.length);
+      items[i] = withAdded(items, i, item, choices.length, stage);
     });
     return items;
   });
+}
+
+/** Some members get an exercise that was added later. Everyone else keeps what they have, so an approval doesn't mix up all programs. */
+function withAdded(items: ProgramItem[], at: number, { id, slot, sets }: ProgramItem, others: number, stage: Stage): ProgramItem {
+  const extra = (added[id] ?? [])
+    .filter((choice) => suits(choice, stage) && !items.some((item) => item.id === choice))
+    .map((choice) => withDose({ id: choice, slot }, sets, stage))
+    .filter((choice) => fits(items, at, choice, stage));
+  return extra[(stage.member_number + at) % (others + extra.length)] ?? items[at];
 }
 
 /** Moves members on to the harder versions they have earned, and gives one set less in an easier week. */
@@ -258,10 +276,11 @@ function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
 }
 
 export function withDose({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem {
-  const { goal, level, senior, gentle, afterBirth } = stage;
+  const { goal, level, senior, gentle, afterBirth, firstDoses } = stage;
   const exercise: ProgramExercise = programExercises[id];
   const { load } = exercise;
-  const weight = weightDoses[level === 'beginner' ? 'beginner' : goal];
+  const doses = firstDoses ? firstWeightDoses : weightDoses;
+  const weight = doses[level === 'beginner' ? 'beginner' : goal];
   const perSide = exercise.perSide ?? false;
   const loaded = load === 'weight';
   const base = { id, slot, sets, perSide, rest: restFor(), loaded };
@@ -279,7 +298,7 @@ export function withDose({ id, slot }: Picked, sets: number, stage: Stage): Prog
     if (load === 'body') return perSide ? perSideReps : senior ? gentleReps : bodyReps[level];
     if (afterBirth) return afterBirthReps;
     // The higher half does not fit the shortest workouts, so circuits stay at the beginner's repetitions.
-    if (senior || gentle) return isCircuit(stage) ? weightDoses.beginner.reps : gentleReps;
+    if (senior || gentle) return isCircuit(stage) ? doses.beginner.reps : gentleReps;
     if (goal === 'strength' && level !== 'beginner') return isCircuit(stage) ? circuitStrengthReps : weight.reps;
     return perSide ? perSideReps : weight.reps;
   }

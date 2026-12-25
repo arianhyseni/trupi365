@@ -45,7 +45,12 @@ beforeAll(async () => {
     create table auth.sessions (user_id uuid references auth.users (id) on delete cascade);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema public, auth to anon, authenticated;`);
+    create schema storage;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+    alter table storage.objects enable row level security;
+    grant usage on schema public, auth, storage to anon, authenticated;
+    grant select, insert, delete on storage.objects to anon, authenticated;`);
   for (const file of readdirSync(migrations).sort()) await db.exec(readFileSync(new URL(file, migrations), 'utf8'));
 });
 
@@ -197,6 +202,7 @@ const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`,
+  'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`,
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -350,4 +356,64 @@ it('finds the members and workouts behind each number of the overview', async ()
   expect(found).toMatchObject({ total: 1, workouts: [{ name: 'A', first_name: 'Besa', member_id: BESA, performed_on: '2026-12-24' }] });
   expect(JSON.stringify(found)).not.toContain('secret');
   expect((await call(ANA, `admin_workouts('2026-12-25')`)).total).toBe(0);
+});
+
+const propose = async (kind: string, change: object | null, source: string | null = null) => (await db.query<{ id: number }>(
+  `insert into public.proposals (kind, title, reason, audience, origin, change, source_id) values ($1, 'T', 'R', 'A', 'O', $2, $3) returning id`, [kind, change && JSON.stringify(change), source])).rows[0].id;
+
+it('keeps sources and their files for admins', async () => {
+  await makeAdmin(ANA, 'admin');
+  await call(ANA, `admin_add_source('note', ' Rest ', body => 'Rest longer')`);
+  await call(ANA, `admin_add_source('link', 'Page', url => 'https://example.com')`);
+  await expect(call(ANA, `admin_add_source('link', 'Page', url => 'javascript:alert(1)')`)).rejects.toThrow(/check constraint/);
+  await expect(call(ANA, `admin_add_source('file', 'Book', body => 'X')`)).rejects.toThrow(/check constraint/);
+  const { sources } = await call(ANA, 'admin_knowledge()');
+  expect(sources).toHaveLength(2);
+  const note = sources.find((s: { kind: string }) => s.kind === 'note');
+  expect(note).toMatchObject({ title: 'Rest', body: 'Rest longer', read_at: null, proposals: 0 });
+
+  const add = `insert into storage.objects (bucket_id, name) values ('knowledge', 'book.pdf')`;
+  await as(ANA, add);
+  for (const user of [BESA, null]) {
+    await expect(as(user, add)).rejects.toThrow(/row-level security|permission denied/);
+    expect((await as(user, 'select * from storage.objects').catch(() => ({ rows: [] }))).rows).toEqual([]);
+  }
+  expect((await as(ANA, 'select name from storage.objects')).rows).toEqual([{ name: 'book.pdf' }]);
+  for (const table of ['knowledge_sources', 'proposals']) await expect(as(ANA, `select * from public.${table}`)).rejects.toThrow(/permission denied/);
+
+  // A proposal outlives its source.
+  const id = await propose('option', null, note.id);
+  await call(ANA, `admin_delete_source('${note.id}')`);
+  expect((await call(ANA, 'admin_knowledge()')).proposals).toMatchObject([{ id, source_id: null }]);
+  await db.exec('delete from public.proposals; delete from public.knowledge_sources; delete from storage.objects');
+});
+
+it('changes programs only after the yes of the super admin, and takes it back', async () => {
+  await makeAdmin(ANA, 'super');
+  await makeAdmin(BESA, 'admin');
+  const changes = () => call(BESA, 'program_changes()');
+  const rule = await propose('rule', { rule: 'rest.strength', value: 180 });
+  const exercise = await propose('exercise', { exercise: 'farmersWalk', beside: ['plank'] });
+  const option = await propose('option', null);
+  expect(await changes()).toEqual([]);
+  await expect(call(BESA, `admin_decide_proposal(${rule}, 'approved')`)).rejects.toThrow(/Not allowed/);
+
+  await call(ANA, `admin_decide_proposal(${rule}, 'approved', '150')`);
+  await call(ANA, `admin_decide_proposal(${exercise}, 'approved', '9')`);
+  await call(ANA, `admin_decide_proposal(${option}, 'approved')`);
+  expect(await changes()).toEqual([
+    { change: { rule: 'rest.strength', value: 150 }, active: true },
+    { change: { exercise: 'farmersWalk', beside: ['plank'] }, active: true },
+  ]);
+
+  await call(ANA, `admin_decide_proposal(${rule}, 'open')`);
+  await call(ANA, `admin_decide_proposal(${exercise}, 'open')`);
+  expect(await changes()).toEqual([{ change: { exercise: 'farmersWalk', beside: ['plank'] }, active: false }]);
+
+  await call(ANA, `admin_decide_proposal(${option}, 'commented', new_comment => ' Shorter ')`);
+  await call(ANA, `admin_decide_proposal(${rule}, 'declined')`);
+  const { proposals } = await call(ANA, 'admin_knowledge()');
+  expect(proposals.map((p: { status: string; comment: string | null }) => [p.status, p.comment])).toEqual([['commented', 'Shorter'], ['open', null], ['declined', null]]);
+  await expect(as(null, 'select public.program_changes()')).rejects.toThrow(/permission denied/);
+  await db.exec('delete from public.proposals');
 });

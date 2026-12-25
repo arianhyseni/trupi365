@@ -3,16 +3,20 @@ import { lang, type Language } from '../i18n';
 import type { Draft, SavedWorkout } from '../lib/training';
 import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
+import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
 
 const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling';
 
 /** Newest first. */
 async function loadWorkouts(): Promise<SavedWorkout[]> {
-  const { data, error } = await supabase
-    .from('workouts').select(COLUMNS)
-    .order('performed_on', { ascending: false }).order('created_at', { ascending: false })
-    .overrideTypes<SavedWorkout[], { merge: false }>();
+  const [{ data, error }] = await Promise.all([
+    supabase
+      .from('workouts').select(COLUMNS)
+      .order('performed_on', { ascending: false }).order('created_at', { ascending: false })
+      .overrideTypes<SavedWorkout[], { merge: false }>(),
+    loadProgramChanges(),
+  ]);
   if (error) throw error;
   return data;
 }
