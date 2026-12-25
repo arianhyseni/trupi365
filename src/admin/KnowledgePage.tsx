@@ -1,0 +1,312 @@
+import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { soreAreas } from '../account/options';
+import { reloadProgramChanges } from '../account/programChanges';
+import { useSubmit } from '../account/useSubmit';
+import { ConfirmBox } from '../components/ConfirmBox';
+import { Field, FormError } from '../components/FormParts';
+import { Sheet } from '../components/Sheet';
+import { library } from '../data/library';
+import { fitsRule, programRules, ruleText, type Rule } from '../data/programRules';
+import { problemOf } from '../lib/programChanges';
+import { AdminPage } from './AdminPages';
+import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type Source } from './data';
+import { formatDay } from './format';
+import { useLoad } from './useLoad';
+import { t } from '../i18n';
+
+const icons = {
+  file: 'M6 3h8l5 5v13H6ZM14 3v5h5M12.5 17.5v-6M9.8 14l2.7-2.7 2.7 2.7',
+  link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2',
+  note: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19ZM14.5 6.5l3 3',
+};
+const kinds: Record<Proposal['kind'], string> = { rule: t('Rregull'), exercise: t('Ushtrim në program'), option: t('Mundësi e re') };
+const sourceKinds: Record<Source['kind'], string> = { file: t('Skedar'), link: t('Lidhje'), note: t('Shënim') };
+const nameOf = (id: string) => library.find((e) => e.id === id)?.name ?? id;
+const ruleOf = (p: Proposal): Rule | undefined => (p.kind === 'rule' && !problemOf(p.change) ? programRules[p.change.rule] : undefined);
+const isWaiting = ({ status }: Proposal) => status === 'open' || status === 'commented';
+
+export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
+  // The cards show the numbers that count now, so the approved changes come first.
+  const { data, error, reload } = useLoad(async () => {
+    const [knowledge] = await Promise.all([loadKnowledge(), reloadProgramChanges()]);
+    return knowledge;
+  });
+  const [message, setMessage] = useState('');
+  const done = async (text: string) => { await reload(); setMessage(text); };
+  const waiting = data?.proposals.filter(isWaiting) ?? [];
+  const decided = (data?.proposals.filter((p) => !isWaiting(p)) ?? []).sort((a, b) => (b.decided_at ?? '').localeCompare(a.decided_at ?? ''));
+
+  return (
+    <AdminPage title={t('Njohuritë')} error={error} loading={!data}>
+      <p className="lead">{t('Shto çfarë di. Claude e lexon kur t’i thuash te projekti dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')}</p>
+      <AddSource onDone={() => done(t('U ruajt. Tani shkruaji Claude te projekti: "Lexo burimet e reja".'))} />
+      <p className="knowledge__message" role="status">{message}</p>
+
+      <section className="knowledge__part">
+        <h2>{isSuper ? t('Presin vendimin tënd: {count}', { count: waiting.length }) : t('Presin vendimin e super adminit: {count}', { count: waiting.length })}</h2>
+        {waiting.length === 0 && <p className="muted">{t('Ende asnjë propozim. Shto një burim dhe kërko nga Claude ta lexojë.')}</p>}
+        <div className="knowledge__cards">{waiting.map((p) => <ProposalCard key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</div>
+      </section>
+
+      {decided.length > 0 && (
+        <details className="knowledge__part knowledge__decided">
+          <summary>{t('Të vendosura: {count}', { count: decided.length })}</summary>
+          <ul className="day-list">{decided.map((p) => <Decided key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</ul>
+        </details>
+      )}
+
+      <section className="knowledge__part">
+        <h2>{t('Burimet')}</h2>
+        {data?.sources.length === 0 && <p className="muted">{t('Ende asnjë burim.')}</p>}
+        <ul className="day-list">{data?.sources.map((s) => <SourceRow key={s.id} source={s} onDeleted={() => done('')} />)}</ul>
+      </section>
+    </AdminPage>
+  );
+}
+
+function AddSource({ onDone }: { onDone: () => Promise<void> }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [writing, setWriting] = useState<'link' | 'note' | null>(null);
+  const [tooBig, setTooBig] = useState<string | null>(null);
+  const chosen = useRef<File[]>([]);
+  const { busy, error, submit } = useSubmit(async () => {
+    for (const file of chosen.current) await addFile(file);
+    await onDone();
+  });
+
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(event.target.files ?? [])];
+    // The same file can be chosen again after a mistake.
+    event.target.value = '';
+    const big = picked.find((f) => f.size > MAX_FILE_MB * 1024 * 1024);
+    setTooBig(big ? t('Skedari "{name}" është më i madh se {mb} MB. Ndaje në pjesë, ose vendose te Google Drive dhe shto lidhjen.', { name: big.name, mb: MAX_FILE_MB }) : null);
+    if (big || !picked.length) return;
+    chosen.current = picked;
+    submit();
+  };
+
+  const buttons = [
+    { kind: 'file', about: busy ? t('Po ngarkohet…') : t('Libër PDF, dokument ose foto'), press: () => input.current?.click() },
+    { kind: 'link', about: t('Artikull, faqe ose Google Drive'), press: () => setWriting('link') },
+    { kind: 'note', about: t('Shkruaj çfarë di nga përvoja'), press: () => setWriting('note') },
+  ] as const;
+
+  return (
+    <>
+      <div className="knowledge__add">
+        {buttons.map(({ kind, about, press }) => (
+          <button key={kind} type="button" disabled={busy} onClick={press}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]} /></svg>
+            <span><b>{sourceKinds[kind]}</b><small>{about}</small></span>
+          </button>
+        ))}
+      </div>
+      <input ref={input} type="file" hidden multiple accept=".pdf,.doc,.docx,.txt,.md,.epub,.ppt,.pptx,.xls,.xlsx,image/*" onChange={choose} />
+      <FormError message={tooBig ?? error} />
+      {writing && <WriteSource kind={writing} onClose={() => setWriting(null)} onDone={async () => { setWriting(null); await onDone(); }} />}
+    </>
+  );
+}
+
+const MAX_NOTE = 20_000;
+
+function WriteSource({ kind, onClose, onDone }: { kind: 'link' | 'note'; onClose: () => void; onDone: () => Promise<void> }) {
+  const id = useId();
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [body, setBody] = useState('');
+  const { busy, error, submit } = useSubmit(async () => {
+    await (kind === 'link' ? addLink(title, url.trim()) : addNote(title, body));
+    await onDone();
+  });
+  return (
+    <Sheet title={sourceKinds[kind]} keepOpen onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        <Field label={t('Titulli')} required maxLength={200} pattern=".*\S.*" value={title} onChange={(e) => setTitle(e.target.value)} />
+        {kind === 'link' ? (
+          <Field label={t('Adresa')} hint={t('Adresa fillon me https://')} type="url" required maxLength={2000} pattern="\s*https?://.+" value={url} onChange={(e) => setUrl(e.target.value)} />
+        ) : (
+          <div className="field">
+            <label htmlFor={id}>{t('Shënimi')}</label>
+            <textarea id={id} rows={6} required maxLength={MAX_NOTE} aria-describedby={`${id}-hint`} value={body} onChange={(e) => setBody(e.target.value)} />
+            <small id={`${id}-hint`}>{t('{count} nga {max} shenja', { count: body.length, max: MAX_NOTE })}</small>
+          </div>
+        )}
+        <FormError message={error} />
+        <button className="button button--accent" disabled={busy || (kind === 'note' && !body.trim())}>{busy ? t('Po ruhet…') : t('Ruaje')}</button>
+      </form>
+    </Sheet>
+  );
+}
+
+interface ProposalProps { proposal: Proposal; isSuper: boolean; onDone: (message: string) => Promise<void> }
+
+function ProposalCard({ proposal: p, isSuper, onDone }: ProposalProps) {
+  const [changing, setChanging] = useState(false);
+  const decision = useRef<ProposalStatus>('approved');
+  const { busy, error, submit } = useSubmit(async () => {
+    await decideProposal(p.id, decision.current);
+    await onDone(decision.current === 'declined' ? t('Nuk u pranua. E gjen te "Të vendosura".') : yesText(p));
+  });
+  const decide = (next: ProposalStatus) => { decision.current = next; submit(); };
+  const broken = p.change !== null && problemOf(p.change) !== null;
+  const rule = ruleOf(p);
+
+  return (
+    <article className="card knowledge__card">
+      <div><span className="tag tag--good">{kinds[p.kind]}</span></div>
+      <h3>{p.title}</h3>
+      {p.kind === 'rule' && rule && (
+        <>
+          <p className="muted">{rule.label}</p>
+          <p className="knowledge__change"><s>{ruleText(rule, rule.read())}</s><b>→ {ruleText(rule, p.change.value)}</b></p>
+        </>
+      )}
+      <p>{p.reason}</p>
+      <dl>
+        <div><dt>{t('Për kë:')}</dt> <dd>{p.audience}</dd></div>
+        {p.kind === 'exercise' && !broken && (
+          <>
+            <div><dt>{t('Në vend të:')}</dt> <dd>{p.change.beside.map(nameOf).join(', ')}</dd></div>
+            {!!p.change.avoid?.length && <div><dt>{t('Jo me dhimbje te:')}</dt> <dd>{soreAreas.filter((a) => p.change.avoid!.includes(a.value)).map((a) => a.label.toLowerCase()).join(', ')}</dd></div>}
+          </>
+        )}
+        <div><dt>{t('Burimi:')}</dt> <dd>{p.origin}</dd></div>
+      </dl>
+      {p.kind === 'exercise' && !broken && <p className="muted">{t('Disa anëtarë e marrin këtë ushtrim. Programi i të tjerëve nuk ndryshon.')}</p>}
+      {p.kind === 'option' && <p className="muted">{t('Kjo duhet ndërtuar. Pasi ta pranosh, kërkoje te projekti.')}</p>}
+      {broken && <p className="form-error">{t('Ky propozim ka një gabim dhe nuk mund të përdoret. Shtyp "Ndryshoje" dhe shkruaje, që Claude ta rregullojë.')}</p>}
+      {p.status === 'commented' && p.comment && <p className="knowledge__comment">{t('Shënimi yt: {comment}', { comment: p.comment })}</p>}
+      <FormError message={error} />
+      {isSuper && (
+        <div className="knowledge__buttons">
+          {!broken && <button type="button" className="button button--accent" disabled={busy} onClick={() => decide('approved')}>{p.kind === 'option' ? t('Ndërtoje') : t('Miratoje')}</button>}
+          <button type="button" className="button button--quiet" disabled={busy} onClick={() => setChanging(true)}>{t('Ndryshoje')}</button>
+          <button type="button" className="button button--quiet" disabled={busy} onClick={() => decide('declined')}>{t('Jo')}</button>
+        </div>
+      )}
+      {changing && (
+        <Sheet title={p.title} keepOpen onClose={() => setChanging(false)}>
+          {p.kind === 'rule' && rule
+            ? <ChangeNumber id={p.id} rule={rule} value={p.change.value} onDone={() => onDone(yesText(p))} />
+            : <Comment id={p.id} saved={p.comment ?? ''} onDone={() => onDone(t('Shënimi u ruajt.'))} onClose={() => setChanging(false)} />}
+        </Sheet>
+      )}
+    </article>
+  );
+}
+
+const yesText = (p: Proposal) => (p.kind === 'option' ? t('U pranua. Kërkoje te projekti që të ndërtohet.') : t('U miratua. Vlen për programet nga hapja tjetër e faqes.'));
+
+function ChangeNumber({ id, rule, value, onDone }: { id: number; rule: Rule; value: number | readonly number[]; onDone: () => Promise<void> }) {
+  const one = typeof value === 'number';
+  const [typed, setTyped] = useState((one ? [value] : [...value]).map(String));
+  const { min, max, unit } = rule;
+  const numbers = typed.map((text) => (/^\d+$/.test(text.trim()) ? Number(text) : NaN));
+  const next = one ? numbers[0] : numbers;
+  const { busy, error, submit } = useSubmit(async () => {
+    await decideProposal(id, 'approved', { value: next });
+    await onDone();
+  });
+  const limits = t('Nga {min} deri {max}.', { min, max });
+  const hint = unit === 's' ? t('Në sekonda. {limits}', { limits }) : unit === 'min' ? t('Në minuta. {limits}', { limits }) : limits;
+  const labels = one ? [t('Numri i ri')] : [t('Nga'), t('Deri')];
+  return (
+    <form className="form" onSubmit={submit}>
+      <p className="muted">{rule.label}</p>
+      {labels.map((label, i) => (
+        <Field key={label} label={label} hint={i === labels.length - 1 ? hint : undefined} inputMode="numeric" required value={typed[i]} onChange={(e) => setTyped(typed.map((old, j) => (i === j ? e.target.value : old)))} />
+      ))}
+      <FormError message={error ?? (fitsRule(rule, next) ? null : t('Shkruaj një numër nga {min} deri {max}.', { min, max }))} />
+      <button className="button button--accent" disabled={busy || !fitsRule(rule, next)}>{busy ? t('Po ruhet…') : t('Ruaje dhe miratoje')}</button>
+    </form>
+  );
+}
+
+/** For everything that isn't a number: the trainer writes what is wrong, and Claude proposes it again. */
+function Comment({ id, saved, onDone, onClose }: { id: number; saved: string; onDone: () => Promise<void>; onClose: () => void }) {
+  const field = useId();
+  const [comment, setComment] = useState(saved);
+  const { busy, error, submit } = useSubmit(async () => {
+    await decideProposal(id, 'commented', { comment });
+    onClose();
+    await onDone();
+  });
+  return (
+    <form className="form" onSubmit={submit}>
+      <div className="field">
+        <label htmlFor={field}>{t('Çfarë duhet ndryshuar?')}</label>
+        <textarea id={field} rows={4} required maxLength={1000} aria-describedby={`${field}-hint`} value={comment} onChange={(e) => setComment(e.target.value)} />
+        <small id={`${field}-hint`}>{t('Claude e sheh herën tjetër që lexon burimet.')}</small>
+      </div>
+      <FormError message={error} />
+      <button className="button button--accent" disabled={busy || !comment.trim()}>{busy ? t('Po ruhet…') : t('Ruaje shënimin')}</button>
+    </form>
+  );
+}
+
+function Decided({ proposal: p, isSuper, onDone }: ProposalProps) {
+  const { busy, error, submit } = useSubmit(async () => {
+    await decideProposal(p.id, 'open');
+    await onDone(t('U kthye te propozimet që presin.'));
+  });
+  const yes = p.status === 'approved';
+  const rule = ruleOf(p);
+  return (
+    <li>
+      <span>
+        <b>{p.title}</b>
+        <small>{[p.kind === 'rule' && rule && `${rule.label}, ${ruleText(rule, p.change.value)}`, p.decided_at && formatDay(p.decided_at)].filter(Boolean).join('. ')}</small>
+        <FormError message={error} />
+      </span>
+      <span className="admin__end">
+        <span className={yes ? 'tag tag--good' : 'tag'}>{!yes ? t('Nuk u pranua') : p.kind === 'option' ? t('Për t’u ndërtuar') : t('U miratua')}</span>
+        {isSuper && <button type="button" className="button button--quiet" disabled={busy} onClick={() => submit()}>{t('Ktheje prapa')}</button>}
+      </span>
+    </li>
+  );
+}
+
+function SourceRow({ source, onDeleted }: { source: Source; onDeleted: () => Promise<void> }) {
+  const { kind, title, url, body, file_path, created_at, read_at, proposals } = source;
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const show = useSubmit(async () => {
+    // Opened before the answer comes, or the browser blocks the new tab.
+    const tab = window.open('', '_blank');
+    try {
+      const address = await fileAddress(file_path!);
+      if (tab) { tab.opener = null; tab.location.href = address; } else location.href = address;
+    } catch (e) {
+      tab?.close();
+      throw e;
+    }
+  });
+  const remove = useSubmit(async () => { await deleteSource(source); await onDeleted(); });
+
+  return (
+    <li className="knowledge__source">
+      <span>
+        <b>{title}</b>
+        <small>{[sourceKinds[kind], formatDay(created_at), read_at && t('{n} {n:propozim|propozime}', { n: proposals })].filter(Boolean).join('. ')}</small>
+      </span>
+      <span className={read_at ? 'tag tag--good' : 'tag tag--warn'}>{read_at ? t('U lexua') : t('Pret leximin')}</span>
+      <span className="knowledge__row-buttons">
+        {kind === 'link'
+          ? <a className="button button--quiet" href={url!} target="_blank" rel="noreferrer" aria-label={t('Hap: {name}', { name: title })}>{t('Hape')}</a>
+          : <button type="button" className="button button--quiet" disabled={show.busy} aria-label={t('Hap: {name}', { name: title })} onClick={() => (kind === 'note' ? setOpen(true) : show.submit())}>{t('Hape')}</button>}
+        <button type="button" className="button button--quiet" aria-label={t('Fshi: {name}', { name: title })} onClick={() => setAsking(true)}>{t('Fshi')}</button>
+      </span>
+      <FormError message={show.error} />
+      {open && <Sheet title={title} onClose={() => setOpen(false)}><p className="knowledge__note">{body}</p></Sheet>}
+      {asking && (
+        <Sheet title={t('Fshi burimin')} onClose={() => setAsking(false)}>
+          <ConfirmBox label={t('Fshi burimin')} no={t('Jo')} yes={remove.busy ? t('Po fshihet…') : t('Fshi')} danger busy={remove.busy} onNo={() => setAsking(false)} onYes={() => remove.submit()}>
+            {t('Ta fshijmë "{title}"? Skedari humbet, por propozimet nga ai mbeten.', { title })}
+          </ConfirmBox>
+          <FormError message={remove.error} />
+        </Sheet>
+      )}
+    </li>
+  );
+}

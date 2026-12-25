@@ -207,6 +207,9 @@ export const equals: Partial<Record<ProgramExerciseId, ProgramExerciseId[]>> = {
   birdDog: ['deadBug', 'reverseCrunch'],
 };
 
+/** Exercises that the trainer approved in the admin panel, beside the one they can replace. Filled in by lib/programChanges.ts. */
+export const added: Partial<Record<ProgramExerciseId, ProgramExerciseId[]>> = {};
+
 /** The harder version of exercises without weights. Members move on after reaching the highest number in two workouts in a row. */
 export const harderVersion: Partial<Record<ProgramExerciseId, ProgramExerciseId>> = {
   wallPushUp: 'kneePushUp',
@@ -261,6 +264,9 @@ export const weightDoses: Record<'beginner' | Goal, { reps: Range; rest: number 
   muscle: { reps: [8, 12], rest: 90 },
   swim: { reps: [10, 12], rest: 60 },
 };
+
+/** The numbers above, also after the admin panel changed them. For workouts too short for the new ones. */
+export const firstWeightDoses: Readonly<typeof weightDoses> = structuredClone(weightDoses);
 
 /** In the first weeks from 40, and always from 65. */
 export const gentleReps: Range = [10, 15];
