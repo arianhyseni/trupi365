@@ -41,7 +41,8 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth;
-    create table auth.users (id uuid primary key);
+    create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), email_confirmed_at timestamptz default now(), banned_until timestamptz);
+    create table auth.sessions (user_id uuid references auth.users (id) on delete cascade);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema public, auth to anon, authenticated;`);
@@ -49,7 +50,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.exec(`delete from auth.users; insert into auth.users values ('${ANA}'), ('${BESA}')`);
+  await db.exec(`delete from auth.users; insert into auth.users (id, email) values ('${ANA}', 'ana@example.com'), ('${BESA}', 'besa@example.com')`);
   for (const [id, name] of [[ANA, 'Ana'], [BESA, 'Besa']]) {
     await as(id, saveProfile(name));
     await as(id, saveHealth(false));
@@ -156,4 +157,109 @@ it('deletes the account with all its data, and only that account', async () => {
   expect((await db.query('select id from auth.users')).rows).toEqual([{ id: BESA }]);
   for (const table of ['profiles', 'health_answers'])
     expect((await db.query(`select user_id from public.${table}`)).rows).toEqual([{ user_id: BESA }]);
+});
+
+const makeAdmin = (id: string, role: string) => db.query(`insert into public.admins (user_id, role) values ('${id}', '${role}')`);
+/** Calls a function that returns JSON. */
+const call = async (user: string, sql: string) => (await as(user, `select public.${sql} as result`)).rows[0].result as any;
+const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', true, false)`;
+
+const adminCalls = [
+  'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
+  `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', true, null)`, 'admin_list_log()',
+];
+
+it('keeps the admin panel closed to members and visitors', async () => {
+  for (const sql of adminCalls) {
+    await expect(as(ANA, `select public.${sql}`)).rejects.toThrow(/Not allowed/);
+    await expect(as(null, `select public.${sql}`)).rejects.toThrow(/permission denied/);
+  }
+  for (const user of [ANA, null])
+    for (const sql of [
+      'select * from public.admins', `insert into public.admins values ('${ANA}', 'super')`, 'select * from public.admin_log',
+      `insert into public.exercise_edits (exercise_id) values ('squat')`, `insert into public.announcement (text, active) values ('X', true)`,
+    ]) await expect(as(user, sql)).rejects.toThrow(/permission denied/);
+  expect(await call(ANA, 'my_admin_role()')).toBeNull();
+});
+
+it('lets no admin function answer without a check', async () => {
+  const { rows } = await db.query<{ proname: string; prosrc: string }>(`select proname, prosrc from pg_proc where proname like 'admin\\_%'`);
+  expect(rows).toHaveLength(adminCalls.length);
+  for (const f of rows) expect(f.prosrc, f.proname).toMatch(/begin\s+perform public\.require_admin\(/);
+});
+
+it('shows admins the members, but not their health answers or results', async () => {
+  await makeAdmin(ANA, 'admin');
+  await as(BESA, saveWorkout('A', '[{"name":"secret"}]'));
+  await as(BESA, saveHealth(true));
+  const { total, members } = await call(ANA, `admin_members('BESA@')`);
+  expect(total).toBe(1);
+  expect(members[0]).toMatchObject({ first_name: 'Besa', email: 'besa@example.com', workouts: 1, blocked: false, role: null });
+  expect((await call(ANA, `admin_members('', null, 'unfinished')`)).total).toBe(0);
+  expect((await call(ANA, `admin_members('%')`)).total).toBe(0);
+  expect((await call(ANA, `admin_members('', null, 'all', 0, 1)`))).toMatchObject({ total: 2, members: [{}] });
+  const member = await call(ANA, `admin_member('${BESA}')`);
+  expect(member).toMatchObject({ profile: { first_name: 'Besa' }, workout_count: 1 });
+  expect(JSON.stringify(member)).not.toMatch(/secret|chest_pain|needs_doctor|heart/);
+  expect((await as(ANA, 'select user_id from public.health_answers')).rows).toEqual([{ user_id: ANA }]);
+  expect(await call(ANA, 'admin_overview()')).toMatchObject({ members: 2, new_members: 2, with_profile: 2, goals: { fitness: 2 } });
+  expect((await call(ANA, 'admin_overview()')).weeks).toHaveLength(8);
+});
+
+it('blocks and unblocks members, and writes it down', async () => {
+  await makeAdmin(ANA, 'admin');
+  await db.query(`insert into auth.sessions values ('${BESA}')`);
+  await call(ANA, `admin_set_blocked('${BESA}', true)`);
+  expect((await call(ANA, `admin_member('${BESA}')`)).blocked).toBe(true);
+  expect((await db.query('select * from auth.sessions')).rows).toEqual([]);
+  await call(ANA, `admin_set_blocked('${BESA}', false)`);
+  expect((await call(ANA, `admin_member('${BESA}')`)).blocked).toBe(false);
+  expect((await call(ANA, 'admin_list_log()')).slice(0, 2)).toMatchObject([
+    { action: 'unblock', admin: 'ana@example.com', member: 'besa@example.com' }, { action: 'block' },
+  ]);
+});
+
+it('keeps deleting members and choosing admins for the super admin', async () => {
+  await makeAdmin(ANA, 'admin');
+  await expect(as(ANA, `select public.admin_delete_member('${BESA}')`)).rejects.toThrow(/Not allowed/);
+  await expect(as(ANA, `select public.admin_set_admin('${BESA}', true)`)).rejects.toThrow(/Not allowed/);
+  await makeAdmin(BESA, 'super');
+  await expect(as(ANA, `select public.admin_set_blocked('${BESA}', true)`)).rejects.toThrow(/can not be blocked/);
+  await expect(as(BESA, `select public.admin_delete_member('${ANA}')`)).rejects.toThrow(/can not be deleted/);
+  await call(BESA, `admin_set_admin('${ANA}', false)`);
+  expect(await call(ANA, 'my_admin_role()')).toBeNull();
+  await call(BESA, `admin_set_admin('${BESA}', false)`);
+  expect(await call(BESA, 'my_admin_role()')).toBe('super');
+  await call(BESA, `admin_delete_member('${ANA}')`);
+  expect((await db.query('select id from auth.users')).rows).toEqual([{ id: BESA }]);
+  expect((await call(BESA, 'admin_list_log()'))[0]).toMatchObject({ action: 'delete', member: null });
+});
+
+it('gives the admin role only to confirmed members, and takes it from a blocked one', async () => {
+  await makeAdmin(ANA, 'super');
+  await db.query(`update auth.users set email_confirmed_at = null where id = '${BESA}'`);
+  await call(ANA, `admin_set_admin('${BESA}', true)`);
+  expect(await call(BESA, 'my_admin_role()')).toBeNull();
+  await db.query(`update auth.users set email_confirmed_at = now() where id = '${BESA}'`);
+  await call(ANA, `admin_set_admin('${BESA}', true)`);
+  expect(await call(BESA, 'my_admin_role()')).toBe('admin');
+  await db.query(`update auth.users set banned_until = now() + interval '1 day' where id = '${BESA}'`);
+  await expect(as(BESA, 'select public.admin_members()')).rejects.toThrow(/Not allowed/);
+});
+
+it('shows changed exercises to everyone, and the message only while it runs', async () => {
+  await makeAdmin(ANA, 'admin');
+  await call(ANA, saveExercise);
+  expect((await as(null, 'select exercise_id, name, english, hidden from public.exercise_edits')).rows)
+    .toEqual([{ exercise_id: 'squat', name: 'Ulje', english: null, hidden: true }]);
+  const seen = (user: string) => call(user, 'current_announcement()');
+  await call(ANA, `admin_save_announcement('Gëzuar', true, null)`);
+  expect(await seen(BESA)).toBe('Gëzuar');
+  await call(ANA, `admin_save_announcement('Gëzuar', true, '2020-01-01')`);
+  expect(await seen(BESA)).toBeNull();
+  expect(await call(ANA, 'admin_announcement()')).toEqual({ text: 'Gëzuar', active: true, ends_on: '2020-01-01' });
+  await call(ANA, `admin_save_announcement('Gëzuar', false, null)`);
+  expect(await seen(BESA)).toBeNull();
+  await expect(as(BESA, 'select * from public.announcement')).rejects.toThrow(/permission denied/);
+  await expect(as(null, 'select public.current_announcement()')).rejects.toThrow(/permission denied/);
 });

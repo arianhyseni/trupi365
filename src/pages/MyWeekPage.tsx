@@ -7,6 +7,7 @@ import { supabase } from '../account/supabase';
 import { keepOpenWorkout, readOpenWorkout } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
+import { Announcement } from '../components/Announcement';
 import { sexOptions } from '../components/Choice';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
@@ -32,6 +33,7 @@ export function MyWeekPage() {
   return (
     <>
       <title>Java ime, Trupi365</title>
+      <Announcement />
       {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
       <section className="gutter">
         <div className="container card">

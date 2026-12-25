@@ -2,6 +2,7 @@ import { isAuthError } from '@supabase/supabase-js';
 
 const messages: Record<string, string> = {
   invalid_credentials: 'Email-i ose fjalëkalimi nuk është i saktë.',
+  user_banned: 'Kjo llogari është e bllokuar.',
   email_not_confirmed: 'Konfirmo email-in së pari. Kërko mesazhin tonë edhe te "Spam".',
   email_address_not_authorized: 'Regjistrimi nuk është hapur ende për këtë adresë. Provo përsëri së shpejti.',
   email_address_invalid: 'Kjo adresë email-i nuk është e vlefshme.',
