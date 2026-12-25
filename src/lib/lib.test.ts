@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bodyAreas } from '../data/bodyAreas';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
@@ -7,7 +8,7 @@ import { aerobicsFigures } from '../data/aerobicsFigures';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
-import { exercisesFor, searchExercises } from './search';
+import { exercisesFor, exercisesOfArea, searchExercises } from './search';
 import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
 describe('weekly volume', () => {
@@ -55,15 +56,15 @@ describe('one-rep max', () => {
 
 describe('search', () => {
   it('ignores ë, letter case and outer spaces', () => {
-    expect(searchExercises(library, ' TERHEQJE ', 'all').map((e) => e.name)).toContain('Tërheqje me shirit');
+    expect(searchExercises(library, ' TERHEQJE ').map((e) => e.name)).toContain('Tërheqje me shirit');
   });
   it('finds an exercise by its English name', () => {
-    expect(searchExercises(library, 'deadlift', 'all').map((e) => e.slug)).toContain(exercises.dead.slug);
+    expect(searchExercises(library, 'deadlift').map((e) => e.slug)).toContain(exercises.dead.slug);
   });
-  it('combines the text with the group', () => {
-    const found = searchExercises(library, 'supet', 'swim');
-    expect(found.length).toBeGreaterThan(0);
-    expect(found.every((e) => e.group === 'swim')).toBe(true);
+  it('has a part of the body for every exercise, and every part has exercises', () => {
+    const parts = bodyAreas.map((area) => exercisesOfArea(library, area));
+    expect(parts.filter((part) => part.length === 0)).toEqual([]);
+    expect(library.filter((e) => !parts.some((part) => part.includes(e))).map((e) => e.name)).toEqual([]);
   });
   it('splits the exercises of a muscle into main and helping', () => {
     const slugs = (list: { slug: string }[]) => list.map((e) => e.slug);

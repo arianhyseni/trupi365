@@ -73,4 +73,5 @@ Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.j
 - This repository is public. Keep passwords, private keys and personal data out of it, including the history.
 - The training content is a draft until the trainer approves it.
 - `src/assets` holds the 3D figures. The sport colors and texts are in `src/data/sportLooks.ts`. The sport sets the page color through `--h` in `src/styles.css`.
+- The parts of the body in the exercise library are in `src/data/bodyAreas.ts`. Their pictures in `src/assets/muscles` are drawn with `src/lib/body3d.ts`.
 - Muscle shapes and body model: see `THIRD_PARTY_NOTICES.md`.
