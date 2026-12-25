@@ -40,8 +40,13 @@ export function ProfilePage() {
   return (
     <section className="profile gutter">
       <title>Profili im, Trupi365</title>
-      <h1 className="title">Profili im</h1>
-      <p className="muted">{profile.first_name}</p>
+      <div className="profile__top">
+        <div>
+          <h1 className="title">Profili im</h1>
+          <p className="muted">{profile.first_name}</p>
+        </div>
+        <SignOutButton />
+      </div>
       <div className="tiles">
         <SportTile profile={profile} onOpen={setOpen} />
         <PersonTile profile={profile} onOpen={setOpen} />
@@ -63,6 +68,22 @@ export function ProfilePage() {
         </Sheet>
       )}
     </section>
+  );
+}
+
+function SignOutButton() {
+  const { busy, error, submit } = useSubmit(async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+  });
+  return (
+    <>
+      <button type="button" className="button button--quiet" disabled={busy} onClick={() => submit()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M15 8l4 4-4 4M19 12H9" /></svg>
+        Dil
+      </button>
+      <FormError message={error} />
+    </>
   );
 }
 
@@ -299,10 +320,6 @@ function AccountActions() {
   // Members who only use Google have no password here.
   const hasPassword = user?.app_metadata.providers?.includes('email');
 
-  const signOut = useSubmit(async () => {
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-  });
   // Goes through the email, so nobody else can change it on a phone that was left open.
   const password = useSubmit(async () => {
     if (!user?.email) return;
@@ -326,14 +343,13 @@ function AccountActions() {
         <>
           <Facts rows={[['Email', user?.email]]} />
           <div className="form__buttons">
-            <button type="button" className="button button--quiet" disabled={signOut.busy} onClick={() => signOut.submit()}>Dil</button>
             {hasPassword && !sent && <button type="button" className="button button--quiet" disabled={password.busy} onClick={() => password.submit()}>{password.busy ? 'Po dërgohet…' : 'Ndrysho fjalëkalimin'}</button>}
             <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>Fshi llogarinë</button>
           </div>
           <p className="profile__sent" role="status">{sent && <>Të dërguam një lidhje te <b>{user?.email}</b>. Hape për ta zgjedhur fjalëkalimin e ri. Kërko edhe te "Spam".</>}</p>
         </>
       )}
-      <FormError message={remove.error ?? signOut.error ?? password.error} />
+      <FormError message={remove.error ?? password.error} />
     </>
   );
 }
