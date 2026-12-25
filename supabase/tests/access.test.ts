@@ -166,7 +166,7 @@ const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', true, false
 
 const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
-  `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', true, null)`, 'admin_list_log()',
+  `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', true, null)`, 'admin_list_log()', 'admin_workouts()',
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -262,4 +262,23 @@ it('shows changed exercises to everyone, and the message only while it runs', as
   expect(await seen(BESA)).toBeNull();
   await expect(as(BESA, 'select * from public.announcement')).rejects.toThrow(/permission denied/);
   await expect(as(null, 'select public.current_announcement()')).rejects.toThrow(/permission denied/);
+});
+
+it('finds the members and workouts behind each number of the overview', async () => {
+  await makeAdmin(ANA, 'admin');
+  await db.query(`update auth.users set created_at = '2026-11-04T12:00:00Z' where id = '${BESA}'`);
+  await db.query(`delete from public.profiles where user_id = '${ANA}'`);
+  await as(BESA, saveWorkout('A', '[{"name":"secret"}]'));
+  const members = async (args: string) => (await call(ANA, `admin_members(${args})`)).members.map((m: any) => m.email);
+  const besa = ['besa@example.com'], ana = ['ana@example.com'];
+  expect(await members(`state => 'new'`)).toEqual(ana);
+  expect(await members(`state => 'finished'`)).toEqual(besa);
+  expect(await members(`state => 'unfinished'`)).toEqual(ana);
+  expect(await members(`joined_week => '2026-11-02'`)).toEqual(besa);
+  expect(await members(`with_goal => 'fitness', in_place => 'home'`)).toEqual(besa);
+  expect(await members(`in_place => 'gym'`)).toEqual([]);
+  const found = await call(ANA, `admin_workouts('2026-12-24', '2026-12-24')`);
+  expect(found).toMatchObject({ total: 1, workouts: [{ name: 'A', first_name: 'Besa', member_id: BESA, performed_on: '2026-12-24' }] });
+  expect(JSON.stringify(found)).not.toContain('secret');
+  expect((await call(ANA, `admin_workouts('2026-12-25')`)).total).toBe(0);
 });

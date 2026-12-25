@@ -479,7 +479,19 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 .admin__numbers .card { padding: 18px; }
 .admin__numbers dt { color: var(--soft); }
 .admin__numbers dd { font-size: 14.5px; line-height: 1.35; color: var(--soft); }
-.admin__numbers b { display: block; margin-block: 4px 6px; font-size: 42px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+.admin__numbers .card, .admin__bars li { position: relative; }
+/* The link covers its whole square or row. */
+.admin__number::after, .admin__bars a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.admin__numbers .card:hover { background: var(--tint); }
+.admin__note { position: relative; z-index: 1; display: inline-block; padding-block: 6px; }
+.admin__bars { gap: 2px; }
+.admin__bars li { min-height: 44px; margin-inline: -10px; padding-inline: 10px; border-radius: 12px; }
+.admin__bars li:hover { background: var(--tint); }
+.admin__bars a { color: var(--ink); text-decoration-color: var(--box); }
+.admin__chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.admin__chosen .button { gap: 10px; text-align: left; font-size: 15px; }
+.admin__chosen + .muted, .admin h1 + div + .muted { margin-top: 18px; }
+.admin__number { display: block; font-weight: 550; text-decoration: none; margin-block: 4px 6px; font-size: 42px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
 .admin__columns { display: grid; gap: 12px; margin-top: 18px; }
 .admin__numbers + .admin__columns { margin-top: 12px; }
 .admin__filters + .muted { margin-top: 18px; }
