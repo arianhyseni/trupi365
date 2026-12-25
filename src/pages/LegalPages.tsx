@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
-const UPDATED = '24/12/2026';
+const UPDATED = '25/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -22,12 +22,13 @@ export function PrivacyPage() {
       <h2>Çfarë ruajmë</h2>
       <ul>
         <li><b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë.</li>
+        <li><b>Trupin:</b> gjininë, dhe gjatësinë e peshën nëse i shkruan.</li>
         <li><b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, vendin, pajisjet, ditët dhe minutat që zgjedh.</li>
         <li><b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet dhe rezultatin e çdo serie që shënon.</li>
         <li><b>Shëndetin:</b> përgjigjet Po ose Jo, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh.</li>
       </ul>
       <h2>Pse i ruajmë</h2>
-      <p>Për ta krijuar programin tënd dhe për të ta treguar në çdo pajisje. Rezultatet e stërvitjeve i përdorim për të të treguar çfarë bëre herën e kaluar, kalendarin dhe javët radhazi. Përgjigjet për shëndetin i përdorim për të të paralajmëruar kur duhet të flasësh me mjekun, për ta zgjedhur nivelin e programit dhe për t'i hequr ushtrimet që ngarkojnë pjesët ku ke dhimbje. Nuk i shesim të dhënat dhe nuk i përdorim për reklama.</p>
+      <p>Për ta krijuar programin tënd dhe për të ta treguar në çdo pajisje. Gjininë e përdorim për ta vizatuar trupin. Gjatësinë dhe peshën i ruajmë për ta përshtatur programin më vonë, tani ende nuk e ndryshojnë. Rezultatet e stërvitjeve i përdorim për të të treguar çfarë bëre herën e kaluar, kalendarin dhe javët radhazi. Përgjigjet për shëndetin i përdorim për të të paralajmëruar kur duhet të flasësh me mjekun, për ta zgjedhur nivelin e programit dhe për t'i hequr ushtrimet që ngarkojnë pjesët ku ke dhimbje. Nuk i shesim të dhënat dhe nuk i përdorim për reklama.</p>
       <h2>Kush i sheh</h2>
       <p>Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratori i Trupi365 ka qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.</p>
       <h2>Ku ruhen</h2>

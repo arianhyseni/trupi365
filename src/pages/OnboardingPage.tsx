@@ -12,13 +12,18 @@ import { Choice, sexOptions } from '../components/Choice';
 import { DateField } from '../components/DateField';
 import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
+import { parseHeight, parseWeight } from '../lib/body';
 import { todayIso } from '../lib/date';
+import { formatNumber } from '../lib/text';
 import { useSportColor } from '../lib/useSportColor';
 
-const steps = ['Qëllimi yt', 'Java jote', 'Shëndeti yt'];
+const steps = ['Rreth teje', 'Java jote', 'Shëndeti yt'];
 
-const emptyProfile: Profile = {
-  first_name: '', sex: 'f', sport: null, goal: 'fitness', target_date: null, level: 'beginner',
+/** The answers while the form is open. A new member has not chosen a gender yet. */
+type ProfileDraft = Omit<Profile, 'sex'> & { sex: Profile['sex'] | null };
+
+const emptyProfile: ProfileDraft = {
+  first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, level: 'beginner',
   place: 'home', equipment: [], days_per_week: 3, minutes: 20,
 };
 
@@ -35,24 +40,33 @@ function Questions({ saved }: { saved: Account }) {
   const { user } = useAuth();
   const { state } = useLocation();
   const [step, setStep] = useState(0);
-  const [profile, setProfile] = useState<Profile>(() => {
+  const [profile, setProfile] = useState<ProfileDraft>(() => {
     const start = saved.profile ?? emptyProfile;
     // Members without a saved sport chose one on the first page, just now or before signing up.
     return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };
   });
   useSportColor(profile.sport);
+  const [height, setHeight] = useState(saved.profile?.height_cm?.toString() ?? '');
+  const [weight, setWeight] = useState(saved.profile?.weight_kg == null ? '' : formatNumber(saved.profile.weight_kg));
   const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
   const [sore, setSore] = useState<SoreArea[]>(saved.health?.sore_areas ?? []);
   const [incomplete, setIncomplete] = useState<string | null>(null);
   const headingRef = useRef<HTMLParagraphElement>(null);
 
-  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile((p) => ({ ...p, [key]: value }));
+  const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => setProfile((p) => ({ ...p, [key]: value }));
 
-  const storeProfile = () => saveProfile({
-    ...profile,
-    first_name: profile.first_name.trim(),
-    equipment: profile.place === 'home' ? profile.equipment : [],
-  });
+  const storeProfile = async () => {
+    const { sex } = profile;
+    if (!sex) return; // The first step does not let anyone past without it.
+    await saveProfile({
+      ...profile,
+      sex,
+      first_name: profile.first_name.trim(),
+      height_cm: parseHeight(height),
+      weight_kg: parseWeight(weight),
+      equipment: profile.place === 'home' ? profile.equipment : [],
+    });
+  };
 
   const { busy, error, submit } = useSubmit(async () => {
     const complete = Object.fromEntries(healthQuestions.map((q) => [q.key, answers[q.key] === true])) as Record<HealthQuestion, boolean>;
@@ -77,6 +91,9 @@ function Questions({ saved }: { saved: Account }) {
 
   const next = (event: FormEvent) => {
     event.preventDefault();
+    if (!profile.sex) return setIncomplete('Zgjidh gjininë.');
+    if (height.trim() && parseHeight(height) === null) return setIncomplete('Shkruaje gjatësinë në centimetra, për shembull 172.');
+    if (weight.trim() && parseWeight(weight) === null) return setIncomplete('Shkruaje peshën në kilogramë, për shembull 68,5.');
     if (!profile.sport) return setIncomplete('Zgjidh një sport.');
     setIncomplete(null);
     if (step < steps.length - 1) return setStep(step + 1);
@@ -92,8 +109,15 @@ function Questions({ saved }: { saved: Account }) {
         {step === 0 && (
           <>
             <Field label="Si të quajnë?" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={profile.first_name} onChange={(e) => set('first_name', e.target.value)} />
+            <Choice label="Gjinia" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
+            <div>
+              <div className="field-pair">
+                <Field label="Gjatësia (cm)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={height} onChange={(e) => setHeight(e.target.value)} />
+                <Field label="Pesha (kg)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={weight} onChange={(e) => setWeight(e.target.value)} />
+              </div>
+              <small id="body-hint">Mund t'i lësh bosh. I ruajmë për ta përshtatur programin tënd më vonë.</small>
+            </div>
             <Choice label="Cili është sporti yt?" options={sports} value={profile.sport} onChange={(v) => set('sport', v)} />
-            <Choice label="Cilin trup ta vizatojmë?" options={sexOptions} value={profile.sex} onChange={(v) => set('sex', v)} />
             <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
             <DateField label="Deri kur? (nëse ke një datë)" min={todayIso()} value={profile.target_date} onChange={(v) => set('target_date', v)} />
             <Choice label="Sa përvojë ke?" options={levels} value={profile.level} onChange={(v) => set('level', v)} />
