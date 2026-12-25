@@ -3,6 +3,7 @@ import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
+import { aerobicsFigures } from '../data/aerobicsFigures';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
@@ -86,7 +87,7 @@ describe('moving figure', () => {
     for (const d of [0, 0.3, 1]) expect(positionAt(tempo, timeForDepth(tempo, d)).depth).toBeCloseTo(d);
   });
   it('has its pictures, and a point for every joint in every frame', async () => {
-    for (const [id, { sheet, still, loadJoints }] of Object.entries(figures) as [string, Figure][]) {
+    for (const [id, { sheet, still, loadJoints }] of Object.entries({ ...figures, ...aerobicsFigures }) as [string, Figure][]) {
       expect(sheet, id).toBeTruthy();
       expect(still, id).toBeTruthy();
       const joints = await loadJoints();

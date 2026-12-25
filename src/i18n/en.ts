@@ -539,6 +539,7 @@ export const en = {
   'Hap pas hapi': 'Step by step',
   'Ec': 'Walk',
   'Afrohu': 'Lean in',
+  'Me ritëm': 'On the beat',
 
   // Goblet squat page
   'Peshë dore ose kettlebell': 'Dumbbell or kettlebell',

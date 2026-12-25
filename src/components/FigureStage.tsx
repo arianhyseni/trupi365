@@ -54,10 +54,11 @@ function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: nu
   drawPoints(joints.lines, frontView ? 6.5 : 8.5);
 }
 
-function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: FigureJoints, depth: number) {
+function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: FigureJoints, depth: number, sharp?: boolean) {
   const c = canvas.getContext('2d');
   if (!c) return;
-  const position = depth * (joints.frames.length - 1);
+  const exact = depth * (joints.frames.length - 1);
+  const position = sharp ? Math.round(exact) : exact;
   const frame = Math.floor(position);
   const blend = position - frame;
   const paint = (n: number, alpha: number) => {
@@ -139,8 +140,8 @@ export function FigureStage({ figure, movement, label }: { figure: Figure; movem
   const { sheet, joints, depth } = movement;
 
   useEffect(() => {
-    if (sheet && joints && canvasRef.current) drawFigure(canvasRef.current, sheet, joints, depth);
-  }, [sheet, joints, depth]);
+    if (sheet && joints && canvasRef.current) drawFigure(canvasRef.current, sheet, joints, depth, figure.sharp);
+  }, [sheet, joints, depth, figure.sharp]);
 
   return (
     <div className="movement__stage" role="img" aria-label={label}>
