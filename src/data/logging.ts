@@ -1,5 +1,6 @@
 import { exercises, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
+import { moreExercises } from './moreExercises';
 import type { Muscle } from './muscles';
 
 /** What is written down for a set. time: seconds. clock: minutes and seconds. */
@@ -31,5 +32,6 @@ export const programIdOf = (id: ExerciseId): ProgramExerciseId | undefined => by
 
 /** The muscles of a saved exercise. Undefined when the exercise no longer exists. */
 export function musclesOf(id: string): { main: Muscle[]; helping: Muscle[] } | undefined {
-  return (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Record<string, { main: Muscle[]; helping: Muscle[] }>)[id];
+  type Muscles = Record<string, { main: Muscle[]; helping: Muscle[] }>;
+  return (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
 }

@@ -5,7 +5,7 @@ import { useWorkouts } from '../account/workouts';
 import { FormError, FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { feelingNames } from '../data/aerobicsProgram';
-import { shortWeekdays, weekdays, workoutName } from '../data/plans';
+import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
 import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, weekdayOf } from '../lib/date';
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
 import type { SavedWorkout } from '../lib/training';
@@ -25,7 +25,7 @@ export function CalendarPage() {
       <div className="container">
         <h1 className="visually-hidden">{t('Kalendari')}</h1>
         <p role="status" className={state?.saved ? 'history__saved' : undefined}>{state?.saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved: state.saved }} />}</p>
-        {account?.profile && <Streak dates={workouts.map((w) => w.performed_on)} daysPerWeek={account.profile.days_per_week} />}
+        {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={account.profile.days_per_week} />}
         <History workouts={workouts} start={state?.month ?? todayIso()} />
       </div>
     </section>
@@ -69,7 +69,8 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
         <div className="calendar__names" aria-hidden="true">{shortWeekdays.map((name) => <span key={name}>{name}</span>)}</div>
         <ul className="month__days">
           {days.map((date, i) => {
-            const done = inMonth.find((w) => w.performed_on === date);
+            const ofDay = inMonth.filter((w) => w.performed_on === date);
+            const done = ofDay.find((w) => !isExtra(w.name)) ?? ofDay[0];
             const label = `${weekdays[weekdayOf(date)]}, ${formatDate(date)}`;
             return (
               <li key={date} style={i === 0 ? { gridColumnStart: weekdayOf(date) + 1 } : undefined}>
@@ -103,7 +104,7 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
                   <span>
                     <b>{workoutName(w.name)}</b>
                     <small>{weekdays[weekdayOf(w.performed_on)]}, {formatDate(w.performed_on)}</small>
-                    <small>{[!isClass && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), !isClass && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
+                    <small>{[isExtra(w.name) && t('Shtesë'), !isClass && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), !isClass && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
                   </span>
                   <Link className="history__open" to={`/kalendari/${w.id}`} aria-label={t('Ndrysho {name}, {performed_on}', { name: workoutName(w.name), performed_on: formatDate(w.performed_on) })}>{t('Ndrysho')}</Link>
                 </li>
