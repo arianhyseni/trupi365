@@ -1,46 +1,71 @@
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { loadExerciseEdits, useExerciseEdits, type ExerciseEdit } from '../account/exerciseEdits';
+import { loadExerciseEdits, useExerciseEdits, type ExerciseEdit, type ExerciseEdits } from '../account/exerciseEdits';
 import { useSubmit } from '../account/useSubmit';
 import { Choice } from '../components/Choice';
+import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, Field, FormError } from '../components/FormParts';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { library, type LibraryExercise } from '../data/library';
 import { withEdit } from '../lib/exerciseEdit';
 import { searchExercises } from '../lib/search';
 import { AdminPage } from './AdminPages';
-import { saveExerciseEdit } from './data';
+import { approveExercises, saveExerciseEdit } from './data';
+import { exerciseCount } from './format';
 import { useLoad } from './useLoad';
 
 const filters = [
   { value: 'all', label: 'Të gjitha' },
   { value: 'open', label: 'Pa u miratuar' },
+  { value: 'approved', label: 'Të miratuara' },
   { value: 'hidden', label: 'Të fshehura' },
 ] as const;
 
 type Filter = (typeof filters)[number]['value'];
 
+const matches: Record<Filter, (edit?: ExerciseEdit) => boolean> = {
+  all: () => true,
+  open: (edit) => !edit?.approved,
+  approved: (edit) => edit?.approved === true,
+  hidden: (edit) => edit?.hidden === true,
+};
+
 export function ExerciseListPage() {
   const edits = useExerciseEdits();
   // The panel always shows the newest texts, also after another admin changed them.
-  const { error } = useLoad(loadExerciseEdits);
+  const { data: ready, error } = useLoad(async () => { await loadExerciseEdits(); return true; });
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const matches = (edit: ExerciseEdit | undefined) => filter === 'all' || (filter === 'open' ? !edit?.approved : edit?.hidden === true);
-  const found = searchExercises(library.map((e) => withEdit(e, edits.get(e.id))), query, 'all').filter((e) => matches(edits.get(e.id)));
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
+  const [message, setMessage] = useState('');
+  const found = searchExercises(library.map((e) => withEdit(e, edits.get(e.id))), query, 'all').filter((e) => matches[filter](edits.get(e.id)));
   const approved = library.filter((e) => edits.get(e.id)?.approved).length;
+  const allChosen = found.length > 0 && chosen.size === found.length;
+  const everything = found.length === library.length;
+
+  const choose = (ids: Iterable<string>) => { setChosen(new Set(ids)); setMessage(''); };
+  const toggle = (id: string) => choose(chosen.has(id) ? [...chosen].filter((other) => other !== id) : [...chosen, id]);
 
   return (
-    <AdminPage title="Ushtrimet" error={error}>
+    <AdminPage title="Ushtrimet" error={error} loading={!ready}>
       <p className="lead">{approved} nga {library.length} ushtrime janë miratuar.</p>
-      <div className="admin__search"><Field label="Kërko ushtrim ose muskul" type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-      <div className="admin__filters"><Choice label="Filtro" hideLabel options={filters} value={filter} onChange={setFilter} /></div>
-      <p className="muted" role="status">{found.length} ushtrime</p>
+      {/* A new search starts a new choice, so nobody approves an exercise that is out of sight. */}
+      <div className="admin__search"><Field label="Kërko ushtrim ose muskul" type="search" value={query} onChange={(e) => { setQuery(e.target.value); choose([]); }} /></div>
+      <div className="admin__filters"><Choice label="Filtro" hideLabel options={filters} value={filter} onChange={(value) => { setFilter(value); choose([]); }} /></div>
+      <p className="muted" role="status">{message || exerciseCount(found.length)}</p>
+      {found.length > 0 && (
+        <div className="admin__all">
+          <Checkbox checked={allChosen} ref={(box) => { if (box) box.indeterminate = chosen.size > 0 && !allChosen; }} onChange={() => choose(allChosen ? [] : found.map((e) => e.id))}>
+            {everything ? `Zgjidh të ${library.length} ushtrimet` : `Zgjidh vetëm këto që u gjetën (${found.length})`}
+          </Checkbox>
+        </div>
+      )}
       <ul className="admin__list">
         {found.map((e) => {
           const edit = edits.get(e.id);
           return (
-            <li key={e.id}>
+            <li key={e.id} className="admin__pick">
+              <label><input type="checkbox" aria-label={`Zgjidh: ${e.name}`} checked={chosen.has(e.id)} onChange={() => toggle(e.id)} /></label>
               <Link to={`/admin/ushtrimet/${e.id}`}>
                 <span><b>{e.name}</b><small lang="en">{e.english}</small></span>
                 <span className="admin__end">
@@ -52,7 +77,41 @@ export function ExerciseListPage() {
           );
         })}
       </ul>
+      {chosen.size > 0 && <ApproveBar ids={[...chosen]} edits={edits} onClear={() => choose([])} onDone={(text) => { choose([]); setMessage(text); }} />}
     </AdminPage>
+  );
+}
+
+/** Stays at the bottom of the screen while exercises are chosen. */
+function ApproveBar({ ids, edits, onClear, onDone }: { ids: string[]; edits: ExerciseEdits; onClear: () => void; onDone: (message: string) => void }) {
+  const [asking, setAsking] = useState<'approve' | 'unapprove' | null>(null);
+  const approved = ids.filter((id) => edits.get(id)?.approved);
+  const open = ids.filter((id) => !edits.get(id)?.approved);
+  const { busy, error, submit } = useSubmit(async () => {
+    const approve = asking === 'approve';
+    const changed = await approveExercises(approve ? open : approved, approve);
+    await loadExerciseEdits();
+    onDone(approve ? `U miratuan ${exerciseCount(changed)}.` : `U hoq miratimi për ${exerciseCount(changed)}.`);
+  });
+
+  return (
+    <div className="admin__bar" role="region" aria-label="Ushtrimet e zgjedhura">
+      {asking ? (
+        <ConfirmBox label={asking === 'approve' ? 'Mirato' : 'Hiq miratimin'} no="Jo" yes={busy ? 'Po ruhet…' : asking === 'approve' ? 'Po, miratoji' : 'Po, hiqe'} busy={busy} onNo={() => setAsking(null)} onYes={() => submit()}>
+          {asking === 'approve'
+            ? `T’i miratosh ${exerciseCount(open.length)}? Kjo do të thotë që i ke kontrolluar. Anëtarët nuk e shohin këtë shënim.`
+            : `T’ua heqësh miratimin ${exerciseCount(approved.length)}? Mund t’i miratosh përsëri kur të duash.`}
+        </ConfirmBox>
+      ) : (
+        <>
+          <p role="status">{ids.length === 1 ? '1 i zgjedhur' : `${ids.length} të zgjedhura`}</p>
+          <button type="button" className="button button--quiet" onClick={onClear}>Hiq zgjedhjen</button>
+          {approved.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('unapprove')}>Hiq miratimin ({approved.length})</button>}
+          {open.length > 0 && <button type="button" className="button button--accent" onClick={() => setAsking('approve')}>Mirato ({open.length})</button>}
+        </>
+      )}
+      <FormError message={error} />
+    </div>
   );
 }
 

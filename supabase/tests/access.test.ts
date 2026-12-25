@@ -196,6 +196,7 @@ const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', true, false
 const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', true, null)`, 'admin_list_log()', 'admin_workouts()',
+  `admin_approve_exercises('{squat}', true)`,
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -291,6 +292,24 @@ it('shows changed exercises to everyone, and the message only while it runs', as
   expect(await seen(BESA)).toBeNull();
   await expect(as(BESA, 'select * from public.announcement')).rejects.toThrow(/permission denied/);
   await expect(as(null, 'select public.current_announcement()')).rejects.toThrow(/permission denied/);
+});
+
+it('approves many exercises at once and changes nothing else about them', async () => {
+  await makeAdmin(ANA, 'admin');
+  await call(ANA, saveExercise);
+  const approve = (ids: string, approved: boolean) => call(ANA, `admin_approve_exercises('{${ids}}', ${approved})`);
+  const approved = async () => (await as(null, 'select exercise_id from public.exercise_edits where approved order by 1')).rows.map((r: any) => r.exercise_id);
+  expect(await approve('squat,plank,plank', true)).toBe(2);
+  expect(await approve('squat,plank,lunge', true)).toBe(1);
+  expect(await approved()).toEqual(['lunge', 'plank', 'squat']);
+  expect((await as(null, `select name, hidden from public.exercise_edits where exercise_id = 'squat'`)).rows).toEqual([{ name: 'Ulje', hidden: true }]);
+  expect(await approve('squat,lunge,row', false)).toBe(2);
+  expect(await approve('squat', false)).toBe(0);
+  expect(await approved()).toEqual(['plank']);
+  expect((await call(ANA, 'admin_list_log()')).slice(0, 4)).toMatchObject([
+    { action: 'unapprove', amount: 2 }, { action: 'approve', amount: 1 }, { action: 'approve', amount: 2 }, { action: 'exercise', exercise_id: 'squat', amount: null },
+  ]);
+  await expect(as(ANA, `select public.admin_approve_exercises('{no id}', true)`)).rejects.toThrow(/check constraint/);
 });
 
 it('finds the members and workouts behind each number of the overview', async () => {

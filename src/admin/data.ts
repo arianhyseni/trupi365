@@ -65,13 +65,15 @@ export interface AdminRow {
   created_at: string;
 }
 
-export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement';
+export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove';
 
 export interface LogRow {
   id: number;
   action: LogAction;
   created_at: string;
   exercise_id: string | null;
+  /** How many exercises were approved, or lost their approval, at once. */
+  amount: number | null;
   admin: string | null;
   member_id: string | null;
   member: string | null;
@@ -131,3 +133,6 @@ export const saveExerciseEdit = (id: string, edit: { name: string; english: stri
   call<void>('admin_save_exercise', {
     id, new_name: edit.name, new_english: edit.english, new_steps: edit.steps, is_hidden: edit.hidden, is_approved: edit.approved,
   });
+
+/** Changes only the approved mark. Answers how many exercises really changed. */
+export const approveExercises = (ids: string[], approved: boolean) => call<number>('admin_approve_exercises', { ids, is_approved: approved });
