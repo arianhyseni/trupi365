@@ -1,7 +1,8 @@
 import { t } from '../i18n';
 import type { Load, ProgramExerciseId } from './fitnessProgram';
 
-// The draft for the trainer is https://claude.ai/artifact/9XWR2dJZ6x7LgE4vQMxuHs, and it has to say the same.
+// The trainer approved these workouts, with the exercises in readyExtras, on 25 December 2026. Ask before changing them.
+// The readable version is https://claude.ai/artifact/9XWR2dJZ6x7LgE4vQMxuHs, and it has to say the same.
 
 export type ReadyPlace = 'home' | 'gym';
 
