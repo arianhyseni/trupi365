@@ -47,9 +47,14 @@ export function AgeHero({ onNext }: Props) {
         <div aria-hidden="true">{ages.map((n) => <i key={n}>{n % 5 === 0 && <b>{n}</b>}</i>)}</div>
         <input type="range" min={MIN_AGE} max={MAX_AGE} value={age} aria-label="Sa vjeç je?" aria-valuetext={`${age} vjeç`} onChange={(e) => choose(Number(e.target.value))} />
       </div>
-      <div className="age-hero__text">
-        <h1>{look.title}</h1>
-        <p>{look.text}</p>
+      {/* All the texts lie on top of each other, so the longest one sets the height and nothing moves between ages. */}
+      <div className="age-hero__texts">
+        {ageLooks.map(({ id, title, text }) => (
+          <div key={id} className="age-hero__text" data-age={id} data-shown={id === look.id}>
+            <h1>{title}</h1>
+            <p>{text}</p>
+          </div>
+        ))}
       </div>
       <div className="age-hero__go">
         <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={onNext}>Zgjidh aktivitetin</button>
