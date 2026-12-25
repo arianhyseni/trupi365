@@ -8,19 +8,20 @@ import { SportPicker } from '../components/SportPicker';
 import { WeekPreview } from '../components/WeekPreview';
 import { sportLooks } from '../data/sportLooks';
 import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
 
 const steps = [
-  { title: 'Zgjedh sportin', text: 'Mund ta ndryshosh kurdo.' },
-  { title: 'Krijon llogarinë', text: 'Përgjigjet ruhen vetëm për ty.' },
-  { title: 'Na tregon qëllimin dhe shëndetin', text: 'Çfarë do të arrish, ku stërvitesh dhe për çfarë duhet pasur kujdes.' },
-  { title: 'Merr javën tënde', text: 'Ushtrimet, seritë dhe përsëritjet, ditë pas dite.' },
+  { title: t('Zgjedh sportin'), text: t('Mund ta ndryshosh kurdo.') },
+  { title: t('Krijon llogarinë'), text: t('Përgjigjet ruhen vetëm për ty.') },
+  { title: t('Na tregon qëllimin dhe shëndetin'), text: t('Çfarë do të arrish, ku stërvitesh dhe për çfarë duhet pasur kujdes.') },
+  { title: t('Merr javën tënde'), text: t('Ushtrimet, seritë dhe përsëritjet, ditë pas dite.') },
 ];
 
 const promises = [
-  { title: 'Kërcen vetëm nëse do', text: 'Javët në shtëpi janë pa kërcime, për gjunjët dhe për fqinjët poshtë.' },
-  { title: 'Shëndeti së pari', text: 'Disa pyetje të shkurtra para ditës së parë.' },
-  { title: 'Në shtëpi, në palestër ose në pishinë', text: 'Java ndjek vendin ku stërvitesh dhe ditët që ke.' },
-  { title: 'Me specialist, jo me hamendje', text: 'Ushtrimet dhe programet i kontrollon një specialist i forcës dhe kondicionit, me përvojë edhe në not.' },
+  { title: t('Kërcen vetëm nëse do'), text: t('Javët në shtëpi janë pa kërcime, për gjunjët dhe për fqinjët poshtë.') },
+  { title: t('Shëndeti së pari'), text: t('Disa pyetje të shkurtra para ditës së parë.') },
+  { title: t('Në shtëpi, në palestër ose në pishinë'), text: t('Java ndjek vendin ku stërvitesh dhe ditët që ke.') },
+  { title: t('Me specialist, jo me hamendje'), text: t('Ushtrimet dhe programet i kontrollon një specialist i forcës dhe kondicionit, me përvojë edhe në not.') },
 ];
 
 export function HomePage() {
@@ -36,10 +37,10 @@ export function HomePage() {
 
   return (
     <>
-      <title>Trupi365, stërvitje në shqip</title>
+      <title>{t('Trupi365, stërvitje në shqip')}</title>
       <AgeHero onNext={() => setChoosing(true)} />
       {choosing && (
-        <Sheet className="sheet--sports" title="Zgjidh sportin tënd" onClose={() => setChoosing(false)}>
+        <Sheet className="sheet--sports" title={t('Zgjidh sportin tënd')} onClose={() => setChoosing(false)}>
           <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true, preventScrollReset: true })} />
         </Sheet>
       )}
@@ -57,7 +58,7 @@ export function HomePage() {
         <div className="container halves">
           <div className="promise__picture" style={{ '--turn': `${look.hue - picture.hue}deg` } as CSSProperties}><img src={picture.image} alt="" width="1200" height="1680" loading="lazy" /></div>
           <div className="promise__text">
-            <h2>Trupi yt vendos ritmin</h2>
+            <h2>{t('Trupi yt vendos ritmin')}</h2>
             <ul className="plain-list">
               {promises.map((p) => <li key={p.title}><h3>{p.title}</h3><p>{p.text}</p></li>)}
             </ul>
@@ -67,10 +68,10 @@ export function HomePage() {
 
       {status !== 'in' && (
         <section className="join gutter">
-          <h2>Gati për {look.withName}?</h2>
-          <p className="lead">Krijo llogarinë dhe vazhdo te qëllimi yt. Falas në fillim.</p>
-          <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>Regjistrohu falas</Link>
-          <p><Link to="/hyr">Kam llogari, hyr</Link></p>
+          <h2>{t('Gati për {withName}?', { withName: look.withName })}</h2>
+          <p className="lead">{t('Krijo llogarinë dhe vazhdo te qëllimi yt. Falas në fillim.')}</p>
+          <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>{t('Regjistrohu falas')}</Link>
+          <p><Link to="/hyr">{t('Kam llogari, hyr')}</Link></p>
         </section>
       )}
     </>

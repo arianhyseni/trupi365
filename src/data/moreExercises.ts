@@ -1,3 +1,4 @@
+import { localized } from '../i18n/content';
 import type { Exercise } from './exercises';
 import type { Motion } from './motions';
 
@@ -8,7 +9,7 @@ export interface MoreExercise extends Pick<Exercise, 'name' | 'english' | 'equip
 
 // Draft content. Names, muscles and technique still need the trainer's approval.
 // The picture files are named after the English name.
-export const moreExercises = {
+export const moreExercises = localized({
   inclineBarbellBenchPress: { name: 'Shtytje me shtangë në stol të pjerrët', english: 'Incline barbell bench press', equipment: 'Shtangë dhe stol', main: ['chest'], helping: ['deltoids', 'triceps'], group: 'push', motion: 'press' },
   declineBarbellBenchPress: { name: 'Shtytje me shtangë, me kokë poshtë', english: 'Decline barbell bench press', equipment: 'Shtangë dhe stol', main: ['chest'], helping: ['triceps', 'deltoids'], group: 'push', motion: 'press' },
   dumbbellBenchPress: { name: 'Shtytje me pesha dore në stol', english: 'Dumbbell bench press', equipment: 'Pesha dore dhe stol', main: ['chest'], helping: ['triceps', 'deltoids'], group: 'push', motion: 'press' },
@@ -180,7 +181,7 @@ export const moreExercises = {
   broadJump: { name: 'Kërcim së gjati', english: 'Broad jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'hamstring'], group: 'core', motion: 'leap' },
   crossBodyMountainClimber: { name: 'Ngjitësi i malit i kryqëzuar', english: 'Cross-body mountain climber', equipment: 'Pa pajisje', main: ['obliques', 'abs'], helping: ['deltoids', 'quadriceps'], group: 'core', motion: 'quick' },
   starJump: { name: 'Kërcim yll', english: 'Star jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'deltoids'], group: 'core', motion: 'jump' },
-} satisfies Record<string, MoreExercise>;
+} satisfies Record<string, MoreExercise>);
 
 /** Figures for exercises that other parts of the library already have: the picture file and the motion. */
 export const extraFigures: Record<string, [file: string, motion: Motion]> = {

@@ -8,6 +8,8 @@ import { todayIso } from '../lib/date';
 import { Choice } from './Choice';
 import { DateField } from './DateField';
 import { Checkbox, MultiChoice } from './FormParts';
+import { t } from '../i18n';
+import { Rich } from './Rich';
 
 export type GoalAnswers = Pick<ProfileAnswers, 'sport' | 'goal' | 'target_date' | 'level' | 'trained_lately'>;
 export type WeekAnswers = Pick<ProfileAnswers, 'place' | 'equipment' | 'days_per_week' | 'minutes'>;
@@ -24,7 +26,7 @@ function YesNo({ name, legend, value, onChange }: { name: string; legend: string
       {[true, false].map((answer) => (
         <label key={String(answer)}>
           <input type="radio" name={name} checked={value === answer} onChange={() => onChange(answer)} />
-          <span>{answer ? 'Po' : 'Jo'}</span>
+          <span>{answer ? t('Po') : t('Jo')}</span>
         </label>
       ))}
     </fieldset>
@@ -35,18 +37,18 @@ function YesNo({ name, legend, value, onChange }: { name: string; legend: string
 export function GoalFields({ value, onChange }: Props<GoalAnswers>) {
   return (
     <>
-      <Choice label="Cili është sporti yt?" options={sports} value={value.sport} onChange={(sport) => onChange({ sport })} />
-      <Choice label="Çfarë dëshiron më shumë?" options={goals} value={value.goal} onChange={(goal) => onChange({ goal })} />
-      <DateField label="Deri kur? (nëse ke një datë)" min={todayIso()} value={value.target_date} onChange={(target_date) => onChange({ target_date })} />
-      <Choice label="Sa përvojë ke?" options={levels} value={value.level} onChange={(level) => onChange({ level })} />
-      <YesNo name="trained_lately" legend="A je stërvitur rregullisht në 3 muajt e fundit? (të paktën 30 minuta, 3 ditë në javë)" value={value.trained_lately} onChange={(trained_lately) => onChange({ trained_lately })} />
+      <Choice label={t('Cili është sporti yt?')} options={sports} value={value.sport} onChange={(sport) => onChange({ sport })} />
+      <Choice label={t('Çfarë dëshiron më shumë?')} options={goals} value={value.goal} onChange={(goal) => onChange({ goal })} />
+      <DateField label={t('Deri kur? (nëse ke një datë)')} min={todayIso()} value={value.target_date} onChange={(target_date) => onChange({ target_date })} />
+      <Choice label={t('Sa përvojë ke?')} options={levels} value={value.level} onChange={(level) => onChange({ level })} />
+      <YesNo name="trained_lately" legend={t('A je stërvitur rregullisht në 3 muajt e fundit? (të paktën 30 minuta, 3 ditë në javë)')} value={value.trained_lately} onChange={(trained_lately) => onChange({ trained_lately })} />
     </>
   );
 }
 
 export function goalProblem({ sport, trained_lately }: GoalAnswers): string | null {
-  if (!sport) return 'Zgjidh një sport.';
-  if (trained_lately === null) return 'Përgjigju nëse je stërvitur rregullisht në 3 muajt e fundit.';
+  if (!sport) return t('Zgjidh një sport.');
+  if (trained_lately === null) return t('Përgjigju nëse je stërvitur rregullisht në 3 muajt e fundit.');
   return null;
 }
 
@@ -54,12 +56,12 @@ export function goalProblem({ sport, trained_lately }: GoalAnswers): string | nu
 export function WeekFields({ value, onChange }: Props<WeekAnswers>) {
   return (
     <>
-      <Choice label="Ku stërvitesh?" options={placeOptions} value={value.place} onChange={(place) => onChange({ place })} />
+      <Choice label={t('Ku stërvitesh?')} options={placeOptions} value={value.place} onChange={(place) => onChange({ place })} />
       {value.place === 'home' && (
-        <MultiChoice label="Çfarë ke në shtëpi?" hint="Nëse nuk ke asgjë, lëre bosh." options={equipmentOptions} values={value.equipment} onChange={(equipment) => onChange({ equipment })} />
+        <MultiChoice label={t('Çfarë ke në shtëpi?')} hint={t('Nëse nuk ke asgjë, lëre bosh.')} options={equipmentOptions} values={value.equipment} onChange={(equipment) => onChange({ equipment })} />
       )}
-      <Choice label="Sa ditë në javë?" options={dayOptions} value={value.days_per_week} onChange={(days_per_week) => onChange({ days_per_week })} />
-      <Choice label="Sa minuta ke në ditë?" options={minuteOptions} value={value.minutes} onChange={(minutes) => onChange({ minutes })} />
+      <Choice label={t('Sa ditë në javë?')} options={dayOptions} value={value.days_per_week} onChange={(days_per_week) => onChange({ days_per_week })} />
+      <Choice label={t('Sa minuta ke në ditë?')} options={minuteOptions} value={value.minutes} onChange={(minutes) => onChange({ minutes })} />
     </>
   );
 }
@@ -88,7 +90,7 @@ export function healthDraft(health: SavedHealth | null, savedSex: Profile['sex']
 const questionsFor = (sex: Profile['sex'] | null) => healthQuestions.filter((q) => !('onlyWomen' in q) || sex === 'f');
 
 export function healthProblem({ answers }: HealthDraft, sex: Profile['sex'] | null): string | null {
-  return questionsFor(sex).some((q) => answers[q.key] === undefined) ? 'Përgjigju të gjitha pyetjeve me Po ose Jo.' : null;
+  return questionsFor(sex).some((q) => answers[q.key] === undefined) ? t('Përgjigju të gjitha pyetjeve me Po ose Jo.') : null;
 }
 
 /** What is saved. Questions that are not asked count as no. */
@@ -102,12 +104,12 @@ export function healthAnswers({ answers, sore }: HealthDraft, sex: Profile['sex'
 export function HealthFields({ sex, value, onChange }: Props<HealthDraft> & { sex: Profile['sex'] | null }) {
   return (
     <>
-      <p>Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh, dhe për t'i hequr nga programi ushtrimet që ngarkojnë pjesët ku ke dhimbje.</p>
+      <p>{t('Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh, dhe për t\'i hequr nga programi ushtrimet që ngarkojnë pjesët ku ke dhimbje.')}</p>
       {questionsFor(sex).map((q) => (
         <YesNo key={q.key} name={q.key} legend={q.text} value={value.answers[q.key]} onChange={(answer) => onChange({ answers: { ...value.answers, [q.key]: answer } })} />
       ))}
-      <MultiChoice label="Ku ke dhimbje ose lëndim?" hint="Nëse askund, lëre bosh." options={soreAreas} values={value.sore} onChange={(sore) => onChange({ sore })} />
-      <Checkbox required>Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim. Mund t'i fshij kur të dua. <Link to="/privatesia" target="_blank">Lexo më shumë</Link></Checkbox>
+      <MultiChoice label={t('Ku ke dhimbje ose lëndim?')} hint={t('Nëse askund, lëre bosh.')} options={soreAreas} values={value.sore} onChange={(sore) => onChange({ sore })} />
+      <Checkbox required><Rich text="Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim. Mund t'i fshij kur të dua. <a>Lexo më shumë</a>" tags={{ a: <Link to="/privatesia" target="_blank" /> }} /></Checkbox>
     </>
   );
 }

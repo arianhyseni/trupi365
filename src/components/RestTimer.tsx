@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatClock } from '../lib/training';
+import { t } from '../i18n';
 
 export interface Rest {
   /** A moment in time, so the rest keeps running while the phone is locked. */
@@ -44,16 +45,16 @@ export function RestTimer({ rest, onChange }: Props) {
     <div className="rest">
       <i style={{ scale: `${rest.seconds ? Math.min(1, left / rest.seconds) : 0} 1` }} />
       <div className="rest__time">
-        <span role="status">{left ? 'Pushim' : 'Pushimi mbaroi'}</span>
+        <span role="status">{left ? t('Pushim') : t('Pushimi mbaroi')}</span>
         <output role="timer">{formatClock(left)}</output>
       </div>
       {left > 0 && (
         <>
-          <button type="button" aria-label="Hiq 15 sekonda" onClick={() => add(-15)}>−15</button>
-          <button type="button" aria-label="Shto 15 sekonda" onClick={() => add(15)}>+15</button>
+          <button type="button" aria-label={t('Hiq 15 sekonda')} onClick={() => add(-15)}>−15</button>
+          <button type="button" aria-label={t('Shto 15 sekonda')} onClick={() => add(15)}>+15</button>
         </>
       )}
-      <button type="button" onClick={() => onChange(null)}>{left ? 'Kalo' : 'Mbyll'}</button>
+      <button type="button" onClick={() => onChange(null)}>{left ? t('Kalo') : t('Mbyll')}</button>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import shapes from '../data/bodyShapes.json';
 import { muscleNames, type Muscle, type MuscleLevels, type Sex } from '../data/muscles';
+import { t } from '../i18n';
 
 type View = 'mf' | 'mb' | 'ff' | 'fb';
 
@@ -33,7 +34,7 @@ interface Props {
 
 export function BodyMap({ sex, side, levels, onPick, picked }: Props) {
   const view: View = `${sex}${side === 'front' ? 'f' : 'b'}`;
-  const label = `${sex === 'f' ? 'Trup gruaje' : 'Trup burri'}, pamja ${side === 'front' ? 'përpara' : 'prapa'}`;
+  const label = `${sex === 'f' ? t('Trup gruaje') : t('Trup burri')}, ${side === 'front' ? t('pamja përpara') : t('pamja prapa')}`;
   return (
     <svg className={onPick ? 'body-map body-map--buttons' : 'body-map'} viewBox={viewBoxes[view]} role={onPick ? 'group' : 'img'} aria-label={label}>
       {/* A wide invisible edge below the drawing, so a finger also hits the thin muscles. */}

@@ -191,11 +191,11 @@ it('deletes the account with all its data, and only that account', async () => {
 const makeAdmin = (id: string, role: string) => db.query(`insert into public.admins (user_id, role) values ('${id}', '${role}')`);
 /** Calls a function that returns JSON. */
 const call = async (user: string, sql: string) => (await as(user, `select public.${sql} as result`)).rows[0].result as any;
-const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', true, false)`;
+const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', ' Sit back ', true, false)`;
 
 const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
-  `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', true, null)`, 'admin_list_log()', 'admin_workouts()',
+  `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`,
 ];
 
@@ -283,15 +283,19 @@ it('shows changed exercises to everyone, and the message only while it runs', as
   expect((await as(null, 'select exercise_id, name, english, hidden from public.exercise_edits')).rows)
     .toEqual([{ exercise_id: 'squat', name: 'Ulje', english: null, hidden: true }]);
   const seen = (user: string) => call(user, 'current_announcement()');
-  await call(ANA, `admin_save_announcement('Gëzuar', true, null)`);
+  await call(ANA, `admin_save_announcement('Gëzuar', '', true, null)`);
   expect(await seen(BESA)).toBe('Gëzuar');
-  await call(ANA, `admin_save_announcement('Gëzuar', true, '2020-01-01')`);
+  await call(ANA, `admin_save_announcement('Gëzuar', '', true, '2020-01-01')`);
   expect(await seen(BESA)).toBeNull();
-  expect(await call(ANA, 'admin_announcement()')).toEqual({ text: 'Gëzuar', active: true, ends_on: '2020-01-01' });
-  await call(ANA, `admin_save_announcement('Gëzuar', false, null)`);
+  expect(await call(ANA, 'admin_announcement()')).toEqual({ text: 'Gëzuar', english: '', active: true, ends_on: '2020-01-01' });
+  await call(ANA, `admin_save_announcement('Gëzuar', '', false, null)`);
   expect(await seen(BESA)).toBeNull();
+  await call(ANA, `admin_save_announcement('Gëzuar', '', true, null)`);
+  expect(await call(BESA, 'current_announcement_english()')).toBeNull();
+  await call(ANA, `admin_save_announcement('Gëzuar', ' Cheers ', true, null)`);
+  expect(await call(BESA, 'current_announcement_english()')).toBe('Cheers');
   await expect(as(BESA, 'select * from public.announcement')).rejects.toThrow(/permission denied/);
-  await expect(as(null, 'select public.current_announcement()')).rejects.toThrow(/permission denied/);
+  for (const name of ['current_announcement', 'current_announcement_english']) await expect(as(null, `select public.${name}()`)).rejects.toThrow(/permission denied/);
 });
 
 it('approves many exercises at once and changes nothing else about them', async () => {
@@ -310,6 +314,23 @@ it('approves many exercises at once and changes nothing else about them', async 
     { action: 'unapprove', amount: 2 }, { action: 'approve', amount: 1 }, { action: 'approve', amount: 2 }, { action: 'exercise', exercise_id: 'squat', amount: null },
   ]);
   await expect(as(ANA, `select public.admin_approve_exercises('{no id}', true)`)).rejects.toThrow(/check constraint/);
+});
+
+it('puts every member in one group: trains, stopped or not started', async () => {
+  await makeAdmin(ANA, 'admin');
+  const emails = async (state: string) => (await call(ANA, `admin_members(state => '${state}')`)).members.map((m: any) => m.email);
+  const groups = async () => [await emails('active'), await emails('stopped'), await emails('idle')];
+  const trainOn = (user: string, day: string) => db.query(`update public.workouts set performed_on = public.local_today() - ${day} where user_id = '${user}'`);
+  const besa = 'besa@example.com', ana = 'ana@example.com';
+  expect(await groups()).toEqual([[], [], expect.arrayContaining([ana, besa])]);
+  await as(BESA, saveWorkout('A'));
+  await trainOn(BESA, '6');
+  expect(await groups()).toEqual([[besa], [], [ana]]);
+  await trainOn(BESA, '7');
+  expect(await groups()).toEqual([[], [besa], [ana]]);
+  await db.query(`insert into public.workouts (id, user_id, name, performed_on, exercises) values (gen_random_uuid(), '${ANA}', 'A', public.local_today() - 30, '[]')`);
+  expect(await emails('stopped')).toEqual([besa, ana]);
+  expect(JSON.stringify(await call(ANA, `admin_members(state => 'stopped')`))).not.toContain('first_by');
 });
 
 it('finds the members and workouts behind each number of the overview', async () => {

@@ -1,5 +1,6 @@
 import type { Profile } from '../account/options';
 import { formatNumber } from './text';
+import { t } from '../i18n';
 
 // The limits match the checks in the database.
 const HEIGHT = { min: 100, max: 250 };
@@ -40,15 +41,15 @@ export const bodyText = (body: Pick<Body, 'height_cm' | 'weight_kg'> | null): Bo
 
 /** Reads the answers about the body, or says what is wrong. Height and weight can be empty. */
 export function readBody(sex: Body['sex'] | null, { height, weight }: BodyText): Body | { problem: string } {
-  if (!sex) return { problem: 'Zgjidh gjininë.' };
+  if (!sex) return { problem: t('Zgjidh gjininë.') };
   const height_cm = parseHeight(height);
   const weight_kg = parseWeight(weight);
-  if (height.trim() && height_cm === null) return { problem: 'Shkruaje gjatësinë në centimetra, për shembull 172.' };
-  if (weight.trim() && weight_kg === null) return { problem: 'Shkruaje peshën në kilogramë, për shembull 68,5.' };
+  if (height.trim() && height_cm === null) return { problem: t('Shkruaje gjatësinë në centimetra, për shembull 172.') };
+  if (weight.trim() && weight_kg === null) return { problem: t('Shkruaje peshën në kilogramë, për shembull 68,5.') };
   return { sex, height_cm, weight_kg };
 }
 
-export const BIRTH_YEAR_PROBLEM = 'Shkruaje vitin e lindjes me katër shifra, për shembull 1990. Trupi365 është për 18 vjeç e lart.';
+export const BIRTH_YEAR_PROBLEM = t('Shkruaje vitin e lindjes me katër shifra, për shembull 1990. Trupi365 është për 18 vjeç e lart.');
 
 /** Members are at least 18. The limits also catch typing mistakes. */
 export function readBirthYear(text: string, thisYear = new Date().getFullYear()): number | null {

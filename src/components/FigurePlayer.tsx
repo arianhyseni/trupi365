@@ -1,6 +1,7 @@
 import type { Figure } from '../data/figures';
 import { timeForDepth, type Phase } from '../lib/movement';
 import { FigureStage, useMovement } from './FigureStage';
+import { t } from '../i18n';
 
 interface Props {
   figure: Figure;
@@ -17,17 +18,17 @@ export function FigurePlayer({ figure, name, phaseNames }: Props) {
   const words = phaseNames ?? { down: there, hold: there, up: back, rest: back };
   return (
     <div className="movement">
-      <FigureStage figure={figure} movement={movement} label={`${name}: figura tregon lëvizjen, me pikat e nyjave`} />
-      <p className="movement__phase">{ready ? words[phase] : 'Po hapet lëvizja…'}</p>
+      <FigureStage figure={figure} movement={movement} label={t('{name}: figura tregon lëvizjen, me pikat e nyjave', { name })} />
+      <p className="movement__phase">{ready ? words[phase] : t('Po hapet lëvizja…')}</p>
       <div className="movement__controls">
-        <button type="button" className="button button--quiet" disabled={!ready} onClick={() => setRunning(!running)}>{running ? 'Ndalo' : 'Luaj'}</button>
+        <button type="button" className="button button--quiet" disabled={!ready} onClick={() => setRunning(!running)}>{running ? t('Ndalo') : t('Luaj')}</button>
         <input
           type="range"
           min="0"
           max="100"
           value={Math.round(depth * 100)}
           disabled={!ready}
-          aria-label="Lëvize figurën me dorë"
+          aria-label={t('Lëvize figurën me dorë')}
           onChange={(e) => { setRunning(false); setTime(timeForDepth(figure.tempo, Number(e.target.value) / 100)); }}
         />
       </div>

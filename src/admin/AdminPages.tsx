@@ -11,15 +11,16 @@ import { MemberPage } from './MemberPage';
 import { MembersPage } from './MembersPage';
 import { OverviewPage } from './OverviewPage';
 import { WorkoutsPage } from './WorkoutsPage';
+import { t } from '../i18n';
 
 const tabs = [
-  { to: '/admin', label: 'Përmbledhja' },
-  { to: '/admin/anetaret', label: 'Anëtarët' },
-  { to: '/admin/stervitjet', label: 'Stërvitjet' },
-  { to: '/admin/ushtrimet', label: 'Ushtrimet' },
-  { to: '/admin/njoftimi', label: 'Njoftimi' },
-  { to: '/admin/administratoret', label: 'Administratorët' },
-  { to: '/admin/ditari', label: 'Ditari' },
+  { to: '/admin', label: t('Përmbledhja') },
+  { to: '/admin/anetaret', label: t('Anëtarët') },
+  { to: '/admin/stervitjet', label: t('Stërvitjet') },
+  { to: '/admin/ushtrimet', label: t('Ushtrimet') },
+  { to: '/admin/njoftimi', label: t('Njoftimi') },
+  { to: '/admin/administratoret', label: t('Administratorët') },
+  { to: '/admin/ditari', label: t('Ditari') },
 ];
 
 /** The admin panel. For everyone else the address does not exist. The database checks the role again on every call. */
@@ -33,13 +34,13 @@ export function AdminPages() {
     const open = row?.querySelector<HTMLElement>('[aria-current]');
     if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
   }, [pathname, role]);
-  if (role === undefined) return <p className="page-status" role="status">Po hapet…</p>;
+  if (role === undefined) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (role === null) return <NotFoundPage />;
   const isSuper = role === 'super';
   return (
     <div className="admin gutter">
       <div className="container">
-        <nav ref={tabsRef} className="admin__tabs" aria-label="Paneli i administrimit">
+        <nav ref={tabsRef} className="admin__tabs" aria-label={t('Paneli i administrimit')}>
           {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}</NavLink>)}
         </nav>
         <Routes>
@@ -66,7 +67,7 @@ export function AdminPage({ title, error, loading, children }: { title: string; 
       <title>{`${title}, Admin, Trupi365`}</title>
       <h1 className="title">{title}</h1>
       <FormError message={error ?? null} />
-      {loading ? !error && <p className="page-status" role="status">Po hapet…</p> : children}
+      {loading ? !error && <p className="page-status" role="status">{t('Po hapet…')}</p> : children}
     </>
   );
 }

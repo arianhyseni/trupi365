@@ -1,10 +1,12 @@
+import { lang, t, type Text } from '../i18n';
+import { en } from '../i18n/en';
 import type { ExerciseId } from './exercises';
 
 export type Place = 'home' | 'gym' | 'swim';
 export type DaysPerWeek = 2 | 3 | 4;
 
 export interface Workout {
-  name: string;
+  name: Text;
   exercises: ExerciseId[];
 }
 
@@ -21,6 +23,17 @@ export const workouts = {
   gymFullB: { name: 'Trup i plotë B', exercises: ['squat', 'bench', 'pullup', 'plank'] },
   swim: { name: 'Not', exercises: ['free', 'backs', 'kick', 'easy'] },
 } satisfies Record<string, Workout>;
+
+const workoutNames: Text[] = [
+  ...Object.values(workouts).map((w) => w.name),
+  'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
+];
+
+/** The name of a workout in the language of the page. Saved workouts keep the name of the language they were done in. */
+export function workoutName(name: string): string {
+  const text = workoutNames.find((known) => known === name || en[known] === name);
+  return text ? t(text) : name;
+}
 
 export type WorkoutId = keyof typeof workouts;
 
@@ -49,14 +62,17 @@ export const trainingDays: Record<DaysPerWeek, number[]> = {
   4: [0, 1, 3, 5],
 };
 
-export const weekdays = ['E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë', 'E diel'];
+export const weekdays = [t('E hënë'), t('E martë'), t('E mërkurë'), t('E enjte'), t('E premte'), t('E shtunë'), t('E diel')];
 
-export const shortWeekdays = ['Hë', 'Ma', 'Më', 'En', 'Pr', 'Sh', 'Di'];
+export const shortWeekdays = [t('Hë'), t('Ma'), t('Më'), t('En'), t('Pr'), t('Sh'), t('Di')];
+
+/** Three letters each, for the calendar. */
+export const calendarWeekdays = weekdays.map((name) => (lang === 'en' ? name.slice(0, 3) : name.slice(2, 5)));
 
 export const placeOptions = [
-  { value: 'home', label: 'Shtëpi' },
-  { value: 'gym', label: 'Palestër' },
-  { value: 'swim', label: 'Palestër dhe not' },
+  { value: 'home', label: t('Shtëpi') },
+  { value: 'gym', label: t('Palestër') },
+  { value: 'swim', label: t('Palestër dhe not') },
 ] as const;
 
 export const dayOptions = [

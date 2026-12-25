@@ -9,6 +9,7 @@ import type { Muscle } from '../data/muscles';
 import { partsOf } from './date';
 import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTooHard, programWeekNumber, type Training } from './progress';
 import { setsPerMuscle } from './volume';
+import { t } from '../i18n';
 
 /** Loaded repetitions are slower. */
 const SECONDS_PER_LOADED_REP = 4;
@@ -245,7 +246,7 @@ function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
     let bestNeed = 0;
     for (const items of workouts) for (const item of items) {
       if (item.sets >= most || totalSeconds(items) + secondsFor({ ...item, sets: 1 }) > available) continue;
-      const { main } = programExercises[item.id];
+      const main: readonly Muscle[] = programExercises[item.id].main;
       // Big muscles come first. Among equals, the exercise with fewer sets, then the earlier one.
       const need = Math.max(...main.map((m) => missing(m) * (bigMuscles.includes(m) ? 10 : 1))) - item.sets / 100;
       if (main.some((m) => missing(m) > 0) && need > bestNeed) { best = item; bestNeed = need; }
@@ -304,10 +305,10 @@ export function amountText({ amount, unit }: ProgramItem): string {
 /** What a member with this height and weight should do besides the program. */
 export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal' | 'week' | 'afterBirth' | 'easy'>, { height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>): string {
   const lowImpact = afterBirth || easy || (height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 >= LOW_IMPACT_BMI);
-  const effort = `Lëviz aq sa mund të flasësh, por jo të këndosh${lowImpact ? ', dhe pa kërcime' : ''}.`;
-  if (afterBirth) return `Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në ${cardio.afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. ${effort}`;
-  if (goal !== 'weight') return `Për shëndetin, synimi është ${cardio.goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. ${effort}`;
+  const effort = lowImpact ? t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') : t('Lëviz aq sa mund të flasësh, por jo të këndosh.');
+  if (afterBirth) return t('Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në {afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. {effort}', { afterBirth: cardio.afterBirth, effort });
+  if (goal !== 'weight') return t('Për shëndetin, synimi është {goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. {effort}', { goal: cardio.goal, effort });
   const minutes = Math.min(cardio.goal, cardio.start + cardio.more * (week - 1));
-  const later = minutes < cardio.goal ? `Çdo javë shto ${cardio.more} minuta, deri në ${cardio.goal}.` : 'Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.';
-  return `Këtë javë ec ${minutes} minuta gjithsej, në ditët pa stërvitje. ${later} ${effort}`;
+  const later = minutes < cardio.goal ? t('Çdo javë shto {more} minuta, deri në {goal}.', { more: cardio.more, goal: cardio.goal }) : t('Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.');
+  return t('Këtë javë ec {minutes} minuta gjithsej, në ditët pa stërvitje. {later} {effort}', { minutes, later, effort });
 }

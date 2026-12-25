@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { sports, type Sport } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
+import { t } from '../i18n';
+import { Rich } from './Rich';
 
 interface Props {
   sport: Sport;
@@ -57,12 +59,12 @@ export function SportPicker({ sport, onChange }: Props) {
   return (
     <div className="picker">
       <div className="picker__stage">
-        <div className="picker__names" role="group" aria-label="Sporti" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="picker__names" role="group" aria-label={t('Sporti')} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {sports.map((s) => (
             <button key={s.value} type="button" style={{ '--own': sportLooks[s.value].hue } as CSSProperties} aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
           ))}
         </div>
-        <div className="picker__deck" ref={deckRef} tabIndex={0} role="group" aria-label="Sportet, rrëshqit majtas ose djathtas" onScroll={onScroll} onPointerDown={takeOver} onWheel={takeOver}>
+        <div className="picker__deck" ref={deckRef} tabIndex={0} role="group" aria-label={t('Sportet, rrëshqit majtas ose djathtas')} onScroll={onScroll} onPointerDown={takeOver} onWheel={takeOver}>
           {sports.map((s) => (
             <div key={s.value} className="picker__slide">
               <img src={sportLooks[s.value].image} alt={sportLooks[s.value].alt} width="1200" height="1680" fetchPriority="low" />
@@ -73,11 +75,11 @@ export function SportPicker({ sport, onChange }: Props) {
       <p className="picker__text" aria-live="polite">{look.text}</p>
       <div className="picker__go">
         {status === 'in' ? (
-          <Link className="button button--big button--glass" to="/java-ime" state={{ sport }}>Hap javën time</Link>
+          <Link className="button button--big button--glass" to="/java-ime" state={{ sport }}>{t('Hap javën time')}</Link>
         ) : (
           <>
-            <Link className="button button--big button--glass" to={`/regjistrohu?sporti=${sport}`}>Vazhdo me {look.withName}</Link>
-            <p>Ke llogari? <Link to="/hyr">Hyr</Link></p>
+            <Link className="button button--big button--glass" to={`/regjistrohu?sporti=${sport}`}>{t('Vazhdo me {withName}', { withName: look.withName })}</Link>
+            <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
           </>
         )}
       </div>

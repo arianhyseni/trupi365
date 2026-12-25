@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEve
 import { muscleNames, type Muscle, type MuscleLevels, type Sex } from '../data/muscles';
 import type { Body3d } from '../lib/body3d';
 import { BodyMap } from './BodyMap';
+import { t } from '../i18n';
 
 interface Props {
   sex: Sex;
@@ -201,7 +202,7 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
         {state === 'flat' && <BodyMap sex={sex} side={back ? 'back' : 'front'} levels={levels} onPick={onPick} picked={picked} />}
       </div>
       {state === 'ready' && (
-        <div className="visually-hidden" role="group" aria-label="Muskujt">
+        <div className="visually-hidden" role="group" aria-label={t('Muskujt')}>
           {(Object.keys(muscleNames) as Muscle[]).map((muscle) => (
             <button key={muscle} type="button" aria-haspopup="dialog" onFocus={(e) => e.target.matches(':focus-visible') && onFocus(muscle)} onBlur={() => setFocused(null)} onClick={() => onPick(muscle)}>
               {muscleNames[muscle]}
@@ -212,17 +213,17 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
       {hint && state === 'ready' && (
         <p className="muscle-map__hint">
           <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M4 10h40M10 4l-6 6 6 6M38 4l6 6-6 6" /></svg>
-          Rrëshqit për ta kthyer
+          {t('Rrëshqit për ta kthyer')}
         </p>
       )}
-      <button type="button" className="muscle-map__turn" aria-label={back ? 'Ktheje trupin nga përpara' : 'Ktheje trupin nga prapa'} onClick={() => turnTo((Math.round(angle.current / 180) + 1) * 180)}>
+      <button type="button" className="muscle-map__turn" aria-label={back ? t('Ktheje trupin nga përpara') : t('Ktheje trupin nga prapa')} onClick={() => turnTo((Math.round(angle.current / 180) + 1) * 180)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20.5 8.5A9 9 0 0 0 4 7.5M3.5 15.5A9 9 0 0 0 20 16.5" />
           <path d="M4 3v4.5h4.5M20 21v-4.5h-4.5" />
         </svg>
       </button>
-      <p className="heat-title">Ngjyra tregon sa seri bën. Prek një muskul.</p>
-      <div className="heat-key">Pak seri<span aria-hidden="true" />Shumë seri</div>
+      <p className="heat-title">{t('Ngjyra tregon sa seri bën. Prek një muskul.')}</p>
+      <div className="heat-key">{t('Pak seri')}<span aria-hidden="true" />{t('Shumë seri')}</div>
     </div>
   );
 }

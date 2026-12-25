@@ -4,18 +4,20 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { FormError, FormPage } from '../components/FormParts';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 const kinds = {
   email: {
-    title: 'Konfirmo llogarinë',
-    text: 'Edhe një klikim dhe llogaria jote është gati.',
-    button: 'Konfirmo llogarinë',
+    title: t('Konfirmo llogarinë'),
+    text: t('Edhe një klikim dhe llogaria jote është gati.'),
+    button: t('Konfirmo llogarinë'),
     next: '/fillimi',
   },
   recovery: {
-    title: 'Fjalëkalim i ri',
-    text: 'Vazhdo për të zgjedhur një fjalëkalim të ri.',
-    button: 'Vazhdo',
+    title: t('Fjalëkalim i ri'),
+    text: t('Vazhdo për të zgjedhur një fjalëkalim të ri.'),
+    button: t('Vazhdo'),
     next: '/fjalekalim-i-ri',
   },
 };
@@ -40,12 +42,12 @@ export function EmailLinkPage() {
 
   if (expired) {
     return (
-      <FormPage title="Lidhja nuk vlen më">
-        <p className="lead" role="status">Lidhja nga email-i ka skaduar ose është përdorur.</p>
+      <FormPage title={t('Lidhja nuk vlen më')}>
+        <p className="lead" role="status">{t('Lidhja nga email-i ka skaduar ose është përdorur.')}</p>
         {type === 'recovery' ? (
-          <p><Link to="/harrova-fjalekalimin">Kërko një lidhje të re</Link></p>
+          <p><Link to="/harrova-fjalekalimin">{t('Kërko një lidhje të re')}</Link></p>
         ) : (
-          <p>Nëse e ke konfirmuar llogarinë, <Link to="/hyr">hyr këtu</Link>. Nëse jo, <Link to="/regjistrohu">regjistrohu përsëri</Link> me të njëjtin email dhe të dërgojmë një lidhje të re.</p>
+          <p><Rich text="Nëse e ke konfirmuar llogarinë, <a>hyr këtu</a>. Nëse jo, <a2>regjistrohu përsëri</a2> me të njëjtin email dhe të dërgojmë një lidhje të re." tags={{ a: <Link to="/hyr" />, a2: <Link to="/regjistrohu" /> }} /></p>
         )}
       </FormPage>
     );
@@ -56,7 +58,7 @@ export function EmailLinkPage() {
       <p className="lead">{kind.text}</p>
       <form className="form" onSubmit={submit}>
         <FormError message={error} />
-        <button className="button button--accent button--big" disabled={busy}>{busy ? 'Po hapet…' : kind.button}</button>
+        <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po hapet…') : kind.button}</button>
       </form>
     </FormPage>
   );

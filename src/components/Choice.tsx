@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 interface Props<T extends string | number> {
   label: string;
   /** Hides the label on screen but keeps it for screen readers. */
@@ -25,6 +27,6 @@ export function Choice<T extends string | number>({ label, hideLabel, options, v
 }
 
 export const sexOptions = [
-  { value: 'f', label: 'Grua' },
-  { value: 'm', label: 'Burrë' },
+  { value: 'f', label: t('Grua') },
+  { value: 'm', label: t('Burrë') },
 ] as const;

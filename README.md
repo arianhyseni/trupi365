@@ -26,6 +26,14 @@ A workout in progress is kept in the browser (`src/account/workouts.ts`) and goe
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
+## Languages
+
+The site is in Albanian, and in English under `/en`. The address decides the language when the page loads (`src/i18n/index.ts`). The language button keeps the choice on the device, and on the account for emails.
+
+- Write every text in Albanian inside `t('...')`, or `<Rich text="..." />` when it has bold words or links. Add its English text to `src/i18n/en.ts`. The type check fails when it is missing, and `npm test` finds Albanian texts outside `t`.
+- Links and routes use the Albanian address. A new page or `?name` gets its English word in `src/i18n/address.ts`.
+- Exercises have `name` and `english` next to each other. In English, `name` already is the English one, and the address of the page comes from it.
+
 ## Database
 
 Supabase holds the accounts. `supabase/migrations` has the tables and access rules, and `supabase/tests` checks that members can only reach their own rows. Run new migrations in the SQL Editor of the trupi365 project before pushing code that needs them.

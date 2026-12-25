@@ -2,6 +2,8 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ageLooks, clampAge, lookForAge, MAX_AGE, MIN_AGE } from '../data/ageLooks';
 import { figures, type Figure } from '../data/figures';
 import { FigureStage, useMovement } from './FigureStage';
+import { t } from '../i18n';
+import { Rich } from './Rich';
 
 /** Width of one year on the scale, in pixels. */
 const YEAR = 14;
@@ -39,13 +41,13 @@ export function AgeHero({ onNext }: Props) {
   return (
     <section className="age-hero" data-age={look.id}>
       <div className="age-hero__stage" {...drag}>
-        <p className="age-hero__ask"><b>Sa vjeç je?</b> Rrëshqit te mosha jote</p>
+        <p className="age-hero__ask"><Rich text="<b>Sa vjeç je?</b> Rrëshqit te mosha jote" /></p>
         <div className="age-hero__number" aria-hidden="true">{age}</div>
-        <FigureStage figure={figure} movement={movement} label={`Figurë që tregon ushtrimin: ${look.exerciseName}`} />
+        <FigureStage figure={figure} movement={movement} label={t('Figurë që tregon ushtrimin: {exerciseName}', { exerciseName: look.exerciseName })} />
       </div>
       <div className="age-hero__scale" style={{ '--at': `${(MIN_AGE - age) * YEAR}px` } as CSSProperties} {...drag}>
         <div aria-hidden="true">{ages.map((n) => <i key={n}>{n % 5 === 0 && <b>{n}</b>}</i>)}</div>
-        <input type="range" min={MIN_AGE} max={MAX_AGE} value={age} aria-label="Sa vjeç je?" aria-valuetext={`${age} vjeç`} onChange={(e) => choose(Number(e.target.value))} />
+        <input type="range" min={MIN_AGE} max={MAX_AGE} value={age} aria-label={t('Sa vjeç je?')} aria-valuetext={t('{age} vjeç', { age })} onChange={(e) => choose(Number(e.target.value))} />
       </div>
       {/* All the texts lie on top of each other, so the longest one sets the height and nothing moves between ages. */}
       <div className="age-hero__texts">
@@ -57,7 +59,7 @@ export function AgeHero({ onNext }: Props) {
         ))}
       </div>
       <div className="age-hero__go">
-        <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={onNext}>Zgjidh aktivitetin</button>
+        <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={onNext}>{t('Zgjidh aktivitetin')}</button>
       </div>
     </section>
   );
