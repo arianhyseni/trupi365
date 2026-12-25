@@ -207,6 +207,8 @@ export const en = {
   'Shkruaje gjatësinë në centimetra, për shembull 172.': 'Enter your height in centimeters, for example 172.',
   'Shkruaje peshën në kilogramë, për shembull 68,5.': 'Enter your weight in kilograms, for example 68.5.',
   'Shkruaje vitin e lindjes me katër shifra, për shembull 1990. Trupi365 është për 18 vjeç e lart.': 'Enter your year of birth with four digits, for example 1990. Trupi365 is for people aged 18 and over.',
+  'Sporti yt: <b>{sport}</b>': 'Your sport: <b>{sport}</b>',
+  'Ndrysho sportin': 'Change sport',
   'Cili është sporti yt?': 'What is your sport?',
   'Çfarë dëshiron më shumë?': 'What do you want most?',
   'Deri kur? (nëse ke një datë)': 'By when? (if you have a date)',

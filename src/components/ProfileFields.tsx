@@ -1,6 +1,8 @@
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import {
-  HEALTH_VERSION, equipmentOptions, goals, healthQuestions, levels, minuteOptions, soreAreas, sports,
+  HEALTH_VERSION, equipmentOptions, goals, healthQuestions, labelOf, levels, minuteOptions, soreAreas, sports,
   type HealthAnswers, type HealthQuestion, type Profile, type ProfileAnswers, type SavedHealth, type SoreArea,
 } from '../account/options';
 import { dayOptions, placeOptions } from '../data/plans';
@@ -33,11 +35,39 @@ function YesNo({ name, legend, value, onChange }: { name: string; legend: string
   );
 }
 
-/** Sport, goal and experience. */
-export function GoalFields({ value, onChange }: Props<GoalAnswers>) {
+type SportProps = Props<Pick<ProfileAnswers, 'sport'>>;
+
+export function SportField({ value, onChange }: SportProps) {
+  return <Choice label={t('Cili është sporti yt?')} options={sports} value={value.sport} onChange={(sport) => onChange({ sport })} />;
+}
+
+/** One line for a sport that is already chosen. The question opens only to change it, or when there is no sport yet. */
+export function SportLine({ value, onChange }: SportProps) {
+  const [asking, setAsking] = useState(!value.sport);
+  const ref = useRef<HTMLDivElement>(null);
+  // The button that was pressed goes away, so keyboard and screen reader users continue on what takes its place.
+  const show = (question: boolean) => {
+    flushSync(() => setAsking(question));
+    ref.current?.querySelector<HTMLElement>("[aria-pressed='true'], .sport-line button")?.focus();
+  };
+  return (
+    <div ref={ref}>
+      {asking || !value.sport
+        ? <SportField value={value} onChange={(changes) => { onChange(changes); show(false); }} />
+        : (
+          <div className="sport-line">
+            <p><Rich text="Sporti yt: <b>{sport}</b>" values={{ sport: labelOf(sports, value.sport) }} /></p>
+            <button type="button" className="button button--quiet" aria-label={t('Ndrysho sportin')} onClick={() => show(true)}>{t('Ndrysho')}</button>
+          </div>
+        )}
+    </div>
+  );
+}
+
+/** Goal and experience. */
+export function GoalFields({ value, onChange }: Props<Omit<GoalAnswers, 'sport'>>) {
   return (
     <>
-      <Choice label={t('Cili është sporti yt?')} options={sports} value={value.sport} onChange={(sport) => onChange({ sport })} />
       <Choice label={t('Çfarë dëshiron më shumë?')} options={goals} value={value.goal} onChange={(goal) => onChange({ goal })} />
       <DateField label={t('Deri kur? (nëse ke një datë)')} min={todayIso()} value={value.target_date} onChange={(target_date) => onChange({ target_date })} />
       <Choice label={t('Sa përvojë ke?')} options={levels} value={value.level} onChange={(level) => onChange({ level })} />

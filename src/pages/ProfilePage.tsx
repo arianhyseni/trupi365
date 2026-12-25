@@ -11,7 +11,7 @@ import { BodyFields } from '../components/BodyFields';
 import { sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Field, FormError, FormPage } from '../components/FormParts';
-import { GoalFields, HealthFields, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
+import { GoalFields, HealthFields, SportField, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
 import { Sheet } from '../components/Sheet';
 import { placeOptions, trainingDays } from '../data/plans';
 import { linkTo } from '../i18n/address';
@@ -250,9 +250,11 @@ function GoalForm({ profile, reload, close }: PartProps & { close: () => void })
   const userId = useUserId();
   const { sport, goal, target_date, level, trained_lately } = profile;
   const [value, setValue] = useState({ sport, goal, target_date, level, trained_lately });
+  const change = (changes: Partial<typeof value>) => setValue((v) => ({ ...v, ...changes }));
   return (
     <EditForm check={() => goalProblem(value)} save={() => updateProfile(userId, value)} {...{ reload, close }}>
-      <GoalFields value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+      <SportField value={value} onChange={change} />
+      <GoalFields value={value} onChange={change} />
     </EditForm>
   );
 }
