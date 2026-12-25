@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { toSport } from '../account/options';
+import { AgeHero } from '../components/AgeHero';
 import { SportPicker } from '../components/SportPicker';
 import { WeekPreview } from '../components/WeekPreview';
 import { sportLooks } from '../data/sportLooks';
@@ -14,7 +15,7 @@ const steps = [
 ];
 
 const promises = [
-  { title: 'Pa kërcime', text: 'Javët në shtëpi janë pa kërcime, për gjunjët dhe për fqinjët poshtë.' },
+  { title: 'Kërcen vetëm nëse do', text: 'Javët në shtëpi janë pa kërcime, për gjunjët dhe për fqinjët poshtë.' },
   { title: 'Shëndeti së pari', text: 'Disa pyetje të shkurtra para ditës së parë.' },
   { title: 'Në shtëpi, në palestër ose në pishinë', text: 'Java ndjek vendin ku stërvitesh dhe ditët që ke.' },
   { title: 'Me specialist, jo me hamendje', text: 'Ushtrimet dhe programet i kontrollon një specialist i forcës dhe kondicionit, me përvojë edhe në not.' },
@@ -32,6 +33,7 @@ export function HomePage() {
   return (
     <>
       <title>Trupi365, stërvitje në shqip</title>
+      <AgeHero />
       <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true })} />
 
       <section id="si" className="section gutter">

@@ -4,7 +4,7 @@ import { useAdminRole } from '../account/useAdminRole';
 import { Brand } from './Brand';
 
 export function Header() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { status } = useAuth();
   const adminRole = useAdminRole();
   return (
@@ -21,8 +21,6 @@ export function Header() {
               <span>Profili im</span>
             </Link>
           </nav>
-        ) : pathname === '/' ? (
-          <Link to={{ search, hash: 'si' }}>Si funksionon</Link>
         ) : (
           pathname !== '/hyr' && <Link to="/hyr">Hyr</Link>
         )}
