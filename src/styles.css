@@ -499,6 +499,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Exercise list and calculator */
 .library__top { display: grid; gap: 22px; margin-bottom: 18px; }
 .english-name { display: block; margin-top: 2px; font-size: var(--t-small); font-weight: 400; line-height: 1.35; letter-spacing: 0; color: var(--soft); }
+.library__areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 14px; margin: 18px 0 8px; }
+.library__areas a { display: grid; justify-items: center; border-radius: 22px; color: var(--ink); text-align: center; text-decoration: none; }
+.library__areas img { width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; margin-bottom: 10px; border: 2px solid var(--edge); border-radius: 50%; background: var(--tint); transition: border-color 0.25s, scale 0.25s; }
+.library__areas a:hover img { border-color: var(--main); scale: 1.04; }
+.library__areas b { line-height: 1.25; }
+.library__areas small { font-size: var(--t-small); color: var(--soft); }
+.library__count:empty { margin: 0; }
+.library__top .breadcrumb + .title { margin-top: 8px; }
 .library__count { margin-top: 18px; }
 .library__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 16px; }
 .library__list a { display: flex; flex-direction: column; height: 100%; padding: 8px 14px 16px; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; }
@@ -914,6 +922,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .muscle-sheet li + li:has(a) { border: 0; }
   .muscle-bars li { grid-template-columns: 160px minmax(0, 1fr) 34px; font-size: var(--t-body); }
   .library__top { grid-template-columns: 1fr 420px; align-items: end; }
+  .library__areas { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
   .library__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
   .calculator { padding: 40px; }
   .calculator__form { grid-template-columns: 200px 240px auto; }
