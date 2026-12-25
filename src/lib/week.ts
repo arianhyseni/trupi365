@@ -40,7 +40,7 @@ export function samplePlan(id: ExerciseId): ExercisePlan {
   if (!match) throw new Error(`Unknown dose: ${dose}`);
   const [, sets = '1', amount, upTo = '', unit] = match;
   const twin = programIdOf(id);
-  const own = twin ? programLogging(twin) : { kind: equipment === 'Dorëza' ? 'weight' as const : 'reps' as const, optionalWeight: false };
+  const own = twin ? programLogging(twin) : { kind: equipment === 'Pesha dore' ? 'weight' as const : 'reps' as const, optionalWeight: false };
   const kind = unit === ' s' ? 'time' : unit === ' m' ? 'distance' : own.kind;
   const field = kind === 'time' ? 'seconds' : kind === 'distance' ? 'meters' : 'reps';
   return {
@@ -78,7 +78,7 @@ export function programPlan(item: ProgramItem): ExercisePlan {
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
     const { name, circuit, warmUp, coolDown, items } = workout;
-    const extra = coolDown ? `ngrohjen (${warmUp}\u00a0min) dhe shtriqjen në fund (${coolDown}\u00a0min)` : `ngrohjen (${warmUp}\u00a0min)`;
+    const extra = coolDown ? `ngrohjen (${warmUp}\u00a0min) dhe zgjatjen në fund (${coolDown}\u00a0min)` : `ngrohjen (${warmUp}\u00a0min)`;
     const intro = [`Rreth ${workoutMinutes(workout)} minuta, bashkë me ${extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.`];
     if (circuit) intro.push(`Bëji ushtrimet radhazi, me ${items[0].rest} sekonda pushim pas secilit. Përsërite rrethin ${items[0].sets} herë.`);
     return {

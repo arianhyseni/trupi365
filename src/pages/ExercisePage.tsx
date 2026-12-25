@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { useExerciseEdits } from '../account/exerciseEdits';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
@@ -15,11 +15,17 @@ import { muscleList } from '../lib/search';
 import { useSportColor } from '../lib/useSportColor';
 import { NotFoundPage } from './NotFoundPage';
 
+/** Dumbbells had another Albanian name before, so some pages had another address. */
+const newAddress = (slug: string) => slug.replace('doreza', 'pesha-dore').replace('dorez', 'peshe-dore');
+
 export function ExercisePage() {
   const { slug = '' } = useParams();
   const edits = useExerciseEdits();
   const exercise = library.find((e) => e.slug === slug);
-  if (!exercise) return <NotFoundPage />;
+  if (!exercise) {
+    const renamed = newAddress(slug);
+    return library.some((e) => e.slug === renamed) ? <Navigate to={`/ushtrimet/${renamed}`} replace /> : <NotFoundPage />;
+  }
   const edit = edits.get(exercise.id);
   return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={stepLines(edit?.steps)} />;
 }

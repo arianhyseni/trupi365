@@ -23,7 +23,7 @@ export const muscleInfo: Record<Muscle, MuscleInfo> = {
   obliques: { latin: 'Obliquus externus, internus', text: 'Muskujt në anët e barkut. E rrotullojnë dhe e përkulin trupin anash, dhe e mbajnë të palëvizur kur mban peshë në njërën dorë.' },
   adductors: { latin: 'Adductores', text: 'Muskujt në anën e brendshme të kofshës. I afrojnë këmbët dhe e mbajnë legenin të qëndrueshëm kur ecën, ulesh ose bën hap anash.' },
   trapezius: { latin: 'Trapezius', text: 'Muskul i gjerë nga qafa deri në mes të shpinës. I ngre shpatullat, i tërheq prapa dhe i mban në vend kur mban peshë.' },
-  forearm: { latin: 'Flexores et extensores antebrachii', text: 'Muskujt mes bërrylit dhe dorës. Lëvizin kyçin e dorës dhe gishtat, dhe të japin forcë për ta mbajtur fort shufrën ose dorëzën.' },
+  forearm: { latin: 'Flexores et extensores antebrachii', text: 'Muskujt mes bërrylit dhe dorës. Lëvizin kyçin e dorës dhe gishtat, dhe të japin forcë për ta mbajtur fort shufrën ose peshën e dorës.' },
   neck: { latin: 'Sternocleidomastoideus, splenius', text: 'Muskujt që e mbajnë kokën dhe e lëvizin përpara, prapa dhe anash.' },
   tibialis: { latin: 'Tibialis anterior', text: 'Muskuli përpara kërcirit. E ngre majën e këmbës lart, që të mos pengohesh kur ecën ose vrapon.' },
 };
