@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bodyAreas } from '../data/bodyAreas';
+import { readyWorkouts } from '../data/readyWorkouts';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
@@ -8,6 +9,7 @@ import { aerobicsFigures } from '../data/aerobicsFigures';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
+import { mayUseReady, readyDose, readyLength } from './readyWorkout';
 import { exercisesFor, exercisesOfArea, searchExercises } from './search';
 import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
@@ -95,5 +97,32 @@ describe('moving figure', () => {
       const last = Math.max(...joints.lines.flat(), ...joints.farLines.flat(), ...joints.arcs.flat());
       for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
     }
+  });
+});
+
+describe('ready workouts', () => {
+  it('has a workout for every part of the body but swimming, with exercises that are in the library', () => {
+    expect(Object.keys(readyWorkouts).sort()).toEqual([...bodyAreas.map((a) => a.id).filter((id) => id !== 'swimming'), 'all'].sort());
+    for (const { home, gym } of Object.values(readyWorkouts)) for (const id of [...home, ...gym]) expect(library.map((e) => e.id)).toContain(id);
+  });
+  it('trains the part it is made for', () => {
+    for (const area of bodyAreas.filter((a) => readyWorkouts[a.id])) {
+      const ofArea = exercisesOfArea(library, area).map((e) => e.id);
+      const { home, gym } = readyWorkouts[area.id];
+      for (const ids of [home, gym]) expect(ids.filter((id) => ofArea.includes(id)).length, area.id).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('takes between 14 and 36 minutes', () => {
+    for (const { home, gym } of Object.values(readyWorkouts)) for (const ids of [home, gym]) {
+      const doses = ids.map((id) => readyDose(id, false));
+      expect(readyLength(doses, 2)).toBeGreaterThanOrEqual(14);
+      expect(readyLength(doses, 3)).toBeLessThanOrEqual(36);
+    }
+  });
+  it('is not for members whose health answers need care', () => {
+    const healthy = { pregnancy: false, recent_birth: false, needs_doctor: false, sore_areas: [] } as unknown as Parameters<typeof mayUseReady>[0];
+    expect(mayUseReady(null)).toBe(true);
+    expect(mayUseReady(healthy)).toBe(true);
+    for (const answer of [{ pregnancy: true }, { recent_birth: true }, { needs_doctor: true, doctor_agreed: true }, { sore_areas: ['knees'] }]) expect(mayUseReady({ ...healthy!, ...answer } as typeof healthy)).toBe(false);
   });
 });
