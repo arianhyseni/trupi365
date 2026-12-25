@@ -286,6 +286,7 @@ img { max-width: none; }
 .form-error { padding: 14px 18px; border: 1px solid #ff8a7a; border-radius: 18px; background: #45140f; color: #ffd9d3; }
 .checkbox { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; font-size: var(--t-body); cursor: pointer; }
 .checkbox input { width: 26px; height: 26px; margin: 0; accent-color: var(--main); }
+.sport-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .yes-no { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .yes-no legend { padding: 0 0 10px; }
 .yes-no label { position: relative; flex: 0 1 120px; cursor: pointer; }
