@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -17,7 +17,7 @@ export function Field({ label, hint, ...input }: FieldProps) {
   );
 }
 
-export function Checkbox({ children, ...input }: InputHTMLAttributes<HTMLInputElement> & { children: ReactNode }) {
+export function Checkbox({ children, ...input }: ComponentProps<'input'> & { children: ReactNode }) {
   return (
     <label className="checkbox">
       <input type="checkbox" {...input} />

@@ -13,3 +13,5 @@ export function formatMoment(moment: string): string {
 
 /** Reads a week from the address, as yyyy-mm-dd. Null when it is not a real date. */
 export const weekOf = (text: string | null): string | null => (text && /^\d{4}-\d\d-\d\d$/.test(text) ? parseDate(formatDate(text)) : null);
+
+export const exerciseCount = (n: number) => `${n} ${n === 1 ? 'ushtrim' : 'ushtrime'}`;

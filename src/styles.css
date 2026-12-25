@@ -555,6 +555,18 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 .admin__list { display: grid; gap: 10px; margin-top: 12px; }
 .admin__list a { display: grid; gap: 4px 20px; padding: 14px 18px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; }
 .admin__list a:hover { background: var(--tint); }
+.admin__all { margin-top: 14px; padding: 4px 14px; }
+.admin__all .checkbox { align-items: center; min-height: 44px; }
+.admin__pick { display: grid; grid-template-columns: 54px minmax(0, 1fr); border-radius: 20px; background: var(--card); }
+.admin__pick label { display: grid; place-items: center; cursor: pointer; }
+.admin__pick input { width: 26px; height: 26px; margin: 0; accent-color: var(--main); }
+.admin__pick a { padding-left: 6px; background: none; }
+.admin__pick:has(:checked) { box-shadow: inset 0 0 0 1px var(--main); }
+.admin__bar { position: sticky; z-index: 2; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding: 14px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); box-shadow: 0 18px 50px oklch(0.08 0.02 var(--h) / 0.8); }
+.admin__bar > p { flex: 1 1 100%; padding-left: 4px; font-weight: 550; }
+.admin__bar > .button { flex: 1 1 auto; padding-inline: 16px; font-size: var(--t-small); }
+.admin__bar > .confirm { flex: 1; margin: 0; padding: 4px; background: none; }
+.admin__bar > [role='alert']:empty { display: none; }
 .admin small { display: block; font-size: var(--t-small); color: var(--soft); overflow-wrap: anywhere; }
 .admin__end { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--edge); border-radius: 10px; font-size: var(--t-small); white-space: nowrap; }
@@ -624,6 +636,8 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
   .admin__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .admin__columns > .card, .admin__numbers .card { padding: 24px; }
   .admin__list a { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); align-items: center; }
+  .admin__bar > p { flex: 1; }
+  .admin__bar > .button { flex: none; }
   .admin__list a > .admin__end { grid-column: 3; justify-content: end; }
 
   .card { padding: 32px; }
