@@ -37,14 +37,16 @@ export function buildHiitProgram(profile: Member, health: Health | null, trainin
   if (health?.pregnancy) return { status: 'pregnancy' };
   if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
   const stage = stageOf(profile, health, training);
-  const suiting = rows.map((row) => row.filter((id) => suits(id, stage)));
+  // Intervals stay gentle for the whole year after a birth, not only for the first weeks of the program.
+  const own: Stage = { ...stage, afterBirth: health?.recent_birth === true };
+  const suiting = rows.map((row) => row.filter((id) => suits(id, own)));
   // Cardio alone is not a round.
   if (suiting.slice(0, 3).every((row) => !row.length)) return { status: 'pain' };
   const base = stage.week <= EASY_WEEKS && stage.level === 'beginner';
   return {
     status: 'ready', stage, base,
-    class: classFor(stage, suiting, base, false),
-    jumps: mayJump(profile, stage) ? classFor(stage, suiting, base, true) : null,
+    class: classFor(own, suiting, base, false),
+    jumps: mayJump(profile, stage) && !own.afterBirth ? classFor(own, suiting, base, true) : null,
     strength: strengthFor(profile, health, training, stage.week),
   };
 }

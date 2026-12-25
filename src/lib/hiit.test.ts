@@ -97,9 +97,13 @@ describe('buildHiitProgram', () => {
   });
 
   it('is gentle after a birth', () => {
-    const lesson = classOf({ level: 'advanced' }, { ...well(), recent_birth: true });
-    expect(lesson.rounds.length).toBeLessThanOrEqual(2);
-    expect(lesson.rounds.flat().every((id) => !(moves[id] as Move).notAfterBirth)).toBe(true);
+    // The question covers 12 months, so it does not end with the first weeks.
+    for (const week of [1, 8, 30]) {
+      const { class: lesson, jumps } = ready({ level: 'advanced' }, { ...well(), recent_birth: true }, inWeek(week));
+      expect(lesson.rounds.length).toBeLessThanOrEqual(2);
+      expect(lesson.rounds.flat().every((id) => !(moves[id] as Move).notAfterBirth)).toBe(true);
+      expect(jumps).toBeNull();
+    }
   });
 
   it('waits for the doctor, a birth or the pain', () => {
