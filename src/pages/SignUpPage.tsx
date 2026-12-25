@@ -65,7 +65,7 @@ function ChosenSport({ sport }: { sport: Sport }) {
   useEffect(() => ref.current?.focus(), []);
   return (
     <div className="chosen-sport" ref={ref} tabIndex={-1}>
-      <span className="chosen-sport__picture"><img src={sportLooks[sport].image} alt="" width="900" height="1125" /></span>
+      <span className="chosen-sport__picture"><img src={sportLooks[sport].small} alt="" width="480" height="480" /></span>
       <p>Sporti yt<b>{labelOf(sports, sport)}</b></p>
       <Link to={`/?sporti=${sport}#sporti`}>Ndrysho</Link>
     </div>
