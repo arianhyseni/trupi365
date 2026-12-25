@@ -4,6 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { Field, FormError, FormPage } from '../components/FormParts';
+import { GoogleButton } from '../components/GoogleButton';
 
 export function SignInPage() {
   const { status } = useAuth();
@@ -21,6 +22,7 @@ export function SignInPage() {
   return (
     <FormPage title="Hyr">
       {state?.linkFailed && <p className="lead">Lidhja nga email-i ka skaduar ose është përdorur. Provo të hysh me fjalëkalimin tënd.</p>}
+      <GoogleButton text="signin_with" />
       <form className="form" onSubmit={submit}>
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Fjalëkalimi" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
@@ -10,7 +11,7 @@ import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { Choice, sexOptions } from '../components/Choice';
 import { DateField } from '../components/DateField';
-import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
+import { AgreeToTerms, Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
 import { dayOptions, placeOptions } from '../data/plans';
 import { parseHeight, parseWeight } from '../lib/body';
 import { todayIso } from '../lib/date';
@@ -35,19 +36,24 @@ export function OnboardingPage() {
   return <Questions saved={account} />;
 }
 
+const googleFirstName = (user: User | null) => String(user?.user_metadata.full_name ?? '').trim().split(/\s+/)[0].slice(0, 60);
+
 function Questions({ saved }: { saved: Account }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { state } = useLocation();
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<ProfileDraft>(() => {
-    const start = saved.profile ?? emptyProfile;
+    const start = saved.profile ?? { ...emptyProfile, first_name: googleFirstName(user) };
     // Members without a saved sport chose one on the first page, just now or before signing up.
     return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };
   });
   useSportColor(profile.sport);
   const [height, setHeight] = useState(saved.profile?.height_cm?.toString() ?? '');
   const [weight, setWeight] = useState(saved.profile?.weight_kg == null ? '' : formatNumber(saved.profile.weight_kg));
+  // Members who signed up with Google never saw the sign-up form, so they agree to the terms here.
+  const mustAgree = !saved.profile && user?.app_metadata.provider === 'google';
+  const [agreed, setAgreed] = useState(false);
   const [answers, setAnswers] = useState<Partial<Record<HealthQuestion, boolean>>>(saved.health ?? {});
   const [sore, setSore] = useState<SoreArea[]>(saved.health?.sore_areas ?? []);
   const [incomplete, setIncomplete] = useState<string | null>(null);
@@ -121,6 +127,7 @@ function Questions({ saved }: { saved: Account }) {
             <Choice label="Çfarë dëshiron më shumë?" options={goals} value={profile.goal} onChange={(v) => set('goal', v)} />
             <DateField label="Deri kur? (nëse ke një datë)" min={todayIso()} value={profile.target_date} onChange={(v) => set('target_date', v)} />
             <Choice label="Sa përvojë ke?" options={levels} value={profile.level} onChange={(v) => set('level', v)} />
+            {mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           </>
         )}
         {step === 1 && (
