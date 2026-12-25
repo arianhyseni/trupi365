@@ -43,15 +43,18 @@ export function buildAerobicsProgram(profile: Member, health: Health | null, tra
 }
 
 /** Jumps need regular training, joints without pain, an age under 65 and a BMI under 30. */
-function mayJump({ birth_year, trained_lately, height_cm, weight_kg }: Member, { level, sore, senior }: Stage): boolean {
+export function mayJump({ birth_year, trained_lately, height_cm, weight_kg }: Member, { level, sore, senior }: Stage): boolean {
   if (level !== 'advanced' || !trained_lately || birth_year === null || senior) return false;
   if (sore.some((area) => ['knees', 'hips', 'ankles', 'back'].includes(area))) return false;
   return height_cm === null || weight_kg === null || weight_kg / (height_cm / 100) ** 2 < LOW_IMPACT_BMI;
 }
 
-/** The number of times two classes in a row were hard. Each class counts once. */
-export function setbacks({ today, workouts }: Training, from: string): number {
-  const classes = workouts.filter((w) => w.performed_on >= from && w.performed_on <= today && w.feeling).reverse();
+/** What a finished HIIT class is saved as. */
+export const HIIT = 'hiit';
+
+/** The number of times two classes of a sport in a row were hard. Each class counts once. */
+export function setbacks({ today, workouts }: Training, from: string, hiit = false): number {
+  const classes = workouts.filter((w) => w.performed_on >= from && w.performed_on <= today && w.feeling && w.exercises.some((e) => e.id === HIIT) === hiit).reverse();
   let count = 0;
   let hardBefore = false;
   for (const { feeling } of classes) {
@@ -90,7 +93,7 @@ function classFor(stage: Stage, hiLo: boolean): AerobicsClass {
 }
 
 /** Shares no factor with the numbers of choices, so members with neighbouring numbers get very different classes, and never the same. */
-const SPREAD = 1_000_003;
+export const SPREAD = 1_000_003;
 
 /** A number that looks random but is always the same for the same input. */
 function mix(...numbers: number[]): number {
@@ -133,7 +136,7 @@ function combinations({ member_number, sore, afterBirth }: Stage, block: number,
 }
 
 /** As many floor exercises as fit, then more sets of them, one at a time, until the minutes are full. */
-function floorFor(stage: Stage, minutes: number): ProgramItem[] {
+export function floorFor(stage: Stage, minutes: number): ProgramItem[] {
   const seconds = minutes * 60;
   const total = (items: ProgramItem[]) => items.reduce((sum, item) => sum + secondsFor(item), 0);
   const all = shuffled(floorExercises.filter((id) => suits(id, stage)), stage.member_number)
@@ -151,7 +154,7 @@ function floorFor(stage: Stage, minutes: number): ProgramItem[] {
 
 /** One thing to do in a class, from start to end. */
 export interface Segment {
-  part: keyof Parts;
+  part: keyof Parts | 'intervals';
   seconds: number;
   kind: 'step' | 'exercise' | 'rest' | 'stretch';
   /** The step or exercise, for its figure. */
@@ -160,11 +163,32 @@ export interface Segment {
   how: string;
   /** Beats a minute. Without it, there is no beat. */
   speed?: number;
-  /** The combination it belongs to, and its place in it. */
-  combination?: { number: number; at: number; joined: boolean };
+  /** Beeps in the last seconds, before the next work. */
+  countdown?: true;
+  /** The combination or round it belongs to, and its place in it. */
+  combination?: { number: number; at: number; joined?: boolean };
+  /** What this part of the class is for. */
+  note?: string;
 }
 
-const beatsToSeconds = (beats: number, speed: number) => (beats * 60) / speed;
+/** Calm floor exercises, one set of each in turn. */
+export function floorSegments(floor: ProgramItem[]): Segment[] {
+  const segments: Segment[] = [];
+  if (floor.length) segments.push({ part: 'floor', kind: 'rest', name: t('Pushim'), how: t('Merr frymë dhe shtroje tapetin.'), seconds: GET_READY_SECONDS });
+  for (let set = 0; set < MOST_FLOOR_SETS; set++) for (const item of floor.filter((e) => e.sets > set)) {
+    const { name } = programExercises[item.id];
+    const amount = item.unit === 'reps' ? t('{amount} përsëritje', { amount: amountText(item) }) : amountText(item);
+    segments.push({ part: 'floor', kind: 'exercise', id: item.id, name, how: item.perSide ? t('{amount} për çdo anë', { amount }) : amount, seconds: secondsFor({ ...item, sets: 1, rest: 0 }) });
+    segments.push({ part: 'floor', kind: 'rest', name: t('Pushim'), how: t('Merr frymë dhe përgatitu.'), seconds: item.rest });
+  }
+  return segments.slice(0, -1);
+}
+
+/** Long stretches that fill about this many seconds. */
+export const stretchSegments = (seconds: number): Segment[] =>
+  Array.from({ length: Math.max(1, Math.round(seconds / STRETCH_SECONDS)) }, (_, i) => ({ part: 'coolDown', kind: 'stretch', seconds: STRETCH_SECONDS, ...stretches[i % stretches.length] }));
+
+export const beatsToSeconds = (beats: number, speed: number) => (beats * 60) / speed;
 
 /** The whole class, one segment after another. */
 export function timeline(lesson: AerobicsClass): Segment[] {
@@ -190,9 +214,9 @@ export function timeline(lesson: AerobicsClass): Segment[] {
   const share = (parts.aerobics * 60) / combinations.length;
   combinations.forEach((combination, number) => {
     let time = share;
-    combination.forEach((id, at) => { step('aerobics', id, LONG, speed, { combination: { number, at, joined: false } }); time -= beatsToSeconds(LONG, speed); });
+    combination.forEach((id, at) => { step('aerobics', id, LONG, speed, { combination: { number, at, joined: false }, note: t('Mësoje hapin veç, pastaj i bashkojmë.') }); time -= beatsToSeconds(LONG, speed); });
     for (; time >= beatsToSeconds(LONG, speed) / 2; time -= beatsToSeconds(LONG, speed)) {
-      combination.forEach((id, at) => step('aerobics', id, STEP_BEATS, speed, { combination: { number, at, joined: true } }));
+      combination.forEach((id, at) => step('aerobics', id, STEP_BEATS, speed, { combination: { number, at, joined: true }, note: t('Tani i gjithë kombinimi, 8 rrahje për çdo hap.') }));
     }
   });
 
@@ -200,20 +224,12 @@ export function timeline(lesson: AerobicsClass): Segment[] {
   const slowMarches = Math.max(1, Math.round((parts.coolDown * 60) / 3 / beatsToSeconds(LONG, SLOW_SPEED)));
   for (let i = 0; i < slowMarches; i++) step('coolDown', 'march', LONG, SLOW_SPEED);
 
-  if (floor.length) segments.push({ part: 'floor', kind: 'rest', name: t('Pushim'), how: t('Merr frymë dhe shtroje tapetin.'), seconds: GET_READY_SECONDS });
-  for (let set = 0; set < MOST_FLOOR_SETS; set++) for (const item of floor.filter((e) => e.sets > set)) {
-    const { name } = programExercises[item.id];
-    const amount = item.unit === 'reps' ? t('{amount} përsëritje', { amount: amountText(item) }) : amountText(item);
-    segments.push({ part: 'floor', kind: 'exercise', id: item.id, name, how: item.perSide ? t('{amount} për çdo anë', { amount }) : amount, seconds: secondsFor({ ...item, sets: 1, rest: 0 }) });
-    segments.push({ part: 'floor', kind: 'rest', name: t('Pushim'), how: t('Merr frymë dhe përgatitu.'), seconds: item.rest });
-  }
-  if (segments[segments.length - 1].kind === 'rest') segments.pop();
+  segments.push(...floorSegments(floor));
 
   // Time that no floor exercise could fill goes to the stretches.
   const onFloor = segments.reduce((sum, s) => sum + (s.part === 'floor' ? s.seconds : 0), 0);
   const stretching = (parts.coolDown + parts.floor) * 60 - onFloor - slowMarches * beatsToSeconds(LONG, SLOW_SPEED);
-  const long = Math.max(1, Math.round(stretching / STRETCH_SECONDS));
-  for (let i = 0; i < long; i++) segments.push({ part: 'coolDown', kind: 'stretch', seconds: STRETCH_SECONDS, ...stretches[i % stretches.length] });
+  segments.push(...stretchSegments(stretching));
   return segments;
 }
 

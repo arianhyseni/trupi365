@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AEROBICS_BPM, aerobicsFigures } from '../data/aerobicsFigures';
 import { FIGURE_HUE, type Figure } from '../data/figures';
-import { sportLooks } from '../data/sportLooks';
 import { repSeconds } from '../lib/movement';
 import { FigureStage, loadFigure, reducedMotion, type LoadedFigure } from './FigureStage';
 import { t } from '../i18n';
@@ -29,17 +28,19 @@ interface Props {
   beats: number;
   /** Steps that come soon. */
   soon: string[];
+  /** The page color, so the figure can follow it. */
+  hue: number;
 }
 
 /** A step of an aerobics class, moving to the beat and standing still while the class is paused. */
-export function ClassFigure({ id, name, beats, soon }: Props) {
+export function ClassFigure({ id, name, beats, soon, hue }: Props) {
   const loaded = useLoaded([id, ...soon.filter(hasStepFigure)])[id];
   const figure = stepFigures[id];
   if (!figure) return null;
   const loop = Math.round((repSeconds(figure.tempo) * AEROBICS_BPM) / 60);
   const { sheet, joints } = loaded && !reducedMotion().matches ? loaded : { sheet: null, joints: null };
   return (
-    <div className="exercise-figure exercise-figure--class" style={{ '--turn': `${sportLooks.aerobics.hue - FIGURE_HUE}deg` } as CSSProperties}>
+    <div className="exercise-figure" style={{ '--turn': `${hue - FIGURE_HUE}deg` } as CSSProperties}>
       <FigureStage figure={figure} movement={{ sheet, joints, depth: (beats % loop) / loop }} label={t('{name}: figura tregon lëvizjen', { name })} />
     </div>
   );

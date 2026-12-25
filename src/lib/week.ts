@@ -1,12 +1,14 @@
 import type { Profile, SavedHealth } from '../account/options';
 import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
-import { programSlug } from '../data/library';
+import { library, programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
 import { plans, workoutName, workouts, type DaysPerWeek, type Place } from '../data/plans';
 import { classLog, aerobicsMuscles } from '../data/aerobicsProgram';
 import { WALK_DAY, buildAerobicsProgram, classDays, type AerobicsClass } from './aerobics';
 import { todayIso } from './date';
+import { moves, type Move, type MoveId } from '../data/hiitProgram';
+import { HIIT_DAYS, buildHiitProgram, intervalMinutes, type HiitClass } from './hiit';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
 import type { ExercisePlan, SavedWorkout } from './training';
 import type { WorkoutSets } from './volume';
@@ -105,12 +107,48 @@ export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   });
 }
 
+const clockPlan = (id: keyof typeof classLog, minutes: number): ExercisePlan =>
+  ({ id, name: t(classLog[id]), kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 });
+
 /** What is written down for a class: the time of the aerobics and of the floor part. */
-export function classPlans({ parts, floor }: AerobicsClass): ExercisePlan[] {
-  const plan = (id: keyof typeof classLog, minutes: number): ExercisePlan =>
-    ({ id, name: t(classLog[id]), kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 });
-  return [plan('aerobics', parts.warmUp + parts.aerobics), ...(floor.length ? [plan('aerobics-floor', parts.floor)] : [])];
+export const classPlans = ({ parts, floor }: AerobicsClass): ExercisePlan[] =>
+  [clockPlan('aerobics', parts.warmUp + parts.aerobics), ...(floor.length ? [clockPlan('aerobics-floor', parts.floor)] : [])];
+
+export const hiitPlans = ({ parts, floor }: HiitClass): ExercisePlan[] =>
+  [clockPlan('hiit', parts.warmUp + intervalMinutes(parts.rounds)), ...(floor.length ? [clockPlan('hiit-floor', parts.floor)] : [])];
+
+export const hiitName = ({ jumps }: Pick<HiitClass, 'jumps'>) => (jumps ? t('Orë HIIT me kërcime') : t('Orë HIIT'));
+
+const floorExercise = (item: ProgramItem): WeekExercise => {
+  const { name, main, helping }: ProgramExercise = programExercises[item.id];
+  return { name, link: linkTo(programSlug(item.id)), dose: `${item.sets} × ${amountText(item)}`, sets: item.sets, main, helping, plan: programPlan(item) };
+};
+const walk = (): WeekWorkout => ({ name: t('Ecje e shpejtë'), circuit: false, intro: [], exercises: [] });
+
+/** Two HIIT classes with other days between them. Strength fills those days, or walking when pain rules it out. */
+export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: DaysPerWeek): WeekWorkout[] {
+  const times = new Map<MoveId, number>();
+  for (const id of lesson.rounds.flat()) times.set(id, (times.get(id) ?? 0) + 1);
+  const hiit: WeekWorkout = {
+    name: hiitName(lesson), circuit: false, intro: [],
+    exercises: [
+      ...[...times].map(([id, sets]): WeekExercise => {
+        const { name, main, helping, step }: Move = moves[id];
+        const page = library.find((e) => e.id === id);
+        return {
+          name, main, helping, link: page ? linkTo(page.slug) : '', dose: `${lesson.work}\u00a0s`, sets: step ? 0 : sets,
+          plan: { id, name, kind: 'time', optionalWeight: false, perSide: false, target: `${lesson.work}\u00a0s`, preset: { seconds: lesson.work }, rest: lesson.rest, sets },
+        };
+      }),
+      ...lesson.floor.map(floorExercise),
+    ],
+  };
+  const others = programWeek(strength);
+  const other = (i: number) => others[i] ?? walk();
+  return days === HIIT_DAYS ? [hiit, hiit] : days === 3 ? [hiit, other(0), hiit] : [hiit, other(0), hiit, other(1)];
 }
+
+export const isHiit = ({ name }: WeekWorkout) => name === hiitName({ jumps: false }) || name === hiitName({ jumps: true });
 
 export const className = ({ hiLo }: Pick<AerobicsClass, 'hiLo'>) => (hiLo ? t('Orë Hi-Lo') : t('Orë aerobie'));
 
@@ -123,19 +161,22 @@ export function aerobicsWeek(lesson: AerobicsClass, days: DaysPerWeek): WeekWork
     intro: [],
     exercises: [
       { name: aerobics.name, link: '', dose: aerobics.target, sets: 0, ...aerobicsMuscles, plan: aerobics },
-      ...lesson.floor.map((item) => {
-        const { name, main, helping }: ProgramExercise = programExercises[item.id];
-        return { name, link: linkTo(programSlug(item.id)), dose: `${item.sets} × ${amountText(item)}`, sets: item.sets, main, helping, plan: programPlan(item) };
-      }),
+      ...lesson.floor.map(floorExercise),
     ],
   };
   const week = Array.from({ length: classDays(days) }, () => workout);
-  if (days > week.length) week.splice(WALK_DAY, 0, { name: t('Ecje e shpejtë'), circuit: false, intro: [], exercises: [] });
+  if (days > week.length) week.splice(WALK_DAY, 0, walk());
   return week;
 }
 
 /** Members who should ask a doctor or a specialist first can't start a workout from the site. */
 export const mayTrain = (health: SavedHealth | null) => !health?.pregnancy && (!health?.needs_doctor || health.doctor_agreed);
+
+/** A class as it is written down later: only the time of each part. */
+const classEntry = (name: string, classLogs: ExercisePlan[]): WeekWorkout => ({
+  name, circuit: false, intro: [],
+  exercises: classLogs.map((plan) => ({ name: plan.name, link: '', dose: plan.target, sets: 0, main: [], helping: [], plan })),
+});
 
 /** The workouts this member can start. Empty when they have none. */
 export function memberWorkouts(profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): WeekWorkout[] {
@@ -143,10 +184,12 @@ export function memberWorkouts(profile: Profile, health: SavedHealth | null, his
   if (profile.sport === 'aerobics') {
     const program = buildAerobicsProgram(profile, health, { today: todayIso(), workouts: history });
     if (program.status !== 'ready') return [];
-    return [program.class, program.hiLo].flatMap((lesson) => (lesson ? [{
-      name: className(lesson), circuit: false, intro: [],
-      exercises: classPlans(lesson).map((plan) => ({ name: plan.name, link: '', dose: plan.target, sets: 0, main: [], helping: [], plan })),
-    }] : []));
+    return [program.class, program.hiLo].flatMap((lesson) => (lesson ? [classEntry(className(lesson), classPlans(lesson))] : []));
+  }
+  if (profile.sport === 'hiit') {
+    const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history });
+    if (program.status !== 'ready') return [];
+    return [...[program.class, program.jumps].flatMap((lesson) => (lesson ? [classEntry(hiitName(lesson), hiitPlans(lesson))] : [])), ...programWeek(program.strength)];
   }
   if (profile.sport !== 'fitness') return sampleWeek(profile.place, profile.days_per_week);
   const program = buildFitnessProgram(profile, health, { today: todayIso(), workouts: history });

@@ -28,16 +28,21 @@ export function ClassPlan({ lesson: { parts, minutes, speed, bigger, combination
       {floor.length > 0 && (
         <section>
           <h3>{t('Pilates dhe forcë')}</h3>
-          <ul className="day-list exercise-rows">
-            {floor.map((e) => (
-              <li key={e.link}>
-                <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
-                <span className="exercise-rows__dose"><b>{e.dose}</b>{e.plan.perSide && <small>{t('Për çdo anë')}</small>}</span>
-              </li>
-            ))}
-          </ul>
+          <ExerciseRows exercises={floor} />
         </section>
       )}
     </div>
   );
 }
+
+/** Exercises with their sets, each one a link to its page. */
+export const ExerciseRows = ({ exercises }: { exercises: WeekExercise[] }) => (
+  <ul className="day-list exercise-rows">
+    {exercises.map((e) => (
+      <li key={e.link}>
+        <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
+        <span className="exercise-rows__dose"><b>{e.dose}</b>{e.plan.perSide && <small>{t('Për çdo anë')}</small>}</span>
+      </li>
+    ))}
+  </ul>
+);

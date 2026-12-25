@@ -54,7 +54,7 @@ export class Beat {
     const sound = this.context!.createOscillator();
     const volume = this.context!.createGain();
     const [from, to, loud, length] = tones[accent];
-    sound.type = accent === 'signal' ? 'sine' : 'triangle';
+    sound.type = accent === 'signal' || accent === 'countdown' ? 'sine' : 'triangle';
     sound.frequency.setValueAtTime(from, at);
     sound.frequency.exponentialRampToValueAtTime(to, at + length);
     volume.gain.setValueAtTime(loud, at);
@@ -65,20 +65,21 @@ export class Beat {
   }
 }
 
-/** first: the first of 8 beats. signal: something new starts in a part without a beat. */
-type Accent = 'first' | 'beat' | 'signal';
+/** first: the first of 8 beats. signal: something new starts in a part without a beat. countdown: the last three seconds of a rest. */
+type Accent = 'first' | 'beat' | 'signal' | 'countdown';
 /** Pitch at the start and end, loudness and seconds. */
 const tones: Record<Accent, [number, number, number, number]> = {
   first: [330, 90, 1, 0.16],
   beat: [190, 60, 0.75, 0.13],
   signal: [660, 660, 0.4, 0.35],
+  countdown: [440, 440, 0.3, 0.12],
 };
 
 /** The sounds from one moment of the class up to another. */
 export function soundsBetween(segments: Segment[], from: number, until: number): { at: number; accent: Accent }[] {
   const sounds: { at: number; accent: Accent }[] = [];
   let start = 0;
-  for (const { seconds, speed } of segments) {
+  for (const { seconds, speed, countdown } of segments) {
     if (start >= until) break;
     if (start + seconds > from) {
       if (speed) {
@@ -87,7 +88,13 @@ export function soundsBetween(segments: Segment[], from: number, until: number):
         const beatAt = (time: number) => Math.max(0, Math.ceil((time - start) / beat - 1e-6));
         const end = Math.min(Math.round(seconds / beat), beatAt(until));
         for (let n = beatAt(from); n < end; n++) sounds.push({ at: start + n * beat, accent: n % 8 ? 'beat' : 'first' });
-      } else if (start >= from) sounds.push({ at: start, accent: 'signal' });
+      } else {
+        if (start >= from) sounds.push({ at: start, accent: 'signal' });
+        for (let left = 3; countdown && left > 0; left--) {
+          const at = start + seconds - left;
+          if (at >= from && at < until) sounds.push({ at, accent: 'countdown' });
+        }
+      }
     }
     start += seconds;
   }
