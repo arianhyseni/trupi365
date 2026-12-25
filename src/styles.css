@@ -335,6 +335,8 @@ img { max-width: none; }
 /* Sliding sideways turns the body, sliding up and down still scrolls the page. */
 .muscle-map__stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .muscle-map__turn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); }
+.muscle-map__hint { position: absolute; top: 4px; left: 0; width: 96px; font-size: var(--t-small); line-height: 1.3; color: var(--soft); pointer-events: none; }
+.muscle-map__hint svg { display: block; width: 44px; margin-bottom: 4px; fill: none; stroke: var(--main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .muscle-map__turn:hover { background: var(--glow); }
 .muscle-map__turn svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .body-map { display: block; width: 100%; height: auto; }
