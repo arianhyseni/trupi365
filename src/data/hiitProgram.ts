@@ -20,7 +20,7 @@ export interface Move {
   avoid: SoreArea[];
   /** Too fast or too close to the floor from 65. */
   notForSeniors?: true;
-  /** Too much for the stomach in the first weeks after a birth. */
+  /** Too much for the stomach in the first year after a birth. */
   notAfterBirth?: true;
   /** Aerobics steps move with the beat and are not counted as sets. */
   step?: true;
