@@ -19,7 +19,7 @@
   /* Orange only marks the main button and warnings. */
   --orange: #c2500f;
   --orange-press: #a8430a;
-  /* The logo's bar, a little lighter so it stands out on the dark page. */
+  /* The lit part of the logo, a little lighter so it stands out on the dark page. */
   --brand-orange: #e0641c;
   --header: 60px;
   /* The only text sizes on the site: page title, heading, text, small text and one big number. */
@@ -138,8 +138,8 @@ img { max-width: none; }
 .site-header nav { display: flex; gap: clamp(12px, 5vw, 22px); white-space: nowrap; }
 .site-header nav a[aria-current] { color: var(--ink); }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: var(--t-head); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
-.brand svg { flex: none; width: 28px; height: auto; fill: currentColor; }
-.brand__bar { fill: var(--brand-orange); }
+.brand svg { flex: none; width: 26px; height: auto; fill: currentColor; }
+.brand__lit { fill: var(--brand-orange); }
 /* A member's menu needs the room on narrow phones, so there the mark stands alone. The name stays for screen readers. */
 @media (max-width: 359px) { .site-header__row:has(nav) .brand__name { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 429px) { .site-header__row:has(nav a:nth-child(3)) .brand__name { position: absolute; clip-path: inset(50%); } }
