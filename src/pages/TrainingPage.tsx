@@ -6,6 +6,7 @@ import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout, readOpenWorkout, saveWorkout, useWorkouts, type OpenWorkout } from '../account/workouts';
 import { ConfirmBox } from '../components/ConfirmBox';
+import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
 import { RestTimer } from '../components/RestTimer';
@@ -19,7 +20,7 @@ import { stageOf, swapChoices } from '../lib/program';
 import { weightChange, type WeightChange } from '../lib/progress';
 import { formatNumber } from '../lib/text';
 import { changedWeight } from '../lib/weights';
-import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type SavedWorkout } from '../lib/training';
+import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type Feeling, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
 import { ExerciseName, exerciseName } from '../components/ExerciseName';
@@ -52,6 +53,12 @@ const reasons: Record<WeightChange, string> = {
   up: t('Dy herë radhazi e arrite numrin më të lartë në çdo seri.'),
   down: t('Dy herë radhazi pesha ishte pak e rëndë. Me më pak, bën përsëritje më të mira.'),
   break: t('Ke bërë pushim mbi dy javë, prandaj nis më lehtë.'),
+};
+
+/** The same after one workout, when the member said how it felt. */
+const feltReasons: Partial<Record<WeightChange, string>> = {
+  up: t('Herën e kaluar e arrite numrin më të lartë në çdo seri dhe the se ishte e lehtë.'),
+  down: t('Herën e kaluar nuk e arrite numrin më të ulët dhe the se ishte e rëndë.'),
 };
 
 interface Props {
@@ -95,8 +102,9 @@ function Training({ userId, opened, account, history }: Props) {
   };
 
   const training = { today: draft.date, workouts: history ?? [] };
-  const change = exercise.range && exercise.kind === 'weight' ? weightChange(training, exercise.id, exercise.range) : null;
-  const beginner = !profile || stageOf(profile, account.health, training).level === 'beginner';
+  const stage = profile ? stageOf(profile, account.health, training) : null;
+  const change = exercise.range && exercise.kind === 'weight' ? weightChange(training, exercise.id, exercise.range, stage?.careful ?? true) : null;
+  const beginner = !stage || stage.level === 'beginner';
   const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
 
   const swaps = profile && exercise.slot
@@ -112,12 +120,34 @@ function Training({ userId, opened, account, history }: Props) {
     keepOpenWorkout(userId, null);
     navigate(to, { replace: true, state });
   };
+  // Set before the question, so thinking about the answer doesn't make the workout longer.
+  const [finishedAt, setFinishedAt] = useState<number | null>(null);
+  const feeling = useRef<Feeling>(null);
   const finish = useSubmit(async () => {
-    const minutes = Math.max(1, Math.round((Date.now() - workout.startedAt) / 60000));
-    await saveWorkout(toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes));
+    const minutes = Math.max(1, Math.round(((finishedAt ?? Date.now()) - workout.startedAt) / 60000));
+    await saveWorkout({ ...toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes), ...(feeling.current && { feeling: feeling.current }) });
     leave('/kalendari', { saved: workoutName(draft.name) });
   });
-  const askToFinish = () => (missing ? setAsking('finish') : finish.submit());
+  // Only a personal program uses the answer.
+  const personal = exercises.some((e) => e.slot);
+  const end = () => (personal ? setFinishedAt(Date.now()) : void finish.submit());
+  const askToFinish = () => (missing ? setAsking('finish') : end());
+  const problem = <FormError message={finish.error && `${finish.error} ${t('Stërvitja është ende në këtë pajisje.')}`} />;
+
+  if (finishedAt !== null) {
+    const answer = (value: Feeling | null) => { feeling.current = value; void finish.submit(); };
+    return (
+      <FormPage title={t('Bravo, e mbarove stërvitjen')}>
+        <p className="lead">{t('Si ishte? Sipas kësaj e përshtatim stërvitjen e ardhshme.')}</p>
+        <Feelings busy={finish.busy} onPick={answer} />
+        {problem}
+        <div className="form__buttons">
+          <button type="button" className="button button--quiet" disabled={finish.busy} onClick={() => answer(null)}>{t('Ruaje pa përgjigje')}</button>
+          <button type="button" className="button button--quiet" disabled={finish.busy} onClick={() => { setFinishedAt(null); setAsking(null); }}>{t('Kthehu te stërvitja')}</button>
+        </div>
+      </FormPage>
+    );
+  }
 
   return (
     <section className="training gutter">
@@ -172,13 +202,13 @@ function Training({ userId, opened, account, history }: Props) {
 
           {!anyDone && workout.intro.length > 0 && <p className="training__intro">{workout.intro.join(' ')}</p>}
           <div className="card">
-            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {reasons[change.change]}</p>}
+            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || reasons[change.change]}</p>}
             <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} suggested={suggested ?? undefined} circuit={circuit} onChange={changeSets} />
             {!history && <p>{t('Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.')}</p>}
           </div>
 
           {asking === 'finish' ? (
-            <ConfirmBox label={t('Mbaro stërvitjen')} no={t('Vazhdo stërvitjen')} yes={finish.busy ? t('Po ruhet…') : t('Mbaro dhe ruaj')} busy={finish.busy} onNo={() => setAsking(null)} onYes={() => finish.submit()}>
+            <ConfirmBox label={t('Mbaro stërvitjen')} no={t('Vazhdo stërvitjen')} yes={finish.busy ? t('Po ruhet…') : t('Mbaro dhe ruaj')} busy={finish.busy} onNo={() => setAsking(null)} onYes={end}>
               <b>{missing === 1 ? t('Ke edhe 1 seri pa shënuar.') : t('Ke edhe {missing} seri pa shënuar.', { missing })}</b> {t('Ruhen vetëm seritë e shënuara.')}
             </ConfirmBox>
           ) : asking === 'discard' ? (
@@ -202,7 +232,7 @@ function Training({ userId, opened, account, history }: Props) {
             </div>
           )}
           <StopSigns />
-          <FormError message={finish.error && `${finish.error} ${t('Stërvitja është ende në këtë pajisje.')}`} />
+          {problem}
         </div>
       </div>
       {rest && <RestTimer rest={rest} onChange={(r) => update({ rest: r })} />}

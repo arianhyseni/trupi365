@@ -24,7 +24,7 @@ export interface SavedWorkout {
   performed_on: string;
   minutes: number | null;
   exercises: LoggedExercise[];
-  /** How an aerobics class felt. */
+  /** How it felt. Asked after classes and after workouts of a personal program. */
   feeling?: Feeling | null;
 }
 
@@ -185,6 +185,9 @@ export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
   }));
   return { id: draft.id, name: draft.name, performed_on: draft.date, minutes, exercises: exercises.filter((e) => e.sets.length > 0) };
 }
+
+/** A class is saved only as the time of its parts. */
+export const isClass = ({ exercises }: Pick<SavedWorkout, 'exercises'>) => exercises.every((e) => e.kind === 'clock');
 
 /** One set in words, such as "12,5 kg × 10". */
 export function setText(kind: LogKind, set: LoggedSet): string {

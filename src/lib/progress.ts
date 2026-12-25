@@ -1,7 +1,7 @@
 import type { Range } from '../data/fitnessProgram';
 import { isExtra } from '../data/plans';
 import { addDays, partsOf } from './date';
-import type { LoggedSet, SavedWorkout } from './training';
+import { isClass, type LoggedSet, type SavedWorkout } from './training';
 
 /** What the program needs to know about the member's training so far. */
 export interface Training {
@@ -49,13 +49,19 @@ export function isEasierWeek(training: Training): boolean {
   return weekSince(start, training.today) % (HARD_WEEKS + 1) === 0;
 }
 
+/** True after two workouts of the program in a row that felt hard. Not after a break, because the member has rested. */
+export function isTired({ today, workouts }: Training): boolean {
+  const last = workouts.filter((w) => w.performed_on <= today && !isExtra(w.name) && !isClass(w)).slice(0, 2);
+  return last.length === 2 && last.every((w) => w.feeling === 'hard') && daysBetween(last[0].performed_on, today) < BREAK_DAYS;
+}
+
 /** Which round of exercises the member is in, from 0. */
 export const blockOf = (week: number) => Math.floor((week - 1) / BLOCK_WEEKS);
 
 /** Results of the last workouts with an exercise, newest first. */
 function lastResults({ today, workouts }: Training, id: string, count: number) {
   return workouts.filter((w) => w.performed_on <= today)
-    .flatMap((w) => w.exercises.filter((e) => e.id === id).map((e) => ({ day: w.performed_on, sets: e.sets })))
+    .flatMap((w) => w.exercises.filter((e) => e.id === id).map((e) => ({ day: w.performed_on, sets: e.sets, feeling: w.feeling })))
     .slice(0, count);
 }
 
@@ -63,22 +69,32 @@ const reps = (set: LoggedSet) => set.reps ?? 0;
 const allReach = (sets: LoggedSet[], high: number) => sets.length >= 2 && sets.every((s) => reps(s) >= high);
 const someMiss = (sets: LoggedSet[], low: number) => sets.some((s) => reps(s) < low);
 
-/** Own-weight exercises: true after two workouts in a row with the highest number in every set. */
-export function isMastered(training: Training, id: string, [, high]: Range): boolean {
+/**
+ * How many workouts in a row have to show the same before something changes: two, or one when the member says it felt that way too.
+ * `careful` members never move up faster.
+ */
+const agree = (feeling: SavedWorkout['feeling'], expected: 'easy' | 'hard', careful = false) => (feeling === expected && !careful ? 1 : 2);
+
+/** Own-weight exercises: true after two workouts in a row with the highest number in every set, or one that felt easy. Never after a hard one. */
+export function isMastered(training: Training, id: string, [, high]: Range, careful = false): boolean {
   const last = lastResults(training, id, 2);
-  return last.length === 2 && last.every(({ sets }) => allReach(sets, high) && sets.every((s) => s.kg === undefined));
+  const [newest] = last;
+  if (!newest || newest.feeling === 'hard') return false;
+  const needed = agree(newest.feeling, 'easy', careful);
+  return last.length >= needed && last.slice(0, needed).every(({ sets }) => allReach(sets, high) && sets.every((s) => s.kg === undefined));
 }
 
-/** True after two workouts in a row below the lowest number. */
+/** True after two workouts in a row below the lowest number, or one that felt hard. */
 export function isTooHard(training: Training, id: string, [low]: Range): boolean {
   const last = lastResults(training, id, 2);
-  return last.length === 2 && last.every(({ sets }) => someMiss(sets, low));
+  const needed = agree(last[0]?.feeling, 'hard');
+  return last.length >= needed && last.slice(0, needed).every(({ sets }) => someMiss(sets, low));
 }
 
 export type WeightChange = 'up' | 'down' | 'break';
 
 /** Whether today's weight should differ from last time's `kg`. Null keeps it, or means there is none yet. */
-export function weightChange(training: Training, id: string, [low, high]: Range): { kg: number; change: WeightChange } | null {
+export function weightChange(training: Training, id: string, [low, high]: Range, careful = false): { kg: number; change: WeightChange; /** Changed after one workout, because of how it felt. */ felt?: true } | null {
   const [last, before] = lastResults(training, id, 2);
   if (!last) return null;
   const weightOf = (sets: LoggedSet[]) => (sets.every((s) => s.kg !== undefined) ? Math.min(...sets.map((s) => s.kg!)) : null);
@@ -88,8 +104,10 @@ export function weightChange(training: Training, id: string, [low, high]: Range)
   const days = [...daysTrained(training).filter((d) => d >= last.day), training.today];
   if (days.some((day, i) => i > 0 && daysBetween(days[i - 1], day) >= BREAK_DAYS)) return { kg, change: 'break' };
 
+  if (agree(last.feeling, 'easy', careful) === 1 && allReach(last.sets, high)) return { kg, change: 'up', felt: true };
+  if (last.feeling === 'hard' && someMiss(last.sets, low)) return { kg, change: 'down', felt: true };
   if (!before || weightOf(before.sets) !== kg) return null;
-  if (allReach(last.sets, high) && allReach(before.sets, high)) return { kg, change: 'up' };
+  if (last.feeling !== 'hard' && allReach(last.sets, high) && allReach(before.sets, high)) return { kg, change: 'up' };
   if (someMiss(last.sets, low) && someMiss(before.sets, low)) return { kg, change: 'down' };
   return null;
 }

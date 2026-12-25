@@ -6,8 +6,9 @@ import {
 } from '../data/aerobicsProgram';
 import { LOW_IMPACT_BMI, cardio, programExercises, seniorRest } from '../data/fitnessProgram';
 import type { DaysPerWeek } from '../data/plans';
-import { amountText, secondsFor, stageOf, suits, withDose, type ProgramItem, type Stage } from './program';
+import { amountText, secondsFor, stageOf, suits, withDose, type ProgramItem, type Stage, walkingPace } from './program';
 import type { Training } from './progress';
+import { isClass } from './training';
 import { t } from '../i18n';
 
 type Member = Parameters<typeof stageOf>[0] & Pick<Profile, 'height_cm' | 'weight_kg'>;
@@ -54,7 +55,7 @@ export const HIIT = 'hiit';
 
 /** The number of times two classes of a sport in a row were hard. Each class counts once. */
 export function setbacks({ today, workouts }: Training, from: string, hiit = false): number {
-  const classes = workouts.filter((w) => w.performed_on >= from && w.performed_on <= today && w.feeling && w.exercises.some((e) => e.id === HIIT) === hiit).reverse();
+  const classes = workouts.filter((w) => w.performed_on >= from && w.performed_on <= today && w.feeling && isClass(w) && w.exercises.some((e) => e.id === HIIT) === hiit).reverse();
   let count = 0;
   let hardBefore = false;
   for (const { feeling } of classes) {
@@ -243,6 +244,6 @@ export function walkingAdvice(lesson: AerobicsClass, days: DaysPerWeek): string 
   const done = weeklyMinutes(lesson, days);
   const goal = cardio.goal;
   if (done >= goal) return t('Me {done} minuta lëvizje në javë e ke arritur synimin prej {goal}.', { done, goal });
-  return t('Programi të jep rreth {done} minuta lëvizje në javë. Shto edhe {more} minuta ecje në ditët e lira, pak nga pak, deri në {goal} minuta.', { done, goal, more: goal - done });
+  return `${t('Programi të jep rreth {done} minuta lëvizje në javë. Shto edhe {more} minuta ecje në ditët e lira, pak nga pak, deri në {goal} minuta.', { done, goal, more: goal - done })} ${walkingPace()}`;
 }
 
