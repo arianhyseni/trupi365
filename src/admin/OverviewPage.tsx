@@ -1,13 +1,33 @@
 import { Link } from 'react-router';
 import { goals, sports } from '../account/options';
 import { placeOptions } from '../data/plans';
-import { formatDate } from '../lib/date';
 import { AdminPage } from './AdminPages';
-import { loadOverview } from './data';
+import { loadMembers, loadOverview, type MemberPage, type MemberRow } from './data';
+import { dayOf, daysAgo } from './format';
 import { useLoad } from './useLoad';
 
+const joined = (m: MemberRow) => `U regjistrua ${daysAgo(dayOf(m.created_at))}`;
+const trained = (m: MemberRow) => (m.last_workout ? `U stërvit ${daysAgo(m.last_workout)}` : joined(m));
+
+/** Every member is in exactly one group. */
+const groups = [
+  { state: 'active', title: 'Po stërviten', about: 'në 7 ditët e fundit', none: 'Askush në 7 ditët e fundit.', say: trained },
+  { state: 'stopped', title: 'Kanë ndaluar', about: 'asnjë stërvitje në 7 ditët e fundit', none: 'Askush nuk ka ndaluar.', say: trained },
+  { state: 'idle', title: 'Ende pa filluar', about: 'u regjistruan, por nuk janë stërvitur', none: 'Të gjithë kanë filluar.', say: joined },
+] as const;
+
+const SHOWN = 5;
+
+async function load() {
+  const [overview, ...members] = await Promise.all([
+    loadOverview(),
+    ...groups.map((g) => loadMembers({ search: '', sport: null, state: g.state, goal: null, place: null }, 0, SHOWN)),
+  ]);
+  return { ...overview, groups: members };
+}
+
 export function OverviewPage() {
-  const { data, error } = useLoad(loadOverview);
+  const { data, error } = useLoad(load);
   if (!data) return <AdminPage title="Përmbledhja" error={error} loading />;
 
   const members = '/admin/anetaret';
@@ -17,7 +37,6 @@ export function OverviewPage() {
     { label: 'U stërvitën', value: data.trained, to: `${members}?gjendja=active`, note: 'anëtarë në 7 ditët e fundit' },
     { label: 'Stërvitje', value: data.workouts, to: '/admin/stervitjet?ditet=7', note: 'të shënuara në 7 ditët e fundit' },
   ];
-  const weeks = data.weeks.map((w) => ({ ...w, label: formatDate(w.start) }));
 
   return (
     <AdminPage title="Përmbledhja" error={error}>
@@ -32,14 +51,32 @@ export function OverviewPage() {
           </div>
         ))}
       </dl>
-      <div className="admin__columns">
-        <Bars title="Anëtarë të rinj, sipas javës" rows={weeks.map((w) => ({ label: w.label, value: w.members, to: `${members}?java=${w.start}` }))} />
-        <Bars title="Stërvitje, sipas javës" rows={weeks.map((w) => ({ label: w.label, value: w.workouts, to: `/admin/stervitjet?java=${w.start}` }))} />
+      <div className="admin__columns admin__columns--three">
+        {groups.map((g, i) => <Group key={g.state} {...g} page={data.groups[i]} />)}
+      </div>
+      <div className="admin__columns admin__columns--three">
         <Bars title="Sporti" rows={sports.map((o) => ({ label: o.label, value: data.sports[o.value] ?? 0, to: `${members}?sporti=${o.value}` }))} />
         <Bars title="Qëllimi" rows={goals.map((o) => ({ label: o.label, value: data.goals[o.value] ?? 0, to: `${members}?qellimi=${o.value}` }))} />
         <Bars title="Vendi" rows={placeOptions.map((o) => ({ label: o.label, value: data.places[o.value] ?? 0, to: `${members}?vendi=${o.value}` }))} />
       </div>
     </AdminPage>
+  );
+}
+
+function Group({ state, title, about, none, say, page }: (typeof groups)[number] & { page: MemberPage }) {
+  return (
+    <section className="card">
+      <h2 className="admin__group"><span className={`admin__dot admin__dot--${state}`} aria-hidden="true" />{title}<b>{page.total}</b></h2>
+      <p className="muted">{about}</p>
+      {page.total === 0 ? <p className="admin__none">{none}</p> : (
+        <ul className="admin__people">
+          {page.members.map((m) => (
+            <li key={m.id}><Link to={`/admin/anetaret/${m.id}`}><b>{m.first_name ?? m.email}</b><small>{say(m)}</small></Link></li>
+          ))}
+        </ul>
+      )}
+      {page.total > SHOWN && <Link className="admin__note" to={`/admin/anetaret?gjendja=${state}`}>Shiko të {page.total}</Link>}
+    </section>
   );
 }
 

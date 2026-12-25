@@ -312,6 +312,23 @@ it('approves many exercises at once and changes nothing else about them', async 
   await expect(as(ANA, `select public.admin_approve_exercises('{no id}', true)`)).rejects.toThrow(/check constraint/);
 });
 
+it('puts every member in one group: trains, stopped or not started', async () => {
+  await makeAdmin(ANA, 'admin');
+  const emails = async (state: string) => (await call(ANA, `admin_members(state => '${state}')`)).members.map((m: any) => m.email);
+  const groups = async () => [await emails('active'), await emails('stopped'), await emails('idle')];
+  const trainOn = (user: string, day: string) => db.query(`update public.workouts set performed_on = public.local_today() - ${day} where user_id = '${user}'`);
+  const besa = 'besa@example.com', ana = 'ana@example.com';
+  expect(await groups()).toEqual([[], [], expect.arrayContaining([ana, besa])]);
+  await as(BESA, saveWorkout('A'));
+  await trainOn(BESA, '6');
+  expect(await groups()).toEqual([[besa], [], [ana]]);
+  await trainOn(BESA, '7');
+  expect(await groups()).toEqual([[], [besa], [ana]]);
+  await db.query(`insert into public.workouts (id, user_id, name, performed_on, exercises) values (gen_random_uuid(), '${ANA}', 'A', public.local_today() - 30, '[]')`);
+  expect(await emails('stopped')).toEqual([besa, ana]);
+  expect(JSON.stringify(await call(ANA, `admin_members(state => 'stopped')`))).not.toContain('first_by');
+});
+
 it('finds the members and workouts behind each number of the overview', async () => {
   await makeAdmin(ANA, 'admin');
   await db.query(`update auth.users set created_at = '2026-11-04T12:00:00Z' where id = '${BESA}'`);
