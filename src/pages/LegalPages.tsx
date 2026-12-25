@@ -32,7 +32,7 @@ export function PrivacyPage() {
       <h2>Kush i sheh</h2>
       <p>Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar. Përgjigjet për shëndetin nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.</p>
       <h2>Ku ruhen</h2>
-      <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh.</p>
+      <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh. Ruan edhe nëse e ke kthyer trupin me rrëshqitje, që këshilla të mos dalë më.</p>
       <h2>Të drejtat e tua</h2>
       <p>Te "Profili im", shenja e personit lart djathtas, mund t'i shohësh dhe t'i ndryshosh përgjigjet, t'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.</p>
     </LegalPage>

@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import type { Muscle, MuscleLevels, Sex } from '../data/muscles';
 import { BodyMap } from './BodyMap';
 
@@ -18,6 +18,18 @@ const TAP = 10;
 const SLIDE = 40;
 const DEGREES_PER_PIXEL = 0.7;
 
+const HINT_KEY = 'trupi365.body-slide';
+/** Whether this member has turned the body with a slide before, on this device. */
+function knowsSlide(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** One large body that turns around, so every muscle is big enough to tap. */
 export function MuscleMap({ sex, levels, picked, onPick }: Props) {
   const [side, setSide] = useState<Side>('front');
@@ -25,11 +37,30 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
   const slide = useRef<{ x: number; from: Side; moving: boolean } | null>(null);
   /** The browser sends a click after a slide too, and that must not open a muscle. */
   const skipClick = useRef(false);
+  const [hint, setHint] = useState(() => !knowsSlide());
+
+  // The body sways once, to show that it can turn.
+  useEffect(() => {
+    if (!hint || calm()) return;
+    const sway = stage.current!.animate(
+      [0, 28, 0, -28, 0].map((angle) => ({ transform: `rotateY(${angle}deg)` })),
+      { duration: 2000, delay: 700, easing: 'ease-in-out' },
+    );
+    return () => sway.cancel();
+  }, [hint]);
+  const learned = () => {
+    setHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      // Without storage the hint comes back on the next visit.
+    }
+  };
 
   /** Turns the body from this angle until it faces the reader. */
   const settle = (angle: number) => {
     stage.current!.style.transform = '';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm()) return;
     stage.current!.animate([{ transform: `rotateY(${angle}deg)` }, { transform: 'none' }], { duration: 350, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
   };
   const turn = () => {
@@ -48,6 +79,7 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
     if (!now.moving) {
       if (Math.abs(distance) < TAP) return;
       now.moving = true;
+      stage.current!.getAnimations().forEach((animation) => animation.cancel());
       // The muscle under the finger goes away when the body turns, so the stage follows the finger instead.
       stage.current!.setPointerCapture(e.pointerId);
     }
@@ -68,8 +100,10 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
       setSide(now.from);
       settle(0);
     } else if (Math.abs(angle) > 90) {
+      learned();
       settle(angle - Math.sign(angle) * 180);
     } else if (Math.abs(distance) >= SLIDE) {
+      learned();
       setSide(otherSide(now.from));
       settle(-Math.sign(angle) * 90);
     } else {
@@ -86,6 +120,12 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
       <div ref={stage} className="muscle-map__stage" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
         <BodyMap sex={sex} side={side} levels={levels} onPick={onPick} picked={picked} />
       </div>
+      {hint && (
+        <p className="muscle-map__hint">
+          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M4 10h40M10 4l-6 6 6 6M38 4l6 6-6 6" /></svg>
+          Rrëshqit për ta kthyer
+        </p>
+      )}
       <button type="button" className="muscle-map__turn" aria-label={side === 'front' ? 'Ktheje trupin nga prapa' : 'Ktheje trupin nga përpara'} onClick={turn}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20.5 8.5A9 9 0 0 0 4 7.5M3.5 15.5A9 9 0 0 0 20 16.5" />
