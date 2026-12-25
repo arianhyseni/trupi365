@@ -166,6 +166,11 @@ export type Proposal = {
   status: ProposalStatus;
   comment: string | null;
   decided_at: string | null;
+  /** What Claude would decide, and why. Null when it gave no advice. */
+  advice: 'yes' | 'no' | null;
+  advice_why: string | null;
+  /** When an accepted idea went live. */
+  built_at: string | null;
 } & ({ kind: 'rule'; change: RuleChange } | { kind: 'exercise'; change: ExerciseChange } | { kind: 'option'; change: null });
 
 export const loadKnowledge = () => call<{ sources: Source[]; proposals: Proposal[]; spent: number; limit: number }>('admin_knowledge');
