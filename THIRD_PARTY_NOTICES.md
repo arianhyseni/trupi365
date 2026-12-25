@@ -31,3 +31,5 @@ SOFTWARE.
 ## MakeHuman
 
 The figures in `src/assets` are our own renders of the MakeHuman base body (http://www.makehumancommunity.org), released under CC0 1.0.
+
+The 3D bodies in `src/assets/body` are made from the same MakeHuman base body and body shapes (CC0 1.0). The muscles on them are our own drawing.

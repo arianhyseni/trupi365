@@ -459,6 +459,7 @@ export const en = {
   'pamja prapa': 'back view',
   'Rrëshqit për ta kthyer': 'Swipe to turn',
   'Ktheje trupin nga prapa': 'Turn the body to the back',
+  'Muskujt': 'Muscles',
   'Ktheje trupin nga përpara': 'Turn the body to the front',
   'Ngjyra tregon sa seri bën. Prek një muskul.': 'The color shows how many sets you do. Tap a muscle.',
   'Pak seri': 'Few sets',
