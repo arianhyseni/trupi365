@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type TouchEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { sports, type Sport } from '../account/options';
@@ -41,29 +41,44 @@ export function SportPicker({ sport, onChange }: Props) {
   };
   const takeOver = () => { targetRef.current = null; };
 
+  // The names lie over the pictures, so a swipe that starts on them is passed on by hand.
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => { touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const onTouchEnd = (e: TouchEvent) => {
+    const from = touchRef.current;
+    touchRef.current = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    const next = sports[index - Math.sign(dx)];
+    if (next && Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) onChange(next.value);
+  };
+
   return (
     <section className="picker">
       <h1>Zgjidh sportin tënd</h1>
-      <div className="picker__deck" ref={deckRef} tabIndex={0} role="group" aria-label="Sportet, rrëshqit majtas ose djathtas" onScroll={onScroll} onPointerDown={takeOver} onWheel={takeOver}>
-        {sports.map((s) => {
-          const { image, alt, muscles, place, whole } = sportLooks[s.value];
-          const size = { '--size': place.height, '--size-wide': place.wideHeight, '--top': place.top } as CSSProperties;
-          return (
-            <div key={s.value} className="picker__slide">
-              <div className={whole ? 'picker__figure' : 'picker__figure picker__figure--fade'}>
-                <img src={image} alt={alt} width="900" height="1125" style={size} />
+      <div className="picker__stage">
+        <div className="picker__names" role="group" aria-label="Sporti" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {sports.map((s) => (
+            <button key={s.value} type="button" aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
+          ))}
+        </div>
+        <div className="picker__deck" ref={deckRef} tabIndex={0} role="group" aria-label="Sportet, rrëshqit majtas ose djathtas" onScroll={onScroll} onPointerDown={takeOver} onWheel={takeOver}>
+          {sports.map((s) => {
+            const { image, alt, muscles, place, whole } = sportLooks[s.value];
+            const size = { '--size': place.height, '--size-wide': place.wideHeight, '--top': place.top, '--widest': place.widest, '--label-left': place.label.left, '--label-right': place.label.right, '--label-top': place.label.top } as CSSProperties;
+            return (
+              <div key={s.value} className="picker__slide" style={size}>
+                <div className={whole ? 'picker__figure' : 'picker__figure picker__figure--fade'}>
+                  <img src={image} alt={alt} width="900" height="1125" />
+                </div>
+                <p className="picker__label">Punojnë<b>{muscles}</b></p>
               </div>
-              <p className="picker__label" style={place.label}>Punojnë<b>{muscles}</b></p>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
       <p className="picker__text" aria-live="polite">{look.text}</p>
-      <div className="picker__names" role="group" aria-label="Sporti">
-        {sports.map((s) => (
-          <button key={s.value} type="button" aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
-        ))}
-      </div>
       <div className="picker__go">
         {status === 'in' ? (
           <Link className="button button--accent button--big" to="/java-ime" state={{ sport }}>Hap javën time</Link>
