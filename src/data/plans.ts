@@ -27,7 +27,7 @@ export const workouts = {
 
 const workoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
-  'Orë aerobie', 'Orë Hi-Lo', 'Ecje e shpejtë',
+  'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
   'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
   ...readyNames,
 ];

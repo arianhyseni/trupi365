@@ -25,11 +25,11 @@ interface Props {
   /** One workout for each training day. */
   workouts: WeekWorkout[];
   /** Advice under the exercises of a day, for a personal program. */
-  advice?: string;
+  advice?: string | ((workout: WeekWorkout) => string);
   /** Walking and other cardio for the days without a workout. */
   cardio?: string;
-  /** Replaces the list of exercises of a day, for sports that are not only sets. */
-  details?: (workout: WeekWorkout) => ReactNode;
+  /** Replaces the list of exercises of a day, for sports that are not only sets. Undefined keeps the list. */
+  details?: (workout: WeekWorkout) => ReactNode | undefined;
   /** Replaces the sets for each muscle of the whole week. */
   summary?: ReactNode;
   /** The button that starts a workout. */
@@ -47,7 +47,7 @@ function nextTrainingDay(days: DaysPerWeek): number {
 /** Says how a muscle works in swimming or aerobics, which have no sets. */
 function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle): string | undefined {
   const exercise = exercises.find((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle));
-  return exercise && (exercise.plan.id === 'aerobics' ? t('punon gjatë aerobisë') : t('punon gjatë notit'));
+  return exercise && (exercise.plan.id === 'aerobics' ? t('punon gjatë aerobisë') : exercise.plan.kind === 'distance' ? t('punon gjatë notit') : t('punon gjatë intervaleve'));
 }
 
 /** A training week drawn on the body, with one button per day. */
@@ -109,7 +109,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
                 <PanelTitle title={selected.name} note={weekdays[day]} />
                 {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
                 {start?.(selected)}
-                {details ? details(selected) : <ul className="day-list exercise-rows">
+                {details?.(selected) ?? <ul className="day-list exercise-rows">
                   {selected.exercises.map((e) => (
                     <li key={e.name}>
                       <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
@@ -117,7 +117,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
                     </li>
                   ))}
                 </ul>}
-                {advice && <p className="advice">{advice}</p>}
+                {advice && <p className="advice">{typeof advice === 'string' ? advice : advice(selected)}</p>}
                 {advice && <StopSigns />}
               </>
             ) : (
