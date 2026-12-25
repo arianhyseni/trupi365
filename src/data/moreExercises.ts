@@ -166,6 +166,20 @@ export const moreExercises = {
   dragonFlag: { name: 'Flamuri i dragoit', english: 'Dragon flag', equipment: 'Stol', main: ['abs'], helping: ['obliques', 'upper-back'], group: 'core', motion: 'squat' },
   mountainClimber: { name: 'Ngjitësi i malit', english: 'Mountain climber', equipment: 'Pa pajisje', main: ['abs'], helping: ['deltoids', 'quadriceps'], group: 'core', motion: 'quick' },
   russianTwist: { name: 'Rrotullim rus', english: 'Russian twist', equipment: 'Pa pajisje', main: ['obliques', 'abs'], helping: [], group: 'core', motion: 'twist' },
+  heelTouch: { name: 'Prekje e thembrave, shtrirë', english: 'Heel touch', equipment: 'Pa pajisje', main: ['obliques'], helping: ['abs'], group: 'core', motion: 'twist' },
+  supermanHold: { name: 'Supermen', english: 'Superman hold', equipment: 'Pa pajisje', main: ['lower-back'], helping: ['gluteal', 'hamstring'], group: 'core', motion: 'hold2' },
+  burpee: { name: 'Burpee', english: 'Burpee', equipment: 'Pa pajisje', main: ['quadriceps', 'chest', 'abs'], helping: ['gluteal', 'triceps', 'deltoids'], group: 'core', motion: 'flow' },
+  jumpingJack: { name: 'Kërcim me hapje', english: 'Jumping jack', equipment: 'Pa pajisje', main: ['calves', 'deltoids'], helping: ['quadriceps', 'gluteal'], group: 'core', motion: 'jack' },
+  highKnees: { name: 'Vrap në vend me gjunjë lart', english: 'High knees', equipment: 'Pa pajisje', main: ['quadriceps'], helping: ['abs', 'calves'], group: 'core', motion: 'quick' },
+  buttKicks: { name: 'Vrap në vend, thembrat te vithet', english: 'Butt kicks', equipment: 'Pa pajisje', main: ['hamstring'], helping: ['calves'], group: 'core', motion: 'quick' },
+  bearCrawl: { name: 'Ecje ariu', english: 'Bear crawl', equipment: 'Pa pajisje', main: ['abs', 'obliques'], helping: ['deltoids', 'quadriceps'], group: 'core', motion: 'walk' },
+  crabWalk: { name: 'Ecje gaforreje', english: 'Crab walk', equipment: 'Pa pajisje', main: ['triceps', 'gluteal'], helping: ['deltoids'], group: 'core', motion: 'walk' },
+  inchworm: { name: 'Ecje me duar përpara (inchworm)', english: 'Inchworm', equipment: 'Pa pajisje', main: ['abs'], helping: ['hamstring', 'deltoids'], group: 'core', motion: 'slow' },
+  skaterJump: { name: 'Kërcim patinatori', english: 'Skater jump', equipment: 'Pa pajisje', main: ['gluteal', 'quadriceps'], helping: ['calves'], group: 'core', motion: 'side' },
+  tuckJump: { name: 'Kërcim me gjunjë në gjoks', english: 'Tuck jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'abs'], group: 'core', motion: 'jump' },
+  broadJump: { name: 'Kërcim së gjati', english: 'Broad jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'hamstring'], group: 'core', motion: 'leap' },
+  crossBodyMountainClimber: { name: 'Ngjitësi i malit i kryqëzuar', english: 'Cross-body mountain climber', equipment: 'Pa pajisje', main: ['obliques', 'abs'], helping: ['deltoids', 'quadriceps'], group: 'core', motion: 'quick' },
+  starJump: { name: 'Kërcim yll', english: 'Star jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'deltoids'], group: 'core', motion: 'jump' },
 } satisfies Record<string, MoreExercise>;
 
 /** Figures for exercises that other parts of the library already have: the picture file and the motion. */
