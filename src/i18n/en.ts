@@ -1105,4 +1105,19 @@ export const en = {
   'Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so you now have one set less of every exercise.',
   'Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so the strength days have one set less of every exercise.',
   'Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.': 'A good walking pace is about 100 steps a minute. Count for 10 seconds: you should get about 17.',
+
+  // Travel
+  'Stërvitje udhëtimi': 'Travel workout',
+  'Udhëtoj ose kam pak kohë': 'I am travelling or short on time',
+  'Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.': 'For over two weeks you did only travel workouts, so start lighter.',
+  'Puno me lodhje mesatare, 5 ose 6 nga 10.': 'Work at a medium effort, 5 or 6 out of 10.',
+  'Ndalo kur mund të bësh edhe {few} ose {many} përsëritje më shumë.': 'Stop when you could still do {few} or {many} more reps.',
+  'Kthehu te java ime': 'Back to my week',
+  'Bëje orën tënde në {minutes} minuta, në vend të stërvitjes së ditës. Nuk të duhet asnjë pajisje.': 'Do your class in {minutes} minutes, in place of today\'s workout. You need no equipment.',
+  'Me dhimbjet që ke shënuar, nuk kemi mjaft ushtrime pa pajisje. Ec {minutes} minuta, nëse ecja nuk të dhemb.': 'With the pain you marked, we do not have enough exercises without equipment. Walk for {minutes} minutes, if walking does not hurt.',
+  'Pas orës HIIT duhen 48 orë pushim, prandaj sot bëj këtë stërvitje force. Nuk të duhet asnjë pajisje.': 'A HIIT class needs 48 hours of rest after it, so do this strength workout today. You need no equipment.',
+  'Bëje këtë në vend të stërvitjes së ditës. Nuk të duhet asnjë pajisje.': 'Do this in place of today\'s workout. You need no equipment.',
+  'Sa minuta ke?': 'How many minutes do you have?',
+  'Kur udhëton, stërvitu së paku 2 herë në javë. Nëse ke humbur një stërvitje, vazhdo me të radhës dhe mos bëj dy në një ditë.': 'When you travel, train at least 2 times a week. If you missed a workout, go on with the next one and do not do two in one day.',
+  'Ecjen mund ta ndash në disa pjesë gjatë ditës.': 'You can split the walk into several parts during the day.',
 };

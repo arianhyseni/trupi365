@@ -28,7 +28,7 @@ export const workouts = {
 const workoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
-  'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
+  'Stërvitje udhëtimi', 'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
   ...readyNames,
 ];
 
@@ -37,6 +37,10 @@ export function workoutName(name: string): string {
   const text = workoutNames.find((known) => known === name || en[known] === name);
   return text ? t(text) : name;
 }
+
+/** Done without equipment, in place of a planned workout. */
+export const TRAVEL_NAME: Text = 'Stërvitje udhëtimi';
+export const isTravel = (name: string) => name === TRAVEL_NAME || name === en[TRAVEL_NAME];
 
 /** Ready workouts come on top of the week, so they never count as a planned day. */
 export const isExtra = (name: string) => readyNames.some((known) => known === name || en[known] === name);
