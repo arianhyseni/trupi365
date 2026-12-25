@@ -1,7 +1,7 @@
 import type { Exercise } from './exercises';
 import type { Motion } from './motions';
 
-/** Exercises that are only in the library: they have a moving figure, but no program uses them. */
+/** More exercises for the library, each with a moving figure. Some are also in programs, see fitnessProgram.ts. */
 export interface MoreExercise extends Pick<Exercise, 'name' | 'english' | 'equipment' | 'main' | 'helping' | 'group'> {
   motion: Motion;
 }

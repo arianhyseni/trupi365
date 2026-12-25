@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { confirmDoctorAgreed, deleteAccount, deleteHealth, type Account } from '../account/data';
-import { goals, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
+import { HEALTH_VERSION, goals, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
-import { keepOpenWorkout, readOpenWorkout } from '../account/workouts';
+import { keepOpenWorkout, readOpenWorkout, useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
@@ -13,7 +13,8 @@ import { Fold } from '../components/Fold';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
 import { placeOptions } from '../data/plans';
-import { buildFitnessProgram, type Program } from '../lib/program';
+import { EASY_WEEKS } from '../lib/progress';
+import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
 import { useSportColor } from '../lib/useSportColor';
 import { formatDate, todayIso } from '../lib/date';
 import { newDraft } from '../lib/training';
@@ -98,10 +99,16 @@ function StartButton({ workout }: { workout: WeekWorkout }) {
 }
 
 const EFFORT =
-  'Ndalo kur ndien se mund të bësh edhe vetëm 2 ose 3 përsëritje të mira. Kur e arrin numrin më të lartë në çdo seri, shto peshë ose zgjidh variantin më të vështirë.';
+  'Zgjidh një peshë me të cilën mund të bësh edhe 2 ose 3 përsëritje më shumë, dhe ndalo aty. Kur e arrin numrin më të lartë në çdo seri, dy stërvitje radhazi, faqja të sugjeron peshë më të madhe ose një variant më të vështirë.';
+const BEGINNER_EFFORT = EFFORT.replace('2 ose 3', '3 ose 4');
+const SENIOR_EFFORT = 'Puno me lodhje mesatare, 5 ose 6 nga 10, dhe pusho plotësisht mes serive. Tri ditë në javë ushtro drejtpeshimin: qëndro në një këmbë pranë një karrigeje, 10 deri 30 sekonda për këmbë.';
 
 function FitnessWeek({ profile, health, reload }: Omit<Account, 'profile'> & { profile: Profile; reload: () => Promise<void> }) {
-  const program = buildFitnessProgram(profile, health);
+  const history = useWorkouts();
+  if (history.error) return <FormPage title="Java ime"><FormError message={history.error} /></FormPage>;
+  if (!history.workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  const training = { today: todayIso(), workouts: history.workouts };
+  const program = buildFitnessProgram(profile, health, training);
   if (program.status !== 'ready') {
     return (
       <section className="my-week gutter">
@@ -113,16 +120,25 @@ function FitnessWeek({ profile, health, reload }: Omit<Account, 'profile'> & { p
     );
   }
   const areas = soreNames(health);
+  const stage = stageOf(profile, health, training);
+  const outdated = profile.birth_year === null || profile.trained_lately === null || (health && health.questions_version < HEALTH_VERSION);
   return (
     <>
       {!health && <NoHealthAnswers />}
+      {outdated && (
+        <Notice>
+          <p><b>Kemi pyetje të reja për programin tënd.</b> Përgjigju para stërvitjes së ardhshme, që programi të jetë i sigurt për ty. <Link to="/fillimi">Hap pyetjet</Link></p>
+        </Notice>
+      )}
       {areas && (
         <Notice>
           <p><b>Ke shënuar dhimbje: {areas}.</b> I kemi hequr ushtrimet që i ngarkojnë më shumë. Nëse një ushtrim prapë të dhemb, ndalo.</p>
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={EFFORT} start={(workout) => <StartButton workout={workout} />}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? BEGINNER_EFFORT : EFFORT} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={workout} />}>
         <Title profile={profile} />
+        {stage.easy && <p className="muted">Java {stage.week} nga {EASY_WEEKS} të lehta, për ta mësuar trupin me stërvitjen.</p>}
+        {stage.easierWeek && <p className="muted">Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.</p>}
         {health?.needs_doctor && <p className="muted">Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.</p>}
         {profile.place === 'swim' && <p className="muted">Ky program është për palestrën. Programi i notit vjen më vonë.</p>}
       </WeekView>
@@ -136,7 +152,7 @@ function NoProgram({ status, health, reload }: { status: Exclude<Program['status
   return (
     <div className="notice">
       {status === 'pregnancy' ? (
-        <p><b>Për shtatzëninë dhe 6 muajt pas lindjes nuk kemi ende program.</b> Ky program duhet të shkruhet nga një specialist. Deri atëherë, pyet mjekun ose maminë cila lëvizje është e mirë për ty.</p>
+        <p><b>Për shtatzëninë nuk kemi ende program.</b> Ky program duhet të shkruhet nga një specialist. Deri atëherë, pyet mjekun ose maminë cila lëvizje është e mirë për ty. Nëse ke lindur, ndrysho përgjigjet.</p>
       ) : (
         <p><b>Ke shënuar dhimbje: {soreNames(health)}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.</p>
       )}

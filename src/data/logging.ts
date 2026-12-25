@@ -6,10 +6,15 @@ import type { Muscle } from './muscles';
 export type LogKind = 'weight' | 'reps' | 'time' | 'distance';
 
 /** Small-muscle exercises done with a weight that the member chooses. */
-const lightWithWeight: ProgramExerciseId[] = ['curl', 'triceps'];
+const lightWithWeight: ProgramExerciseId[] = [
+  'curl', 'triceps', 'hammerCurl', 'cableCurl', 'preacherCurl', 'ropePushdown', 'overheadTricepsExtension', 'skullCrusher',
+  'hipAbductionMachine', 'cableGluteKickback', 'seatedCalfRaise', 'dumbbellLateralRaise',
+];
 
 /** Exercises that work without a weight, but can be made harder with one. */
-const optionalWeight: ProgramExerciseId[] = ['lunge', 'splitSquat', 'calfRaise', 'pullUp'];
+const optionalWeight: ProgramExerciseId[] = [
+  'lunge', 'forwardLunge', 'walkingLunge', 'stepUp', 'splitSquat', 'calfRaise', 'singleLegCalfRaise', 'pullUp', 'chinUp', 'neutralGripPullUp',
+];
 
 export function programLogging(id: ProgramExerciseId): { kind: LogKind; optionalWeight: boolean } {
   const { load } = programExercises[id];

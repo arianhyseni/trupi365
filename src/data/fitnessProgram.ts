@@ -1,10 +1,12 @@
 import type { Equipment, Goal, Level, Minutes, SoreArea } from '../account/options';
 import { exercises, type Exercise } from './exercises';
+import { moreExercises, type MoreExercise } from './moreExercises';
 import type { Muscle } from './muscles';
 import type { DaysPerWeek } from './plans';
 
-// The trainer approved these rules, names and exercises on 24 December 2026, and the triceps on 25 December. Ask before changing them.
-// The readable version is https://claude.ai/artifact/7SoLoNkZE1CDrumMxQr93V, and it has to say the same.
+// The trainer approved the names and exercises on 24 December 2026, the triceps and the training rules on 25 December. Ask before changing them.
+// The readable version of the rules is https://claude.ai/artifact/WSyqiPpyhChx7LK83iybV4, and it has to say the same.
+// The exercises and the first doses are in https://claude.ai/artifact/7SoLoNkZE1CDrumMxQr93V.
 
 export type Range = readonly [number, number];
 
@@ -25,7 +27,7 @@ export interface ProgramExercise {
   helping: Muscle[];
   load: Load;
   /** Any one of these is enough. Without it, no equipment is needed. */
-  needs?: (Equipment | 'gym')[];
+  needs?: (Equipment | 'gym' | 'home')[];
   /** The lowest level that gets it. Without it, everyone does. */
   from?: Exclude<Level, 'beginner'>;
   /** Left out for members with pain in one of these areas. */
@@ -38,6 +40,7 @@ export interface ProgramExercise {
 }
 
 const known = ({ name, english, slug, main, helping }: Exercise) => ({ name, english, slug, main, helping });
+const more = ({ name, english, main, helping }: MoreExercise) => ({ name, english, main, helping });
 
 export const programExercises = {
   barbellSquat: { ...known(exercises.squat), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
@@ -77,6 +80,58 @@ export const programExercises = {
   sidePlank: { name: 'Dërrasa anash', english: 'Side plank', main: ['obliques', 'abs'], helping: ['deltoids'], load: 'hold', from: 'middle', avoid: ['shoulders', 'neck', 'back'], perSide: true },
   deadBug: { name: 'Krah e këmbë të kundërta, shtrirë (dead bug)', english: 'Dead bug', main: ['abs'], helping: ['obliques'], load: 'body', avoid: ['neck'], perSide: true },
   birdDog: { name: 'Krah e këmbë të kundërta, në gjunjë (bird dog)', english: 'Bird dog', main: ['abs', 'lower-back'], helping: ['gluteal'], load: 'body', avoid: ['wrists', 'knees'], perSide: true },
+
+  // Added on 25 December 2026 so that members with the same answers get different programs. The trainer approved them the same day.
+  barbellFrontSquat: { ...more(moreExercises.barbellFrontSquat), load: 'weight', needs: ['gym'], from: 'advanced', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
+  hackSquatMachine: { ...more(moreExercises.hackSquatMachine), load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders'] },
+  dumbbellReverseLunge: { ...more(moreExercises.dumbbellReverseLunge), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['knees', 'hips', 'ankles', 'wrists'], perSide: true },
+  dumbbellLateralRaise: { ...more(moreExercises.dumbbellLateralRaise), load: 'light', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck', 'wrists'] },
+  sumoSquat: { ...more(moreExercises.sumoSquat), load: 'body', avoid: ['knees', 'hips', 'ankles'] },
+  narrowStanceSquat: { ...more(moreExercises.narrowStanceSquat), load: 'body', avoid: ['knees', 'hips', 'ankles'] },
+  sumoDeadlift: { ...more(moreExercises.sumoDeadlift), load: 'weight', needs: ['gym'], from: 'advanced', avoid: ['back', 'hips', 'knees', 'neck', 'wrists'], barbell: true },
+  stiffLeggedDeadlift: { ...more(moreExercises.stiffLeggedDeadlift), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'hips', 'neck', 'wrists'], barbell: true },
+  cablePullThrough: { ...more(moreExercises.cablePullThrough), load: 'weight', needs: ['gym'], avoid: ['back', 'hips'] },
+  weightedGluteBridge: { ...more(moreExercises.weightedGluteBridge), load: 'weight', needs: ['gym'], avoid: ['back', 'hips', 'neck'] },
+  singleLegRomanianDeadlift: { ...more(moreExercises.singleLegRomanianDeadlift), load: 'body', from: 'middle', avoid: ['back', 'hips', 'knees', 'ankles'], perSide: true },
+  hipAbductionMachine: { ...more(moreExercises.hipAbductionMachine), load: 'light', needs: ['gym'], avoid: ['hips'] },
+  cableGluteKickback: { ...more(moreExercises.cableGluteKickback), load: 'light', needs: ['gym'], avoid: ['back', 'hips'], perSide: true },
+  donkeyKick: { ...more(moreExercises.donkeyKick), load: 'light', avoid: ['wrists', 'knees', 'back', 'hips'], perSide: true },
+  fireHydrant: { ...more(moreExercises.fireHydrant), load: 'light', avoid: ['wrists', 'knees', 'hips'], perSide: true },
+  clamshell: { ...more(moreExercises.clamshell), load: 'light', avoid: ['hips'], perSide: true },
+  forwardLunge: { ...more(moreExercises.forwardLunge), load: 'body', avoid: ['knees', 'hips', 'ankles'], perSide: true },
+  walkingLunge: { ...more(moreExercises.walkingLunge), load: 'body', from: 'middle', avoid: ['knees', 'hips', 'ankles'], perSide: true },
+  stepUp: { ...more(moreExercises.stepUp), load: 'body', needs: ['gym'], avoid: ['knees', 'hips', 'ankles'], perSide: true },
+  seatedCalfRaise: { ...more(moreExercises.seatedCalfRaise), load: 'light', needs: ['gym'], avoid: ['ankles', 'knees'] },
+  singleLegCalfRaise: { ...more(moreExercises.singleLegCalfRaise), load: 'light', from: 'middle', avoid: ['ankles'], perSide: true },
+  dumbbellBenchPress: { ...more(moreExercises.dumbbellBenchPress), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'wrists', 'neck'] },
+  inclineBarbellBenchPress: { ...more(moreExercises.inclineBarbellBenchPress), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['shoulders', 'wrists', 'neck'], barbell: true },
+  smithMachineBenchPress: { ...more(moreExercises.smithMachineBenchPress), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['shoulders', 'wrists', 'neck'], barbell: true },
+  wideGripPushUp: { ...more(moreExercises.wideGripPushUp), load: 'body', from: 'middle', avoid: ['shoulders', 'wrists', 'neck', 'back'] },
+  declinePushUp: { ...more(moreExercises.declinePushUp), load: 'body', needs: ['chair', 'gym'], from: 'advanced', avoid: ['shoulders', 'wrists', 'neck', 'back'] },
+  inclinePushUp: { ...more(moreExercises.inclinePushUp), load: 'body', needs: ['chair', 'gym'], avoid: ['shoulders', 'wrists', 'neck', 'back'] },
+  seatedDumbbellPress: { ...more(moreExercises.seatedDumbbellPress), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck', 'back'] },
+  arnoldPress: { ...more(moreExercises.arnoldPress), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['shoulders', 'neck', 'back'] },
+  machineShoulderPress: { ...more(moreExercises.machineShoulderPress), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck', 'back'] },
+  chinUp: { ...more(moreExercises.chinUp), load: 'weight', reps: [5, 8], needs: ['gym'], from: 'advanced', avoid: ['shoulders', 'neck', 'wrists'] },
+  neutralGripPullUp: { ...more(moreExercises.neutralGripPullUp), load: 'weight', reps: [5, 8], needs: ['gym'], from: 'advanced', avoid: ['shoulders', 'neck', 'wrists'] },
+  closeGripLatPulldown: { ...more(moreExercises.closeGripLatPulldown), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck'] },
+  neutralGripLatPulldown: { ...more(moreExercises.neutralGripLatPulldown), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck'] },
+  reverseGripLatPulldown: { ...more(moreExercises.reverseGripLatPulldown), load: 'weight', needs: ['gym'], avoid: ['shoulders', 'neck', 'wrists'] },
+  underhandBarbellRow: { ...more(moreExercises.underhandBarbellRow), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'neck', 'wrists'], barbell: true },
+  tBarRow: { ...more(moreExercises.tBarRow), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'neck', 'wrists'], barbell: true },
+  machineRow: { ...more(moreExercises.machineRow), load: 'weight', needs: ['gym'], avoid: [] },
+  chestSupportedDumbbellRow: { ...more(moreExercises.chestSupportedDumbbellRow), load: 'weight', needs: ['gym'], avoid: ['neck', 'wrists'] },
+  supermanPull: { ...more(moreExercises.supermanPull), load: 'light', avoid: ['shoulders', 'neck', 'back'] },
+  towelDoorRow: { ...more(moreExercises.towelDoorRow), load: 'light', needs: ['home'], avoid: ['shoulders', 'wrists', 'back'] },
+  hammerCurl: { ...more(moreExercises.hammerCurl), load: 'light', needs: ['gym', 'dumbbells'], avoid: ['wrists'] },
+  cableCurl: { ...more(moreExercises.cableCurl), load: 'light', needs: ['gym'], avoid: ['wrists'] },
+  preacherCurl: { ...more(moreExercises.preacherCurl), load: 'light', needs: ['gym'], avoid: ['wrists'] },
+  ropePushdown: { ...more(moreExercises.ropePushdown), load: 'light', needs: ['gym'], avoid: ['wrists'] },
+  overheadTricepsExtension: { ...more(moreExercises.overheadTricepsExtension), load: 'light', needs: ['gym'], avoid: ['wrists', 'shoulders', 'neck'] },
+  skullCrusher: { ...more(moreExercises.skullCrusher), load: 'light', needs: ['gym'], from: 'middle', avoid: ['wrists', 'shoulders', 'neck'] },
+  highPlank: { ...more(moreExercises.highPlank), load: 'hold', avoid: ['shoulders', 'wrists', 'back', 'neck'] },
+  reverseCrunch: { ...more(moreExercises.reverseCrunch), load: 'body', avoid: ['back', 'neck', 'hips'] },
+  heelTouch: { ...more(moreExercises.heelTouch), load: 'body', avoid: ['back', 'neck'] },
 } satisfies Record<string, ProgramExercise>;
 
 export type ProgramExerciseId = keyof typeof programExercises;
@@ -106,12 +161,73 @@ export const slotChoices: Record<Slot, ProgramExerciseId[]> = {
   balance: ['sidePlank', 'birdDog', 'deadBug'],
 };
 
+/** Equally good exercises for the same muscles. The member's number decides which one they get, so members with the same answers train differently. */
+export const equals: Partial<Record<ProgramExerciseId, ProgramExerciseId[]>> = {
+  barbellSquat: ['barbellFrontSquat', 'legPress', 'hackSquatMachine'],
+  gobletSquat: ['legPress', 'hackSquatMachine', 'dumbbellReverseLunge', 'sumoSquat'],
+  legPress: ['hackSquatMachine'],
+  pauseSquat: ['sumoSquat', 'narrowStanceSquat'],
+  chairSquat: ['sumoSquat', 'narrowStanceSquat'],
+  bodySquat: ['sumoSquat', 'narrowStanceSquat'],
+  deadlift: ['sumoDeadlift'],
+  rdl: ['stiffLeggedDeadlift', 'cablePullThrough', 'singleLegRomanianDeadlift', 'bridge'],
+  hipThrust: ['weightedGluteBridge', 'cablePullThrough'],
+  singleBridge: ['singleLegRomanianDeadlift', 'donkeyKick'],
+  bridge: ['hipAbductionMachine', 'cableGluteKickback', 'donkeyKick', 'clamshell', 'fireHydrant'],
+  splitSquat: ['walkingLunge', 'forwardLunge', 'stepUp'],
+  lunge: ['forwardLunge', 'walkingLunge', 'stepUp'],
+  sideLeg: ['clamshell', 'fireHydrant', 'donkeyKick'],
+  calfRaise: ['seatedCalfRaise', 'singleLegCalfRaise'],
+  bench: ['dumbbellBenchPress', 'inclineBarbellBenchPress', 'smithMachineBenchPress'],
+  chestMachine: ['dumbbellBenchPress', 'floorPress'],
+  floorPress: ['pushUp', 'wideGripPushUp', 'kneePushUp', 'inclinePushUp'],
+  pushUp: ['wideGripPushUp', 'declinePushUp'],
+  kneePushUp: ['inclinePushUp'],
+  overheadPress: ['seatedDumbbellPress', 'machineShoulderPress', 'arnoldPress', 'dumbbellLateralRaise'],
+  pullUp: ['chinUp', 'neutralGripPullUp'],
+  latPulldown: ['closeGripLatPulldown', 'neutralGripLatPulldown', 'reverseGripLatPulldown'],
+  barbellRow: ['underhandBarbellRow', 'tBarRow'],
+  cableRow: ['machineRow', 'chestSupportedDumbbellRow', 'dumbbellRow'],
+  dumbbellRow: ['bandRow', 'towelDoorRow', 'proneRaise'],
+  bandRow: ['bandApart', 'towelDoorRow'],
+  bandApart: ['proneRaise', 'supermanPull'],
+  proneRaise: ['supermanPull', 'towelDoorRow'],
+  curl: ['hammerCurl', 'cableCurl', 'preacherCurl'],
+  triceps: ['ropePushdown', 'overheadTricepsExtension', 'skullCrusher'],
+  plank: ['highPlank', 'deadBug', 'reverseCrunch'],
+  sidePlank: ['birdDog', 'deadBug', 'heelTouch'],
+  deadBug: ['birdDog', 'reverseCrunch', 'heelTouch'],
+  birdDog: ['deadBug', 'reverseCrunch'],
+};
+
+/** The harder version of exercises without weights. Members move on after reaching the highest number in two workouts in a row. */
+export const harderVersion: Partial<Record<ProgramExerciseId, ProgramExerciseId>> = {
+  wallPushUp: 'kneePushUp',
+  kneePushUp: 'pushUp',
+  inclinePushUp: 'pushUp',
+  chairSquat: 'bodySquat',
+  bodySquat: 'pauseSquat',
+  sumoSquat: 'pauseSquat',
+  narrowStanceSquat: 'pauseSquat',
+  bridge: 'singleBridge',
+  lunge: 'splitSquat',
+  forwardLunge: 'splitSquat',
+};
+
+/** Slots that get another exercise every 8 weeks. The main exercises stay. */
+export const changingSlots: Slot[] = ['hold', 'brace', 'balance', 'rear'];
+
+/** Left out in the first weeks after giving birth. */
+export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePlank', 'reverseCrunch', 'heelTouch', 'proneRaise', 'supermanPull', 'singleBridge'];
+/** Left out from 65, because they are hard to balance. */
+export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise'];
+
 interface WorkoutPlan { name: string; slots: Slot[] }
 
 // Workout C has one more than fits: when both arm exercises are possible, the balance exercise makes room.
 const fullBody: WorkoutPlan[] = [
   { name: 'Trup i plotë A', slots: ['squat', 'push', 'pull', 'hold', 'glutes', 'calves'] },
-  { name: 'Trup i plotë B', slots: ['hinge', 'press', 'pulldown', 'single', 'brace', 'rear'] },
+  { name: 'Trup i plotë B', slots: ['hinge', 'push', 'pulldown', 'press', 'single', 'brace'] },
   { name: 'Trup i plotë C', slots: ['single', 'push', 'pull', 'balance', 'glutes', 'arms', 'triceps'] },
 ];
 
@@ -139,6 +255,15 @@ export const weightDoses: Record<'beginner' | Goal, { reps: Range; rest: number 
   swim: { reps: [10, 12], rest: 60 },
 };
 
+/** In the first weeks from 40, and always from 65. */
+export const gentleReps: Range = [10, 15];
+export const afterBirthReps: Range = [12, 15];
+/** From 65, everyone rests fully between sets. */
+export const seniorRest = { weight: 90, other: 60 };
+
+export const GENTLE_AGE = 40;
+export const SENIOR_AGE = 65;
+
 export const bodyReps: Record<Level, Range> = { beginner: [8, 12], middle: [10, 12], advanced: [12, 15] };
 export const perSideReps: Range = [8, 10];
 export const lightReps: Range = [12, 15];
@@ -147,13 +272,40 @@ export const holdSeconds: Record<Level, number> = { beginner: 20, middle: 30, ad
 /** Heavy sets need a long rest, so in a circuit the strength goal uses these instead. */
 export const circuitStrengthReps: Range = [8, 10];
 
-/** Everyone starts from `usual`. Time left over adds sets, up to `most`. */
+/** Everyone starts from `usual`. Time left over adds sets up to `most`, for muscles below their weekly number. */
 export const setsByLevel: Record<Level, { usual: number; most: number }> = {
   beginner: { usual: 2, most: 3 },
   middle: { usual: 3, most: 4 },
   advanced: { usual: 3, most: 4 },
 };
+/** More sets of one exercise for members who want muscle. */
+export const MUSCLE_MOST_SETS = 5;
+/** Small exercises, which start with fewer sets for members who want muscle, to leave time for the big muscles. */
+export const smallSlots: Slot[] = ['calves', 'rear', 'arms', 'triceps', 'hold', 'brace', 'balance'];
+/** Up to this many minutes, members who want muscle only train the big muscles. */
+export const ONLY_BIG_MINUTES = 30;
 export const FEWEST_SETS = 2;
+
+/** Weekly sets for each big muscle, when the time allows it. */
+export const weeklySets: Record<'beginner' | 'muscleAdvanced' | Goal, number> = {
+  beginner: 8, fitness: 8, weight: 8, strength: 9, swim: 8, muscle: 12, muscleAdvanced: 16,
+};
+export const bigMuscles: Muscle[] = ['chest', 'upper-back', 'quadriceps', 'hamstring', 'gluteal', 'deltoids'];
+/** Weekly sets for the other muscles. */
+export const SMALL_WEEKLY_SETS = 6;
+
+/** Minutes of cardio a week for members who want to lose weight. Everyone else sees the goal as advice. */
+export const cardio = { start: 60, more: 15, goal: 150, afterBirth: 120 };
+/** From this BMI, cardio is low-impact. */
+export const LOW_IMPACT_BMI = 30;
+
+/** Weight goes up in kilograms after two good workouts in a row, less for beginners and more for the legs. */
+export const weightSteps = {
+  beginner: { upper: [1, 2], legs: [4, 5] },
+  trained: { upper: [2, 4], legs: [7, 9] },
+} satisfies Record<string, Record<'upper' | 'legs', Range>>;
+/** What is left of the weight when it was too heavy, and after a break. */
+export const lighter = { down: 0.9, break: 0.8 };
 
 /** Rest for everything that is not loaded. */
 export const SHORT_REST = 45;

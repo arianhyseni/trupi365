@@ -47,3 +47,9 @@ export function readBody(sex: Body['sex'] | null, { height, weight }: BodyText):
   if (weight.trim() && weight_kg === null) return { problem: 'Shkruaje peshën në kilogramë, për shembull 68,5.' };
   return { sex, height_cm, weight_kg };
 }
+
+/** Members are at least 18. The limits also catch typing mistakes. */
+export function readBirthYear(text: string, thisYear = new Date().getFullYear()): number | null {
+  const year = parseNumber(text);
+  return year === null || !Number.isInteger(year) ? null : within(year, { min: thisYear - 100, max: thisYear - 18 });
+}

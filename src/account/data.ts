@@ -1,10 +1,10 @@
 import type { Body } from '../lib/body';
-import type { HealthAnswers, Profile, SavedHealth } from './options';
+import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { supabase } from './supabase';
 
-const PROFILE_COLUMNS = 'first_name, sex, height_cm, weight_kg, sport, goal, target_date, level, place, equipment, days_per_week, minutes';
+const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, minutes';
 const HEALTH_COLUMNS =
-  'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, other_reason, sore_areas, needs_doctor, doctor_agreed';
+  'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, recent_birth, other_reason, questions_version, sore_areas, needs_doctor, doctor_agreed, doctor_agreed_on';
 
 export interface Account {
   profile: Profile | null;
@@ -22,8 +22,9 @@ export async function loadAccount(): Promise<Account> {
 }
 
 // The database fills in whose row it is, so user_id is never sent.
-export async function saveProfile(profile: Profile) {
-  const { error } = await supabase.from('profiles').upsert(profile, { onConflict: 'user_id' });
+export async function saveProfile(userId: string, profile: ProfileAnswers, isNew: boolean) {
+  // An upsert would use up a member number on every change.
+  const { error } = await (isNew ? supabase.from('profiles').insert(profile) : supabase.from('profiles').update(profile).eq('user_id', userId));
   if (error) throw error;
 }
 

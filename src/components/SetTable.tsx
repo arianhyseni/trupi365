@@ -18,6 +18,8 @@ interface Props {
   exercise: DraftExercise;
   /** Results of the last workout with this exercise. */
   last?: LoggedSet[];
+  /** Today's weight, when it should differ from last time. */
+  suggested?: number;
   /** What one set is called, "Seria" or "Raundi". */
   unit?: string;
   onChange: (sets: DraftSet[]) => void;
@@ -26,9 +28,11 @@ interface Props {
 }
 
 /** One row per set: last time's result, today's fields and the tick. */
-export function SetTable({ exercise, last, unit = 'Seria', onChange, onDone }: Props) {
+export function SetTable({ exercise, last: before, suggested, unit = 'Seria', onChange, onDone }: Props) {
   const { kind, sets } = exercise;
   const fields = fieldsOf[kind];
+  // With another weight, last time's repetitions say little.
+  const last = suggested === undefined ? before : before?.map(() => ({ kg: suggested }));
   const [problem, setProblem] = useState<{ row: number; field: Field } | null>(null);
   /** The set whose weight is being chosen. */
   const [choosing, setChoosing] = useState<number | null>(null);
@@ -80,7 +84,7 @@ export function SetTable({ exercise, last, unit = 'Seria', onChange, onDone }: P
               <span>{row + 1}</span>
               <span className="sets__last">
                 <span className="visually-hidden">Herën e kaluar: </span>
-                {last?.[row] ? setText(kind, last[row]) : '–'}
+                {before?.[row] ? setText(kind, before[row]) : '–'}
               </span>
               {fields.map((field) => {
                 const wrong = problem?.row === row && problem.field === field;

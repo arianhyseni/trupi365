@@ -40,12 +40,12 @@ const twins = new Map((Object.keys(exercises) as ExerciseId[]).map((id) => [prog
 
 const fromProgram = (Object.keys(programExercises) as ProgramExerciseId[]).map((id): LibraryExercise => {
   const { name, english, main, helping, needs }: ProgramExercise = programExercises[id];
-  const twin = twins.get(id);
+  const twin = twins.get(id) ?? (moreExercises as Record<string, MoreExercise>)[id];
   return { id, slug: programSlug(id), name, english, main, helping, equipment: twin?.equipment ?? equipmentText(needs), group: twin?.group ?? groupOf[main[0]] ?? 'core' };
 });
 
 const others = (Object.keys(exercises) as ExerciseId[]).filter((id) => !programIdOf(id)).map((id): LibraryExercise => ({ id, ...exercises[id] }));
 
-const more = Object.entries<MoreExercise>(moreExercises).map(([id, exercise]): LibraryExercise => ({ id, slug: slugOf(exercise.name), ...exercise }));
+const more = Object.entries<MoreExercise>(moreExercises).filter(([id]) => !(id in programExercises)).map(([id, exercise]): LibraryExercise => ({ id, slug: slugOf(exercise.name), ...exercise }));
 
 export const library: LibraryExercise[] = [...fromProgram, ...others, ...more];

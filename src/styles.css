@@ -442,6 +442,7 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 .training__buttons > .button { width: 100%; }
 .training__buttons > p { text-align: center; }
 .training__buttons .form__buttons { justify-content: center; }
+.training__work > .stop-signs { margin-top: 16px; }
 
 .sets__row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 60px 54px 50px; gap: 7px; align-items: center; min-height: 64px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .sets[data-fields='1'] .sets__row { grid-template-columns: 24px minmax(0, 1fr) 96px 50px; }
