@@ -31,7 +31,7 @@ export interface Figure {
 
 const seconds = (down: number, hold: number, up: number, rest: number): Tempo => ({ down, hold, up, rest });
 
-function figure(file: string, tempo: Tempo, phases: [string, string]): Figure {
+export function figure(file: string, tempo: Tempo, phases: [string, string]): Figure {
   const path = `../assets/figures/${file}`;
   return { sheet: pictures[`${path}.webp`], still: pictures[`${path}-still.webp`], loadJoints: jointFiles[`${path}.json`], tempo, phases };
 }
