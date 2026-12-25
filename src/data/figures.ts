@@ -27,6 +27,8 @@ export interface Figure {
   tempo: Tempo;
   /** Words shown on the way there and on the way back. */
   phases: [string, string];
+  /** Fast movements across the picture: whole frames only, because two frames blended show the body twice. */
+  sharp?: boolean;
 }
 
 const seconds = (down: number, hold: number, up: number, rest: number): Tempo => ({ down, hold, up, rest });

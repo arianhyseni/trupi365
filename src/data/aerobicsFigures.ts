@@ -1,11 +1,14 @@
 import { t } from '../i18n';
-import { figure } from './figures';
+import { figure, type Figure } from './figures';
 
 /** The steps are drawn for music at this many beats a minute. */
 export const AEROBICS_BPM = 125;
 
 /** A step that goes round after a number of beats. The first frame is on beat 1, and the last frame meets the first. */
-const step = (file: string, beats: number) => figure(`aerobics-${file}`, { down: (beats * 60) / AEROBICS_BPM, hold: 0, up: 0, rest: 0 }, [t('Me ritëm'), t('Me ritëm')]);
+const step = (file: string, beats: number): Figure => ({
+  ...figure(`aerobics-${file}`, { down: (beats * 60) / AEROBICS_BPM, hold: 0, up: 0, rest: 0 }, [t('Me ritëm'), t('Me ritëm')]),
+  sharp: true,
+});
 
 // Drafts: the trainer has not checked the technique yet.
 /** Moving figures of the low impact aerobics steps: one foot is always on the floor. */
