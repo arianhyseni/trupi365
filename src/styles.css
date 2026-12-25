@@ -385,7 +385,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 .profile { padding-block: 18px 32px; }
 .profile > :not(dialog) { max-width: 920px; margin-inline: auto; }
-.profile > .muted { margin-top: 4px; overflow-wrap: anywhere; }
+.profile__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.profile__top .muted { margin-top: 4px; overflow-wrap: anywhere; }
+.profile__top .button { gap: 8px; }
+.profile__top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.profile__top [role='alert']:empty { display: none; }
+.profile__top [role='alert'] { flex-basis: 100%; }
 /* White squares. Each shows its answer and opens the part it belongs to. */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .tile { --on-white: oklch(0.27 0.07 var(--h)); --on-white-soft: oklch(0.48 0.04 var(--h)); --on-white-main: oklch(0.52 0.17 var(--h)); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; aspect-ratio: 1; padding: 16px; border-radius: 24px; background: #fff; color: var(--on-white); text-align: left; box-shadow: 0 10px 26px rgb(0 0 0 / 0.3); overflow: hidden; }
