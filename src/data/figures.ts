@@ -34,7 +34,8 @@ function figure(file: string, key: keyof typeof joints, tempo: Tempo, phases: [s
 const lower = seconds(2.4, 0.4, 1.3, 0.6);
 const lift = seconds(1.3, 0.6, 2.2, 0.5);
 
-// The trainer checked the cable row on 24 December 2026. The rest still need that check.
+// The trainer approved the technique in December 2026, except for these, which still need that check:
+// gobletSquat, overheadPress, rdl, lunge, plank.
 /** Moving figures by training exercise. Exercises without one show the working muscles instead. */
 export const figures: Partial<Record<string, Figure>> = {
   barbellSquat: figure('barbell-squat', 'barbellSquat', lower, ['Poshtë', 'Lart']),
