@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { toSport } from '../account/options';
@@ -28,7 +29,7 @@ export function HomePage() {
   const sport = toSport(params.get('sporti')) ?? 'fitness';
   useSportColor(sport);
   const look = sportLooks[sport];
-  const figure = sportLooks[sport === 'other' ? 'aerobics' : 'other'];
+  const picture = sportLooks[sport === 'other' ? 'swimming' : 'other'];
 
   return (
     <>
@@ -47,7 +48,7 @@ export function HomePage() {
 
       <section className="promise gutter">
         <div className="container halves">
-          <div className="promise__figure"><img src={figure.image} alt="" width="900" height="1125" loading="lazy" /></div>
+          <div className="promise__picture" style={{ '--turn': `${look.hue - picture.hue}deg` } as CSSProperties}><img src={picture.image} alt="" width="1200" height="1680" loading="lazy" /></div>
           <div className="promise__text">
             <h2>Trupi yt vendos ritmin</h2>
             <ul className="plain-list">

@@ -203,30 +203,30 @@ img { max-width: none; }
 /* Home: sport choice */
 .picker {
   --side: 22px;
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template: auto minmax(250px, 1fr) auto auto auto / minmax(0, 1fr);
+  grid-template: auto minmax(310px, 1fr) auto auto auto / minmax(0, 1fr);
   min-height: 100svh;
   padding-top: 28px;
-  background: radial-gradient(120% 46% at 50% 44%, var(--glow), transparent), var(--bg);
+  background: radial-gradient(120% 40% at 60% 40%, color-mix(in oklab, var(--glow) 45%, transparent), transparent), var(--bg);
 }
+.picker h2, .picker__text { position: relative; z-index: 1; pointer-events: none; }
 .picker h2 { padding: 0 var(--side); font-size: var(--t-title); letter-spacing: -0.025em; }
-.picker__deck { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* The pictures lie behind the title and the names. Their black disappears into the page. */
+.picker__deck { position: absolute; inset: 0 0 150px; display: flex; mix-blend-mode: screen; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .picker__deck::-webkit-scrollbar { display: none; }
 .picker__deck:focus-visible { outline-offset: -3px; }
-.picker__slide { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
-.picker__figure { position: absolute; inset: 0; overflow: hidden; }
-.picker__figure--fade { -webkit-mask-image: linear-gradient(#000 78%, transparent 99%); mask-image: linear-gradient(#000 78%, transparent 99%); }
-.picker__figure img { position: absolute; left: 66%; top: var(--top); width: auto; height: min(var(--size) * 0.92, var(--widest, 138vw)); aspect-ratio: 4 / 5; translate: -50% 0; }
-.picker__label { position: absolute; right: var(--side); bottom: 10px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: color-mix(in oklab, var(--card) 88%, transparent); font-size: var(--t-small); line-height: 1.3; color: var(--soft); }
-.picker__label b { display: block; font-size: var(--t-body); font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.picker__slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.picker__slide img { position: absolute; inset: 0; width: 100%; height: min(100%, 152vw); margin-block: auto; object-fit: cover; object-position: 60% 45%; -webkit-mask-image: linear-gradient(#000 60%, transparent 98%); mask-image: linear-gradient(#000 60%, transparent 98%); }
 .picker__text { min-height: 62px; padding: 6px var(--side) 8px; font-size: var(--t-body); color: var(--soft); }
 /* The sports stand beside the figure as see-through buttons, well away from the main button. The chosen one is filled. */
-.picker__stage { position: relative; display: grid; min-height: 0; }
-.picker__names { position: absolute; z-index: 1; left: var(--side); top: 50%; display: grid; gap: 8px; width: 118px; touch-action: pan-y; translate: 0 -50%; }
-.picker__names button { min-height: 46px; padding: 0 10px 0 12px; border: 1px solid color-mix(in oklab, var(--main) 38%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--main) 10%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-align: left; transition: background 0.25s, border-color 0.25s, color 0.25s; }
-.picker__names button:hover { border-color: var(--main); background: color-mix(in oklab, var(--main) 20%, transparent); }
+.picker__stage { min-height: 0; display: grid; align-items: center; }
+.picker__names { z-index: 1; display: grid; gap: 8px; width: 118px; margin-left: var(--side); touch-action: pan-y; }
+.picker__names button { min-height: 46px; padding: 0 10px 0 12px; border: 1px solid color-mix(in oklab, var(--main) 38%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-align: left; transition: background 0.25s, border-color 0.25s, color 0.25s; }
+.picker__names button:hover { border-color: var(--main); background: color-mix(in oklab, var(--main) 24%, var(--bg)); }
 .picker__names button[aria-pressed='true'] { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 550; }
-.picker__go { padding: 10px var(--side) 6px; text-align: center; }
+.picker__go { position: relative; z-index: 1; padding: 10px var(--side) 6px; text-align: center; }
 .picker__go .button { width: 100%; }
 .picker__go p { font-size: var(--t-body); white-space: nowrap; }
 .picker__go p a { display: inline-flex; align-items: center; min-height: 46px; }
@@ -243,8 +243,8 @@ img { max-width: none; }
 .week-preview__bars .is-training { color: var(--on-main); font-weight: 550; }
 .promise { overflow: hidden; background: linear-gradient(var(--bg), var(--glow)); }
 .promise .halves { gap: 0; }
-.promise__figure { position: relative; height: 430px; margin-bottom: -40px; }
-.promise__figure img { position: absolute; right: -7%; top: -2%; width: auto; height: 128%; -webkit-mask-image: linear-gradient(#000 52%, transparent 76%); mask-image: linear-gradient(#000 52%, transparent 76%); }
+.promise__picture { height: 400px; margin: 0 -22px -20px; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(transparent, #000 25% 60%, transparent); mask-image: linear-gradient(transparent, #000 25% 60%, transparent); }
+.promise__picture img { display: block; filter: hue-rotate(var(--turn)); width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
 .promise__text { position: relative; padding-bottom: 70px; }
 .promise__text .plain-list { margin-top: 34px; }
 .join { padding-block: 76px 40px; background: linear-gradient(var(--glow), var(--bg) 60%); text-align: center; }
@@ -288,7 +288,7 @@ img { max-width: none; }
 .chosen-sport { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding: 10px 18px 10px 10px; border-radius: 22px; background: var(--card); }
 .chosen-sport:focus { outline: none; }
 .chosen-sport__picture { flex: none; width: 72px; height: 80px; border-radius: 16px; background: var(--glow); overflow: hidden; }
-.chosen-sport__picture img { display: block; width: 100%; height: auto; }
+.chosen-sport__picture img { display: block; width: 100%; height: 100%; }
 .chosen-sport p { flex: 1; font-size: var(--t-small); line-height: 1.35; color: var(--soft); }
 .chosen-sport b { display: block; font-size: var(--t-head); color: var(--ink); }
 .chosen-sport a { display: inline-flex; align-items: center; min-height: 46px; }
@@ -407,13 +407,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 .tile .tile__days { display: flex; gap: 5px; margin-bottom: 12px; }
 .tile__days i { flex: 0 1 14px; height: 26px; border-radius: 7px; background: oklch(0.92 0.03 var(--h)); }
 .tile__days .is-training { background: var(--on-white-main); }
-.tile--sport { grid-column: 1 / -1; aspect-ratio: auto; min-height: 176px; background: linear-gradient(100deg, #fff 42%, oklch(0.76 0.11 var(--h))); }
-.tile--sport:hover { background: linear-gradient(100deg, oklch(0.955 0.022 var(--h)) 42%, oklch(0.76 0.11 var(--h))); }
-.tile--sport .tile__value > :not(img) { position: relative; max-width: 56%; }
+.tile--sport { grid-column: 1 / -1; aspect-ratio: auto; min-height: 176px; }
+.tile--sport .tile__value > :not(img) { max-width: 52%; }
 .tile--sport b { font-size: var(--t-head); line-height: 1.1; letter-spacing: -0.02em; }
 .tile--sport .tile__value > span { font-size: var(--t-small); }
-/* The figures are made for a dark page, so they are darkened a little here. */
-.tile--sport img { position: absolute; top: -4%; right: -10px; width: auto; height: 145%; filter: brightness(0.8) contrast(1.1); }
+.tile--sport img { position: absolute; inset: 0 0 0 auto; width: 44%; height: 100%; object-fit: cover; }
 /* Buttons with a little depth: lighter above, darker below, and they sink when pressed. */
 .profile :is(.button, .choice button, .yes-no span) { --top: oklch(0.33 0.045 var(--h)); --bottom: oklch(0.25 0.035 var(--h)); border: 0; background: linear-gradient(var(--top), var(--bottom)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 0 oklch(0.13 0.02 var(--h)), 0 6px 14px rgb(0 0 0 / 0.28); }
 .profile :is(.button, .choice button):hover { filter: brightness(1.08); }
@@ -428,7 +426,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (max-width: 359px) {
   .tile { padding: 14px; }
-  .tile--sport img { top: 14%; right: -44px; height: 112%; }
 }
 .profile__yes { display: grid; gap: 6px; margin-bottom: 18px; padding-left: 20px; list-style: disc; font-size: var(--t-small); color: var(--soft); }
 .profile__sent:not(:empty) { margin-top: 16px; }
@@ -710,14 +707,13 @@ html:has(.sheet[open]) { overflow: hidden; }
     --side: max(clamp(20px, 5vw, 56px), calc((100vw - 1240px) / 2));
     grid-template: 1fr auto auto auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
     min-height: min(100svh, 940px);
-    background: radial-gradient(46% 47% at 72% 50%, var(--glow), transparent), var(--bg);
+    background: radial-gradient(46% 47% at 72% 50%, color-mix(in oklab, var(--glow) 45%, transparent), transparent), var(--bg);
   }
   .picker h2 { grid-area: 1 / 1; align-self: end; padding: 0 0 26px var(--side); font-size: var(--t-number); line-height: 1.03; letter-spacing: -0.04em; }
   .picker__stage { display: contents; }
-  .picker__deck { grid-area: 1 / 2 / 6 / 3; margin-right: max(0px, var(--side) - 48px); }
-  .picker__figure img { left: 50%; top: 0; height: var(--size-wide); }
-  .picker__label { inset: var(--label-top) var(--label-right, auto) auto var(--label-left, auto); padding: 14px 20px; border-radius: 20px; }
-  .picker__names { position: static; grid-area: 2 / 1; grid-template-columns: repeat(3, minmax(0, 150px)); gap: 10px; width: auto; padding-left: var(--side); translate: none; }
+  .picker__deck { inset: 0 0 0 44%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .picker__slide img { height: 100%; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .picker__names { grid-area: 2 / 1; grid-template-columns: repeat(3, minmax(0, 150px)); gap: 10px; width: auto; margin-left: 0; padding-left: var(--side); }
   .picker__names button { min-height: 54px; padding: 0 10px; text-align: center; }
   .picker__text { grid-area: 3 / 1; min-height: 0; padding: 20px 20px 0 var(--side); }
   .picker__go { grid-area: 4 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 26px 0 0 var(--side); }
@@ -725,8 +721,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
   .week-preview__bars li { height: 190px; }
   .promise .halves { gap: 7vw; align-items: end; }
-  .promise__figure { height: 760px; margin: 0; }
-  .promise__figure img { right: 4%; height: 118%; }
+  .promise__picture { height: 720px; margin: 0; -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); }
   .promise__text { padding-bottom: 130px; }
   .join { padding-top: 120px; }
   .join .button { width: auto; min-width: 320px; }
@@ -758,8 +753,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .tile--sport { grid-area: 1 / 1 / 3 / 3; }
   /* The page title is much larger here, and the squares are not. */
   .tile__number, .tile--sport b { font-size: calc(var(--t-title) * 0.7); }
-  .tile--sport .tile__value > b + span { max-width: 34%; }
-  .tile--sport img { top: 6%; right: -9%; height: 106%; }
   .sheet { margin: auto; border-radius: 28px; }
   .sheet__top { padding: 28px 28px 12px; }
   .sheet__body { padding: 0 28px 28px; }

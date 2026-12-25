@@ -110,7 +110,7 @@ function SportTile({ profile, onOpen }: SummaryProps) {
   const look = profile.sport && sportLooks[profile.sport];
   return (
     <Tile part="sporti" className="tile--sport" onOpen={onOpen}>
-      {look && <img src={look.image} alt="" width="900" height="1125" />}
+      {look && <img src={look.small} alt="" width="480" height="480" />}
       <b>{profile.sport ? (look?.shortName ?? labelOf(sports, profile.sport)) : 'Zgjidh sportin'}</b>
       <span>{labelOf(goals, profile.goal)}</span>
     </Tile>
