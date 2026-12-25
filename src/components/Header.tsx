@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useAdminRole } from '../account/useAdminRole';
+import { Brand } from './Brand';
 
 export function Header() {
   const { pathname, search } = useLocation();
@@ -9,7 +10,7 @@ export function Header() {
   return (
     <header className="site-header gutter">
       <div className="site-header__row">
-        <Link className="brand" to="/">Trupi365</Link>
+        <Link to="/"><Brand /></Link>
         {status === 'in' ? (
           <nav aria-label="Menyja">
             <Link to="/java-ime" aria-current={pathname === '/java-ime' ? 'page' : undefined}>Java ime</Link>
