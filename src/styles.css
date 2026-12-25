@@ -163,7 +163,6 @@ img { max-width: none; }
 .age-hero {
   --side: 22px;
   --bg: #02090d; --glow: #063245; --ink: #f1f8fb; --soft: #a3bcc8; --main: #46c8f5; --mark: #ff7a2e; --edge: #ffffff40; --tint: #ffffff1f;
-  --recolor: none;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -176,21 +175,22 @@ img { max-width: none; }
   color: var(--ink);
   overflow: hidden;
 }
-.age-hero[data-age='young'] { --bg: #ffc400; --glow: #ffd84a; --ink: #17130a; --soft: #4b3c08; --main: #17130a; --mark: var(--orange); --recolor: hue-rotate(188deg) saturate(1.2) brightness(1.25); }
+.age-hero[data-age='young'] { --bg: #ffc400; --glow: #ffd84a; --ink: #17130a; --soft: #4b3c08; --main: #17130a; --mark: var(--orange); }
 .age-hero [data-age='young'], .age-hero[data-age='young'] { --weight: 880; --sharp: 100; --slant: -10; }
-.age-hero[data-age='steady'] { --bg: #1c0d09; --glow: #7e3a1c; --ink: #fff3e8; --soft: #dcb9a4; --main: #f0ae70; --recolor: hue-rotate(188deg) saturate(1.1) brightness(1.3); }
+.age-hero[data-age='steady'] { --bg: #1c0d09; --glow: #7e3a1c; --ink: #fff3e8; --soft: #dcb9a4; --main: #f0ae70; }
 .age-hero [data-age='steady'], .age-hero[data-age='steady'] { --weight: 340; --letter: 1; }
-.age-hero[data-age='strong'] { --bg: #04140f; --glow: #0c4a38; --ink: #f0faf5; --soft: #a9cbbd; --main: #1d7a5d; --recolor: hue-rotate(-42deg) brightness(1.15); }
+.age-hero[data-age='strong'] { --bg: #04140f; --glow: #0c4a38; --ink: #f0faf5; --soft: #a9cbbd; --main: #1d7a5d; }
 .age-hero [data-age='strong'], .age-hero[data-age='strong'] { --weight: 470; }
 .site-header:has(+ main .age-hero) { --link: #fff; --ink: #fff; --edge: #ffffff40; --tint: #ffffff1f; --glow: #ffffff33; }
 .site-header:has(+ main .age-hero[data-age='young']) { --link: #17130a; --ink: #17130a; --edge: #17130a55; --tint: #17130a14; --glow: #17130a1f; }
 .age-hero__stage { position: relative; flex: 1; min-height: 0; margin-inline: calc(-1 * var(--side)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
-.age-hero__stage .movement__stage { position: absolute; left: 50%; top: calc(50% + 24px); width: auto; height: min(100% - 48px, 54svh); translate: -50% -50%; pointer-events: none; }
-.age-hero__stage .movement__stage > * { filter: var(--recolor); }
 .age-hero__ask { position: absolute; z-index: 1; inset: 0 0 auto; text-align: center; font-size: var(--t-small); color: var(--soft); }
 .age-hero__ask b { display: block; font-size: var(--t-head); line-height: 1.25; color: var(--ink); }
 .age-hero__number, .age-hero h1 { font-weight: var(--weight); font-variation-settings: 'SHRP' var(--sharp), 'slnt' var(--slant), 'CRSV' var(--letter); }
 .age-hero__number { position: absolute; left: 50%; top: calc(50% + 24px); padding-right: 0.075em; font-size: min(82vw, 44svh); line-height: 0.8; letter-spacing: -0.075em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--main); translate: -50% -52%; }
+/* On a fast connection the picture is there before the plain number would show. */
+.age-hero__number--first { animation: body-in 0.01s 0.4s backwards; }
+.age-hero__solid { position: absolute; left: 50%; top: calc(50% + 24px); width: min(106%, 74svh); height: auto; translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 22px 20px rgb(0 0 0 / 0.32)); }
 .age-hero[data-age='busy'] .age-hero__number { color: transparent; -webkit-text-stroke: 2.5px var(--main); }
 .age-hero[data-age='steady'] .age-hero__number { font-weight: 200; }
 .age-hero__scale { position: relative; flex: none; height: 64px; margin-inline: calc(-1 * var(--side)); overflow: hidden; touch-action: pan-y; cursor: grab; -webkit-mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
@@ -838,7 +838,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .age-hero__go { grid-area: 3 / 1; justify-items: start; }
   .age-hero__go .button { width: auto; min-width: 300px; }
   .age-hero__number { font-size: min(40vw, 60svh); }
-  .age-hero__stage .movement__stage { height: min(100%, 74svh); }
 
 
   .week-preview__bars li { height: 190px; }
