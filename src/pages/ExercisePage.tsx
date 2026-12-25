@@ -1,27 +1,31 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { useExerciseEdits } from '../account/exerciseEdits';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
-import { ExerciseName } from '../components/ExerciseName';
+import { ExerciseNames } from '../components/ExerciseName';
 import { FigurePlayer } from '../components/FigurePlayer';
 import { exerciseDetails, type ExerciseDetail } from '../data/exerciseDetails';
 import { groupNames } from '../data/exercises';
 import { figures } from '../data/figures';
 import { library, type LibraryExercise } from '../data/library';
 import { levelsOf, type Sex } from '../data/muscles';
+import { stepLines, withEdit } from '../lib/exerciseEdit';
 import { muscleList } from '../lib/search';
 import { useSportColor } from '../lib/useSportColor';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ExercisePage() {
   const { slug = '' } = useParams();
+  const edits = useExerciseEdits();
   const exercise = library.find((e) => e.slug === slug);
   if (!exercise) return <NotFoundPage />;
-  return <ExerciseView key={slug} exercise={exercise} detail={exerciseDetails[slug]} />;
+  const edit = edits.get(exercise.id);
+  return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={stepLines(edit?.steps)} />;
 }
 
-/** Every exercise shows its movement and muscles. Some also have written details. */
-function ExerciseView({ exercise, detail }: { exercise: LibraryExercise; detail?: ExerciseDetail }) {
+/** Every exercise shows its movement and muscles. Some also have written details, or steps from the admin panel. */
+function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; detail?: ExerciseDetail; steps: string[] }) {
   const [sex, setSex] = useState<Sex>('f');
   // The moving figures are drawn in the fitness color.
   useSportColor('fitness');
@@ -38,7 +42,7 @@ function ExerciseView({ exercise, detail }: { exercise: LibraryExercise; detail?
             <Link to="/ushtrimet">Të gjitha ushtrimet</Link> / {groupNames[exercise.group]}
           </nav>
           <div className="exercise-hero__top">
-            <h1><ExerciseName name={exercise.name} /></h1>
+            <h1><ExerciseNames {...exercise} /></h1>
             <ul><li>{detail?.equipment ?? exercise.equipment}</li>{detail && <li>{detail.audience}</li>}</ul>
           </div>
           <div className="exercise-hero__columns">
@@ -59,12 +63,23 @@ function ExerciseView({ exercise, detail }: { exercise: LibraryExercise; detail?
         </div>
       </section>
 
-      {detail && <Details detail={detail} />}
+      {detail ? <Details detail={detail} steps={steps} /> : steps.length > 0 && (
+        <section className="section gutter"><div className="container"><Steps steps={steps} /></div></section>
+      )}
     </>
   );
 }
 
-function Details({ detail }: { detail: ExerciseDetail }) {
+function Steps({ steps }: { steps: string[] }) {
+  return (
+    <>
+      <h2 className="title">Si bëhet</h2>
+      <ol className="steps">{steps.map((text, i) => <li key={i}><div>{text}</div></li>)}</ol>
+    </>
+  );
+}
+
+function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] }) {
   const [level, setLevel] = useState(0);
   const dose = detail.doses[level];
   return (
@@ -72,10 +87,14 @@ function Details({ detail }: { detail: ExerciseDetail }) {
       <section className="section gutter">
         <div className="container columns">
           <div className="columns__wide">
-            <h2 className="title">Si bëhet</h2>
-            <ol className="steps">
-              {detail.steps.map((s) => <li key={s.title}><div><h3>{s.title}</h3><p>{s.text}</p></div></li>)}
-            </ol>
+            {steps.length > 0 ? <Steps steps={steps} /> : (
+              <>
+                <h2 className="title">Si bëhet</h2>
+                <ol className="steps">
+                  {detail.steps.map((s) => <li key={s.title}><div><h3>{s.title}</h3><p>{s.text}</p></div></li>)}
+                </ol>
+              </>
+            )}
           </div>
           <div>
             <h2 className="title">Sa duhet të bësh</h2>

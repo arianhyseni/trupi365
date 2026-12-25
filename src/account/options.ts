@@ -71,6 +71,9 @@ export type SoreArea = (typeof soreAreas)[number]['value'];
 export interface Profile {
   first_name: string;
   sex: Sex;
+  /** Height and weight are optional. They do not change the program yet. */
+  height_cm: number | null;
+  weight_kg: number | null;
   /** Empty for members who joined before sports were offered. */
   sport: Sport | null;
   goal: Goal;
