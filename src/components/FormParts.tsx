@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -23,6 +24,11 @@ export function Checkbox({ children, ...input }: InputHTMLAttributes<HTMLInputEl
       <span>{children}</span>
     </label>
   );
+}
+
+/** Everyone agrees to this once, on the sign-up form or after signing up with Google. */
+export function AgreeToTerms(input: InputHTMLAttributes<HTMLInputElement>) {
+  return <Checkbox required {...input}>Jam 18 vjeç ose më shumë dhe pranoj <Link to="/kushtet" target="_blank">kushtet</Link>. Kam lexuar <Link to="/privatesia" target="_blank">si ruhen të dhënat e mia</Link>.</Checkbox>;
 }
 
 interface MultiChoiceProps<T extends string> {

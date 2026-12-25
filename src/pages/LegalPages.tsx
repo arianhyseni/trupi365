@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
-const UPDATED = '24/12/2026';
+const UPDATED = '25/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -21,7 +21,7 @@ export function PrivacyPage() {
     <LegalPage title="Privatësia">
       <h2>Çfarë ruajmë</h2>
       <ul>
-        <li><b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë.</li>
+        <li><b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin.</li>
         <li><b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, vendin, pajisjet, ditët dhe minutat që zgjedh.</li>
         <li><b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet dhe rezultatin e çdo serie që shënon.</li>
         <li><b>Shëndetin:</b> përgjigjet Po ose Jo, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh.</li>
@@ -31,7 +31,7 @@ export function PrivacyPage() {
       <h2>Kush i sheh</h2>
       <p>Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratori i Trupi365 ka qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.</p>
       <h2>Ku ruhen</h2>
-      <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh.</p>
+      <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh.</p>
       <h2>Të drejtat e tua</h2>
       <p>Te "Java ime" mund t'i shohësh dhe t'i ndryshosh përgjigjet, t'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.</p>
     </LegalPage>

@@ -4,7 +4,8 @@ import { useAuth } from '../account/AuthProvider';
 import { labelOf, sports, toSport, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { Checkbox, Field, FormError, FormPage } from '../components/FormParts';
+import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
+import { GoogleButton } from '../components/GoogleButton';
 import { sportLooks } from '../data/sportLooks';
 import { useSportColor } from '../lib/useSportColor';
 
@@ -29,7 +30,7 @@ export function SignUpPage() {
     setSent(true);
   });
 
-  if (status === 'in') return <Navigate to="/java-ime" replace />;
+  if (status === 'in') return <Navigate to="/java-ime" replace state={{ sport }} />;
 
   if (sent) {
     return (
@@ -45,10 +46,11 @@ export function SignUpPage() {
   return (
     <FormPage title="Regjistrohu falas">
       <ChosenSport sport={sport} />
+      <GoogleButton text="signup_with" />
       <form className="form" onSubmit={submit}>
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Fjalëkalimi" hint={`Të paktën ${MIN_PASSWORD} shenja.`} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Checkbox required>Jam 18 vjeç ose më shumë dhe pranoj <Link to="/kushtet" target="_blank">kushtet</Link>. Kam lexuar <Link to="/privatesia" target="_blank">si ruhen të dhënat e mia</Link>.</Checkbox>
+        <AgreeToTerms />
         <FormError message={error} />
         <button className="button button--accent button--big" disabled={busy}>{busy ? 'Po krijohet…' : 'Krijo llogarinë'}</button>
       </form>
