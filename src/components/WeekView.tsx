@@ -5,8 +5,8 @@ import { shortWeekdays, trainingDays, weekdays, type DaysPerWeek } from '../data
 import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, setsPerMuscle, weeklyOverview } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
-import { BodyMap } from './BodyMap';
 import { ExerciseName } from './ExerciseName';
+import { MuscleMap } from './MuscleMap';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
 const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ default: sheet.MuscleSheet })));
@@ -67,15 +67,7 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
           })}
         </div>
         <div className="halves">
-          <div className="my-week__body">
-            <div className="body-pair">
-              <BodyMap sex={sex} side="front" levels={levels} onPick={setMuscle} picked={muscle} />
-              <BodyMap sex={sex} side="back" levels={levels} onPick={setMuscle} picked={muscle} />
-            </div>
-            <p className="heat-title">Sa seri bën për çdo muskul</p>
-            <div className="heat-key">Pak seri<span aria-hidden="true" />Shumë seri</div>
-            <p className="heat-hint">Prek një muskul për të parë emrin dhe ushtrimet.</p>
-          </div>
+          <MuscleMap sex={sex} levels={levels} picked={muscle} onPick={setMuscle} />
 
           <div className="card" aria-live="polite">
             {day === null ? (

@@ -86,7 +86,7 @@ function pickExercises(slots: Slot[], answers: Answers, sore: SavedHealth['sore_
     const id = slotChoices[slot].find((choice) => !picked.some((p) => p.id === choice) && suits(programExercises[choice], answers, sore));
     if (id) picked.push({ id, slot });
   }
-  return picked;
+  return picked.length > MAX_EXERCISES ? picked.filter((p) => p.slot !== 'balance') : picked;
 }
 
 function suits(exercise: ProgramExercise, answers: Answers, sore: SavedHealth['sore_areas']): boolean {

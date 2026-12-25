@@ -3,13 +3,13 @@ import { exercises, type Exercise } from './exercises';
 import type { Muscle } from './muscles';
 import type { DaysPerWeek } from './plans';
 
-// The trainer approved these rules, names and exercises on 24 December 2026. Ask before changing them.
+// The trainer approved these rules, names and exercises on 24 December 2026, and the triceps on 25 December. Ask before changing them.
 // The readable version is https://claude.ai/artifact/7SoLoNkZE1CDrumMxQr93V, and it has to say the same.
 
 export type Range = readonly [number, number];
 
 /** What an exercise trains. A workout is a list of these, the most important first. */
-export type Slot = 'squat' | 'hinge' | 'glutes' | 'single' | 'calves' | 'push' | 'press' | 'pull' | 'pulldown' | 'rear' | 'arms' | 'hold' | 'brace' | 'balance';
+export type Slot = 'squat' | 'hinge' | 'glutes' | 'single' | 'calves' | 'push' | 'press' | 'pull' | 'pulldown' | 'rear' | 'arms' | 'triceps' | 'hold' | 'brace' | 'balance';
 
 /** weight: loaded. body: own weight. light: small muscles. hold: counted in seconds. */
 export type Load = 'weight' | 'body' | 'light' | 'hold';
@@ -100,6 +100,7 @@ export const slotChoices: Record<Slot, ProgramExerciseId[]> = {
   pulldown: ['pullUp', 'latPulldown', ...pulls.filter((id) => id !== 'barbellRow')],
   rear: ['bandApart', 'proneRaise'],
   arms: ['curl', 'triceps'],
+  triceps: ['triceps', 'curl'],
   hold: trunk,
   brace: ['deadBug', 'birdDog', 'plank'],
   balance: ['sidePlank', 'birdDog', 'deadBug'],
@@ -107,17 +108,18 @@ export const slotChoices: Record<Slot, ProgramExerciseId[]> = {
 
 interface WorkoutPlan { name: string; slots: Slot[] }
 
+// Workout C has one more than fits: when both arm exercises are possible, the balance exercise makes room.
 const fullBody: WorkoutPlan[] = [
   { name: 'Trup i plotë A', slots: ['squat', 'push', 'pull', 'hold', 'glutes', 'calves'] },
   { name: 'Trup i plotë B', slots: ['hinge', 'press', 'pulldown', 'single', 'brace', 'rear'] },
-  { name: 'Trup i plotë C', slots: ['single', 'push', 'pull', 'balance', 'glutes', 'arms'] },
+  { name: 'Trup i plotë C', slots: ['single', 'push', 'pull', 'balance', 'glutes', 'arms', 'triceps'] },
 ];
 
 const upperLower: WorkoutPlan[] = [
   { name: 'Këmbë dhe bark A', slots: ['squat', 'glutes', 'hold', 'single', 'calves'] },
   { name: 'Trupi i sipërm A', slots: ['push', 'pull', 'press', 'rear', 'arms', 'brace'] },
   { name: 'Këmbë dhe bark B', slots: ['hinge', 'single', 'brace', 'squat', 'calves'] },
-  { name: 'Trupi i sipërm B', slots: ['press', 'pulldown', 'push', 'rear', 'arms', 'balance'] },
+  { name: 'Trupi i sipërm B', slots: ['press', 'pulldown', 'push', 'rear', 'triceps', 'balance'] },
 ];
 
 /** The weeks to try, best first. The next one is used when pain leaves a workout too short. */

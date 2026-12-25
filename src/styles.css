@@ -260,29 +260,34 @@ img { max-width: none; }
 .day-list li > b { flex: none; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .day-list small { display: block; font-size: 15px; color: var(--soft); }
 .body-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.my-week__body .body-pair { max-width: 440px; margin-inline: auto; }
+.muscle-map { position: relative; perspective: 1200px; }
+.muscle-map .body-map { width: auto; max-width: 100%; height: clamp(440px, 74svh, 700px); margin-inline: auto; }
+.muscle-map__body.is-turning { animation: turn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.muscle-map__turn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); }
+.muscle-map__turn:hover { background: var(--glow); }
+.muscle-map__turn svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes turn { from { transform: rotateY(-90deg); } }
 .body-map { display: block; width: 100%; height: auto; }
 .body-map g { fill: oklch(0.36 0.04 var(--h)); stroke: oklch(0.5 0.05 var(--h)); stroke-width: 2.5; stroke-linejoin: round; }
 .body-map .body-map__skin { fill: oklch(0.42 0.045 var(--h)); }
 .body-map .body-map__hair { fill: oklch(0.27 0.03 var(--h)); }
-.body-map .is-working { fill: color-mix(in oklab, oklch(0.76 0.15 var(--h)) var(--level), oklch(0.38 0.07 var(--h))); stroke: var(--bg); }
+.body-map .is-working { fill: color-mix(in oklab, oklch(0.76 0.15 var(--h)) var(--level), oklch(0.47 0.105 var(--h))); stroke: var(--bg); }
 .body-map--buttons [role='button'] { cursor: pointer; }
 .body-map--buttons [role='button']:hover { filter: brightness(1.2); }
 .body-map--buttons [role='button']:focus { outline: none; }
 .body-map--buttons [role='button']:focus-visible, .body-map--buttons .is-picked { stroke: var(--ink); stroke-width: 7; }
 .body-map--buttons g:not([role='button'], .body-map__reach) { pointer-events: none; }
 .body-map .body-map__reach { fill: none; stroke: none; stroke-width: 36; pointer-events: stroke; cursor: pointer; }
-.heat-title { margin-top: 16px; text-align: center; font-weight: 500; }
-.heat-hint { margin-top: 10px; text-align: center; font-size: 15px; color: var(--soft); }
+.heat-title { margin-top: 14px; text-align: center; font-size: 15px; color: var(--soft); }
 .heat-key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 15px; color: var(--soft); }
-.heat-key span { width: 130px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.42 0.08 var(--h)), oklch(0.76 0.15 var(--h))); }
+.heat-key span { width: 130px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.47 0.105 var(--h)), oklch(0.76 0.15 var(--h))); }
 
 /* One muscle, over the page: from the bottom on a phone, in the middle on a computer. */
 html:has(.muscle-sheet[open]) { overflow: hidden; }
 .muscle-sheet { width: 100%; max-width: 560px; max-height: 82dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--card); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 .muscle-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
 .muscle-sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 12px; background: var(--card); }
-.muscle-sheet__top h2 { font-size: 28px; }
+.muscle-sheet__top h2 { font-size: 25px; }
 .muscle-sheet__top p { margin-top: 4px; font-size: 15px; font-style: italic; color: var(--soft); }
 .muscle-sheet__top .button { flex: none; min-height: 44px; padding-inline: 16px; }
 .muscle-sheet__body { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
@@ -616,5 +621,5 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
-  .muscle-sheet { animation: none; }
+  .muscle-sheet, .muscle-map__body.is-turning { animation: none; }
 }
