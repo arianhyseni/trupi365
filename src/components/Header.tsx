@@ -18,7 +18,7 @@ const admin: MenuItem = { name: 'Admin', to: '/admin', icon: 'M12 3l7.5 2.8v5.4c
 const profile: MenuItem = { name: 'Profili im', to: '/profili', icon: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6' };
 
 export function Header() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { status } = useAuth();
   const adminRole = useAdminRole();
   const current = ({ to, also }: MenuItem) => (pathname === to ? 'page' : pathname.startsWith(`${to}/`) || pathname === also ? 'true' : undefined);
@@ -35,8 +35,6 @@ export function Header() {
               </Link>
             ))}
           </nav>
-        ) : pathname === '/' ? (
-          <Link to={{ search, hash: 'si' }}>Si funksionon</Link>
         ) : (
           pathname !== '/hyr' && <Link to="/hyr">Hyr</Link>
         )}
