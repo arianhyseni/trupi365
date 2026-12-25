@@ -17,7 +17,7 @@ export interface Overview {
   weeks: { start: string; members: number; workouts: number }[];
 }
 
-export type MemberState = 'all' | 'active' | 'unfinished' | 'blocked';
+export type MemberState = 'all' | 'new' | 'finished' | 'unfinished' | 'active' | 'blocked';
 
 export interface MemberRow {
   id: string;
@@ -96,10 +96,25 @@ export interface MemberSearch {
   search: string;
   sport: Sport | null;
   state: MemberState;
+  goal: Goal | null;
+  place: Place | null;
+  /** The Monday of the week they joined. */
+  joinedWeek: string | null;
 }
 
-export const loadMembers = ({ search, sport, state }: MemberSearch, firstRow: number, maxRows: number) =>
-  call<MemberPage>('admin_members', { search, in_sport: sport, state, first_row: firstRow, max_rows: maxRows });
+export interface WorkoutPage {
+  total: number;
+  workouts: { id: string; member_id: string; first_name: string | null; email: string | null; name: string; performed_on: string; minutes: number | null }[];
+}
+
+export const loadMembers = ({ search, sport, state, goal, place, joinedWeek }: MemberSearch, firstRow: number, maxRows: number) =>
+  call<MemberPage>('admin_members', {
+    search, in_sport: sport, state, with_goal: goal, in_place: place, joined_week: joinedWeek, first_row: firstRow, max_rows: maxRows,
+  });
+
+/** Both days count. Null leaves that end open. */
+export const loadWorkouts = (from: string | null, to: string | null, firstRow: number, maxRows: number) =>
+  call<WorkoutPage>('admin_workouts', { from_day: from, to_day: to, first_row: firstRow, max_rows: maxRows });
 
 export const loadMember = (member: string) => call<MemberDetail | null>('admin_member', { member });
 export const setBlocked = (member: string, blocked: boolean) => call<void>('admin_set_blocked', { member, blocked });
