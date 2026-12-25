@@ -5,11 +5,11 @@ import { lang, type Language } from './index';
 // Pages, links and the router only know the Albanian addresses. The English ones exist only in the address bar.
 const pages = {
   ushtrimet: 'exercises', regjistrohu: 'sign-up', hyr: 'sign-in', konfirmo: 'confirm', 'harrova-fjalekalimin': 'forgot-password', 'fjalekalim-i-ri': 'new-password',
-  fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', kalendari: 'calendar', shto: 'add', privatesia: 'privacy', kushtet: 'terms',
+  fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', 'ora-e-aerobise': 'aerobics-class', kalendari: 'calendar', shto: 'add', privatesia: 'privacy', kushtet: 'terms',
   anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log',
 };
 /** Names in the ?query. */
-const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days' };
+const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style' };
 /** Parts of a page, after the #. */
 const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account' };
 

@@ -22,6 +22,7 @@ const ExercisesPage = lazy(() => import('./pages/ExercisesPage').then((page) => 
 const ExercisePage = lazy(() => import('./pages/ExercisePage').then((page) => ({ default: page.ExercisePage })));
 // Only admins open this.
 const AdminPages = lazy(() => import('./admin/AdminPages').then((page) => ({ default: page.AdminPages })));
+const AerobicsPage = lazy(() => import('./pages/AerobicsPage').then((page) => ({ default: page.AerobicsPage })));
 const TrainingPage = lazy(() => import('./pages/TrainingPage').then((page) => ({ default: page.TrainingPage })));
 
 /** Scrolls to the #section in the address, or to the top on a new page. */
@@ -60,6 +61,7 @@ export function App() {
             <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
             <Route path="/profili" element={<MembersOnly><ProfilePage /></MembersOnly>} />
             <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
+            <Route path="/ora-e-aerobise" element={<MembersOnly><AerobicsPage /></MembersOnly>} />
             <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
             <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />

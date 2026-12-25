@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import {
-  fieldsOf, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
+  fieldsOf, isClock as isClockField, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
 } from '../lib/training';
 import { WeightPicker } from './WeightPicker';
 import { t } from '../i18n';
@@ -38,7 +38,7 @@ export function SetTable({ exercise, last: before, suggested, circuit, onChange,
   const [problem, setProblem] = useState<{ row: number; field: Field } | null>(null);
   /** The set whose weight is being chosen. */
   const [choosing, setChoosing] = useState<number | null>(null);
-  const isClock = (field: Field) => kind === 'distance' && field === 'seconds';
+  const isClock = (field: Field) => isClockField(kind, field);
 
   const replace = (row: number, next: DraftSet) => onChange(sets.map((set, i) => (i === row ? next : set)));
 
@@ -129,7 +129,7 @@ export function SetTable({ exercise, last: before, suggested, circuit, onChange,
         );
       })}
       <div role="alert">
-        {problem && <p className="sets__problem" id={`${exercise.id}-problem`}>{problem.field === 'seconds' && kind === 'distance' ? t('Shkruaje kohën, për shembull 1:05.') : problems[problem.field]}</p>}
+        {problem && <p className="sets__problem" id={`${exercise.id}-problem`}>{isClock(problem.field) ? t('Shkruaje kohën, për shembull 1:05.') : problems[problem.field]}</p>}
       </div>
       <button type="button" className="sets__add" onClick={() => onChange([...sets, { done: false }])}>{circuit ? t('Shto raund') : t('Shto seri')}</button>
     </div>
