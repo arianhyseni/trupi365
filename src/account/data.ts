@@ -1,4 +1,3 @@
-import type { Body } from '../lib/body';
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { supabase } from './supabase';
 
@@ -24,13 +23,14 @@ export async function loadAccount(): Promise<Account> {
 // The database fills in whose row it is, so user_id is never sent.
 export async function saveProfile(userId: string, profile: ProfileAnswers, isNew: boolean) {
   // An upsert would use up a member number on every change.
-  const { error } = await (isNew ? supabase.from('profiles').insert(profile) : supabase.from('profiles').update(profile).eq('user_id', userId));
+  if (!isNew) return updateProfile(userId, profile);
+  const { error } = await supabase.from('profiles').insert(profile);
   if (error) throw error;
 }
 
-/** Changes only gender, height and weight. The member already has a profile. */
-export async function saveBody(userId: string, { sex, height_cm, weight_kg }: Body) {
-  const { error } = await supabase.from('profiles').update({ sex, height_cm, weight_kg }).eq('user_id', userId);
+/** Changes some answers of a member who already has a profile. */
+export async function updateProfile(userId: string, changes: Partial<ProfileAnswers>) {
+  const { error } = await supabase.from('profiles').update(changes).eq('user_id', userId);
   if (error) throw error;
 }
 

@@ -34,7 +34,7 @@ export function PrivacyPage() {
       <h2>Ku ruhen</h2>
       <p>Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh.</p>
       <h2>Të drejtat e tua</h2>
-      <p>Te "Java ime" mund t'i shohësh dhe t'i ndryshosh përgjigjet, t'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.</p>
+      <p>Te "Profili im", shenja e personit lart djathtas, mund t'i shohësh dhe t'i ndryshosh përgjigjet, t'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.</p>
     </LegalPage>
   );
 }

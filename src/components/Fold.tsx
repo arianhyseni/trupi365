@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 /** One closed line with a short summary. A tap opens the rest. */
-export function Fold({ title, note, open, children }: { title: string; note?: string; open?: boolean; children: ReactNode }) {
+export function Fold({ title, note, open, ref, children }: { title: string; note?: string; open?: boolean; ref?: Ref<HTMLDetailsElement>; children: ReactNode }) {
   return (
-    <details className="fold" open={open}>
+    <details className="fold" ref={ref} open={open}>
       <summary>
         <span>
           <h2>{title}</h2>
