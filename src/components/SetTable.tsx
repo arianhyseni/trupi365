@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   fieldsOf, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
 } from '../lib/training';
+import { WeightPicker } from './WeightPicker';
 
 const fieldNames: Record<Field, string> = { kg: 'kg', reps: 'përsëritje', seconds: 'sekonda', meters: 'metra' };
 const headings: Record<Field, string> = { kg: 'kg', reps: 'Përs.', seconds: 'Sek.', meters: 'm' };
 
 const problems: Record<Field, string> = {
-  kg: 'Shkruaje peshën në kg, për shembull 12,5.',
+  kg: 'Zgjidh peshën ose shkruaje, për shembull 12,5.',
   reps: 'Shkruaje sa përsëritje bëre.',
   seconds: 'Shkruaje sa sekonda zgjati.',
   meters: 'Shkruaje sa metra bëre.',
@@ -29,6 +30,8 @@ export function SetTable({ exercise, last, unit = 'Seria', onChange, onDone }: P
   const { kind, sets } = exercise;
   const fields = fieldsOf[kind];
   const [problem, setProblem] = useState<{ row: number; field: Field } | null>(null);
+  /** The set whose weight is being chosen. */
+  const [choosing, setChoosing] = useState<number | null>(null);
   const isClock = (field: Field) => kind === 'distance' && field === 'seconds';
 
   const replace = (row: number, next: DraftSet) => onChange(sets.map((set, i) => (i === row ? next : set)));
@@ -47,15 +50,18 @@ export function SetTable({ exercise, last, unit = 'Seria', onChange, onDone }: P
     const read = readSet(exercise, shown);
     if ('missing' in read) {
       setProblem({ row, field: read.missing });
+      setChoosing(read.missing === 'kg' ? row : null);
       document.getElementById(fieldId(row, read.missing))?.focus();
       return;
     }
     setProblem(null);
+    setChoosing(null);
     replace(row, { ...shown, done: true });
     onDone?.();
   };
 
   const fieldId = (row: number, field: Field) => `${exercise.id}-${row}-${field}`;
+  const pickerId = (row: number) => `${exercise.id}-${row}-weights`;
 
   return (
     <div className="sets" data-fields={fields.length}>
@@ -69,28 +75,51 @@ export function SetTable({ exercise, last, unit = 'Seria', onChange, onDone }: P
         const shown = shownSet(exercise, row, last);
         const name = `${unit} ${row + 1}`;
         return (
-          <div key={row} className={set.done ? 'sets__row is-done' : 'sets__row'} role="group" aria-label={name}>
-            <span>{row + 1}</span>
-            <span className="sets__last">
-              <span className="visually-hidden">Herën e kaluar: </span>
-              {last?.[row] ? setText(kind, last[row]) : '–'}
-            </span>
-            {fields.map((field) => (
-              <input
-                key={field} id={fieldId(row, field)} value={shown[field]} autoComplete="off" enterKeyHint="done"
-                inputMode={field === 'kg' ? 'decimal' : 'numeric'} maxLength={6}
-                placeholder={field === 'reps' ? exercise.target : field === 'kg' && exercise.optionalWeight ? '–' : undefined}
-                aria-label={`${name}, ${isClock(field) ? 'koha në minuta dhe sekonda' : fieldNames[field]}`}
-                aria-invalid={problem?.row === row && problem.field === field ? true : undefined}
-                aria-describedby={problem?.row === row && problem.field === field ? `${exercise.id}-problem` : undefined}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => type(row, field, e.target.value)}
+          <Fragment key={row}>
+            <div className={set.done ? 'sets__row is-done' : 'sets__row'} role="group" aria-label={name}>
+              <span>{row + 1}</span>
+              <span className="sets__last">
+                <span className="visually-hidden">Herën e kaluar: </span>
+                {last?.[row] ? setText(kind, last[row]) : '–'}
+              </span>
+              {fields.map((field) => {
+                const wrong = problem?.row === row && problem.field === field;
+                const describedBy = wrong ? `${exercise.id}-problem` : undefined;
+                if (field === 'kg') {
+                  return (
+                    <button
+                      key={field} type="button" id={fieldId(row, field)} className={wrong ? 'sets__kg is-wrong' : 'sets__kg'}
+                      aria-label={`${name}, kg: ${shown.kg || 'pa peshë'}`} aria-describedby={describedBy}
+                      aria-expanded={choosing === row} aria-controls={choosing === row ? pickerId(row) : undefined}
+                      onClick={() => setChoosing(choosing === row ? null : row)}
+                    >
+                      {shown.kg || <span>–</span>}
+                    </button>
+                  );
+                }
+                return (
+                  <input
+                    key={field} id={fieldId(row, field)} value={shown[field]} autoComplete="off" enterKeyHint="done"
+                    inputMode="numeric" maxLength={6} placeholder={field === 'reps' ? exercise.target : undefined}
+                    aria-label={`${name}, ${isClock(field) ? 'koha në minuta dhe sekonda' : fieldNames[field]}`}
+                    aria-invalid={wrong || undefined} aria-describedby={describedBy}
+                    onFocus={(e) => { setChoosing(null); e.target.select(); }}
+                    onChange={(e) => type(row, field, e.target.value)}
+                  />
+                );
+              })}
+              <button type="button" className="tick" aria-pressed={set.done} aria-label={`${name} u krye`} onClick={() => tick(row)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </button>
+            </div>
+            {choosing === row && (
+              <WeightPicker
+                id={pickerId(row)} exerciseId={exercise.id} name={name} value={shown.kg ?? ''} optional={exercise.optionalWeight}
+                onChange={(value) => type(row, 'kg', value)}
+                onClose={() => { setChoosing(null); document.getElementById(fieldId(row, 'kg'))?.focus({ preventScroll: true }); }}
               />
-            ))}
-            <button type="button" className="tick" aria-pressed={set.done} aria-label={`${name} u krye`} onClick={() => tick(row)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            </button>
-          </div>
+            )}
+          </Fragment>
         );
       })}
       <div role="alert">
