@@ -308,15 +308,17 @@ img { max-width: none; }
 .heat-key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: var(--t-small); color: var(--soft); }
 .heat-key span { width: 130px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.47 0.105 var(--h)), oklch(0.76 0.15 var(--h))); }
 
-/* One muscle, over the page: from the bottom on a phone, in the middle on a computer. */
-html:has(.muscle-sheet[open]) { overflow: hidden; }
-.muscle-sheet { width: 100%; max-width: 560px; max-height: 82dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--card); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.muscle-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
-.muscle-sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 12px; background: var(--card); }
-.muscle-sheet__top h2 { font-size: var(--t-title); }
-.muscle-sheet__top p { margin-top: 4px; font-size: var(--t-small); font-style: italic; color: var(--soft); }
-.muscle-sheet__top .button { flex: none; min-height: 44px; padding-inline: 16px; }
-.muscle-sheet__body { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+/* A window over the page, for one muscle or one part of the profile: from the bottom on a phone, in the middle on a computer. */
+html:has(.sheet[open]) { overflow: hidden; }
+.sheet { width: 100%; max-width: 560px; max-height: 82dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--card); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+.sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 12px; background: var(--card); }
+.sheet__top p { margin-top: 4px; font-size: var(--t-small); font-style: italic; color: var(--soft); }
+.sheet__top .button { flex: none; min-height: 44px; padding-inline: 16px; }
+.sheet .form { margin-block: 12px 0; }
+.sheet .facts { margin-bottom: 14px; }
+.sheet .confirm { margin-top: 0; padding: 0; background: none; }
+.sheet__body { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
 .muscle-sheet__sets { margin-top: 14px; padding: 12px 16px; border-radius: 16px; background: var(--tint); }
 .muscle-sheet__sets small { display: block; font-size: var(--t-small); color: var(--soft); }
 .muscle-sheet h3 { margin: 26px 0 6px; }
@@ -335,27 +337,50 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 .facts dd { text-align: right; overflow-wrap: anywhere; }
 
 .profile { padding-block: 18px 32px; }
-.profile > * { max-width: 720px; margin-inline: auto; }
-.profile__top { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-.profile__top p { margin-top: 4px; overflow-wrap: anywhere; }
-.profile__letter { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--main); color: var(--on-main); font-size: var(--t-title); font-weight: 550; line-height: 1; }
+.profile > :not(dialog) { max-width: 920px; margin-inline: auto; }
+.profile > .muted { margin-top: 4px; overflow-wrap: anywhere; }
+/* White squares. Each shows its answer and opens the part it belongs to. */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.tile { --on-white: oklch(0.27 0.07 var(--h)); --on-white-soft: oklch(0.48 0.04 var(--h)); --on-white-main: oklch(0.52 0.17 var(--h)); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; aspect-ratio: 1; padding: 16px; border-radius: 24px; background: #fff; color: var(--on-white); text-align: left; box-shadow: 0 10px 26px rgb(0 0 0 / 0.3); overflow: hidden; }
+.tile:hover { background: oklch(0.955 0.022 var(--h)); }
+.tile:active { transform: scale(0.985); }
+.tile__name { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-small); color: var(--on-white-soft); }
+.tile__name svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--on-white-main); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile__value > * { display: block; }
+.tile b { font-size: var(--t-body); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.tile small { font-size: var(--t-small); line-height: 1.35; color: var(--on-white-soft); }
+.tile__value > * + small, .tile__value > b + span { margin-top: 5px; }
+.tile__number { font-size: var(--t-title); font-weight: 550; line-height: 1; letter-spacing: -0.03em; }
+.tile__number small { letter-spacing: 0; font-weight: 400; }
+.tile .tile__days { display: flex; gap: 5px; margin-bottom: 12px; }
+.tile__days i { flex: 0 1 14px; height: 26px; border-radius: 7px; background: oklch(0.92 0.03 var(--h)); }
+.tile__days .is-training { background: var(--on-white-main); }
+.tile--sport { grid-column: 1 / -1; aspect-ratio: auto; min-height: 176px; background: linear-gradient(100deg, #fff 42%, oklch(0.76 0.11 var(--h))); }
+.tile--sport:hover { background: linear-gradient(100deg, oklch(0.955 0.022 var(--h)) 42%, oklch(0.76 0.11 var(--h))); }
+.tile--sport .tile__value > :not(img) { position: relative; max-width: 56%; }
+.tile--sport b { font-size: var(--t-head); line-height: 1.1; letter-spacing: -0.02em; }
+.tile--sport .tile__value > span { font-size: var(--t-small); }
+/* The figures are made for a dark page, so they are darkened a little here. */
+.tile--sport img { position: absolute; top: -4%; right: -10px; width: auto; height: 145%; filter: brightness(0.8) contrast(1.1); }
+/* Buttons with a little depth: lighter above, darker below, and they sink when pressed. */
+.profile :is(.button, .choice button, .yes-no span) { --top: oklch(0.33 0.045 var(--h)); --bottom: oklch(0.25 0.035 var(--h)); border: 0; background: linear-gradient(var(--top), var(--bottom)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 0 oklch(0.13 0.02 var(--h)), 0 6px 14px rgb(0 0 0 / 0.28); }
+.profile :is(.button, .choice button):hover { filter: brightness(1.08); }
+.profile .sheet .button--accent { --top: #d4601a; --bottom: #b0460b; }
+.profile .sheet .button--danger { --top: #c4392f; --bottom: #a01d16; }
+.profile :is(.choice button[aria-pressed='true'], .yes-no input:checked + span) { --top: oklch(0.85 0.1 var(--h)); --bottom: oklch(0.74 0.125 var(--h)); }
+.profile :is(.button, .choice button):active { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35); translate: 0 2px; }
+/* Narrow phones: the squares may grow taller, so no answer is cut off. */
+@media (max-width: 389px) {
+  .tile { aspect-ratio: auto; min-height: 158px; }
+  .tile__number { white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .tile { padding: 14px; }
+  .tile--sport img { top: 14%; right: -44px; height: 112%; }
+}
 .profile__yes { display: grid; gap: 6px; margin-bottom: 18px; padding-left: 20px; list-style: disc; font-size: var(--t-small); color: var(--soft); }
-.profile__empty { margin-bottom: 16px; color: var(--soft); }
 .profile__sent:not(:empty) { margin-top: 16px; }
 
-/* What the member rarely needs stays closed: one line each, open with a tap. */
-.folds { padding-block: 6px; }
-.fold + .fold { border-top: 1px solid var(--line); }
-.fold summary { display: flex; align-items: center; gap: 12px; min-height: 76px; padding-block: 14px; list-style: none; cursor: pointer; }
-.fold summary::-webkit-details-marker { display: none; }
-.fold summary > span { flex: 1; }
-.fold summary small { display: block; margin-top: 2px; font-size: var(--t-small); line-height: 1.4; color: var(--soft); overflow-wrap: anywhere; }
-.fold summary svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.2s; }
-.fold[open] summary svg { rotate: 180deg; }
-.fold__body { padding-bottom: 20px; }
-.fold__body .facts { margin-bottom: 14px; }
-.fold__body .form { margin-top: 10px; }
-.fold__body .confirm { margin-top: 0; padding: 0; background: none; }
 .container > .form__buttons { margin-top: 20px; }
 .confirm { max-width: 620px; margin-top: 20px; padding: 20px; border-radius: 22px; background: var(--card); }
 .confirm .form__buttons { margin-top: 16px; }
@@ -653,9 +678,16 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
   .my-week .halves { gap: 48px; }
   .week { grid-template-columns: 1.6fr repeat(7, 1fr); }
   .week .week__all { grid-column: auto; min-height: 62px; }
-  .muscle-sheet { margin: auto; border-radius: 28px; }
-  .muscle-sheet__top { padding: 28px 28px 12px; }
-  .muscle-sheet__body { padding: 0 28px 28px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .tile { padding: 20px; }
+  .tile--sport { grid-area: 1 / 1 / 3 / 3; }
+  /* The page title is much larger here, and the squares are not. */
+  .tile__number, .tile--sport b { font-size: calc(var(--t-title) * 0.7); }
+  .tile--sport .tile__value > b + span { max-width: 34%; }
+  .tile--sport img { top: 6%; right: -9%; height: 106%; }
+  .sheet { margin: auto; border-radius: 28px; }
+  .sheet__top { padding: 28px 28px 12px; }
+  .sheet__body { padding: 0 28px 28px; }
   .muscle-bars li { grid-template-columns: 160px minmax(0, 1fr) 34px; font-size: var(--t-body); }
   .library__top { grid-template-columns: 1fr 420px; align-items: end; }
   .library__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
@@ -673,5 +705,5 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
-  .muscle-sheet { animation: none; }
+  .sheet { animation: none; }
 }

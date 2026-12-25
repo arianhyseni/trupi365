@@ -1,0 +1,30 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+
+interface Props {
+  title: string;
+  subtitle?: ReactNode;
+  /** A form stays open on a click beside it, so nothing that was typed gets lost. */
+  keepOpen?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+/** A window over the page: from the bottom on a phone, in the middle on a computer. */
+export function Sheet({ title, subtitle, keepOpen, onClose, children }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal(); }, []);
+  return (
+    // A click on the dialog itself, not on something in it, is a click beside the sheet.
+    <dialog ref={dialog} className="sheet" aria-labelledby={titleId} onClose={onClose} onClick={(event) => { if (!keepOpen && event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="sheet__top">
+        <div>
+          <h2 id={titleId}>{title}</h2>
+          {subtitle}
+        </div>
+        <button type="button" className="button button--quiet" onClick={() => dialog.current?.close()}>Mbyll</button>
+      </div>
+      <div className="sheet__body">{children}</div>
+    </dialog>
+  );
+}
