@@ -29,7 +29,7 @@ export const levels = [
 export const equipmentOptions = [
   { value: 'chair', label: 'Karrige' },
   { value: 'bands', label: 'Shirita elastikë' },
-  { value: 'dumbbells', label: 'Dorëza' },
+  { value: 'dumbbells', label: 'Pesha dore' },
 ] as const;
 
 export const minuteOptions = [

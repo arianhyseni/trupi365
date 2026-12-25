@@ -27,7 +27,7 @@ export interface SportLook {
 // Draft texts. The muscles still need the trainer's approval.
 export const sportLooks: Record<Sport, SportLook> = {
   fitness: {
-    hue: 240, image: fitness, alt: 'Figurë që shtyn dy dorëza mbi kokë', withName: 'fitnes',
+    hue: 240, image: fitness, alt: 'Figurë që shtyn dy pesha dore mbi kokë', withName: 'fitnes',
     text: 'Forcë dhe formë, me pesha ose me trupin tënd.', muscles: 'Supet, krahët',
     place: { widest: '126vw', height: '122%', wideHeight: '116%', top: '1%', label: { left: '14px', top: '52%' } },
   },
@@ -53,7 +53,7 @@ export const sportLooks: Record<Sport, SportLook> = {
   },
   other: {
     hue: 182, image: other, alt: 'Figurë që shtrihet anash', withName: 'një sport tjetër',
-    text: 'Lëvizshmëri, shtrirje ose një sport që nuk e sheh këtu.', muscles: 'Anët e trupit',
+    text: 'Lëvizshmëri, zgjatje ose një sport që nuk e sheh këtu.', muscles: 'Anët e trupit',
     place: { height: '120%', wideHeight: '114%', top: '2%', label: { right: '18px', top: '62%' } },
   },
 };

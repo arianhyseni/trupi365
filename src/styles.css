@@ -286,11 +286,11 @@ img { max-width: none; }
 .body-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .muscle-map { position: relative; perspective: 1200px; }
 .muscle-map .body-map { width: auto; max-width: 100%; height: clamp(440px, 74svh, 700px); margin-inline: auto; }
-.muscle-map__body.is-turning { animation: turn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+/* Sliding sideways turns the body, sliding up and down still scrolls the page. */
+.muscle-map__stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .muscle-map__turn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); }
 .muscle-map__turn:hover { background: var(--glow); }
 .muscle-map__turn svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes turn { from { transform: rotateY(-90deg); } }
 .body-map { display: block; width: 100%; height: auto; }
 .body-map g { fill: oklch(0.36 0.04 var(--h)); stroke: oklch(0.5 0.05 var(--h)); stroke-width: 2.5; stroke-linejoin: round; }
 .body-map .body-map__skin { fill: oklch(0.42 0.045 var(--h)); }
@@ -657,5 +657,5 @@ html:has(.muscle-sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
-  .muscle-sheet, .muscle-map__body.is-turning { animation: none; }
+  .muscle-sheet { animation: none; }
 }
