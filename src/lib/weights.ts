@@ -1,5 +1,7 @@
 import { lighter, programExercises, weightSteps, type ProgramExercise } from '../data/fitnessProgram';
+import { musclesOf } from '../data/logging';
 import type { Muscle } from '../data/muscles';
+import { readyExtra } from '../data/readyWorkouts';
 import type { WeightChange } from './progress';
 
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
@@ -14,6 +16,7 @@ const tools = {
 export function toolOf(exerciseId: string): keyof typeof tools {
   const exercise = (programExercises as Record<string, ProgramExercise>)[exerciseId];
   if (exercise?.barbell) return 'barbell';
+  if (readyExtra(exerciseId)?.machine) return 'machine';
   // Loaded exercises that only a gym has are done on a machine or a cable.
   return exercise?.load === 'weight' && exercise.needs?.every((need) => need === 'gym') ? 'machine' : 'dumbbell';
 }
@@ -43,7 +46,7 @@ export function changedWeight(exerciseId: string, kg: number, change: WeightChan
   const { weights, step } = tools[tool];
   const all = tool === 'dumbbell' ? weights : steps(weights[0], weights[weights.length - 1], step);
   if (change !== 'up') return all.filter((w) => w <= kg * lighter[change]).at(-1) ?? null;
-  const main = (programExercises as Record<string, ProgramExercise>)[exerciseId]?.main ?? [];
+  const main = musclesOf(exerciseId)?.main ?? [];
   const [least] = weightSteps[beginner ? 'beginner' : 'trained'][main.some((m) => legMuscles.includes(m)) ? 'legs' : 'upper'];
   // When no weight is that close, the next one that exists.
   return all.find((w) => w >= kg + least) ?? null;

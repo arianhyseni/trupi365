@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { bodyAreas } from '../data/bodyAreas';
-import { readyWorkouts } from '../data/readyWorkouts';
+import { en } from '../i18n/en';
+import { musclesOf } from '../data/logging';
+import { programWeekNumber } from './progress';
+import { toolOf } from './weights';
+import { readyNames, readyWorkouts } from '../data/readyWorkouts';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
-import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
+import { isExtra, plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
 import { aerobicsFigures } from '../data/aerobicsFigures';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
-import { mayUseReady, readyDose, readyLength } from './readyWorkout';
+import { VISITOR, mayUseReady, readyDose, readyLength, readyPlan, setsFor } from './readyWorkout';
 import { exercisesFor, exercisesOfArea, searchExercises } from './search';
 import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
@@ -114,10 +118,33 @@ describe('ready workouts', () => {
   });
   it('takes between 14 and 36 minutes', () => {
     for (const { home, gym } of Object.values(readyWorkouts)) for (const ids of [home, gym]) {
-      const doses = ids.map((id) => readyDose(id, false));
+      const doses = ids.map((id) => readyDose(id, VISITOR));
       expect(readyLength(doses, 2)).toBeGreaterThanOrEqual(14);
       expect(readyLength(doses, 3)).toBeLessThanOrEqual(36);
     }
+  });
+  it('gives beginners and older members the doses of the rules', () => {
+    const beginner = { ...VISITOR, level: 'beginner' as const };
+    expect(setsFor(beginner)).toBe(2);
+    expect(readyDose('bodySquat', beginner).amount).toEqual([8, 12]);
+    expect(readyDose('plank', beginner).amount).toEqual([20]);
+    expect(readyDose('rdl', { ...VISITOR, senior: true })).toMatchObject({ amount: [10, 15], rest: 90 });
+  });
+  it('can be written down, on the right kind of weight', () => {
+    for (const { home, gym } of Object.values(readyWorkouts)) for (const id of [...home, ...gym]) {
+      expect(musclesOf(id), id).toBeDefined();
+      const plan = readyPlan(id, id, readyDose(id, VISITOR), 3);
+      expect(plan.kind === 'time', id).toBe(plan.range === undefined);
+    }
+    expect(toolOf('pecDeck')).toBe('machine');
+    expect(toolOf('bentOverRearDeltFly')).toBe('dumbbell');
+  });
+  it('never counts as a day of the program, in both languages', () => {
+    const extra = (performed_on: string, name: string) => ({ id: name, name, performed_on, minutes: 20, exercises: [] });
+    for (const name of readyNames) for (const saved of [name, en[name]]) expect(isExtra(saved)).toBe(true);
+    expect(isExtra('Trup i plotë A')).toBe(false);
+    const workouts = [extra('2026-12-20', 'Trup i plotë A'), extra('2026-12-01', readyNames[0])];
+    expect(programWeekNumber({ today: '2026-12-21', workouts }, '2026-12-01')).toBe(1);
   });
   it('is not for members whose health answers need care', () => {
     const healthy = { pregnancy: false, recent_birth: false, needs_doctor: false, sore_areas: [] } as unknown as Parameters<typeof mayUseReady>[0];
