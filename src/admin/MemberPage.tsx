@@ -42,7 +42,7 @@ export function MemberPage({ isSuper }: { isSuper: boolean }) {
       <div className="admin__columns">
         <section className="card">
           <h2>Llogaria</h2>
-          <dl className="admin__facts">{facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+          <dl className="facts admin__facts">{facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
           {!profile && <p>Nuk i ka plotësuar ende përgjigjet.</p>}
           <p>Përgjigjet për shëndetin nuk shfaqen këtu, sepse anëtari i ka dhënë vetëm për programin e vet.</p>
         </section>
