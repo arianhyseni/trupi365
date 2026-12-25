@@ -112,6 +112,8 @@ export const aerobicsMuscles: { main: Muscle[]; helping: Muscle[] } = { main: ['
 export const classLog = {
   aerobics: 'Aerobi',
   'aerobics-floor': 'Pilates dhe forcë',
+  hiit: 'Intervale',
+  'hiit-floor': 'Ushtrime në dysheme',
 } satisfies Record<string, Text>;
 
 /** What a member can say about a class. */

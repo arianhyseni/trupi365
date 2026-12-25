@@ -9,17 +9,19 @@ import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
 import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
+import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
+import { buildHiitProgram } from '../lib/hiit';
 import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
 import { workoutName } from '../data/plans';
 import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { formatDate, todayIso } from '../lib/date';
 import { newDraft } from '../lib/training';
-import { aerobicsWeek, mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
+import { aerobicsWeek, hiitWeek, isHiit, mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
 import { lang, t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -39,7 +41,7 @@ export function MyWeekPage() {
       <title>{t('Java ime, Trupi365')}</title>
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
-      {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'aerobics' ? <AerobicsWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
+      {profile.sport === 'fitness' ? <FitnessWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'aerobics' ? <AerobicsWeek profile={profile} health={health} reload={reload} /> : profile.sport === 'hiit' ? <HiitWeek profile={profile} health={health} reload={reload} /> : <SampleWeek profile={profile} health={health} />}
       <div className="gutter">
         <div className="container">
           <Link className="button button--quiet" to="/profili">{t('Ndrysho sportin, qëllimin ose ditët')}</Link>
@@ -133,6 +135,40 @@ function AerobicsWeek({ profile, health, reload }: OwnWeek) {
     </>
   );
 }
+
+function HiitWeek({ profile, health, reload }: OwnWeek) {
+  const history = useWorkouts();
+  const [type, setType] = useState<'low' | 'plus'>('low');
+  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history.workouts });
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} status={program.status} health={health} reload={reload} />;
+  const { stage, base, jumps, strength } = program;
+  const lesson = (type === 'plus' && jumps) || program.class;
+  const strengthEffort = stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? effort(3, 4) : effort(2, 3);
+  const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
+  return (
+    <>
+      <ProgramNotices profile={profile} health={health} />
+      <WeekView
+        sex={profile.sex} days={profile.days_per_week} workouts={hiitWeek(lesson, strength, profile.days_per_week)} cardio={cardioAdvice(stage, profile)}
+        advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort)}
+        start={(workout) => (isWalk(workout) ? null : isHiit(workout)
+          ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link></div>
+          : <StartButton workout={workout} />)}
+        details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
+      >
+        <Title profile={profile} />
+        {base && <p className="muted">{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
+        {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
+        {jumps && <Choice label={t('Lloji i orës')} options={[{ value: 'low', label: t('Pa kërcime') }, { value: 'plus', label: t('Me kërcime') }]} value={type} onChange={setType} />}
+      </WeekView>
+    </>
+  );
+}
+
+const hiitEffort = (level: string) =>
+  t('Puno me lodhje {level} nga 10 dhe pusho mirë mes lëvizjeve. Kur teknika prishet, ngadalëso. Lëri së paku 48 orë mes dy orëve HIIT.', { level });
 
 const WeekSummary = ({ minutes, advice }: { minutes: number; advice: string }) => (
   <>
