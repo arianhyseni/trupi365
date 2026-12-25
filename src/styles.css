@@ -175,14 +175,13 @@ img { max-width: none; }
   color: var(--ink);
   overflow: hidden;
 }
-.age-hero[data-age='young'] { --bg: #ffc400; --glow: #ffd84a; --ink: #17130a; --soft: #4b3c08; --main: #17130a; --mark: var(--orange); }
+.age-hero[data-age='young'] { --bg: #070903; --glow: #303c08; --ink: #f8fbec; --soft: #bcc4a0; --main: #cdf01f; }
 .age-hero [data-age='young'], .age-hero[data-age='young'] { --weight: 880; --sharp: 100; --slant: -10; }
 .age-hero[data-age='steady'] { --bg: #1c0d09; --glow: #7e3a1c; --ink: #fff3e8; --soft: #dcb9a4; --main: #f0ae70; }
 .age-hero [data-age='steady'], .age-hero[data-age='steady'] { --weight: 340; --letter: 1; }
 .age-hero[data-age='strong'] { --bg: #04140f; --glow: #0c4a38; --ink: #f0faf5; --soft: #a9cbbd; --main: #1d7a5d; }
 .age-hero [data-age='strong'], .age-hero[data-age='strong'] { --weight: 470; }
 .site-header:has(+ main .age-hero) { --link: #fff; --ink: #fff; --edge: #ffffff40; --tint: #ffffff1f; --glow: #ffffff33; }
-.site-header:has(+ main .age-hero[data-age='young']) { --link: #17130a; --ink: #17130a; --edge: #17130a55; --tint: #17130a14; --glow: #17130a1f; }
 .age-hero__stage { position: relative; flex: 1; min-height: 0; margin-inline: calc(-1 * var(--side)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .age-hero__ask { position: absolute; z-index: 1; inset: 0 0 auto; text-align: center; font-size: var(--t-small); color: var(--soft); }
 .age-hero__ask b { display: block; font-size: var(--t-head); line-height: 1.25; color: var(--ink); }
@@ -212,8 +211,8 @@ img { max-width: none; }
 .age-hero .button--glass { background: color-mix(in oklab, var(--main) 36%, transparent); }
 .age-hero .button--glass:hover { background: color-mix(in oklab, var(--main) 52%, transparent); }
 .age-hero[data-age='strong'] .button--glass { border-color: #35b48c; background: color-mix(in oklab, var(--main) 70%, transparent); }
-.age-hero[data-age='young'] .button--glass { background: color-mix(in oklab, var(--main) 84%, transparent); }
-.age-hero[data-age='young'] .button--glass:hover { background: var(--main); }
+.age-hero[data-age='young'] .button--glass { background: color-mix(in oklab, var(--main) 24%, transparent); }
+.age-hero[data-age='young'] .button--glass:hover { background: color-mix(in oklab, var(--main) 38%, transparent); }
 .age-hero[data-age='steady'] .button { border-radius: 40px; }
 
 /* Home: sport choice */
