@@ -52,7 +52,7 @@ export function AgeHero({ onNext }: Props) {
         <p>{look.text}</p>
       </div>
       <div className="age-hero__go">
-        <button type="button" className="button button--big button--accent" aria-haspopup="dialog" onClick={onNext}>Zgjidh aktivitetin</button>
+        <button type="button" className="button button--big button--glass" aria-haspopup="dialog" onClick={onNext}>Zgjidh aktivitetin</button>
       </div>
     </section>
   );

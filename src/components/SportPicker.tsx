@@ -1,4 +1,4 @@
-import { useEffect, useRef, type TouchEvent } from 'react';
+import { useEffect, useRef, type CSSProperties, type TouchEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { sports, type Sport } from '../account/options';
@@ -59,7 +59,7 @@ export function SportPicker({ sport, onChange }: Props) {
       <div className="picker__stage">
         <div className="picker__names" role="group" aria-label="Sporti" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {sports.map((s) => (
-            <button key={s.value} type="button" aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
+            <button key={s.value} type="button" style={{ '--own': sportLooks[s.value].hue } as CSSProperties} aria-pressed={s.value === sport} aria-label={s.label} onClick={() => onChange(s.value)}>{sportLooks[s.value].shortName ?? s.label}</button>
           ))}
         </div>
         <div className="picker__deck" ref={deckRef} tabIndex={0} role="group" aria-label="Sportet, rrëshqit majtas ose djathtas" onScroll={onScroll} onPointerDown={takeOver} onWheel={takeOver}>
@@ -73,10 +73,10 @@ export function SportPicker({ sport, onChange }: Props) {
       <p className="picker__text" aria-live="polite">{look.text}</p>
       <div className="picker__go">
         {status === 'in' ? (
-          <Link className="button button--accent button--big" to="/java-ime" state={{ sport }}>Hap javën time</Link>
+          <Link className="button button--big button--glass" to="/java-ime" state={{ sport }}>Hap javën time</Link>
         ) : (
           <>
-            <Link className="button button--accent button--big" to={`/regjistrohu?sporti=${sport}`}>Vazhdo me {look.withName}</Link>
+            <Link className="button button--big button--glass" to={`/regjistrohu?sporti=${sport}`}>Vazhdo me {look.withName}</Link>
             <p>Ke llogari? <Link to="/hyr">Hyr</Link></p>
           </>
         )}
