@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useState, type CSSProperties } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { toSport } from '../account/options';
 import { AgeHero } from '../components/AgeHero';
+import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { WeekPreview } from '../components/WeekPreview';
 import { sportLooks } from '../data/sportLooks';
@@ -26,6 +27,8 @@ export function HomePage() {
   const { status } = useAuth();
   // The choice is in the address, so Back and refresh keep it.
   const [params, setParams] = useSearchParams();
+  // Sign-up sends people without a sport back here, to /#sporti.
+  const [choosing, setChoosing] = useState(useLocation().hash === '#sporti');
   const sport = toSport(params.get('sporti')) ?? 'fitness';
   useSportColor(sport);
   const look = sportLooks[sport];
@@ -34,8 +37,12 @@ export function HomePage() {
   return (
     <>
       <title>Trupi365, stërvitje në shqip</title>
-      <AgeHero />
-      <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true })} />
+      <AgeHero onNext={() => setChoosing(true)} />
+      {choosing && (
+        <Sheet className="sheet--sports" title="Zgjidh sportin tënd" onClose={() => setChoosing(false)}>
+          <SportPicker sport={sport} onChange={(value) => setParams({ sporti: value }, { replace: true, preventScrollReset: true })} />
+        </Sheet>
+      )}
 
       <section id="si" className="section gutter">
         <div className="container halves">

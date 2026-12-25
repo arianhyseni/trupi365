@@ -9,7 +9,7 @@ interface Props {
   onChange: (sport: Sport) => void;
 }
 
-/** The second screen: swipe between the sports or press their names. */
+/** Inside the window that slides up: swipe between the sports or press their names. */
 export function SportPicker({ sport, onChange }: Props) {
   const { status } = useAuth();
   const deckRef = useRef<HTMLDivElement>(null);
@@ -55,8 +55,7 @@ export function SportPicker({ sport, onChange }: Props) {
   };
 
   return (
-    <section id="sporti" className="picker">
-      <h2>Zgjidh sportin tënd</h2>
+    <div className="picker">
       <div className="picker__stage">
         <div className="picker__names" role="group" aria-label="Sporti" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {sports.map((s) => (
@@ -82,6 +81,6 @@ export function SportPicker({ sport, onChange }: Props) {
           </>
         )}
       </div>
-    </section>
+    </div>
   );
 }
