@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import type { Profile } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { saveWorkout } from '../account/workouts';
-import { STEP_BEATS, feelingNames } from '../data/aerobicsProgram';
+import { STEP_BEATS } from '../data/aerobicsProgram';
 import { figures } from '../data/figures';
 import type { Segment } from '../lib/aerobics';
 import { Beat } from '../lib/beat';
@@ -12,6 +12,7 @@ import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
 import { ExerciseFigure } from './ExerciseFigure';
+import { Feelings } from './Feelings';
 import { FormError, FormPage } from './FormParts';
 import { StopSigns } from './StopSigns';
 import { t } from '../i18n';
@@ -140,11 +141,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
       <FormPage title={long ? t('Bravo, e mbarove orën') : name}>
         {title}
         <p className="lead">{long ? t('Si ishte? Sipas kësaj e përshtatim orën e ardhshme.') : t('Ora ishte shumë e shkurtër për ta ruajtur.')}</p>
-        {long && <div className="feelings">
-          {(Object.keys(feelingNames) as Feeling[]).map((value) => (
-            <button key={value} type="button" className="button button--quiet button--big" disabled={save.busy} onClick={() => { feeling.current = value; void save.submit(); }}>{feelingNames[value]}</button>
-          ))}
-        </div>}
+        {long && <Feelings busy={save.busy} onPick={(value) => { feeling.current = value; void save.submit(); }} />}
         <FormError message={save.error} />
         <p><Link to="/java-ime">{long ? t('Dil pa e ruajtur') : t('Hap javën time')}</Link></p>
       </FormPage>

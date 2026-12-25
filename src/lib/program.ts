@@ -7,7 +7,7 @@ import {
 } from '../data/fitnessProgram';
 import type { Muscle } from '../data/muscles';
 import { partsOf } from './date';
-import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTooHard, programWeekNumber, type Training } from './progress';
+import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTired, isTooHard, programWeekNumber, type Training } from './progress';
 import { setsPerMuscle } from './volume';
 import { t } from '../i18n';
 
@@ -63,6 +63,10 @@ export interface Stage extends Answers {
   senior: boolean;
   /** One set less of everything, after some weeks of normal training. */
   easierWeek: boolean;
+  /** The same, after two hard workouts in a row. */
+  tired: boolean;
+  /** Results alone decide when these members move up, not how easy it felt. */
+  careful: boolean;
   /** Doses changed in the admin panel leave too few exercises in these minutes, so the member keeps the first ones. */
   firstDoses?: boolean;
   training: Training;
@@ -80,12 +84,15 @@ export function stageOf(profile: Answers, health: Health | null, training: Train
   const age = birth_year === null ? 0 : partsOf(training.today).year - birth_year;
   // Members who needed a doctor's yes stay beginners, whatever level they chose.
   const level = health?.needs_doctor || easy ? 'beginner' : profile.level;
+  const gentle = starting && age >= GENTLE_AGE;
+  const senior = age >= SENIOR_AGE;
+  const easierWeek = level !== 'beginner' && isEasierWeek(training);
   return {
     ...profile, level, sore: health?.sore_areas ?? [], week, easy, training,
     afterBirth: starting && birth,
-    gentle: starting && age >= GENTLE_AGE,
-    senior: age >= SENIOR_AGE,
-    easierWeek: level !== 'beginner' && isEasierWeek(training),
+    gentle, senior, easierWeek,
+    tired: !easierWeek && isTired(training),
+    careful: easy || gentle || senior || health?.needs_doctor === true,
   };
 }
 
@@ -170,7 +177,7 @@ function withAdded(items: ProgramItem[], at: number, { id, slot, sets }: Program
   return extra[(stage.member_number + at) % (others + extra.length)] ?? items[at];
 }
 
-/** Moves members on to the harder versions they have earned, and gives one set less in an easier week. */
+/** Moves members on to the harder versions they have earned, and gives one set less in an easier week or after hard workouts. */
 function progress(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
   return week.map((start) => {
     const items = [...start];
@@ -179,7 +186,7 @@ function progress(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
       const harder = withDose({ id: earned(item, stage, free), slot: item.slot }, item.sets, stage);
       if (fits(items, i, harder, stage)) items[i] = harder;
     });
-    return stage.easierWeek ? items.map((item) => ({ ...item, sets: Math.max(1, item.sets - 1) })) : items;
+    return stage.easierWeek || stage.tired ? items.map((item) => ({ ...item, sets: Math.max(1, item.sets - 1) })) : items;
   });
 }
 
@@ -194,7 +201,7 @@ function earned({ id, slot }: Picked, stage: Stage, free: (id: ProgramExerciseId
   const harder = harderVersion[id];
   if (!harder || stage.easy || !free(harder) || !suits(harder, stage, true)) return id;
   const range = (exercise: ProgramExerciseId) => withDose({ id: exercise, slot }, 1, stage).amount as Range;
-  if (!isMastered(stage.training, id, range(id)) || isTooHard(stage.training, harder, range(harder))) return id;
+  if (!isMastered(stage.training, id, range(id), stage.careful) || isTooHard(stage.training, harder, range(harder))) return id;
   return earned({ id: harder, slot }, stage, free);
 }
 
@@ -321,11 +328,14 @@ export function amountText({ amount, unit }: ProgramItem): string {
   return `${amount.join('–')}${unit === 'seconds' ? '\u00a0s' : ''}`;
 }
 
+/** About 100 steps a minute is a moderate pace for most adults. Ten seconds of counting are enough to check it. */
+export const walkingPace = () => t('Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.');
+
 /** What a member with this height and weight should do besides the program. */
 export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal' | 'week' | 'afterBirth' | 'easy'>, { height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>): string {
   const lowImpact = afterBirth || easy || (height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 >= LOW_IMPACT_BMI);
-  const effort = lowImpact ? t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') : t('Lëviz aq sa mund të flasësh, por jo të këndosh.');
-  if (afterBirth) return t('Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në {afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. {effort}', { afterBirth: cardio.afterBirth, effort });
+  const effort = `${lowImpact ? t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') : t('Lëviz aq sa mund të flasësh, por jo të këndosh.')} ${walkingPace()}`;
+  if (afterBirth) return t('Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në {afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. {effort}', { afterBirth: cardio.afterBirth, effort: t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') });
   if (goal !== 'weight') return t('Për shëndetin, synimi është {goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. {effort}', { goal: cardio.goal, effort });
   const minutes = Math.min(cardio.goal, cardio.start + cardio.more * (week - 1));
   const later = minutes < cardio.goal ? t('Çdo javë shto {more} minuta, deri në {goal}.', { more: cardio.more, goal: cardio.goal }) : t('Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.');

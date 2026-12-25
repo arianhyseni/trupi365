@@ -178,6 +178,15 @@ describe('buildFitnessProgram', () => {
   });
 });
 
+describe('two hard workouts in a row', () => {
+  it('take one set off every exercise, once', () => {
+    const answer = (feeling?: 'hard') => ({ ...trainedOn('2026-12-23', '2026-12-21'), workouts: trainedOn('2026-12-23', '2026-12-21').workouts.map((w) => ({ ...w, feeling, exercises: [{ id: 'x', name: '', kind: 'reps' as const, perSide: false, sets: [{ reps: 8 }] }] })) });
+    const sets = (t: Training) => { const p = buildFitnessProgram(member, null, t); return p.status === 'ready' ? p.workouts.flatMap((w) => w.items.map((i) => i.sets)) : []; };
+    expect(sets(answer()).length).toBeGreaterThan(0);
+    expect(sets(answer('hard'))).toEqual(sets(answer()).map((n) => Math.max(1, n - 1)));
+  });
+});
+
 describe('cardioAdvice', () => {
   const stage = { goal: 'weight' as const, week: 1, afterBirth: false, easy: false };
   const body = { height_cm: 170, weight_kg: 70 };
