@@ -11,6 +11,7 @@ import { exercisesOfArea, muscleList, searchExercises } from '../lib/search';
 import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
 import { ExerciseNames } from './ExerciseName';
+import { ReadyWorkoutCard } from './ReadyWorkoutCard';
 import { t } from '../i18n';
 
 const countText = (count: number) => t('{count} ushtrime', { count });
@@ -40,6 +41,7 @@ export function ExerciseLibrary() {
               <h1 className="title">{area.name}</h1>
             </div>
           </div>
+          <ReadyWorkoutCard key={area.id} area={area.id} exercises={shown} />
           {muscles.length > 1 && (
             <Choice label={t('Muskujt')} hideLabel options={[{ value: 'all', label: t('Të gjitha') }, ...muscles.map((value) => ({ value, label: muscleNames[value] }))]} value={muscle} onChange={choose} />
           )}
@@ -65,6 +67,7 @@ export function ExerciseLibrary() {
             <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('p.sh. vithet')} />
           </div>
         </div>
+        {part === 'all' && !query.trim() && <ReadyWorkoutCard key="all" area="all" exercises={shown} />}
         <p className="library__count muted" role="status">
           {listed && (found.length ? countText(found.length) : t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'))}
         </p>
