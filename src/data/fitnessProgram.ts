@@ -23,7 +23,7 @@ export interface ProgramExercise {
   english: string;
   /** Filled in by `localized`. */
   albanian?: string;
-  /** The exercise page, for exercises that are also in the library. */
+  original?: string;
   slug?: string;
   otherSlug?: string;
   /** Each set counts as one full set. */
@@ -46,8 +46,8 @@ export interface ProgramExercise {
 
 type Known = typeof exercises[keyof typeof exercises];
 type More = typeof moreExercises[keyof typeof moreExercises];
-const known = ({ name, english, albanian, slug, otherSlug, main, helping }: Exercise & Known) => ({ name, english, albanian, slug, otherSlug, main, helping });
-const more = ({ name, english, albanian, main, helping }: MoreExercise & More) => ({ name, english, albanian, main, helping });
+const known = ({ name, english, albanian, original, slug, otherSlug, main, helping }: Exercise & Known) => ({ name, english, albanian, original, slug, otherSlug, main, helping });
+const more = ({ name, english, albanian, original, slug, otherSlug, main, helping }: MoreExercise & More) => ({ name, english, albanian, original, slug, otherSlug, main, helping });
 
 export const programExercises = localized({
   barbellSquat: { ...known(exercises.squat), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },

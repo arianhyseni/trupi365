@@ -45,6 +45,22 @@ it('fills in values, and picks the right word for one and many', async () => {
   expect(english.t('{count} ushtrime', { count: 12 })).toBe('12 exercises');
 });
 
+it('shows a changed Albanian text and exercise name everywhere, and keeps the address and the saved name', async () => {
+  vi.resetModules();
+  vi.stubGlobal('location', { pathname: '/', origin: 'https://trupi365.com' });
+  vi.stubGlobal('fetch', async () => Response.json({ 'Hap prapa': 'Çap prapa', 'Këmbë dhe bark': 'Kambë dhe bark', 'Peshë dore': 'Gira' }));
+  const [i18n, { library }, { moves }, { sampleWeek }, { newDraft }] = await Promise.all([
+    import('./index'), import('../data/library'), import('../data/hiitProgram'), import('../lib/week'), import('../lib/training'),
+  ]);
+  expect(i18n.t('Këmbë dhe bark')).toBe('Kambë dhe bark');
+  expect(library.find((e) => e.id === 'lunge')).toMatchObject({ name: 'Çap prapa', original: 'Hap prapa', slug: 'hap-prapa' });
+  expect(library.find((e) => e.id === 'gobletSquat')).toMatchObject({ equipment: 'Gira' });
+  expect(moves.lunge.name).toBe('Çap prapa');
+  const [workout] = sampleWeek('home', 2);
+  expect(workout.name).toBe('Kambë dhe bark');
+  expect(newDraft({ ...workout, plans: [] }, '2026-12-25').name).toBe('Këmbë dhe bark');
+});
+
 it('translates addresses there and back', () => {
   for (const [pathname, search, hash, english] of [
     ['/', '', '', '/en'],

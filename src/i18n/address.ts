@@ -6,7 +6,7 @@ import { lang, type Language } from './index';
 const pages = {
   ushtrimet: 'exercises', regjistrohu: 'sign-up', hyr: 'sign-in', konfirmo: 'confirm', 'harrova-fjalekalimin': 'forgot-password', 'fjalekalim-i-ri': 'new-password',
   fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', 'ora-e-aerobise': 'aerobics-class', 'ora-hiit': 'hiit-class', udhetim: 'travel', kalendari: 'calendar', shto: 'add', privatesia: 'privacy', kushtet: 'terms',
-  anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log', njohurite: 'knowledge',
+  anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log', njohurite: 'knowledge', fjalet: 'words',
 };
 /** Names in the ?query. */
 const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle' };

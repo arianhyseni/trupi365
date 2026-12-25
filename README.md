@@ -32,6 +32,7 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 
 - Write every text in Albanian inside `t('...')`, or `<Rich text="..." />` when it has bold words or links. Add its English text to `src/i18n/en.ts`. The type check fails when it is missing, and `npm test` finds Albanian texts outside `t`.
 - Links and routes use the Albanian address. A new page or `?name` gets its English word in `src/i18n/address.ts`.
+- Admins can word any Albanian text differently on "Fjalët" (`/admin/fjalet`). The changes are in the table `text_edits`, by the text in the code, and `src/i18n/wording.ts` puts them on top before the first page shows. So when a text changes in the code, its change in the table no longer counts: look there first, and put the trainer's wording in the code. A new part of `src/i18n/en.ts` also needs a name in `src/admin/TextsPage.tsx`.
 - Exercises have `name` and `english` next to each other. In English, `name` already is the English one, and the address of the page comes from it.
 
 ## Database
@@ -50,7 +51,7 @@ select id, 'super' from auth.users where email = 'THE ADDRESS' and email_confirm
 on conflict (user_id) do update set role = 'super';
 ```
 
-Exercise names, steps and visibility changed in the panel are in `exercise_edits` and replace the texts in the code. Doses and program rules are only in the code.
+English exercise names, steps and visibility changed in the panel are in `exercise_edits`, Albanian names with the other texts in `text_edits`. They replace the texts in the code. Doses and program rules are only in the code.
 
 Every member has a `member_number` from the database. It picks among equally good exercises (`equals` in `src/data/fitnessProgram.ts`), so members with the same answers get different programs. More exercises in `equals` mean more different programs.
 

@@ -201,7 +201,7 @@ const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', ' Sit back 
 const adminCalls = [
   'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
-  `admin_approve_exercises('{squat}', true)`,
+  `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
 ];
 
@@ -302,6 +302,22 @@ it('shows changed exercises to everyone, and the message only while it runs', as
   expect(await call(BESA, 'current_announcement_english()')).toBe('Cheers');
   await expect(as(BESA, 'select * from public.announcement')).rejects.toThrow(/permission denied/);
   for (const name of ['current_announcement', 'current_announcement_english']) await expect(as(null, `select public.${name}()`)).rejects.toThrow(/permission denied/);
+});
+
+it('shows changed texts to everyone, and drops those that are as in the code again', async () => {
+  await makeAdmin(ANA, 'admin');
+  const save = (changes: Record<string, string>) =>
+    call(ANA, `admin_save_texts('${JSON.stringify(Object.entries(changes).map(([original, albanian]) => ({ original, albanian })))}')`);
+  const seen = async (user: string | null) => (await as(user, 'select public.text_changes() as result')).rows[0].result;
+  expect(await seen(null)).toEqual({});
+  expect(await save({ Ruaje: ' Ruje ', Mbyll: 'Mbylle', Anulo: 'Anulo' })).toBe(2);
+  for (const user of [null, BESA]) expect(await seen(user)).toEqual({ Ruaje: 'Ruje', Mbyll: 'Mbylle' });
+  expect(await save({ Ruaje: 'Ruje', Mbyll: 'Mbyll' })).toBe(1);
+  expect(await save({ Ruaje: 'Ruje' })).toBe(0);
+  expect(await save({ Ruaje: '' })).toBe(1);
+  expect(await seen(null)).toEqual({});
+  expect((await call(ANA, 'admin_list_log()')).map((row: any) => [row.action, row.amount]).slice(0, 3)).toEqual([['texts', 1], ['texts', 1], ['texts', 2]]);
+  for (const user of [null, BESA]) await expect(as(user, 'select * from public.text_edits')).rejects.toThrow(/permission denied/);
 });
 
 it('approves many exercises at once and changes nothing else about them', async () => {

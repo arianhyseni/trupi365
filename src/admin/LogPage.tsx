@@ -4,7 +4,7 @@ import { library } from '../data/library';
 import { withEdit } from '../lib/exerciseEdit';
 import { AdminPage } from './AdminPages';
 import { loadLog, type LogAction, type LogRow } from './data';
-import { exerciseCount, formatMoment } from './format';
+import { exerciseCount, formatMoment, textCount } from './format';
 import { useLoad } from './useLoad';
 import { t } from '../i18n';
 
@@ -24,6 +24,7 @@ const actions: Record<LogAction, string> = {
   decline_proposal: t('Nuk pranoi një propozim'),
   comment_proposal: t('Kërkoi ndryshim te një propozim'),
   reopen_proposal: t('Ktheu prapa një vendim'),
+  texts: t('Ndryshoi fjalët e faqes'),
 };
 
 export function LogPage() {
@@ -47,6 +48,7 @@ export function LogPage() {
 function Subject({ row }: { row: LogRow }) {
   const edits = useExerciseEdits();
   if (row.member_id) return <small><Link to={`/admin/anetaret/${row.member_id}`}>{row.member}</Link></small>;
+  if (row.action === 'texts') return <small>{textCount(row.amount ?? 0)}</small>;
   if (row.amount) return <small>{exerciseCount(row.amount)}</small>;
   const exercise = library.find((e) => e.id === row.exercise_id);
   return exercise ? <small><Link to={`/admin/ushtrimet/${exercise.id}`}>{withEdit(exercise, edits.get(exercise.id)).name}</Link></small> : null;

@@ -11,10 +11,11 @@ import { lang } from '../i18n';
 import { withEdit } from '../lib/exerciseEdit';
 import { searchExercises } from '../lib/search';
 import { AdminPage } from './AdminPages';
-import { approveExercises, saveExerciseEdit } from './data';
+import { approveExercises, loadWording, saveExerciseEdit, saveTexts } from './data';
 import { exerciseCount } from './format';
 import { useLoad } from './useLoad';
 import { t } from '../i18n';
+import { wordingOf } from '../i18n/wording';
 import { Rich } from '../components/Rich';
 
 const filters = [
@@ -33,10 +34,12 @@ const matches: Record<Filter, (edit?: ExerciseEdit) => boolean> = {
   hidden: (edit) => edit?.hidden === true,
 };
 
+const loadTexts = async () => { await Promise.all([loadWording(), loadExerciseEdits()]); return true; };
+
 export function ExerciseListPage() {
   const edits = useExerciseEdits();
   // The panel always shows the newest texts, also after another admin changed them.
-  const { data: ready, error } = useLoad(async () => { await loadExerciseEdits(); return true; });
+  const { data: ready, error } = useLoad(loadTexts);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
@@ -123,14 +126,14 @@ export function ExerciseEditPage() {
   const exercise = library.find((e) => e.id === id);
   const edits = useExerciseEdits();
   // The form opens only with the newest texts, so an old copy never overwrites them.
-  const { data: ready, error, reload } = useLoad(async () => { await loadExerciseEdits(); return true; });
+  const { data: ready, error, reload } = useLoad(loadTexts);
   if (!exercise) return <AdminPage title={t('Ushtrimi')}><p className="lead"><Rich text="Ky ushtrim nuk ekziston. <a>Kthehu te ushtrimet</a>" tags={{ a: <Link to="/admin/ushtrimet" /> }} /></p></AdminPage>;
   if (!ready) return <AdminPage title={t('Ushtrimi')} error={error} loading />;
   return <EditForm key={id} exercise={exercise} edit={edits.get(id)} reload={reload} />;
 }
 
 function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?: ExerciseEdit; reload: () => Promise<void> }) {
-  const [name, setName] = useState(edit?.name ?? exercise.albanian);
+  const [name, setName] = useState(wordingOf(exercise.original));
   const [english, setEnglish] = useState(edit?.english ?? exercise.english);
   // The steps in the code are known here only in the language of the page.
   const written = exerciseDetails[exercise.slug]?.steps.map((s) => `${s.title}. ${s.text}`).join('\n') ?? '';
@@ -147,8 +150,10 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
     setSaved(false);
     // A text that is the same as in the code is not saved, so later changes in the code still show.
     const changed = (text: string, original: string) => (text.trim() === original.trim() ? '' : text);
+    // The name is one of the texts of the site, so it changes on every page and in the list "Fjalët" too.
+    await saveTexts([{ original: exercise.original, albanian: name }]);
     await saveExerciseEdit(exercise.id, {
-      name: changed(name, exercise.albanian), english: changed(english, exercise.english),
+      english: changed(english, exercise.english),
       steps: changed(steps, writtenAlbanian), englishSteps: changed(englishSteps, writtenEnglish), hidden, approved,
     });
     await reload();
@@ -159,7 +164,7 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
     <AdminPage title={withEdit(exercise, edit).name}>
       <p className="lead"><Link to={`/ushtrimet/${exercise.slug}`}>{t('Shiko faqen e ushtrimit')}</Link></p>
       <form className="form admin__form" onSubmit={submit} onChange={() => setSaved(false)}>
-        <Field label={t('Emri shqip')} hint={name.trim() === exercise.albanian ? undefined : t('Emri i parë: {albanian}', { albanian: exercise.albanian })} required maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label={t('Emri shqip')} hint={name.trim() === exercise.original ? undefined : t('Emri i parë: {albanian}', { albanian: exercise.original })} required maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
         <Field label={t('Emri anglisht')} required maxLength={120} pattern=".*\S.*" value={english} onChange={(e) => setEnglish(e.target.value)} />
         <div className="field">
           <label htmlFor={stepsId}>{t('Si bëhet, shqip')}</label>

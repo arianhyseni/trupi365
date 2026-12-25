@@ -1,6 +1,7 @@
 import type { Goal, Level, Minutes, Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import type { DaysPerWeek, Place } from '../data/plans';
+import { applyWording, type Wording } from '../i18n/wording';
 import type { ExerciseChange, RuleChange } from '../lib/programChanges';
 
 export type AdminRole = 'super' | 'admin';
@@ -66,14 +67,14 @@ export interface AdminRow {
 }
 
 export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
-  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal';
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'texts';
 
 export interface LogRow {
   id: number;
   action: LogAction;
   created_at: string;
   exercise_id: string | null;
-  /** How many exercises were approved, or lost their approval, at once. */
+  /** How many exercises were approved, or lost their approval, at once. Or how many texts were changed. */
   amount: number | null;
   admin: string | null;
   member_id: string | null;
@@ -130,10 +131,25 @@ export const loadAnnouncement = () => call<Announcement | null>('admin_announcem
 export const saveAnnouncement = ({ text, english, active, ends_on }: Announcement) =>
   call<void>('admin_save_announcement', { new_text: text, new_english: english, is_active: active, last_day: ends_on });
 
-export const saveExerciseEdit = (id: string, edit: { name: string; english: string; steps: string; englishSteps: string; hidden: boolean; approved: boolean }) =>
+export const saveExerciseEdit = (id: string, edit: { english: string; steps: string; englishSteps: string; hidden: boolean; approved: boolean }) =>
   call<void>('admin_save_exercise', {
-    id, new_name: edit.name, new_english: edit.english, new_steps: edit.steps, new_english_steps: edit.englishSteps, is_hidden: edit.hidden, is_approved: edit.approved,
+    id, new_name: '', new_english: edit.english, new_steps: edit.steps, new_english_steps: edit.englishSteps, is_hidden: edit.hidden, is_approved: edit.approved,
   });
+
+/** The newest changed texts. The panel uses them from here on. */
+export async function loadWording(): Promise<Wording> {
+  const wording = await call<Wording>('text_changes');
+  applyWording(wording);
+  return wording;
+}
+
+export interface TextChange {
+  /** The text or exercise name in the code. */
+  original: string;
+  albanian: string;
+}
+/** Answers how many texts really changed. */
+export const saveTexts = (changes: TextChange[]) => call<number>('admin_save_texts', { changes });
 
 /** Changes only the approved mark. Answers how many exercises really changed. */
 export const approveExercises = (ids: string[], approved: boolean) => call<number>('admin_approve_exercises', { ids, is_approved: approved });

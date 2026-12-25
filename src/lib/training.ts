@@ -1,5 +1,6 @@
 import type { Range, Slot } from '../data/fitnessProgram';
 import type { LogKind } from '../data/logging';
+import { nameToSave } from '../data/plans';
 import { formatNumber } from './text';
 
 /** Results are saved as numbers and typed as text. */
@@ -105,7 +106,7 @@ export function typeClock(text: string): string {
 }
 
 export function newDraft(workout: { name: string; circuit: boolean; plans: ExercisePlan[] }, date: string): Draft {
-  return { id: crypto.randomUUID(), name: workout.name, date, circuit: workout.circuit, exercises: workout.plans.map(draftExercise) };
+  return { id: crypto.randomUUID(), name: nameToSave(workout.name), date, circuit: workout.circuit, exercises: workout.plans.map(draftExercise) };
 }
 
 export function draftExercise({ sets, ...plan }: ExercisePlan): DraftExercise {
