@@ -3,7 +3,7 @@ import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
 import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
-import figureJoints from '../data/figureJoints.json';
+import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
 import { searchExercises } from './search';
@@ -78,8 +78,11 @@ describe('moving figure', () => {
   it('finds the moment for a depth', () => {
     for (const d of [0, 0.3, 1]) expect(positionAt(tempo, timeForDepth(tempo, d)).depth).toBeCloseTo(d);
   });
-  it('has a point for every joint in every frame', () => {
-    for (const joints of Object.values(figureJoints)) {
+  it('has its pictures, and a point for every joint in every frame', async () => {
+    for (const [id, { sheet, still, loadJoints }] of Object.entries(figures) as [string, Figure][]) {
+      expect(sheet, id).toBeTruthy();
+      expect(still, id).toBeTruthy();
+      const joints = await loadJoints();
       const last = Math.max(...joints.lines.flat(), ...joints.farLines.flat(), ...joints.arcs.flat());
       for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
     }

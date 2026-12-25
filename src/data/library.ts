@@ -3,9 +3,10 @@ import { plain } from '../lib/text';
 import { exercises, type Exercise, type ExerciseGroup, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
 import { programIdOf } from './logging';
+import { moreExercises, type MoreExercise } from './moreExercises';
 import type { Muscle } from './muscles';
 
-/** One exercise of the public library: everything in the program, and the exercises only other sports use. */
+/** One exercise of the public library: everything in the program, what only other sports use, and more exercises with a figure. */
 export interface LibraryExercise {
   id: string;
   slug: string;
@@ -27,10 +28,12 @@ function equipmentText(needs: ProgramExercise['needs']): string {
   return own.join(' ose ') || 'Palestër';
 }
 
+const slugOf = (name: string) => plain(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 /** The last part of the address of an exercise page. */
 export function programSlug(id: ProgramExerciseId): string {
   const { slug, name }: ProgramExercise = programExercises[id];
-  return slug ?? plain(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug ?? slugOf(name);
 }
 
 const twins = new Map((Object.keys(exercises) as ExerciseId[]).map((id) => [programIdOf(id), exercises[id] as Exercise]));
@@ -43,4 +46,6 @@ const fromProgram = (Object.keys(programExercises) as ProgramExerciseId[]).map((
 
 const others = (Object.keys(exercises) as ExerciseId[]).filter((id) => !programIdOf(id)).map((id): LibraryExercise => ({ id, ...exercises[id] }));
 
-export const library: LibraryExercise[] = [...fromProgram, ...others];
+const more = Object.entries<MoreExercise>(moreExercises).map(([id, exercise]): LibraryExercise => ({ id, slug: slugOf(exercise.name), ...exercise }));
+
+export const library: LibraryExercise[] = [...fromProgram, ...others, ...more];
