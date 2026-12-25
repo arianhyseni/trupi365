@@ -1,9 +1,10 @@
-/**
+/*
  * Every Albanian text of the site with its English text. t() in index.ts explains the {marks}.
  * Exercise names are not here: they have their English name next to them in src/data.
  */
-export const en = {
-  // Everywhere
+
+// Everywhere
+const everywhere = {
   'Kalo te përmbajtja': 'Skip to the content',
   'Po hapet…': 'Opening…',
   'Po ruhet…': 'Saving…',
@@ -23,8 +24,10 @@ export const en = {
   'Po, fshije': 'Yes, delete it',
   'ose': 'or',
   'Stërvitje në shqip, në shtëpi, në palestër dhe në pishinë. Zgjidh sportin tënd dhe merr javën tënde.': 'Training at home, in the gym and in the pool. Choose your sport and get your week.',
+};
 
-  // Header and footer
+// Header and footer
+const header = {
   'Java ime': 'My week',
   'Kalendari': 'Calendar',
   'Profili im': 'My profile',
@@ -35,8 +38,10 @@ export const en = {
   'Ushtrimet': 'Exercises',
   'Kushtet': 'Terms',
   'Privatësia': 'Privacy',
+};
 
-  // Messages when something fails
+// Messages when something fails
+const errors = {
   'Email-i ose fjalëkalimi nuk është i saktë.': 'The email or password is not correct.',
   'Kjo llogari është e bllokuar.': 'This account is blocked.',
   'Konfirmo email-in së pari. Kërko mesazhin tonë edhe te "Spam".': 'Confirm your email first. Look for our message in "Spam" too.',
@@ -48,8 +53,10 @@ export const en = {
   'Fjalëkalimi i ri duhet të jetë ndryshe nga i vjetri.': 'The new password must be different from the old one.',
   'Regjistrimi nuk është hapur ende.': 'Sign-up is not open yet.',
   'Diçka shkoi keq. Kontrollo internetin dhe provo përsëri.': 'Something went wrong. Check your internet connection and try again.',
+};
 
-  // Choices
+// Choices
+const choices = {
   'Fitnes': 'Fitness',
   'Aerobi': 'Aerobics',
   'Stërvitje funksionale': 'Functional training',
@@ -78,8 +85,10 @@ export const en = {
   'Shtëpi': 'Home',
   'Palestër': 'Gym',
   'Palestër dhe not': 'Gym and swimming',
+};
 
-  // Health questions
+// Health questions
+const health = {
   'A ke sëmundje të zemrës, tension të lartë, diabet ose sëmundje të veshkave?': 'Do you have heart disease, high blood pressure, diabetes or kidney disease?',
   'A ndien dhimbje në gjoks, në qetësi ose kur lodhesh?': 'Do you feel pain in your chest, at rest or during effort?',
   'A ke pasur marramendje ose humbje të vetëdijes gjatë vitit të fundit?': 'Have you had dizziness or lost consciousness in the last year?',
@@ -88,8 +97,10 @@ export const en = {
   'A je shtatzënë?': 'Are you pregnant?',
   'A ke lindur gjatë 12 muajve të fundit?': 'Have you given birth in the last 12 months?',
   'A ka ndonjë arsye tjetër pse nuk duhet të stërvitesh pa pyetur mjekun?': 'Is there any other reason why you should not train without asking a doctor?',
+};
 
-  // First page
+// First page
+const firstPage = {
   'Trupi365, stërvitje në shqip': 'Trupi365, your training week',
   'Kërce. Tani.': 'Jump. Now.',
   'Zgjidh çfarë të pëlqen dhe nis sot.': 'Choose what you like and start today.',
@@ -153,8 +164,10 @@ export const en = {
   'Krijo llogarinë dhe vazhdo te qëllimi yt. Falas në fillim.': 'Create your account and go on to your goal. Free to start.',
   'Regjistrohu falas': 'Sign up free',
   'Kam llogari, hyr': 'I have an account, sign in',
+};
 
-  // Account
+// Account
+const account = {
   'Fjalëkalimi': 'Password',
   'Fjalëkalimi i ri': 'New password',
   'Fjalëkalim i ri': 'New password',
@@ -183,8 +196,10 @@ export const en = {
   'Lidhja nga email-i ka skaduar ose është përdorur.': 'The link in the email has expired or was already used.',
   'Kërko një lidhje të re': 'Ask for a new link',
   'Nëse e ke konfirmuar llogarinë, <a>hyr këtu</a>. Nëse jo, <a2>regjistrohu përsëri</a2> me të njëjtin email dhe të dërgojmë një lidhje të re.': 'If you have confirmed your account, <a>sign in here</a>. If not, <a2>sign up again</a2> with the same email and we will send you a new link.',
+};
 
-  // Questions and profile
+// Questions and profile
+const questions = {
   'Fillimi': 'Start',
   'Rreth teje': 'About you',
   'Java jote': 'Your week',
@@ -257,8 +272,10 @@ export const en = {
   'Fshi llogarinë': 'Delete account',
   '<b>Ta fshijmë llogarinë dhe të gjitha të dhënat e tua?</b> Kjo nuk kthehet mbrapa.': '<b>Delete your account and all your data?</b> This can\'t be undone.',
   'Të dërguam një lidhje te <b>{email}</b>. Hape për ta zgjedhur fjalëkalimin e ri. Kërko edhe te "Spam".': 'We sent a link to <b>{email}</b>. Open it to choose your new password. Look in "Spam" too.',
+};
 
-  // Dates
+// Dates
+const dates = {
   'Janar': 'January', 'Shkurt': 'February', 'Mars': 'March', 'Prill': 'April', 'Maj': 'May', 'Qershor': 'June',
   'Korrik': 'July', 'Gusht': 'August', 'Shtator': 'September', 'Tetor': 'October', 'Nëntor': 'November', 'Dhjetor': 'December',
   'E hënë': 'Monday', 'E martë': 'Tuesday', 'E mërkurë': 'Wednesday', 'E enjte': 'Thursday', 'E premte': 'Friday', 'E shtunë': 'Saturday', 'E diel': 'Sunday',
@@ -272,8 +289,10 @@ export const en = {
   'Muaji i kaluar': 'Previous month',
   'Muaji tjetër': 'Next month',
   'Hiqe datën': 'Remove the date',
+};
 
-  // My week
+// My week
+const myWeek = {
   'Java ime, Trupi365': 'My week, Trupi365',
   '<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>': '<b>You have not chosen a sport yet.</b> <a>Choose a sport</a>',
   'Ndrysho sportin ose qëllimin': 'Change sport or goal',
@@ -325,8 +344,10 @@ export const en = {
   'për çdo anë': 'each side',
   'për këmbë': 'per leg',
   'Pushim {rest} s': 'Rest {rest} s',
+};
 
-  // Workout names
+// Workout names
+const workoutNames = {
   'Këmbë dhe bark': 'Legs and abs',
   'Trupi i sipërm': 'Upper body',
   'HIIT pa kërcime': 'HIIT without jumping',
@@ -341,8 +362,10 @@ export const en = {
   'Këmbë dhe bark B': 'Legs and abs B',
   'Trupi i sipërm A': 'Upper body A',
   'Trupi i sipërm B': 'Upper body B',
+};
 
-  // Training
+// Training
+const training = {
   'Stërvitja': 'Workout',
   'Nuk ke stërvitje të hapur. Zgjidh ditën te java jote dhe fillo.': 'You have no open workout. Choose the day in your week and start.',
   'Dy herë radhazi e arrite numrin më të lartë në çdo seri.': 'Twice in a row you reached the highest number in every set.',
@@ -399,8 +422,10 @@ export const en = {
   '{name} u krye': '{name} done',
   '{name}, zgjidh peshën': '{name}, choose the weight',
   'Më pak': 'Less',
+};
 
-  // Calendar
+// Calendar
+const calendar = {
   'Kalendari, Trupi365': 'Calendar, Trupi365',
   '<b>U ruajt:</b> {saved}': '<b>Saved:</b> {saved}',
   'javë e plotë': 'full week',
@@ -425,8 +450,10 @@ export const en = {
   'Fshi stërvitjen': 'Delete workout',
   '<b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa.': '<b>Delete this workout?</b> This can\'t be undone.',
   'Kthehu te kalendari': 'Back to the calendar',
+};
 
-  // Muscles
+// Muscles
+const muscles = {
   'Vithet': 'Glutes',
   'Kofsha përpara': 'Front thighs',
   'Kofsha prapa': 'Hamstrings',
@@ -477,8 +504,10 @@ export const en = {
   'Ende nuk kemi ushtrime për këtë muskul.': 'We have no exercises for this muscle yet.',
   'Në javën tënde': 'In your week',
   'Shfaq të gjitha ({count})': 'Show all ({count})',
+};
 
-  // Exercise library
+// Exercise library
+const library = {
   'Ushtrimet, Trupi365': 'Exercises, Trupi365',
   'Biblioteka e ushtrimeve': 'Exercise library',
   'Kërko ushtrim ose muskul': 'Search for an exercise or muscle',
@@ -541,8 +570,10 @@ export const en = {
   'Luaj': 'Play',
   'Po hapet lëvizja…': 'Opening the movement…',
   'Lëvize figurën me dorë': 'Move the figure by hand',
+};
 
-  // Words next to the moving figure
+// Words next to the moving figure
+const figures = {
   'Poshtë': 'Down',
   'Lart': 'Up',
   'Shtyj': 'Push',
@@ -571,8 +602,10 @@ export const en = {
   'Ec': 'Walk',
   'Afrohu': 'Lean in',
   'Me ritëm': 'On the beat',
+};
 
-  // Goblet squat page
+// Goblet squat page
+const gobletSquat = {
   'Peshë dore ose kettlebell': 'Dumbbell or kettlebell',
   'Fillestar dhe lart': 'Beginner and up',
   'Ulja, 3 sekonda': 'Going down, 3 seconds',
@@ -607,8 +640,10 @@ export const en = {
   'Më vështirë': 'Harder',
   'Ulje me shtangë (squat)': 'Barbell squat',
   'Kur i bën 3 × 12 me lehtësi me peshën e dorës më të rëndë.': 'When 3 × 12 with the heaviest dumbbell is easy.',
+};
 
-  // Equipment
+// Equipment
+const equipment = {
   'Pa pajisje': 'No equipment',
   'Peshë dore': 'Dumbbell',
   'Shirit': 'Band',
@@ -652,8 +687,10 @@ export const en = {
   'Shufër e ulët ose mur': 'Low bar or wall',
   'Peshqir dhe derë': 'Towel and door',
   'Mbajtëse për këmbët': 'Something to hold your feet',
+};
 
-  // Privacy and terms
+// Privacy and terms
+const legal = {
   'Përditësuar më {date}': 'Updated on {date}',
   'Çfarë ruajmë': 'What we keep',
   '<b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin.': '<b>Your account:</b> your email and password. The password is stored encoded, so we can\'t read it. If you sign in with Google, we get your email, name and profile photo from Google, not your password.',
@@ -679,14 +716,18 @@ export const en = {
   'Jep një email që e përdor vetë dhe mos ia trego askujt fjalëkalimin. Mund ta fshish llogarinë kur të duash.': 'Give an email that you use yourself, and don\'t tell anyone your password. You can delete your account whenever you want.',
   'Ndryshimet': 'Changes',
   'Trupi365 është ende në ndërtim, prandaj përmbajtja dhe këto kushte mund të ndryshojnë.': 'Trupi365 is still being built, so the content and these terms may change.',
+};
 
-  // Page not found
+// Page not found
+const notFound = {
   'Faqja nuk u gjet, Trupi365': 'Page not found, Trupi365',
   'Kjo faqe nuk u gjet': 'This page was not found',
   'Ndoshta adresa ka një gabim, ose faqja nuk është gati ende.': 'Maybe there is a mistake in the address, or the page is not ready yet.',
   'Kthehu te fillimi': 'Back to the start',
+};
 
-  // Admin panel
+// Admin panel
+const admin = {
   'Kanë ndaluar': 'Stopped',
   'Ende pa filluar': 'Not started yet',
   'Po stërviten': 'Training',
@@ -855,8 +896,10 @@ export const en = {
   '{total} stërvitje': '{total} {total:workout|workouts}',
   '{minutes} minuta': '{minutes} minutes',
   'Stërvitja e fundit': 'Last workout',
+};
 
-  // Knowledge in the admin panel
+// Knowledge in the admin panel
+const knowledge = {
   'Njohuritë': 'Knowledge',
   'Shto çfarë di. Claude e lexon kur t’i thuash te projekti dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.': 'Add what you know. Claude reads it when you ask in the project, and proposes improvements. Nothing changes until the super admin approves it.',
   'Skedar': 'File',
@@ -969,8 +1012,10 @@ export const en = {
   'Ecja në javën e parë, për rënie në peshë': 'Walking in the first week, to lose weight',
   'Sa minuta ecje shtohen çdo javë': 'Minutes of walking added each week',
   'Synimi i ecjes në javë': 'Weekly walking goal',
+};
 
-  // Aerobics
+// Aerobics
+const aerobics = {
   'Orë aerobie': 'Aerobics class',
   'Orë Hi-Lo': 'Hi-Lo class',
   'Ecje e shpejtë': 'Fast walking',
@@ -1064,8 +1109,10 @@ export const en = {
   'Hapat i di tashmë, prandaj bëji më të mëdhenj dhe përdori krahët.': 'You know the steps by now, so make them bigger and use your arms.',
   'Kombinimi {number}': 'Combination {number}',
   'Kombinimi yt': 'Your combination',
+};
 
-  // HIIT
+// HIIT
+const hiit = {
   'Orë HIIT': 'HIIT class',
   'Orë HIIT me kërcime': 'HIIT class with jumps',
   'Intervale': 'Intervals',
@@ -1101,8 +1148,10 @@ export const en = {
   '{minutes} minuta: {warmUp} ngrohje, {intervals} intervale, {floor} ushtrime të qeta në dysheme, {coolDown} qetësim dhe zgjatje.': '{minutes} minutes: {warmUp} warm-up, {intervals} intervals, {floor} calm floor exercises, {coolDown} cool-down and stretching.',
   'Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.': 'Week {week} of {weeks} with easy intervals. The hard intervals come once your body is used to it.',
   'Puno me lodhje {level} nga 10 dhe pusho mirë mes lëvizjeve. Kur teknika prishet, ngadalëso. Lëri së paku 48 orë mes dy orëve HIIT.': 'Work at an effort of {level} out of 10 and rest well between the moves. When your technique slips, slow down. Leave at least 48 hours between two HIIT classes.',
+};
 
-  // After a workout
+// After a workout
+const afterWorkout = {
   'Bravo, e mbarove stërvitjen': 'Well done, you finished the workout',
   'Si ishte? Sipas kësaj e përshtatim stërvitjen e ardhshme.': 'How was it? We adapt your next workout to this.',
   'Ruaje pa përgjigje': 'Save without an answer',
@@ -1112,8 +1161,10 @@ export const en = {
   'Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so you now have one set less of every exercise.',
   'Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so the strength days have one set less of every exercise.',
   'Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.': 'A good walking pace is about 100 steps a minute. Count for 10 seconds: you should get about 17.',
+};
 
-  // Travel
+// Travel
+const travel = {
   'Stërvitje udhëtimi': 'Travel workout',
   'Udhëtoj ose kam pak kohë': 'I am travelling or short on time',
   'Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.': 'For over two weeks you did only travel workouts, so start lighter.',
@@ -1127,4 +1178,92 @@ export const en = {
   'Sa minuta ke?': 'How many minutes do you have?',
   'Kur udhëton, stërvitu së paku 2 herë në javë. Nëse ke humbur një stërvitje, vazhdo me të radhës dhe mos bëj dy në një ditë.': 'When you travel, train at least 2 times a week. If you missed a workout, go on with the next one and do not do two in one day.',
   'Ecjen mund ta ndash në disa pjesë gjatë ditës.': 'You can split the walk into several parts during the day.',
+};
+
+// Words in the admin panel
+const texts = {
+  'Fjalët': 'Words',
+  '1 tekst': '1 text',
+  '{n} tekste': '{n} texts',
+  'Ndryshoi fjalët e faqes': 'Changed words on the site',
+  'Emrat e ushtrimeve': 'Exercise names',
+  'Butona dhe fjalë në gjithë faqen': 'Buttons and words on the whole site',
+  'Menyja dhe fundi i faqes': 'Menu and the bottom of the page',
+  'Faqja e parë': 'First page',
+  'Regjistrimi dhe hyrja': 'Sign-up and sign-in',
+  'Pyetjet dhe profili': 'Questions and profile',
+  'Sportet, synimet dhe zgjedhjet': 'Sports, goals and choices',
+  'Pyetjet e shëndetit': 'Health questions',
+  'Emrat e stërvitjeve': 'Workout names',
+  'Gjatë stërvitjes': 'During a workout',
+  'Pas stërvitjes': 'After a workout',
+  'Ditët dhe muajt': 'Days and months',
+  'Stërvitja në udhëtim': 'Workout while travelling',
+  'Aerobi dhe zgjatje': 'Aerobics and stretches',
+  'HIIT': 'HIIT',
+  'Pajisjet': 'Equipment',
+  'Fjalët te figura që lëviz': 'Words next to the moving figure',
+  'Udhëzimet e uljes me peshë në gjoks': 'Instructions of the goblet squat',
+  'Mesazhet e gabimeve': 'Error messages',
+  'Privatësia dhe kushtet': 'Privacy and terms',
+  'Faqja që nuk ekziston': 'Page that does not exist',
+  'Paneli: Njohuritë': 'Panel: Knowledge',
+  'Paneli: Fjalët': 'Panel: Words',
+  'Të ndryshuarat': 'Changed',
+  'Te të gjitha pjesët': 'To all parts',
+  'Ndrysho çdo fjalë shqipe që shohin anëtarët. Kërko një fjalë, ose hap një pjesë të faqes.': 'Change any Albanian word that members see. Search for a word, or open a part of the site.',
+  'Kërko një fjalë ose fjali': 'Search for a word or sentence',
+  'U ruajt: {texts}. Anëtarët e shohin herën tjetër që e hapin faqen.': 'Saved: {texts}. Members see it the next time they open the site.',
+  'Asgjë nuk ndryshoi.': 'Nothing changed.',
+  'Ktheje mbrapsht': 'Undo',
+  'Ndrysho “{word}” kudo ({count})': 'Change “{word}” everywhere ({count})',
+  'Nuk u gjet asgjë. Provo vetëm një pjesë të fjalës.': 'Nothing found. Try only a part of the word.',
+  'Për ta ndryshuar një fjalë kudo, shkruaje të plotë, me ë dhe ç.': 'To change a word everywhere, type the whole word with all its marks.',
+  'Ishte: {text}': 'It was: {text}',
+  'Shfaq edhe {texts}': 'Show {texts} more',
+  'Teksti i ri': 'New text',
+  'Teksti i parë: {original}': 'First text: {original}',
+  'Mos i ndrysho këto pjesë, faqja i mbush vetë: {parts}': 'Do not change these parts, the site fills them in: {parts}',
+  'Një nga pjesët që duhet të mbeten mungon ose ka ndryshuar. Shkruaje siç ishte.': 'One of the parts that have to stay is missing or changed. Write it as it was.',
+  'Vendos tekstin e parë': 'Put back the first text',
+  'Në vend të “{word}” shkruaj': 'Instead of “{word}” write',
+  'Kështu do të duken tekstet. Hiqe shenjën te ato që duhet të mbeten si janë. Trajtat e tjera të fjalës kërkoji veç.': 'This is how the texts will look. Take the mark off those that should stay as they are. Search for other forms of the word separately.',
+  'Ndrysho në {texts}': 'Change in {texts}',
+};
+
+/** The texts by the part of the site they are in, for the admin page "Fjalët". */
+export const parts = {
+  everywhere, header, errors, choices, health, firstPage, account, questions, dates,
+  myWeek, workoutNames, training, calendar, muscles, library, figures, gobletSquat, equipment,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel,
+};
+
+export const en = {
+  ...everywhere,
+  ...header,
+  ...errors,
+  ...choices,
+  ...health,
+  ...firstPage,
+  ...account,
+  ...questions,
+  ...dates,
+  ...myWeek,
+  ...workoutNames,
+  ...training,
+  ...calendar,
+  ...muscles,
+  ...library,
+  ...figures,
+  ...gobletSquat,
+  ...equipment,
+  ...legal,
+  ...notFound,
+  ...admin,
+  ...knowledge,
+  ...texts,
+  ...aerobics,
+  ...hiit,
+  ...afterWorkout,
+  ...travel,
 };

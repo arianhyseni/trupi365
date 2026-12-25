@@ -1,3 +1,4 @@
+import type { InBothLanguages } from '../i18n/content';
 import { soreAreas, equipmentOptions, type Level, type SoreArea } from '../account/options';
 import { added, notAfterBirth, notForSeniors, programExercises, type Load, type ProgramExercise, type ProgramExerciseId, type Range } from '../data/fitnessProgram';
 import { moreExercises, type MoreExercise } from '../data/moreExercises';
@@ -73,8 +74,8 @@ export function applyChanges(saved: SavedChange[]) {
 }
 
 function describe({ exercise, load, needs, avoid, from, perSide, barbell }: ExerciseChange) {
-  const { name, english, main, helping, albanian }: MoreExercise & { albanian?: string } = (moreExercises as Record<string, MoreExercise>)[exercise];
-  known[exercise] = { name, english, albanian, main, helping, load: load!, needs: needs as ProgramExercise['needs'], avoid: avoid!, from, perSide, barbell };
+  const { name, english, albanian, original, slug, otherSlug, main, helping } = (moreExercises as Record<string, MoreExercise & InBothLanguages>)[exercise];
+  known[exercise] = { name, english, albanian, original, slug, otherSlug, main, helping, load: load!, needs: needs as ProgramExercise['needs'], avoid: avoid!, from, perSide, barbell };
   // Nobody has checked it for these members, so they don't get it until the code says so.
   for (const list of [notAfterBirth, notForSeniors]) if (!list.includes(exercise as ProgramExerciseId)) list.push(exercise as ProgramExerciseId);
 }

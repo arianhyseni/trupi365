@@ -4,7 +4,6 @@ import { supabase } from './supabase';
 /** What the trainer changed in the admin panel. Null keeps the text that is in the code. */
 export interface ExerciseEdit {
   exercise_id: string;
-  name: string | null;
   english: string | null;
   /** One step per line. */
   steps: string | null;
@@ -22,7 +21,7 @@ const listeners = new Set<() => void>();
 
 export async function loadExerciseEdits() {
   const { data, error } = await supabase
-    .from('exercise_edits').select('exercise_id, name, english, steps, english_steps, hidden, approved')
+    .from('exercise_edits').select('exercise_id, english, steps, english_steps, hidden, approved')
     .overrideTypes<ExerciseEdit[], { merge: false }>();
   if (error) throw error;
   latest = new Map(data.map((edit) => [edit.exercise_id, edit]));

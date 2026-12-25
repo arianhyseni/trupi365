@@ -1,4 +1,5 @@
 import { en } from './en';
+import { startWording, wordingOf } from './wording';
 
 export type Language = 'sq' | 'en';
 
@@ -8,8 +9,11 @@ export type Text = keyof typeof en;
 /** The address decides the language. It stays the same until the page loads again, so texts can also be read once, outside components. */
 export const lang: Language = typeof location !== 'undefined' && /^\/en(\/|$)/.test(location.pathname) ? 'en' : 'sq';
 
+// Every module that shows texts waits for this one, so also texts that are read only once are the changed ones.
+if (lang === 'sq' && typeof location !== 'undefined') await startWording();
+
 /** The words in the language of the page, before the values are filled in. */
-export const wordsOf = (text: Text): string => (lang === 'en' ? en[text] : text);
+export const wordsOf = (text: Text): string => (lang === 'en' ? en[text] : wordingOf(text));
 
 /** The word after a number: {sets:set|sets} is "set" for 1 and "sets" for the rest. */
 export const plural = (value: unknown, one: string, many: string) => (String(value) === '1' ? one : many);

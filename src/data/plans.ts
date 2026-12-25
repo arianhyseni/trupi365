@@ -1,5 +1,6 @@
 import { lang, t, type Text } from '../i18n';
 import { en } from '../i18n/en';
+import { wordingOf } from '../i18n/wording';
 import type { ExerciseId } from './exercises';
 import { readyNames } from './readyWorkouts';
 
@@ -37,6 +38,9 @@ export function workoutName(name: string): string {
   const text = workoutNames.find((known) => known === name || en[known] === name);
   return text ? t(text) : name;
 }
+
+/** Saved workouts are found again by their name in the code, also after it was changed in the admin panel. */
+export const nameToSave = (name: string): string => workoutNames.find((known) => wordingOf(known) === name) ?? name;
 
 /** Done without equipment, in place of a planned workout. */
 export const TRAVEL_NAME: Text = 'Stërvitje udhëtimi';

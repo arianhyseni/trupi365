@@ -22,3 +22,4 @@ export function daysAgo(iso: string): string {
 }
 
 export const exerciseCount = (n: number) => (n === 1 ? t('1 ushtrim') : t('{n} ushtrime', { n }));
+export const textCount = (n: number) => (n === 1 ? t('1 tekst') : t('{n} tekste', { n }));

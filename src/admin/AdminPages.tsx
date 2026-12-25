@@ -11,6 +11,7 @@ import { LogPage } from './LogPage';
 import { MemberPage } from './MemberPage';
 import { MembersPage } from './MembersPage';
 import { OverviewPage } from './OverviewPage';
+import { TextsPage } from './TextsPage';
 import { WorkoutsPage } from './WorkoutsPage';
 import { t } from '../i18n';
 
@@ -20,6 +21,7 @@ const tabs = [
   { to: '/admin/anetaret', label: t('Anëtarët') },
   { to: '/admin/stervitjet', label: t('Stërvitjet') },
   { to: '/admin/ushtrimet', label: t('Ushtrimet') },
+  { to: '/admin/fjalet', label: t('Fjalët') },
   { to: '/admin/njoftimi', label: t('Njoftimi') },
   { to: '/admin/administratoret', label: t('Administratorët') },
   { to: '/admin/ditari', label: t('Ditari') },
@@ -53,6 +55,7 @@ export function AdminPages() {
           <Route path="stervitjet" element={<WorkoutsPage />} />
           <Route path="ushtrimet" element={<ExerciseListPage />} />
           <Route path="ushtrimet/:id" element={<ExerciseEditPage />} />
+          <Route path="fjalet" element={<TextsPage />} />
           <Route path="njoftimi" element={<AnnouncementPage />} />
           <Route path="administratoret" element={<AdminsPage isSuper={isSuper} />} />
           <Route path="ditari" element={<LogPage />} />

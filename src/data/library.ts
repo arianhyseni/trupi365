@@ -1,6 +1,6 @@
 import { equipmentOptions } from '../account/options';
-import { lang, t } from '../i18n';
-import { slugOf } from '../lib/text';
+import { t } from '../i18n';
+import type { InBothLanguages } from '../i18n/content';
 import { exercises, type Exercise, type ExerciseGroup, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
 import { programIdOf } from './logging';
@@ -16,6 +16,8 @@ export interface LibraryExercise {
   name: string;
   /** The Albanian name, also while the site is in English. */
   albanian: string;
+  /** The Albanian name in the code, which a changed name is saved under. */
+  original: string;
   english: string;
   equipment: string;
   main: Muscle[];
@@ -33,24 +35,21 @@ function equipmentText(needs: ProgramExercise['needs']): string {
   return own.join(` ${t('ose')} `) || t('Palestër');
 }
 
-const otherSlugOf = (albanian: string, english: string) => slugOf(lang === 'en' ? albanian : english);
+const inProgram = programExercises as Record<ProgramExerciseId, ProgramExercise & InBothLanguages>;
 
 /** The last part of the address of an exercise page. */
-export function programSlug(id: ProgramExerciseId): string {
-  const { slug, name }: ProgramExercise = programExercises[id];
-  return slug ?? slugOf(name);
-}
+export const programSlug = (id: ProgramExerciseId): string => inProgram[id].slug;
 
 const twins = new Map((Object.keys(exercises) as ExerciseId[]).map((id) => [programIdOf(id), exercises[id] as Exercise]));
 
 const fromProgram = (Object.keys(programExercises) as ProgramExerciseId[]).map((id): LibraryExercise => {
-  const { name, english, albanian = name, otherSlug, main, helping, needs }: ProgramExercise = programExercises[id];
+  const { name, english, albanian, original, slug, otherSlug, main, helping, needs } = inProgram[id];
   const twin = twins.get(id) ?? (moreExercises as Record<string, MoreExercise>)[id];
-  return { id, slug: programSlug(id), otherSlug: otherSlug ?? otherSlugOf(albanian, english), name, english, albanian, main, helping, equipment: twin?.equipment ?? equipmentText(needs), group: twin?.group ?? groupOf[main[0]] ?? 'core' };
+  return { id, slug, otherSlug, name, english, albanian, original, main, helping, equipment: twin?.equipment ?? equipmentText(needs), group: twin?.group ?? groupOf[main[0]] ?? 'core' };
 });
 
-const others = (Object.keys(exercises) as ExerciseId[]).filter((id) => !programIdOf(id)).map((id): LibraryExercise => ({ id, otherSlug: exercises[id].slug, ...exercises[id] }));
+const others = (Object.keys(exercises) as ExerciseId[]).filter((id) => !programIdOf(id)).map((id): LibraryExercise => ({ id, ...exercises[id] }));
 
-const more = (Object.entries(moreExercises) as [string, MoreExercise & { albanian: string }][]).filter(([id]) => !(id in programExercises)).map(([id, exercise]): LibraryExercise => ({ id, slug: slugOf(exercise.name), otherSlug: otherSlugOf(exercise.albanian, exercise.english), ...exercise }));
+const more = (Object.entries(moreExercises) as [string, MoreExercise & InBothLanguages][]).filter(([id]) => !(id in programExercises)).map(([id, exercise]): LibraryExercise => ({ id, ...exercise }));
 
 export const library: LibraryExercise[] = [...fromProgram, ...others, ...more];
