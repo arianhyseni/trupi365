@@ -439,7 +439,7 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
   const finish = (reading: string, cost: number, problem: string | null, found: object[]) =>
     db.query('select public.finish_reading($1, $2, $3, $4)', [reading, cost, problem, JSON.stringify(found)]);
   const found = [
-    { kind: 'rule', title: 'T', reason: 'R', audience: 'A', origin: 'O', change: { rule: 'rest.strength', value: 180 } },
+    { kind: 'rule', title: 'T', reason: 'R', audience: 'A', origin: 'O', change: { rule: 'rest.strength', value: 180 }, advice: 'yes', advice_why: 'W' },
     { kind: 'option', title: 'T', reason: 'R', audience: 'A', origin: 'O', change: null },
   ];
   await finish(first, 0, 'credit', []);
@@ -449,6 +449,7 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
   await finish(second, 1.25, null, found);
   await finish(second, 9, null, found);
   expect(await state()).toMatchObject({ read: true, reading: { finished: true, error: null }, found: 2, spent: 1.25 });
+  expect((await call(ANA, 'admin_knowledge()')).proposals.map((p: { advice: string | null; advice_why: string | null }) => [p.advice, p.advice_why])).toEqual([[null, null], ['yes', 'W']]);
 
   // Last month doesn't count, and a deleted source still does.
   await call(ANA, `admin_delete_source('${id}')`);

@@ -43,7 +43,7 @@ const list = (items: object) => ({ type: 'array', items });
 const schema = object({
   readable: { type: 'boolean' },
   proposals: list(object({
-    title: text, reason: text, audience: text, origin: text,
+    title: text, reason: text, audience: text, origin: text, advice: { type: 'string', enum: ['yes', 'no'] }, adviceWhy: text,
     change: {
       anyOf: [
         object({ rule: text, value: { anyOf: [{ type: 'integer' }, list({ type: 'integer' })] } }),
@@ -69,11 +69,13 @@ There are three kinds, told apart by "change":
 
 Never propose anything about pain, injuries, illness, pregnancy, the time after a birth, or ages from 65. Those rules are changed by hand.
 
-Write "title", "reason", "audience" and "origin" in clear, everyday Albanian, for a trainer. Stretching is "zgjatje" and dumbbells are "pesha dore". Use your own words, and never copy sentences or tables from the source.
+Write "title", "reason", "audience", "origin" and "adviceWhy" in clear, everyday Albanian, for a trainer. Stretching is "zgjatje" and dumbbells are "pesha dore". Use your own words, and never copy sentences or tables from the source.
 - title: at most 60 letters.
 - reason: one to three sentences on what gets better and why.
 - audience: who it is for.
 - origin: the title of the source, with the page if it has pages.
+- advice: what you would decide in the trainer's place, looking at the whole website and not only at this source. "yes" when it is clearly worth it now. "no" when it helps few members, adds more questions or steps than it gives back, changes more members than the source speaks about, or can wait.
+- adviceWhy: one short sentence with the reason for that advice, at most 150 letters. Don't repeat "reason".
 
 Set "readable" to false, with no proposals, when you can't see the content: a sign-in page, an error, or an empty or unreadable file.
 
@@ -271,11 +273,12 @@ async function collect(admin: Database, claude: Anthropic) {
       }
       const { readable, proposals } = JSON.parse(last.text);
       if (!readable) problems.push('unreadable');
-      for (const { title, reason, audience, origin, change } of proposals) {
+      for (const { title, reason, audience, origin, advice, adviceWhy, change } of proposals) {
         if (![title, reason, audience, origin].every((value: string) => value.trim())) continue;
         found.push({
           kind: !change ? 'option' : 'rule' in change ? 'rule' : 'exercise',
           title: short(title, 200), reason: short(reason, 1000), audience: short(audience, 300), origin: short(origin, 300),
+          ...(adviceWhy.trim() && { advice, advice_why: short(adviceWhy, 300) }),
           change: change && Object.fromEntries(Object.entries(change).filter(([, value]) => value !== null)),
         });
       }
