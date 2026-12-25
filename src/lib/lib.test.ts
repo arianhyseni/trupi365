@@ -6,7 +6,7 @@ import { plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
 import { oneRepMax, workingWeight } from './oneRepMax';
-import { searchExercises } from './search';
+import { exercisesFor, searchExercises } from './search';
 import { muscleLevels, setsPerMuscle, weeklyOverview } from './volume';
 
 describe('weekly volume', () => {
@@ -63,6 +63,13 @@ describe('search', () => {
     const found = searchExercises(library, 'supet', 'swim');
     expect(found.length).toBeGreaterThan(0);
     expect(found.every((e) => e.group === 'swim')).toBe(true);
+  });
+  it('splits the exercises of a muscle into main and helping', () => {
+    const slugs = (list: { slug: string }[]) => list.map((e) => e.slug);
+    const { main, helping } = exercisesFor(library, 'triceps');
+    expect(slugs(main)).toContain(exercises.tri.slug);
+    expect(slugs(helping)).toContain(exercises.push.slug);
+    expect(slugs(main).filter((slug) => slugs(helping).includes(slug))).toEqual([]);
   });
 });
 

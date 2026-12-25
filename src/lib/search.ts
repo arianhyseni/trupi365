@@ -13,3 +13,9 @@ export function searchExercises(list: LibraryExercise[], query: string, group: E
       plain([e.name, e.english, muscleList(e.main), muscleList(e.helping), e.equipment].join(' ')).includes(wanted),
   );
 }
+
+/** The exercises that train a muscle, and those where it only helps. */
+export const exercisesFor = (list: LibraryExercise[], muscle: Muscle) => ({
+  main: list.filter((e) => e.main.includes(muscle)),
+  helping: list.filter((e) => e.helping.includes(muscle) && !e.main.includes(muscle)),
+});
