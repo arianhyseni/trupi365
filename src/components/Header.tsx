@@ -3,23 +3,37 @@ import { useAuth } from '../account/AuthProvider';
 import { useAdminRole } from '../account/useAdminRole';
 import { Brand } from './Brand';
 
+interface MenuItem {
+  name: string;
+  to: string;
+  /** Other pages that belong to this one. Its own subpages count by themselves. */
+  also?: string;
+  /** Lines on a 24 by 24 grid. */
+  icon: string;
+}
+
+const week: MenuItem = { name: 'Java ime', to: '/java-ime', also: '/stervitja', icon: 'M8.5 12h7M5 6h3.5v12H5ZM19 6h-3.5v12H19ZM2 9.5v5M22 9.5v5' };
+const calendar: MenuItem = { name: 'Kalendari', to: '/kalendari', icon: 'M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z' };
+const admin: MenuItem = { name: 'Admin', to: '/admin', icon: 'M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8ZM8.8 12l2.3 2.3 4.2-4.5' };
+const profile: MenuItem = { name: 'Profili im', to: '/profili', icon: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6' };
+
 export function Header() {
   const { pathname, search } = useLocation();
   const { status } = useAuth();
   const adminRole = useAdminRole();
+  const current = ({ to, also }: MenuItem) => (pathname === to ? 'page' : pathname.startsWith(`${to}/`) || pathname === also ? 'true' : undefined);
   return (
     <header className="site-header gutter">
       <div className="site-header__row">
         <Link to="/"><Brand /></Link>
         {status === 'in' ? (
           <nav aria-label="Menyja">
-            <Link to="/java-ime" aria-current={pathname === '/java-ime' ? 'page' : undefined}>Java ime</Link>
-            <Link to="/kalendari" aria-current={pathname === '/kalendari' ? 'page' : undefined}>Kalendari</Link>
-            {adminRole && <Link to="/admin" aria-current={pathname.startsWith('/admin') ? 'page' : undefined}>Admin</Link>}
-            <Link className="profile-link" to="/profili" aria-label="Profili im" aria-current={pathname === '/profili' ? 'page' : undefined}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6" /></svg>
-              <span>Profili im</span>
-            </Link>
+            {[week, calendar, ...(adminRole ? [admin] : []), profile].map((item) => (
+              <Link key={item.to} to={item.to} aria-current={current(item)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+                <span>{item.name}</span>
+              </Link>
+            ))}
           </nav>
         ) : pathname === '/' ? (
           <Link to={{ search, hash: 'si' }}>Si funksionon</Link>
