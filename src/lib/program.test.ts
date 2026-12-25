@@ -51,6 +51,23 @@ describe('buildFitnessProgram', () => {
     expect(problems).toEqual([]);
   });
 
+  it('trains biceps and triceps in the gym, and keeps the side plank at home', () => {
+    const idsOf = (profile: Partial<typeof member>) => {
+      const program = buildFitnessProgram({ ...member, minutes: 45, ...profile }, well());
+      return program.status === 'ready' ? program.workouts.map((w) => w.items.map((i) => i.id)) : [];
+    };
+    for (const goal of values(goals)) {
+      const [, , c] = idsOf({ goal });
+      expect(c).toEqual(expect.arrayContaining(['curl', 'triceps']));
+      expect(c).not.toContain('sidePlank');
+      const [, upperA, , upperB] = idsOf({ goal, days_per_week: 4 });
+      expect(upperA).toContain('curl');
+      expect(upperB).toContain('triceps');
+    }
+    const home = idsOf({ place: 'home', equipment: ['dumbbells'] })[2];
+    expect(home).toEqual(expect.arrayContaining(['curl', 'sidePlank']));
+  });
+
   it('waits for a doctor, then starts at the beginner level', () => {
     const health = { ...well(), needs_doctor: true };
     const advanced: typeof member = { ...member, level: 'advanced', goal: 'strength' };
