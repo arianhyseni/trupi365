@@ -11,6 +11,7 @@ import other from '../assets/sports/other.webp';
 import otherSmall from '../assets/sports/other-small.webp';
 import swimming from '../assets/sports/swimming.webp';
 import swimmingSmall from '../assets/sports/swimming-small.webp';
+import { t } from '../i18n';
 
 export interface SportLook {
   /** Color of the page while this sport is chosen, as an OKLCH hue. */
@@ -30,27 +31,27 @@ export interface SportLook {
 // Draft texts, not yet checked by the trainer.
 export const sportLooks: Record<Sport, SportLook> = {
   fitness: {
-    hue: 240, image: fitness, small: fitnessSmall, alt: 'Dy pesha dore', withName: 'fitnes',
-    text: 'Forcë dhe formë, me pesha ose me trupin tënd.',
+    hue: 240, image: fitness, small: fitnessSmall, alt: t('Dy pesha dore'), withName: t('fitnes'),
+    text: t('Forcë dhe formë, me pesha ose me trupin tënd.'),
   },
   aerobics: {
-    hue: 352, image: aerobics, small: aerobicsSmall, alt: 'Shkallë aerobie dhe litar kërcimi', withName: 'aerobi',
-    text: 'Lëvizje me ritëm, për zemrën dhe frymëmarrjen.',
+    hue: 352, image: aerobics, small: aerobicsSmall, alt: t('Shkallë aerobie dhe litar kërcimi'), withName: t('aerobi'),
+    text: t('Lëvizje me ritëm, për zemrën dhe frymëmarrjen.'),
   },
   hiit: {
-    hue: 288, image: hiit, small: hiitSmall, alt: 'Kronometër', withName: 'HIIT',
-    text: 'Punë e shkurtër dhe e fortë, me pushime të matura.',
+    hue: 288, image: hiit, small: hiitSmall, alt: t('Kronometër'), withName: 'HIIT',
+    text: t('Punë e shkurtër dhe e fortë, me pushime të matura.'),
   },
   crossfit: {
-    hue: 262, image: crossfit, small: crossfitSmall, alt: 'Kettlebell dhe disk peshe', withName: 'stërvitje funksionale', shortName: 'Funksionale',
-    text: 'Forcë dhe kondicion bashkë, në raunde.',
+    hue: 262, image: crossfit, small: crossfitSmall, alt: t('Kettlebell dhe disk peshe'), withName: t('stërvitje funksionale'), shortName: t('Funksionale'),
+    text: t('Forcë dhe kondicion bashkë, në raunde.'),
   },
   swimming: {
-    hue: 208, image: swimming, small: swimmingSmall, alt: 'Korsi pishine', withName: 'not',
-    text: 'Teknikë dhe qëndrueshmëri, metër pas metri.',
+    hue: 208, image: swimming, small: swimmingSmall, alt: t('Korsi pishine'), withName: t('not'),
+    text: t('Teknikë dhe qëndrueshmëri, metër pas metri.'),
   },
   other: {
-    hue: 182, image: other, small: otherSmall, alt: 'Tapet stërvitjeje dhe dy blloqe', withName: 'një sport tjetër',
-    text: 'Lëvizshmëri, zgjatje ose një sport që nuk e sheh këtu.',
+    hue: 182, image: other, small: otherSmall, alt: t('Tapet stërvitjeje dhe dy blloqe'), withName: t('një sport tjetër'),
+    text: t('Lëvizshmëri, zgjatje ose një sport që nuk e sheh këtu.'),
   },
 };

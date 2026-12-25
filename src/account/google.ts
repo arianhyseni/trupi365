@@ -1,3 +1,4 @@
+import { lang } from '../i18n';
 import { supabase } from './supabase';
 
 // Public by design: Google only accepts this ID from the addresses listed in its console.
@@ -28,7 +29,7 @@ export async function drawGoogleButton(parent: HTMLElement, text: 'signin_with' 
   parent.replaceChildren();
   google.renderButton(parent, {
     type: 'standard', theme: 'outline', size: 'large', shape: 'pill', logo_alignment: 'center',
-    text, locale: 'sq', width: Math.min(parent.offsetWidth, 400),
+    text, locale: lang, width: Math.min(parent.offsetWidth, 400),
   });
 }
 

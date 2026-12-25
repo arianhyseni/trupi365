@@ -7,18 +7,21 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, Field, FormError } from '../components/FormParts';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { library, type LibraryExercise } from '../data/library';
+import { lang } from '../i18n';
 import { withEdit } from '../lib/exerciseEdit';
 import { searchExercises } from '../lib/search';
 import { AdminPage } from './AdminPages';
 import { approveExercises, saveExerciseEdit } from './data';
 import { exerciseCount } from './format';
 import { useLoad } from './useLoad';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 const filters = [
-  { value: 'all', label: 'Të gjitha' },
-  { value: 'open', label: 'Pa u miratuar' },
-  { value: 'approved', label: 'Të miratuara' },
-  { value: 'hidden', label: 'Të fshehura' },
+  { value: 'all', label: t('Të gjitha') },
+  { value: 'open', label: t('Pa u miratuar') },
+  { value: 'approved', label: t('Të miratuara') },
+  { value: 'hidden', label: t('Të fshehura') },
 ] as const;
 
 type Filter = (typeof filters)[number]['value'];
@@ -47,16 +50,16 @@ export function ExerciseListPage() {
   const toggle = (id: string) => choose(chosen.has(id) ? [...chosen].filter((other) => other !== id) : [...chosen, id]);
 
   return (
-    <AdminPage title="Ushtrimet" error={error} loading={!ready}>
-      <p className="lead">{approved} nga {library.length} ushtrime janë miratuar.</p>
+    <AdminPage title={t('Ushtrimet')} error={error} loading={!ready}>
+      <p className="lead">{t('{approved} nga {count} ushtrime janë miratuar.', { approved, count: library.length })}</p>
       {/* A new search starts a new choice, so nobody approves an exercise that is out of sight. */}
-      <div className="admin__search"><Field label="Kërko ushtrim ose muskul" type="search" value={query} onChange={(e) => { setQuery(e.target.value); choose([]); }} /></div>
-      <div className="admin__filters"><Choice label="Filtro" hideLabel options={filters} value={filter} onChange={(value) => { setFilter(value); choose([]); }} /></div>
+      <div className="admin__search"><Field label={t('Kërko ushtrim ose muskul')} type="search" value={query} onChange={(e) => { setQuery(e.target.value); choose([]); }} /></div>
+      <div className="admin__filters"><Choice label={t('Filtro')} hideLabel options={filters} value={filter} onChange={(value) => { setFilter(value); choose([]); }} /></div>
       <p className="muted" role="status">{message || exerciseCount(found.length)}</p>
       {found.length > 0 && (
         <div className="admin__all">
           <Checkbox checked={allChosen} ref={(box) => { if (box) box.indeterminate = chosen.size > 0 && !allChosen; }} onChange={() => choose(allChosen ? [] : found.map((e) => e.id))}>
-            {everything ? `Zgjidh të ${library.length} ushtrimet` : `Zgjidh vetëm këto që u gjetën (${found.length})`}
+            {everything ? t('Zgjidh të {count} ushtrimet', { count: library.length }) : t('Zgjidh vetëm këto që u gjetën ({count})', { count: found.length })}
           </Checkbox>
         </div>
       )}
@@ -65,12 +68,12 @@ export function ExerciseListPage() {
           const edit = edits.get(e.id);
           return (
             <li key={e.id} className="admin__pick">
-              <label><input type="checkbox" aria-label={`Zgjidh: ${e.name}`} checked={chosen.has(e.id)} onChange={() => toggle(e.id)} /></label>
+              <label><input type="checkbox" aria-label={t('Zgjidh: {name}', { name: e.name })} checked={chosen.has(e.id)} onChange={() => toggle(e.id)} /></label>
               <Link to={`/admin/ushtrimet/${e.id}`}>
-                <span><b>{e.name}</b><small lang="en">{e.english}</small></span>
+                <span><b>{e.name}</b>{lang === 'sq' && <small lang="en">{e.english}</small>}</span>
                 <span className="admin__end">
-                  {edit?.hidden && <span className="tag tag--warn">I fshehur</span>}
-                  <span className={edit?.approved ? 'tag tag--good' : 'tag'}>{edit?.approved ? 'I miratuar' : 'Pa u miratuar'}</span>
+                  {edit?.hidden && <span className="tag tag--warn">{t('I fshehur')}</span>}
+                  <span className={edit?.approved ? 'tag tag--good' : 'tag'}>{edit?.approved ? t('I miratuar') : t('Pa u miratuar')}</span>
                 </span>
               </Link>
             </li>
@@ -91,23 +94,23 @@ function ApproveBar({ ids, edits, onClear, onDone }: { ids: string[]; edits: Exe
     const approve = asking === 'approve';
     const changed = await approveExercises(approve ? open : approved, approve);
     await loadExerciseEdits();
-    onDone(approve ? `U miratuan ${exerciseCount(changed)}.` : `U hoq miratimi për ${exerciseCount(changed)}.`);
+    onDone(approve ? `U miratuan ${exerciseCount(changed)}.` : t('U hoq miratimi për {changed}.', { changed: exerciseCount(changed) }));
   });
 
   return (
-    <div className="admin__bar" role="region" aria-label="Ushtrimet e zgjedhura">
+    <div className="admin__bar" role="region" aria-label={t('Ushtrimet e zgjedhura')}>
       {asking ? (
-        <ConfirmBox label={asking === 'approve' ? 'Mirato' : 'Hiq miratimin'} no="Jo" yes={busy ? 'Po ruhet…' : asking === 'approve' ? 'Po, miratoji' : 'Po, hiqe'} busy={busy} onNo={() => setAsking(null)} onYes={() => submit()}>
+        <ConfirmBox label={asking === 'approve' ? t('Mirato') : t('Hiq miratimin')} no={t('Jo')} yes={busy ? t('Po ruhet…') : asking === 'approve' ? t('Po, miratoji') : t('Po, hiqe')} busy={busy} onNo={() => setAsking(null)} onYes={() => submit()}>
           {asking === 'approve'
-            ? `T’i miratosh ${exerciseCount(open.length)}? Kjo do të thotë që i ke kontrolluar. Anëtarët nuk e shohin këtë shënim.`
-            : `T’ua heqësh miratimin ${exerciseCount(approved.length)}? Mund t’i miratosh përsëri kur të duash.`}
+            ? t('T’i miratosh {count}? Kjo do të thotë që i ke kontrolluar. Anëtarët nuk e shohin këtë shënim.', { count: exerciseCount(open.length) })
+            : t('T’ua heqësh miratimin {count}? Mund t’i miratosh përsëri kur të duash.', { count: exerciseCount(approved.length) })}
         </ConfirmBox>
       ) : (
         <>
-          <p role="status">{ids.length === 1 ? '1 i zgjedhur' : `${ids.length} të zgjedhura`}</p>
-          <button type="button" className="button button--quiet" onClick={onClear}>Hiq zgjedhjen</button>
-          {approved.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('unapprove')}>Hiq miratimin ({approved.length})</button>}
-          {open.length > 0 && <button type="button" className="button button--accent" onClick={() => setAsking('approve')}>Mirato ({open.length})</button>}
+          <p role="status">{ids.length === 1 ? t('1 i zgjedhur') : t('{count} të zgjedhura', { count: ids.length })}</p>
+          <button type="button" className="button button--quiet" onClick={onClear}>{t('Hiq zgjedhjen')}</button>
+          {approved.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('unapprove')}>{t('Hiq miratimin ({count})', { count: approved.length })}</button>}
+          {open.length > 0 && <button type="button" className="button button--accent" onClick={() => setAsking('approve')}>{t('Mirato ({count})', { count: open.length })}</button>}
         </>
       )}
       <FormError message={error} />
@@ -121,16 +124,20 @@ export function ExerciseEditPage() {
   const edits = useExerciseEdits();
   // The form opens only with the newest texts, so an old copy never overwrites them.
   const { data: ready, error, reload } = useLoad(async () => { await loadExerciseEdits(); return true; });
-  if (!exercise) return <AdminPage title="Ushtrimi"><p className="lead">Ky ushtrim nuk ekziston. <Link to="/admin/ushtrimet">Kthehu te ushtrimet</Link></p></AdminPage>;
-  if (!ready) return <AdminPage title="Ushtrimi" error={error} loading />;
+  if (!exercise) return <AdminPage title={t('Ushtrimi')}><p className="lead"><Rich text="Ky ushtrim nuk ekziston. <a>Kthehu te ushtrimet</a>" tags={{ a: <Link to="/admin/ushtrimet" /> }} /></p></AdminPage>;
+  if (!ready) return <AdminPage title={t('Ushtrimi')} error={error} loading />;
   return <EditForm key={id} exercise={exercise} edit={edits.get(id)} reload={reload} />;
 }
 
 function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?: ExerciseEdit; reload: () => Promise<void> }) {
-  const [name, setName] = useState(edit?.name ?? exercise.name);
+  const [name, setName] = useState(edit?.name ?? exercise.albanian);
   const [english, setEnglish] = useState(edit?.english ?? exercise.english);
+  // The steps in the code are known here only in the language of the page.
   const written = exerciseDetails[exercise.slug]?.steps.map((s) => `${s.title}. ${s.text}`).join('\n') ?? '';
-  const [steps, setSteps] = useState(edit?.steps ?? written);
+  const writtenAlbanian = lang === 'sq' ? written : '';
+  const writtenEnglish = lang === 'en' ? written : '';
+  const [steps, setSteps] = useState(edit?.steps ?? writtenAlbanian);
+  const [englishSteps, setEnglishSteps] = useState(edit?.english_steps ?? writtenEnglish);
   const [hidden, setHidden] = useState(edit?.hidden ?? false);
   const [approved, setApproved] = useState(edit?.approved ?? false);
   const [saved, setSaved] = useState(false);
@@ -141,7 +148,8 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
     // A text that is the same as in the code is not saved, so later changes in the code still show.
     const changed = (text: string, original: string) => (text.trim() === original.trim() ? '' : text);
     await saveExerciseEdit(exercise.id, {
-      name: changed(name, exercise.name), english: changed(english, exercise.english), steps: changed(steps, written), hidden, approved,
+      name: changed(name, exercise.albanian), english: changed(english, exercise.english),
+      steps: changed(steps, writtenAlbanian), englishSteps: changed(englishSteps, writtenEnglish), hidden, approved,
     });
     await reload();
     setSaved(true);
@@ -149,22 +157,26 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
 
   return (
     <AdminPage title={withEdit(exercise, edit).name}>
-      <p className="lead"><Link to={`/ushtrimet/${exercise.slug}`}>Shiko faqen e ushtrimit</Link></p>
+      <p className="lead"><Link to={`/ushtrimet/${exercise.slug}`}>{t('Shiko faqen e ushtrimit')}</Link></p>
       <form className="form admin__form" onSubmit={submit} onChange={() => setSaved(false)}>
-        <Field label="Emri shqip" hint={name.trim() === exercise.name ? undefined : `Emri i parë: ${exercise.name}`} required maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
-        <Field label="Emri anglisht" required maxLength={120} pattern=".*\S.*" value={english} onChange={(e) => setEnglish(e.target.value)} />
+        <Field label={t('Emri shqip')} hint={name.trim() === exercise.albanian ? undefined : t('Emri i parë: {albanian}', { albanian: exercise.albanian })} required maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label={t('Emri anglisht')} required maxLength={120} pattern=".*\S.*" value={english} onChange={(e) => setEnglish(e.target.value)} />
         <div className="field">
-          <label htmlFor={stepsId}>Si bëhet</label>
+          <label htmlFor={stepsId}>{t('Si bëhet, shqip')}</label>
           <textarea id={stepsId} rows={7} maxLength={4000} aria-describedby={`${stepsId}-hint`} value={steps} onChange={(e) => setSteps(e.target.value)} />
-          <small id={`${stepsId}-hint`}>Një hap në çdo rresht. Numrat shtohen vetë. Lëre bosh nëse nuk ka hapa të shkruar.</small>
+          <small id={`${stepsId}-hint`}>{t('Një hap në çdo rresht. Numrat shtohen vetë. Lëre bosh nëse nuk ka hapa të shkruar.')}</small>
         </div>
-        <Checkbox checked={approved} onChange={(e) => setApproved(e.target.checked)}>E kam kontrolluar dhe e miratoj këtë ushtrim. Anëtarët nuk e shohin këtë shënim.</Checkbox>
-        <Checkbox checked={hidden} onChange={(e) => setHidden(e.target.checked)}>Fshihe nga biblioteka. Programet që e përdorin nuk ndryshojnë.</Checkbox>
+        <div className="field">
+          <label htmlFor={`${stepsId}-en`}>{t('Si bëhet, anglisht')}</label>
+          <textarea id={`${stepsId}-en`} rows={7} maxLength={4000} value={englishSteps} onChange={(e) => setEnglishSteps(e.target.value)} />
+        </div>
+        <Checkbox checked={approved} onChange={(e) => setApproved(e.target.checked)}>{t('E kam kontrolluar dhe e miratoj këtë ushtrim. Anëtarët nuk e shohin këtë shënim.')}</Checkbox>
+        <Checkbox checked={hidden} onChange={(e) => setHidden(e.target.checked)}>{t('Fshihe nga biblioteka. Programet që e përdorin nuk ndryshojnë.')}</Checkbox>
         <FormError message={error} />
-        <p role="status">{saved && 'U ruajt. Anëtarët e shohin herën tjetër që e hapin faqen.'}</p>
+        <p role="status">{saved && t('U ruajt. Anëtarët e shohin herën tjetër që e hapin faqen.')}</p>
         <div className="form__buttons">
-          <Link className="button button--quiet" to="/admin/ushtrimet">Te lista</Link>
-          <button className="button button--accent" disabled={busy}>{busy ? 'Po ruhet…' : 'Ruaje'}</button>
+          <Link className="button button--quiet" to="/admin/ushtrimet">{t('Te lista')}</Link>
+          <button className="button button--accent" disabled={busy}>{busy ? t('Po ruhet…') : t('Ruaje')}</button>
         </div>
       </form>
     </AdminPage>

@@ -1,5 +1,6 @@
 import type { Phase } from '../lib/movement';
 import { exercises } from './exercises';
+import { t } from '../i18n';
 
 export interface ExerciseDetail {
   equipment: string;
@@ -16,30 +17,30 @@ export interface ExerciseDetail {
 // Draft content. Steps, angles and doses still need the trainer's approval.
 export const exerciseDetails: Record<string, ExerciseDetail> = {
   [exercises.goblet.slug]: {
-    equipment: 'Peshë dore ose kettlebell',
-    audience: 'Fillestar dhe lart',
-    phaseNames: { down: 'Ulja, 3 sekonda', hold: 'Ndalo poshtë, 1 sekondë', up: 'Ngritja, 1 sekondë', rest: 'Lart, merr frymë' },
+    equipment: t('Peshë dore ose kettlebell'),
+    audience: t('Fillestar dhe lart'),
+    phaseNames: { down: t('Ulja, 3 sekonda'), hold: t('Ndalo poshtë, 1 sekondë'), up: t('Ngritja, 1 sekondë'), rest: t('Lart, merr frymë') },
     steps: [
-      { title: 'Mbaje peshën te gjoksi', text: 'Kape peshën e dorës vertikalisht me të dy duart. Bërrylat drejt dyshemesë.' },
-      { title: 'Vendos këmbët', text: 'Sa gjerësia e shpatullave, me gishtat pak jashtë. Merr frymë dhe shtrëngo barkun.' },
-      { title: 'Ulu për 3 sekonda', text: 'Ijet dhe gjunjët lëvizin bashkë. Gjunjët ndjekin drejtimin e gishtave.' },
-      { title: 'Ndalo një sekondë, pastaj ngrihu', text: 'Shtyje dyshemenë me gjithë shputën. Nxirre frymën duke u ngritur.' },
+      { title: t('Mbaje peshën te gjoksi'), text: t('Kape peshën e dorës vertikalisht me të dy duart. Bërrylat drejt dyshemesë.') },
+      { title: t('Vendos këmbët'), text: t('Sa gjerësia e shpatullave, me gishtat pak jashtë. Merr frymë dhe shtrëngo barkun.') },
+      { title: t('Ulu për 3 sekonda'), text: t('Ijet dhe gjunjët lëvizin bashkë. Gjunjët ndjekin drejtimin e gishtave.') },
+      { title: t('Ndalo një sekondë, pastaj ngrihu'), text: t('Shtyje dyshemenë me gjithë shputën. Nxirre frymën duke u ngritur.') },
     ],
     doses: [
-      { level: 'Fillestar', dose: '3 × 8', note: 'Me një peshë dore të lehtë, derisa teknika të jetë e sigurt.', rest: '60 sekonda' },
-      { level: 'Mesatar', dose: '3 × 10', note: 'Me tempon 3-1-1. Shto peshë kur i bën të gjitha 10 me teknikë të pastër.', rest: '75 sekonda' },
-      { level: 'I avancuar', dose: '4 × 8', note: 'Me 2 sekonda ndalesë poshtë dhe peshën e dorës më të rëndë që e kontrollon.', rest: '90 sekonda' },
+      { level: t('Fillestar'), dose: '3 × 8', note: t('Me një peshë dore të lehtë, derisa teknika të jetë e sigurt.'), rest: '60 sekonda' },
+      { level: t('Mesatar'), dose: '3 × 10', note: t('Me tempon 3-1-1. Shto peshë kur i bën të gjitha 10 me teknikë të pastër.'), rest: '75 sekonda' },
+      { level: t('I avancuar'), dose: '4 × 8', note: t('Me 2 sekonda ndalesë poshtë dhe peshën e dorës më të rëndë që e kontrollon.'), rest: '90 sekonda' },
     ],
-    effort: 'Zgjidh një peshë që në fund të serisë të mbeten edhe 2 ose 3 përsëritje në rezervë.',
+    effort: t('Zgjidh një peshë që në fund të serisë të mbeten edhe 2 ose 3 përsëritje në rezervë.'),
     mistakes: [
-      { title: 'Gjunjët mbyllen përbrenda', fix: 'ule peshën dhe mendo sikur po e hap dyshemenë me këmbë.' },
-      { title: 'Thembrat ngrihen', fix: 'hapi pak më shumë këmbët, ose vendos një pllakë të hollë nën thembra.' },
-      { title: 'Pesha largohet nga gjoksi', fix: 'mbaje peshën e dorës ngjitur me gjoksin gjatë gjithë lëvizjes.' },
+      { title: t('Gjunjët mbyllen përbrenda'), fix: t('ule peshën dhe mendo sikur po e hap dyshemenë me këmbë.') },
+      { title: t('Thembrat ngrihen'), fix: t('hapi pak më shumë këmbët, ose vendos një pllakë të hollë nën thembra.') },
+      { title: t('Pesha largohet nga gjoksi'), fix: t('mbaje peshën e dorës ngjitur me gjoksin gjatë gjithë lëvizjes.') },
     ],
     swaps: [
-      { kind: 'Më lehtë', name: 'Ulje deri te karrigia', text: 'Prek karrigen lehtë dhe ngrihu.' },
-      { kind: 'Pa pajisje', name: 'Ulje pa peshë, me ndalesë', text: 'Qëndro 3 sekonda poshtë në çdo përsëritje.' },
-      { kind: 'Më vështirë', name: 'Ulje me shtangë (squat)', text: 'Kur i bën 3 × 12 me lehtësi me peshën e dorës më të rëndë.' },
+      { kind: t('Më lehtë'), name: t('Ulje deri te karrigia'), text: t('Prek karrigen lehtë dhe ngrihu.') },
+      { kind: t('Pa pajisje'), name: t('Ulje pa peshë, me ndalesë'), text: t('Qëndro 3 sekonda poshtë në çdo përsëritje.') },
+      { kind: t('Më vështirë'), name: t('Ulje me shtangë (squat)'), text: t('Kur i bën 3 × 12 me lehtësi me peshën e dorës më të rëndë.') },
     ],
   },
 };

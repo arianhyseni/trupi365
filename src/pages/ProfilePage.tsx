@@ -14,15 +14,18 @@ import { Field, FormError, FormPage } from '../components/FormParts';
 import { GoalFields, HealthFields, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment } from '../components/ProfileFields';
 import { Sheet } from '../components/Sheet';
 import { placeOptions, trainingDays } from '../data/plans';
+import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
 import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/body';
 import { formatDate } from '../lib/date';
 import { formatNumber } from '../lib/text';
 import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 type Part = 'une' | 'sporti' | 'java' | 'shendeti' | 'llogaria';
 
-const titles: Record<Part, string> = { une: 'Rreth teje', sporti: 'Sporti dhe qëllimi', java: 'Koha dhe vendi', shendeti: 'Shëndeti', llogaria: 'Llogaria' };
+const titles: Record<Part, string> = { une: t('Rreth teje'), sporti: t('Sporti dhe qëllimi'), java: t('Koha dhe vendi'), shendeti: t('Shëndeti'), llogaria: t('Llogaria') };
 
 /** Everything the member told us, with the account itself. Each square opens its own part. */
 export function ProfilePage() {
@@ -31,18 +34,18 @@ export function ProfilePage() {
   const linked = useLocation().hash.slice(1);
   const [open, setOpen] = useState<Part | null>(linked in titles ? (linked as Part) : null);
   useSportColor(account?.profile?.sport);
-  if (error) return <FormPage title="Profili im"><FormError message={error} /></FormPage>;
-  if (!account) return <p className="page-status" role="status">Po hapet…</p>;
+  if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
+  if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
   const { profile, health } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;
   const close = () => setOpen(null);
   return (
     <section className="profile gutter">
-      <title>Profili im, Trupi365</title>
+      <title>{t('Profili im, Trupi365')}</title>
       <div className="profile__top">
         <div>
-          <h1 className="title">Profili im</h1>
+          <h1 className="title">{t('Profili im')}</h1>
           <p className="muted">{profile.first_name}</p>
         </div>
         <SignOutButton />
@@ -55,7 +58,7 @@ export function ProfilePage() {
           <b>{painText(health)}</b>
         </Tile>
         <Tile part="llogaria" icon={<><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>} onOpen={setOpen}>
-          <b>Hyrja dhe fjalëkalimi</b>
+          <b>{t('Hyrja dhe fjalëkalimi')}</b>
         </Tile>
       </div>
       {open && (
@@ -80,7 +83,7 @@ function SignOutButton() {
     <>
       <button type="button" className="button button--quiet" disabled={busy} onClick={() => submit()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M15 8l4 4-4 4M19 12H9" /></svg>
-        Dil
+        {t('Dil')}
       </button>
       <FormError message={error} />
     </>
@@ -111,7 +114,7 @@ function SportTile({ profile, onOpen }: SummaryProps) {
   return (
     <Tile part="sporti" className="tile--sport" onOpen={onOpen}>
       {look && <img src={look.small} alt="" width="480" height="480" />}
-      <b>{profile.sport ? (look?.shortName ?? labelOf(sports, profile.sport)) : 'Zgjidh sportin'}</b>
+      <b>{profile.sport ? (look?.shortName ?? labelOf(sports, profile.sport)) : t('Zgjidh sportin')}</b>
       <span>{labelOf(goals, profile.goal)}</span>
     </Tile>
   );
@@ -140,8 +143,8 @@ function WeekTile({ profile, onOpen }: SummaryProps) {
       <span className="tile__days" aria-hidden="true">
         {Array.from({ length: 7 }, (_, day) => <i key={day} className={trainingDays[profile.days_per_week].includes(day) ? 'is-training' : undefined} />)}
       </span>
-      <b>{profile.days_per_week} ditë</b>
-      <small>{labelOf(placeOptions, profile.place)}, {profile.minutes}&nbsp;min</small>
+      <b>{t('{days_per_week} ditë', { days_per_week: profile.days_per_week })}</b>
+      <small>{t('{place}, {minutes}\u00a0min', { place: labelOf(placeOptions, profile.place), minutes: profile.minutes })}</small>
     </Tile>
   );
 }
@@ -149,9 +152,9 @@ function WeekTile({ profile, onOpen }: SummaryProps) {
 const areaNames = (health: SavedHealth) => health.sore_areas.map((a) => labelOf(soreAreas, a)).join(', ');
 
 function painText(health: SavedHealth | null): string {
-  if (!health) return 'Pa përgjigje';
-  if (health.sore_areas.length > 2) return `Dhimbje në ${health.sore_areas.length} vende`;
-  return health.sore_areas.length > 0 ? `Dhimbje: ${areaNames(health).toLowerCase()}` : 'Pa dhimbje';
+  if (!health) return t('Pa përgjigje');
+  if (health.sore_areas.length > 2) return t('Dhimbje në {sore_areas} vende', { sore_areas: health.sore_areas.length });
+  return health.sore_areas.length > 0 ? t('Dhimbje: {areas}', { areas: areaNames(health).toLowerCase() }) : t('Pa dhimbje');
 }
 
 interface EditFormProps {
@@ -181,8 +184,8 @@ function EditForm({ check, save, reload, close, children }: EditFormProps) {
       {children}
       <FormError message={problem ?? error} />
       <div className="form__buttons">
-        <button type="button" className="button button--quiet" onClick={close}>Anulo</button>
-        <button className="button button--accent" disabled={busy}>{busy ? 'Po ruhet…' : 'Ruaj'}</button>
+        <button type="button" className="button button--quiet" onClick={close}>{t('Anulo')}</button>
+        <button className="button button--accent" disabled={busy}>{busy ? t('Po ruhet…') : t('Ruaj')}</button>
       </div>
     </form>
   );
@@ -230,12 +233,12 @@ function PersonForm({ profile, health, reload, close }: PartProps & { health: Sa
 
   return (
     <EditForm {...{ check, save, reload, close }}>
-      <Field label="Emri" autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
+      <Field label={t('Emri')} autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
       <BodyFields sex={sex} text={text} onSex={setSex} onText={setText} />
-      <Field label="Viti i lindjes" inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+      <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
       {askHealth && (
         <>
-          <p><b>Disa pyetje për shëndetin varen nga gjinia.</b> Kontrolloji edhe një herë.</p>
+          <p><Rich text="<b>Disa pyetje për shëndetin varen nga gjinia.</b> Kontrolloji edhe një herë." /></p>
           <HealthFields sex={sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
         </>
       )}
@@ -279,8 +282,8 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
   if (step === 'delete') {
     return (
       <>
-        <ConfirmBox label="Konfirmo fshirjen" no="Jo, mbaji" yes={remove.busy ? 'Po fshihen…' : 'Po, fshiji'} danger busy={remove.busy} onNo={() => setStep('answers')} onYes={() => remove.submit()}>
-          <b>T'i fshijmë përgjigjet për shëndetin?</b> Kjo nuk kthehet mbrapa.
+        <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaji')} yes={remove.busy ? t('Po fshihen…') : t('Po, fshiji')} danger busy={remove.busy} onNo={() => setStep('answers')} onYes={() => remove.submit()}>
+          <Rich text="<b>T'i fshijmë përgjigjet për shëndetin?</b> Kjo nuk kthehet mbrapa." />
         </ConfirmBox>
         <FormError message={remove.error} />
       </>
@@ -290,14 +293,14 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
   return (
     <>
       <Facts rows={[
-        ['Përgjigje me Po', yes.length || 'Asnjë'],
-        ['Dhimbje ose lëndim', areaNames(health) || 'Askund'],
-        ...(health.doctor_agreed_on ? [['Mjeku u pajtua', formatDate(health.doctor_agreed_on)] as [string, string]] : []),
+        [t('Përgjigje me Po'), yes.length || t('Asnjë')],
+        [t('Dhimbje ose lëndim'), areaNames(health) || t('Askund')],
+        ...(health.doctor_agreed_on ? [[t('Mjeku u pajtua'), formatDate(health.doctor_agreed_on)] as [string, string]] : []),
       ]} />
       {yes.length > 0 && <ul className="profile__yes">{yes.map((q) => <li key={q.key}>{q.text}</li>)}</ul>}
       <div className="form__buttons">
-        <button type="button" className="button button--quiet" onClick={() => setStep('form')}>Ndrysho</button>
-        <button type="button" className="button button--quiet" onClick={() => setStep('delete')}>Fshi përgjigjet</button>
+        <button type="button" className="button button--quiet" onClick={() => setStep('form')}>{t('Ndrysho')}</button>
+        <button type="button" className="button button--quiet" onClick={() => setStep('delete')}>{t('Fshi përgjigjet')}</button>
       </div>
     </>
   );
@@ -323,7 +326,7 @@ function AccountActions() {
   // Goes through the email, so nobody else can change it on a phone that was left open.
   const password = useSubmit(async () => {
     if (!user?.email) return;
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: `${location.origin}/fjalekalim-i-ri` });
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: linkTo('/fjalekalim-i-ri') });
     if (error) throw error;
     setSent(true);
   });
@@ -336,17 +339,17 @@ function AccountActions() {
   return (
     <>
       {deleting ? (
-        <ConfirmBox label="Konfirmo fshirjen" no="Jo, mbaje" yes={remove.busy ? 'Po fshihet…' : 'Po, fshije'} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-          <b>Ta fshijmë llogarinë dhe të gjitha të dhënat e tua?</b> Kjo nuk kthehet mbrapa.
+        <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
+          <Rich text="<b>Ta fshijmë llogarinë dhe të gjitha të dhënat e tua?</b> Kjo nuk kthehet mbrapa." />
         </ConfirmBox>
       ) : (
         <>
           <Facts rows={[['Email', user?.email]]} />
           <div className="form__buttons">
-            {hasPassword && !sent && <button type="button" className="button button--quiet" disabled={password.busy} onClick={() => password.submit()}>{password.busy ? 'Po dërgohet…' : 'Ndrysho fjalëkalimin'}</button>}
-            <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>Fshi llogarinë</button>
+            {hasPassword && !sent && <button type="button" className="button button--quiet" disabled={password.busy} onClick={() => password.submit()}>{password.busy ? t('Po dërgohet…') : t('Ndrysho fjalëkalimin')}</button>}
+            <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi llogarinë')}</button>
           </div>
-          <p className="profile__sent" role="status">{sent && <>Të dërguam një lidhje te <b>{user?.email}</b>. Hape për ta zgjedhur fjalëkalimin e ri. Kërko edhe te "Spam".</>}</p>
+          <p className="profile__sent" role="status">{sent && <><Rich text={'Të dërguam një lidhje te <b>{email}</b>. Hape për ta zgjedhur fjalëkalimin e ri. Kërko edhe te "Spam".'} values={{ email: user?.email }} /></>}</p>
         </>
       )}
       <FormError message={remove.error ?? password.error} />

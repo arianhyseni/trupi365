@@ -10,6 +10,7 @@ import { exercisesFor } from '../lib/search';
 import { formatNumber } from '../lib/text';
 import { ExerciseNames } from './ExerciseName';
 import { Sheet } from './Sheet';
+import { t } from '../i18n';
 
 const pageOf = (exercise: LibraryExercise) => `/ushtrimet/${exercise.slug}`;
 
@@ -41,12 +42,12 @@ export function MuscleSheet({ muscle, period, sets, swims, weekLinks, onClose }:
       <div className="muscle-sheet">
         <p>{text}</p>
         <p className="muscle-sheet__sets">
-          {period}: <b>{sets === 0 && swims ? 'punon gjatë notit' : `${formatNumber(sets)} seri`}</b>
-          {!Number.isInteger(sets) && <small>Kur muskuli vetëm ndihmon, seria numërohet gjysmë.</small>}
+          {period}: <b>{sets === 0 && swims ? t('punon gjatë notit') : t('{sets} seri', { sets: formatNumber(sets) })}</b>
+          {!Number.isInteger(sets) && <small>{t('Kur muskuli vetëm ndihmon, seria numërohet gjysmë.')}</small>}
         </p>
-        {main.length > 0 && <ExerciseLinks title="Ushtrimet kryesore" exercises={main} inWeek={inWeek} />}
-        {helping.length > 0 && <ExerciseLinks title="Ushtrime ku ndihmon" exercises={helping} inWeek={inWeek} />}
-        {main.length + helping.length === 0 && <p className="muscle-sheet__sets">Ende nuk kemi ushtrime për këtë muskul.</p>}
+        {main.length > 0 && <ExerciseLinks title={t('Ushtrimet kryesore')} exercises={main} inWeek={inWeek} />}
+        {helping.length > 0 && <ExerciseLinks title={t('Ushtrime ku ndihmon')} exercises={helping} inWeek={inWeek} />}
+        {main.length + helping.length === 0 && <p className="muscle-sheet__sets">{t('Ende nuk kemi ushtrime për këtë muskul.')}</p>}
       </div>
     </Sheet>
   );
@@ -66,14 +67,14 @@ function ExerciseLinks({ title, exercises, inWeek }: { title: string; exercises:
               {figures[e.id] && <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />}
               <span>
                 <b><ExerciseNames {...e} /></b>
-                {inWeek(e) && <span className="muscle-sheet__week">Në javën tënde</span>}
+                {inWeek(e) && <span className="muscle-sheet__week">{t('Në javën tënde')}</span>}
               </span>
             </Link>
           </li>
         ))}
       </ul>
       {!all && exercises.length > FIRST && (
-        <button type="button" className="button button--quiet muscle-sheet__more" onClick={() => setAll(true)}>Shfaq të gjitha ({exercises.length})</button>
+        <button type="button" className="button button--quiet muscle-sheet__more" onClick={() => setAll(true)}>{t('Shfaq të gjitha ({count})', { count: exercises.length })}</button>
       )}
     </>
   );

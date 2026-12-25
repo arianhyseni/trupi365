@@ -4,29 +4,32 @@ import { useAuth } from '../account/AuthProvider';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { Field, FormError, FormPage } from '../components/FormParts';
+import { linkTo } from '../i18n/address';
 import { MIN_PASSWORD } from './SignUpPage';
+import { t } from '../i18n';
+import { Rich } from '../components/Rich';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const { busy, error, submit } = useSubmit(async () => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/fjalekalim-i-ri` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: linkTo('/fjalekalim-i-ri') });
     if (error) throw error;
     setSent(true);
   });
 
   return (
-    <FormPage title="Harrova fjalëkalimin">
+    <FormPage title={t('Harrova fjalëkalimin')}>
       {sent ? (
-        <p className="lead" role="status">Nëse ka llogari me këtë email, të dërguam një lidhje për fjalëkalim të ri. Kërko edhe te "Spam".</p>
+        <p className="lead" role="status">{t('Nëse ka llogari me këtë email, të dërguam një lidhje për fjalëkalim të ri. Kërko edhe te "Spam".')}</p>
       ) : (
         <form className="form" onSubmit={submit}>
           <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <FormError message={error} />
-          <button className="button button--accent button--big" disabled={busy}>{busy ? 'Po dërgohet…' : 'Dërgo lidhjen'}</button>
+          <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po dërgohet…') : t('Dërgo lidhjen')}</button>
         </form>
       )}
-      <p><Link to="/hyr">Kthehu te hyrja</Link></p>
+      <p><Link to="/hyr">{t('Kthehu te hyrja')}</Link></p>
     </FormPage>
   );
 }
@@ -43,14 +46,14 @@ export function NewPasswordPage() {
   });
 
   return (
-    <FormPage title="Fjalëkalim i ri">
-      {status === 'loading' && <p role="status">Po hapet…</p>}
-      {status === 'out' && <p className="lead">Lidhja ka skaduar ose është përdorur. <Link to="/harrova-fjalekalimin">Kërko një të re</Link>.</p>}
+    <FormPage title={t('Fjalëkalim i ri')}>
+      {status === 'loading' && <p role="status">{t('Po hapet…')}</p>}
+      {status === 'out' && <p className="lead"><Rich text="Lidhja ka skaduar ose është përdorur. <a>Kërko një të re</a>." tags={{ a: <Link to="/harrova-fjalekalimin" /> }} /></p>}
       {status === 'in' && (
         <form className="form" onSubmit={submit}>
-          <Field label="Fjalëkalimi i ri" hint={`Të paktën ${MIN_PASSWORD} shenja.`} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label={t('Fjalëkalimi i ri')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
           <FormError message={error} />
-          <button className="button button--accent button--big" disabled={busy}>{busy ? 'Po ruhet…' : 'Ruaje'}</button>
+          <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po ruhet…') : t('Ruaje')}</button>
         </form>
       )}
     </FormPage>

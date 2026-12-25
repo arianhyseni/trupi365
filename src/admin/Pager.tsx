@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { t } from '../i18n';
 
 export const PAGE = 25;
 
@@ -24,10 +25,10 @@ export function Pager({ total }: { total: number }) {
   const pages = Math.max(1, Math.ceil(total / PAGE));
   if (pages === 1) return null;
   return (
-    <nav className="admin__pages" aria-label="Faqet">
-      <button type="button" className="button button--quiet" disabled={page <= 1} onClick={() => change('faqja', String(page - 1))}>Mbrapa</button>
-      <span>Faqja {page} nga {pages}</span>
-      <button type="button" className="button button--quiet" disabled={page >= pages} onClick={() => change('faqja', String(page + 1))}>Tjetra</button>
+    <nav className="admin__pages" aria-label={t('Faqet')}>
+      <button type="button" className="button button--quiet" disabled={page <= 1} onClick={() => change('faqja', String(page - 1))}>{t('Mbrapa')}</button>
+      <span>{t('Faqja {page} nga {pages}', { page, pages })}</span>
+      <button type="button" className="button button--quiet" disabled={page >= pages} onClick={() => change('faqja', String(page + 1))}>{t('Tjetra')}</button>
     </nav>
   );
 }
@@ -39,7 +40,7 @@ export function ChosenFilters({ filters }: { filters: { name: string; label: str
   return (
     <div className="admin__chosen">
       {filters.map((f) => (
-        <button key={f.name} type="button" className="button button--quiet" aria-label={`Hiqe filtrin ${f.label}`} onClick={() => change(f.name, '')}>
+        <button key={f.name} type="button" className="button button--quiet" aria-label={t('Hiqe filtrin {label}', { label: f.label })} onClick={() => change(f.name, '')}>
           {f.label}<span aria-hidden="true">×</span>
         </button>
       ))}

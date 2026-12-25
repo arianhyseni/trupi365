@@ -10,11 +10,12 @@ import { muscleList, searchExercises } from '../lib/search';
 import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
 import { ExerciseNames } from './ExerciseName';
+import { t } from '../i18n';
 
 type Filter = ExerciseGroup | 'all';
 
 const filters: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Të gjitha' },
+  { value: 'all', label: t('Të gjitha') },
   ...(Object.keys(groupNames) as ExerciseGroup[]).map((value) => ({ value, label: groupNames[value] })),
 ];
 
@@ -30,15 +31,15 @@ export function ExerciseLibrary() {
     <section className="section gutter">
       <div className="container">
         <div className="library__top">
-          <h1 className="title">Biblioteka e ushtrimeve</h1>
+          <h1 className="title">{t('Biblioteka e ushtrimeve')}</h1>
           <div className="field library__search">
-            <label htmlFor={inputId}>Kërko ushtrim ose muskul</label>
+            <label htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
             <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="p.sh. vithet" />
           </div>
         </div>
-        <Choice label="Filtro" hideLabel options={filters} value={filter} onChange={setFilter} />
+        <Choice label={t('Filtro')} hideLabel options={filters} value={filter} onChange={setFilter} />
         <p className="library__count muted" role="status">
-          {found.length ? `${found.length} ushtrime` : 'Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'}
+          {found.length ? t('{count} ushtrime', { count: found.length }) : t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.')}
         </p>
         <ul className="library__list">
           {found.map((e) => (

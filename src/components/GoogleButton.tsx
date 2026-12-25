@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { drawGoogleButton, googleClientId } from '../account/google';
 import { errorMessage } from '../account/messages';
 import { FormError } from './FormParts';
+import { t } from '../i18n';
 
 /** Google's button above an email form. Without it (blocked or offline), the email form still works. */
 export function GoogleButton({ text }: { text: 'signin_with' | 'signup_with' }) {
@@ -29,9 +30,9 @@ export function GoogleButton({ text }: { text: 'signin_with' | 'signup_with' }) 
   return (
     <div className="google">
       <div className="google__button" ref={ref} />
-      {busy && <p className="muted" role="status">Po hyn me Google…</p>}
+      {busy && <p className="muted" role="status">{t('Po hyn me Google…')}</p>}
       <FormError message={error} />
-      <p className="google__or">ose me email</p>
+      <p className="google__or">{t('ose me email')}</p>
     </div>
   );
 }

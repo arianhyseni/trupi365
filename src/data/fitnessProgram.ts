@@ -1,4 +1,6 @@
 import type { Equipment, Goal, Level, Minutes, SoreArea } from '../account/options';
+import type { Text } from '../i18n';
+import { localized } from '../i18n/content';
 import { exercises, type Exercise } from './exercises';
 import { moreExercises, type MoreExercise } from './moreExercises';
 import type { Muscle } from './muscles';
@@ -19,8 +21,11 @@ export type Load = 'weight' | 'body' | 'light' | 'hold';
 export interface ProgramExercise {
   name: string;
   english: string;
+  /** Filled in by `localized`. */
+  albanian?: string;
   /** The exercise page, for exercises that are also in the library. */
   slug?: string;
+  otherSlug?: string;
   /** Each set counts as one full set. */
   main: Muscle[];
   /** Each set counts as half a set. */
@@ -39,10 +44,12 @@ export interface ProgramExercise {
   reps?: Range;
 }
 
-const known = ({ name, english, slug, main, helping }: Exercise) => ({ name, english, slug, main, helping });
-const more = ({ name, english, main, helping }: MoreExercise) => ({ name, english, main, helping });
+type Known = typeof exercises[keyof typeof exercises];
+type More = typeof moreExercises[keyof typeof moreExercises];
+const known = ({ name, english, albanian, slug, otherSlug, main, helping }: Exercise & Known) => ({ name, english, albanian, slug, otherSlug, main, helping });
+const more = ({ name, english, albanian, main, helping }: MoreExercise & More) => ({ name, english, albanian, main, helping });
 
-export const programExercises = {
+export const programExercises = localized({
   barbellSquat: { ...known(exercises.squat), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
   gobletSquat: { ...known(exercises.goblet), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['knees', 'hips', 'ankles', 'back', 'wrists'] },
   legPress: { name: 'Shtytje me këmbë në aparat (leg press)', english: 'Leg press', main: ['quadriceps', 'gluteal'], helping: ['adductors'], load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back'] },
@@ -132,7 +139,7 @@ export const programExercises = {
   highPlank: { ...more(moreExercises.highPlank), load: 'hold', avoid: ['shoulders', 'wrists', 'back', 'neck'] },
   reverseCrunch: { ...more(moreExercises.reverseCrunch), load: 'body', avoid: ['back', 'neck', 'hips'] },
   heelTouch: { ...more(moreExercises.heelTouch), load: 'body', avoid: ['back', 'neck'] },
-} satisfies Record<string, ProgramExercise>;
+} satisfies Record<string, ProgramExercise>);
 
 export type ProgramExerciseId = keyof typeof programExercises;
 
@@ -222,7 +229,7 @@ export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePl
 /** Left out from 65, because they are hard to balance. */
 export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise'];
 
-interface WorkoutPlan { name: string; slots: Slot[] }
+interface WorkoutPlan { name: Text; slots: Slot[] }
 
 // Workout C has one more than fits: when both arm exercises are possible, the balance exercise makes room.
 const fullBody: WorkoutPlan[] = [

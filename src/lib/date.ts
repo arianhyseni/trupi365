@@ -1,7 +1,9 @@
+import { t } from '../i18n';
+
 /** Dates are stored as yyyy-mm-dd and always shown as dd/mm/yyyy. */
 
 export const monthNames = [
-  'Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor',
+  t('Janar'), t('Shkurt'), t('Mars'), t('Prill'), t('Maj'), t('Qershor'), t('Korrik'), t('Gusht'), t('Shtator'), t('Tetor'), t('Nëntor'), t('Dhjetor'),
 ];
 
 const pad = (value: number) => String(value).padStart(2, '0');

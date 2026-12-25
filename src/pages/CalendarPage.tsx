@@ -3,25 +3,27 @@ import { Link, useLocation } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { FormError, FormPage } from '../components/FormParts';
-import { shortWeekdays, weekdays } from '../data/plans';
+import { Rich } from '../components/Rich';
+import { shortWeekdays, weekdays, workoutName } from '../data/plans';
 import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, weekdayOf } from '../lib/date';
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
 import type { SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
 
 export function CalendarPage() {
   const { account } = useAccount();
   const { workouts, error } = useWorkouts();
   const { state } = useLocation() as { state: { saved?: string; month?: string } | null };
   useSportColor(account?.profile?.sport);
-  if (error) return <FormPage title="Kalendari"><FormError message={error} /></FormPage>;
-  if (!workouts) return <p className="page-status" role="status">Po hapet…</p>;
+  if (error) return <FormPage title={t('Kalendari')}><FormError message={error} /></FormPage>;
+  if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
     <section className="history gutter">
-      <title>Kalendari, Trupi365</title>
+      <title>{t('Kalendari, Trupi365')}</title>
       <div className="container">
-        <h1 className="visually-hidden">Kalendari</h1>
-        <p role="status" className={state?.saved ? 'history__saved' : undefined}>{state?.saved && <><b>U ruajt:</b> {state.saved}</>}</p>
+        <h1 className="visually-hidden">{t('Kalendari')}</h1>
+        <p role="status" className={state?.saved ? 'history__saved' : undefined}>{state?.saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved: state.saved }} />}</p>
         {account?.profile && <Streak dates={workouts.map((w) => w.performed_on)} daysPerWeek={account.profile.days_per_week} />}
         <History workouts={workouts} start={state?.month ?? todayIso()} />
       </div>
@@ -37,8 +39,8 @@ function Streak({ dates, daysPerWeek }: { dates: string[]; daysPerWeek: number }
     <div className="streak">
       <b>{weeks}</b>
       <p>
-        {weeks === 1 ? 'javë e plotë' : 'javë të plota radhazi'}
-        <span>Këtë javë: {days} nga {daysPerWeek} ditë{days >= daysPerWeek ? '. E plotë!' : ''}</span>
+        {weeks === 1 ? t('javë e plotë') : t('javë të plota radhazi')}
+        <span>{days >= daysPerWeek ? t('Këtë javë: {days} nga {daysPerWeek} ditë. E plotë!', { days, daysPerWeek }) : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days, daysPerWeek })}</span>
       </p>
     </div>
   );
@@ -55,11 +57,11 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
     <div className="history__columns">
       <div className="card month">
         <div className="calendar__top">
-          <button type="button" aria-label="Muaji i kaluar" onClick={() => setFirst(addMonths(first, -1))}>
+          <button type="button" aria-label={t('Muaji i kaluar')} onClick={() => setFirst(addMonths(first, -1))}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
           </button>
           <h2 aria-live="polite">{monthNames[month]} {year}</h2>
-          <button type="button" aria-label="Muaji tjetër" disabled={addMonths(first, 1) > today} onClick={() => setFirst(addMonths(first, 1))}>
+          <button type="button" aria-label={t('Muaji tjetër')} disabled={addMonths(first, 1) > today} onClick={() => setFirst(addMonths(first, 1))}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
           </button>
         </div>
@@ -73,7 +75,7 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
                 {date > today ? <span>{i + 1}</span> : (
                   <Link
                     to={done ? `/kalendari/${done.id}` : `/kalendari/shto?data=${date}`} className={done ? 'is-done' : undefined}
-                    aria-current={date === today ? 'date' : undefined} aria-label={done ? `${label}: ${done.name}` : `${label}: shto stërvitje`}
+                    aria-current={date === today ? 'date' : undefined} aria-label={done ? `${label}: ${workoutName(done.name)}` : t('{label}: shto stërvitje', { label })}
                   >
                     {i + 1}
                   </Link>
@@ -82,13 +84,13 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
             );
           })}
         </ul>
-        <p>Prek një ditë për ta hapur stërvitjen ose për ta shtuar një që e ke harruar.</p>
+        <p>{t('Prek një ditë për ta hapur stërvitjen ose për ta shtuar një që e ke harruar.')}</p>
       </div>
 
       <div>
         <div className="panel-title">
-          <h2>Stërvitjet</h2>
-          <span>{inMonth.length === 1 ? '1 stërvitje' : `${inMonth.length} stërvitje`} këtë muaj</span>
+          <h2>{t('Stërvitjet')}</h2>
+          <span>{t('{count} stërvitje këtë muaj', { count: inMonth.length })}</span>
         </div>
         {inMonth.length > 0 ? (
           <ul className="day-list">
@@ -97,20 +99,20 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
               return (
                 <li key={w.id}>
                   <span>
-                    <b>{w.name}</b>
+                    <b>{workoutName(w.name)}</b>
                     <small>{weekdays[weekdayOf(w.performed_on)]}, {formatDate(w.performed_on)}</small>
-                    <small>{[w.exercises.length === 1 ? '1 ushtrim' : `${w.exercises.length} ushtrime`, `${sets} seri`, w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
+                    <small>{[w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length }), t('{sets} seri', { sets }), w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
                   </span>
-                  <Link className="history__open" to={`/kalendari/${w.id}`} aria-label={`Ndrysho ${w.name}, ${formatDate(w.performed_on)}`}>Ndrysho</Link>
+                  <Link className="history__open" to={`/kalendari/${w.id}`} aria-label={t('Ndrysho {name}, {performed_on}', { name: workoutName(w.name), performed_on: formatDate(w.performed_on) })}>{t('Ndrysho')}</Link>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="muted">Asnjë stërvitje e shënuar në këtë muaj.</p>
+          <p className="muted">{t('Asnjë stërvitje e shënuar në këtë muaj.')}</p>
         )}
         <div className="form__buttons">
-          <Link className="button button--quiet" to="/kalendari/shto">Shto stërvitje të kaluar</Link>
+          <Link className="button button--quiet" to="/kalendari/shto">{t('Shto stërvitje të kaluar')}</Link>
         </div>
       </div>
     </div>

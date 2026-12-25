@@ -1,11 +1,14 @@
 import type { ExerciseEdit } from '../account/exerciseEdits';
+import { lang } from '../i18n';
 import type { LibraryExercise } from '../data/library';
 
 /** The exercise with the names the trainer gave it in the admin panel. */
 export function withEdit(exercise: LibraryExercise, edit: ExerciseEdit | undefined): LibraryExercise {
-  return { ...exercise, name: edit?.name ?? exercise.name, english: edit?.english ?? exercise.english };
+  const english = edit?.english ?? exercise.english;
+  const albanian = edit?.name ?? exercise.albanian;
+  return { ...exercise, name: lang === 'en' ? english : albanian, english, albanian };
 }
 
-/** The steps are typed one per line. */
-export const stepLines = (steps: string | null | undefined): string[] =>
-  (steps ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+/** The steps in the language of the page. They are typed one per line. */
+export const stepLines = (edit: ExerciseEdit | undefined): string[] =>
+  ((lang === 'en' ? edit?.english_steps : edit?.steps) ?? '').split('\n').map((line) => line.trim()).filter(Boolean);

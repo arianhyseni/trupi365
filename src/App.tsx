@@ -15,6 +15,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
+import { t } from './i18n';
 
 // These hold the moving figures, so they load only when someone opens them.
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage').then((page) => ({ default: page.ExercisesPage })));
@@ -42,9 +43,9 @@ export function App() {
   useScrollToSection();
   return (
     <AuthProvider>
-      <a className="skip-link" href="#permbajtja">Kalo te përmbajtja</a>
+      <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>
       <Header />
-      <main id="permbajtja" tabIndex={-1}>
+      <main id="content" tabIndex={-1}>
         <Suspense>
           <Routes>
             <Route path="/" element={<HomePage />} />

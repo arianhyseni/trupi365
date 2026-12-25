@@ -3,11 +3,12 @@ import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
-import { plans, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { plans, workoutName, workouts, type DaysPerWeek, type Place } from '../data/plans';
 import { todayIso } from './date';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
 import type { ExercisePlan, SavedWorkout } from './training';
 import type { WorkoutSets } from './volume';
+import { t } from '../i18n';
 
 export interface WeekExercise extends WorkoutSets {
   name: string;
@@ -36,15 +37,15 @@ const linkTo = (slug: string) => `/ushtrimet/${slug}`;
 /** Reads a dose of the sample week, such as "3 × 8 për këmbë", "4 × 40 s" or "200 m". */
 export function samplePlan(id: ExerciseId): ExercisePlan {
   const { name, dose, equipment }: Exercise = exercises[id];
-  const match = /^(?:(\d+) × )?(\d+)(–\d+)?( s| m| për këmbë)?$/.exec(dose);
+  const match = /^(?:(\d+) × )?(\d+)(–\d+)?( s| m| .+)?$/.exec(dose);
   if (!match) throw new Error(`Unknown dose: ${dose}`);
   const [, sets = '1', amount, upTo = '', unit] = match;
   const twin = programIdOf(id);
-  const own = twin ? programLogging(twin) : { kind: equipment === 'Pesha dore' ? 'weight' as const : 'reps' as const, optionalWeight: false };
+  const own = twin ? programLogging(twin) : { kind: equipment === t('Pesha dore') ? 'weight' as const : 'reps' as const, optionalWeight: false };
   const kind = unit === ' s' ? 'time' : unit === ' m' ? 'distance' : own.kind;
   const field = kind === 'time' ? 'seconds' : kind === 'distance' ? 'meters' : 'reps';
   return {
-    id: libraryId(id), name, kind, optionalWeight: own.optionalWeight, perSide: unit === ' për këmbë',
+    id: libraryId(id), name, kind, optionalWeight: own.optionalWeight, perSide: unit !== undefined && unit !== ' s' && unit !== ' m',
     target: amount + upTo + (kind === 'time' || kind === 'distance' ? unit : ''),
     preset: upTo ? {} : { [field]: Number(amount) },
     rest: SAMPLE_REST, sets: Number(sets),
@@ -54,7 +55,7 @@ export function samplePlan(id: ExerciseId): ExercisePlan {
 /** The sample week, for sports whose own program is not written yet. */
 export function sampleWeek(place: Place, days: DaysPerWeek): WeekWorkout[] {
   return plans[place][days].map((id) => ({
-    name: workouts[id].name,
+    name: workoutName(workouts[id].name),
     circuit: false,
     intro: [],
     exercises: workouts[id].exercises.map((exerciseId) => {
@@ -77,12 +78,12 @@ export function programPlan(item: ProgramItem): ExercisePlan {
 
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
-    const { name, circuit, warmUp, coolDown, items } = workout;
-    const extra = coolDown ? `ngrohjen (${warmUp}\u00a0min) dhe zgjatjen në fund (${coolDown}\u00a0min)` : `ngrohjen (${warmUp}\u00a0min)`;
-    const intro = [`Rreth ${workoutMinutes(workout)} minuta, bashkë me ${extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.`];
-    if (circuit) intro.push(`Bëji ushtrimet radhazi, me ${items[0].rest} sekonda pushim pas secilit. Përsërite rrethin ${items[0].sets} herë.`);
+    const { circuit, warmUp, coolDown, items } = workout;
+    const extra = coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : `ngrohjen (${warmUp}\u00a0min)`;
+    const intro = [t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', { workout: workoutMinutes(workout), extra })];
+    if (circuit) intro.push(t('Bëji ushtrimet radhazi, me {rest} sekonda pushim pas secilit. Përsërite rrethin {sets} herë.', { rest: items[0].rest, sets: items[0].sets }));
     return {
-      name,
+      name: workoutName(workout.name),
       circuit,
       intro,
       exercises: items.map((item) => {
@@ -90,7 +91,7 @@ export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
         return {
           name: exercise.name,
           link: linkTo(programSlug(item.id)),
-          detail: [item.perSide && 'Për çdo anë', !circuit && `Pushim ${item.rest} s`].filter(Boolean).join('. '),
+          detail: [item.perSide && t('Për çdo anë'), !circuit && t('Pushim {rest} s', { rest: item.rest })].filter(Boolean).join('. '),
           dose: circuit ? amountText(item) : `${item.sets} × ${amountText(item)}`,
           sets: item.sets,
           main: exercise.main,
