@@ -9,7 +9,7 @@ import { formatDate, todayIso } from '../lib/date';
 import { AdminPage } from './AdminPages';
 import { download, membersCsv } from './csv';
 import { loadMembers, type MemberRow, type MemberSearch, type MemberState } from './data';
-import { formatDay, weekOf } from './format';
+import { formatDay } from './format';
 import { ChosenFilters, PAGE, pageOf, Pager, useAddress } from './Pager';
 import { useLoad } from './useLoad';
 
@@ -20,6 +20,8 @@ const states: { value: MemberState; label: string }[] = [
   { value: 'all', label: 'Të gjithë' },
   { value: 'new', label: 'Të rinj (7 ditë)' },
   { value: 'active', label: 'U stërvitën (7 ditë)' },
+  { value: 'stopped', label: 'Kanë ndaluar' },
+  { value: 'idle', label: 'Ende pa filluar' },
   { value: 'finished', label: 'Me përgjigje' },
   { value: 'unfinished', label: 'Pa përgjigje' },
   { value: 'blocked', label: 'Të bllokuar' },
@@ -45,7 +47,6 @@ export function MembersPage() {
     state: states.find((s) => s.value === params.get('gjendja'))?.value ?? 'all',
     goal: goals.find((o) => o.value === params.get('qellimi'))?.value ?? null,
     place: placeOptions.find((o) => o.value === params.get('vendi'))?.value ?? null,
-    joinedWeek: weekOf(params.get('java')),
   };
   const [typed, setTyped] = useState(search.search);
   const { data, error } = useLoad(() => loadMembers(search, (pageOf(params) - 1) * PAGE, PAGE), params.toString());
@@ -55,7 +56,6 @@ export function MembersPage() {
   const chosen = [
     ...(search.goal ? [{ name: 'qellimi', label: `Qëllimi: ${labelOf(goals, search.goal)}` }] : []),
     ...(search.place ? [{ name: 'vendi', label: `Vendi: ${labelOf(placeOptions, search.place)}` }] : []),
-    ...(search.joinedWeek ? [{ name: 'java', label: `U regjistruan në javën nga ${formatDate(search.joinedWeek)}` }] : []),
   ];
 
   return (
