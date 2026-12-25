@@ -44,6 +44,8 @@ on conflict (user_id) do update set role = 'super';
 
 Exercise names, steps and visibility changed in the panel are in `exercise_edits` and replace the texts in the code. Doses and program rules are only in the code.
 
+Every member has a `member_number` from the database. It picks among equally good exercises (`equals` in `src/data/fitnessProgram.ts`), so members with the same answers get different programs. More exercises in `equals` mean more different programs.
+
 ## Hosting
 
 Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.jsonc`. Every push to `main` goes live. Until launch, `public/_headers` keeps the site out of search engines.

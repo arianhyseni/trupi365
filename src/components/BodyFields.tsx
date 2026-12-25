@@ -19,7 +19,7 @@ export function BodyFields({ sex, text, onSex, onText }: Props) {
           <Field label="Gjatësia (cm)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={text.height} onChange={(e) => onText({ ...text, height: e.target.value })} />
           <Field label="Pesha (kg)" inputMode="decimal" autoComplete="off" maxLength={6} aria-describedby="body-hint" value={text.weight} onChange={(e) => onText({ ...text, weight: e.target.value })} />
         </div>
-        <small id="body-hint">Mund t'i lësh bosh. I ruajmë për ta përshtatur programin tënd më vonë.</small>
+        <small id="body-hint">Mund t'i lësh bosh. Ndihmojnë për këshillën e ecjes dhe kardios në programin tënd.</small>
       </div>
     </>
   );

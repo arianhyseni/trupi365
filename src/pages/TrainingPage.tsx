@@ -10,10 +10,14 @@ import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
 import { RestTimer } from '../components/RestTimer';
 import { SetTable } from '../components/SetTable';
+import { StopSigns } from '../components/StopSigns';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
 import { sportLooks } from '../data/sportLooks';
-import { swapChoices } from '../lib/program';
+import { stageOf, swapChoices } from '../lib/program';
+import { weightChange, type WeightChange } from '../lib/progress';
+import { formatNumber } from '../lib/text';
+import { changedWeight } from '../lib/weights';
 import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
@@ -41,6 +45,12 @@ export function TrainingPage() {
   if ((!account && !error) || (!history.workouts && !history.error)) return <p className="page-status" role="status">Po hapet…</p>;
   return <Training userId={userId} opened={opened} account={account} history={history.workouts} />;
 }
+
+const reasons: Record<WeightChange, string> = {
+  up: 'Dy herë radhazi e arrite numrin më të lartë në çdo seri.',
+  down: 'Dy herë radhazi pesha ishte pak e rëndë. Me më pak, bën përsëritje më të mira.',
+  break: 'Ke bërë pushim mbi dy javë, prandaj nis më lehtë.',
+};
 
 interface Props {
   userId: string;
@@ -82,8 +92,13 @@ function Training({ userId, opened, account, history }: Props) {
     replaceExercise({ ...exercise, sets }, { rest: next });
   };
 
+  const training = { today: draft.date, workouts: history ?? [] };
+  const change = exercise.range && exercise.kind === 'weight' ? weightChange(training, exercise.id, exercise.range) : null;
+  const beginner = !profile || stageOf(profile, account.health, training).level === 'beginner';
+  const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
+
   const swaps = profile && exercise.slot
-    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), profile, account.health)
+    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), profile, account.health, training)
     : [];
 
   const next = nextExercise(draft, current);
@@ -155,7 +170,8 @@ function Training({ userId, opened, account, history }: Props) {
 
           {!anyDone && workout.intro.length > 0 && <p className="training__intro">{workout.intro.join(' ')}</p>}
           <div className="card">
-            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} unit={circuit ? 'Raundi' : 'Seria'} onChange={changeSets} />
+            {change && suggested && <p><b>Sot provo {formatNumber(suggested)}&nbsp;kg.</b> {reasons[change.change]}</p>}
+            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} suggested={suggested ?? undefined} unit={circuit ? 'Raundi' : 'Seria'} onChange={changeSets} />
             {!history && <p>Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.</p>}
           </div>
 
@@ -183,6 +199,7 @@ function Training({ userId, opened, account, history }: Props) {
               </div>
             </div>
           )}
+          <StopSigns />
           <FormError message={finish.error && `${finish.error} Stërvitja është ende në këtë pajisje.`} />
         </div>
       </div>

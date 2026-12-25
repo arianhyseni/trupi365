@@ -6,6 +6,7 @@ import { formatNumber } from '../lib/text';
 import { LOW_SETS, muscleLevels, setsPerMuscle, weeklyOverview } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { ExerciseName } from './ExerciseName';
+import { StopSigns } from './StopSigns';
 import { MuscleMap } from './MuscleMap';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
@@ -24,6 +25,8 @@ interface Props {
   workouts: WeekWorkout[];
   /** Advice under the exercises of a day, for a personal program. */
   advice?: string;
+  /** Walking and other cardio for the days without a workout. */
+  cardio?: string;
   /** The button that starts a workout. */
   start?: (workout: WeekWorkout) => ReactNode;
   /** The heading above the days. */
@@ -37,7 +40,7 @@ function nextTrainingDay(days: DaysPerWeek): number {
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, start, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, start, children }: Props) {
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
@@ -104,11 +107,13 @@ export function WeekView({ sex, days, workouts, advice, start, children }: Props
                   ))}
                 </ul>
                 {advice && <p className="advice">{advice}</p>}
+                {advice && <StopSigns />}
               </>
             ) : (
               <>
                 <PanelTitle title={weekdays[day]} />
-                <p className="muted">Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.</p>
+                {cardio && <p>{cardio}</p>}
+                <p className="muted">{cardio ? 'Gjumi dhe ushqimi i mirë ndihmojnë' : 'Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë'}. Muskuli rritet kur pushon.</p>
               </>
             )}
           </div>

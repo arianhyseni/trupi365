@@ -1,10 +1,14 @@
 import type { Level, Profile, SavedHealth } from '../account/options';
 import {
-  CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, MAX_EXERCISES, MIN_EXERCISES, SHORT_REST,
-  bodyReps, circuitStrengthReps, coolDownMinutes, holdSeconds, lightReps, perSideReps, programExercises, setsByLevel, slotChoices,
-  warmUpMinutes, weightDoses, workoutPlans,
+  CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MAX_EXERCISES, MIN_EXERCISES, MUSCLE_MOST_SETS, ONLY_BIG_MINUTES, SENIOR_AGE, SHORT_REST, SMALL_WEEKLY_SETS,
+  afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, gentleReps, harderVersion, holdSeconds, lightReps,
+  notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses, workoutPlans,
   type ProgramExercise, type ProgramExerciseId, type Range, type Slot,
 } from '../data/fitnessProgram';
+import type { Muscle } from '../data/muscles';
+import { partsOf } from './date';
+import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTooHard, programWeekNumber, type Training } from './progress';
+import { setsPerMuscle } from './volume';
 
 /** Loaded repetitions are slower. */
 const SECONDS_PER_LOADED_REP = 4;
@@ -42,113 +46,240 @@ export type Program =
   | { status: 'pain' };
 
 type Picked = Pick<ProgramItem, 'id' | 'slot'>;
-type Answers = Pick<Profile, 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes'>;
-type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'pregnancy' | 'sore_areas'>;
+type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'>;
+type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'doctor_agreed_on' | 'pregnancy' | 'recent_birth' | 'sore_areas'>;
 
-export function buildFitnessProgram(profile: Answers, health: Health | null): Program {
+/** Where the member stands: their answers together with their age, health and training so far. */
+export interface Stage extends Answers {
+  sore: SavedHealth['sore_areas'];
+  /** The week of the program, from 1. */
+  week: number;
+  /** The first weeks of someone who did not train lately or gave birth. */
+  easy: boolean;
+  afterBirth: boolean;
+  /** The first weeks from the age of 40. */
+  gentle: boolean;
+  senior: boolean;
+  /** One set less of everything, after some weeks of normal training. */
+  easierWeek: boolean;
+  training: Training;
+}
+
+export function stageOf(profile: Answers, health: Health | null, training: Training): Stage {
+  const { birth_year, trained_lately, program_from } = profile;
+  const birth = health?.recent_birth === true;
+  // After a birth, the first weeks count from the doctor's yes.
+  const agreed = birth ? health.doctor_agreed_on : null;
+  const from = agreed && agreed > program_from ? agreed : program_from;
+  const week = programWeekNumber(training, from);
+  const starting = week <= EASY_WEEKS;
+  const easy = starting && (birth || trained_lately === false);
+  const age = birth_year === null ? 0 : partsOf(training.today).year - birth_year;
+  // Members who needed a doctor's yes stay beginners, whatever level they chose.
+  const level = health?.needs_doctor || easy ? 'beginner' : profile.level;
+  return {
+    ...profile, level, sore: health?.sore_areas ?? [], week, easy, training,
+    afterBirth: starting && birth,
+    gentle: starting && age >= GENTLE_AGE,
+    senior: age >= SENIOR_AGE,
+    easierWeek: level !== 'beginner' && isEasierWeek(training),
+  };
+}
+
+export function buildFitnessProgram(profile: Answers, health: Health | null, training: Training): Program {
   if (health?.pregnancy) return { status: 'pregnancy' };
   if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
 
-  const answers = answersFor(profile, health);
-  const sore = health?.sore_areas ?? [];
-
+  const stage = stageOf(profile, health, training);
   const week = workoutPlans[profile.days_per_week]
-    .map((plan) => plan.map(({ name, slots }) => ({ name, picks: pickExercises(slots, answers, sore) })))
+    .map((plan) => plan.map(({ name, slots }) => ({ name, picks: pickExercises(slots, stage) })))
     .find((plan) => plan.every(({ picks }) => picks.length >= MIN_EXERCISES));
   if (!week) return { status: 'pain' };
 
-  const workouts = week.map(({ name, picks }) => ({
+  const items = progress(vary(fitToTime(week.map(({ picks }) => picks), stage), stage), stage);
+  const workouts = week.map(({ name }, i) => ({
     name,
-    circuit: isCircuit(answers),
+    circuit: isCircuit(stage),
     warmUp: warmUpMinutes[profile.minutes],
     coolDown: coolDownMinutes[profile.minutes],
-    items: fitToTime(picks, answers),
+    items: items[i],
   }));
   return { status: 'ready', workouts };
 }
 
 /** Other exercises that fit the same slot and this member, with the same number of sets. `used` is what the workout already has. */
-export function swapChoices({ id, slot, sets }: Pick<ProgramItem, 'id' | 'slot' | 'sets'>, used: string[], profile: Answers, health: Health | null): ProgramItem[] {
-  const answers = answersFor(profile, health);
+export function swapChoices({ id, slot, sets }: Pick<ProgramItem, 'id' | 'slot' | 'sets'>, used: string[], profile: Answers, health: Health | null, training: Training): ProgramItem[] {
+  const stage = stageOf(profile, health, training);
   return slotChoices[slot]
-    .filter((choice) => choice !== id && !used.includes(choice) && suits(programExercises[choice], answers, health?.sore_areas ?? []))
-    .map((choice) => withDose({ id: choice, slot }, sets, answers));
+    .filter((choice) => choice !== id && !used.includes(choice) && suits(choice, stage))
+    .map((choice) => withDose({ id: choice, slot }, sets, stage));
 }
 
-/** Members who needed a doctor's yes start as beginners, whatever level they chose. */
-const answersFor = (profile: Answers, health: Health | null): Answers => ({ ...profile, level: health?.needs_doctor ? 'beginner' : profile.level });
+/** From 65, everyone rests fully, so short workouts have fewer sets instead. */
+const isCircuit = ({ minutes, senior }: Pick<Stage, 'minutes' | 'senior'>) => minutes <= CIRCUIT_MINUTES && !senior;
 
-const isCircuit = ({ minutes }: Pick<Answers, 'minutes'>) => minutes <= CIRCUIT_MINUTES;
-
-function pickExercises(slots: Slot[], answers: Answers, sore: SavedHealth['sore_areas']): Picked[] {
+function pickExercises(slots: Slot[], stage: Stage): Picked[] {
   const picked: Picked[] = [];
   for (const slot of slots) {
-    const id = slotChoices[slot].find((choice) => !picked.some((p) => p.id === choice) && suits(programExercises[choice], answers, sore));
+    const id = slotChoices[slot].find((choice) => suits(choice, stage) && !picked.some((p) => p.id === choice));
     if (id) picked.push({ id, slot });
   }
   return picked.length > MAX_EXERCISES ? picked.filter((p) => p.slot !== 'balance') : picked;
 }
 
-function suits(exercise: ProgramExercise, answers: Answers, sore: SavedHealth['sore_areas']): boolean {
-  const { level, place, equipment } = answers;
-  if (exercise.barbell && isCircuit(answers)) return false;
-  if (exercise.from && levelOrder.indexOf(level) < levelOrder.indexOf(exercise.from)) return false;
+/** Shares no factor with the numbers of choices, so it spreads members without making two of them the same. */
+const SPREAD = 1_000_003;
+
+/**
+ * Gives each member their own mix of equally good exercises, by reading the member number digit by digit: one digit for each exercise.
+ * Two members with the same answers only get the same mix when their numbers differ by a multiple of all possible mixes.
+ */
+function vary(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
+  let rest = stage.member_number * SPREAD;
+  return week.map((start) => {
+    const items = [...start];
+    items.forEach((item, i) => {
+      const choices = [item.id, ...(equals[item.id] ?? [])]
+        .filter((id) => id === item.id || (suits(id, stage) && !tooEasy(id, stage) && !items.some((other) => other.id === id)))
+        .map((id) => withDose({ id, slot: item.slot }, item.sets, stage))
+        .filter((choice) => fits(items, i, choice, stage));
+      const block = changingSlots.includes(item.slot) ? blockOf(stage.week) : 0;
+      items[i] = choices[((rest % choices.length) + block) % choices.length];
+      rest = Math.floor(rest / choices.length);
+    });
+    return items;
+  });
+}
+
+/** Moves members on to the harder versions they have earned, and gives one set less in an easier week. */
+function progress(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
+  return week.map((start) => {
+    const items = [...start];
+    items.forEach((item, i) => {
+      const free = (id: ProgramExerciseId) => !items.some((other) => other.id === id);
+      const harder = withDose({ id: earned(item, stage, free), slot: item.slot }, item.sets, stage);
+      if (fits(items, i, harder, stage)) items[i] = harder;
+    });
+    return stage.easierWeek ? items.map((item) => ({ ...item, sets: Math.max(1, item.sets - 1) })) : items;
+  });
+}
+
+/** Someone who can do the harder version does not get the easier one as a variation. */
+function tooEasy(id: ProgramExerciseId, stage: Stage): boolean {
+  const harder = harderVersion[id];
+  return stage.level !== 'beginner' && harder !== undefined && suits(harder, stage);
+}
+
+/** The hardest version the member has worked up to. The level does not matter, because the results do. */
+function earned({ id, slot }: Picked, stage: Stage, free: (id: ProgramExerciseId) => boolean): ProgramExerciseId {
+  const harder = harderVersion[id];
+  if (!harder || stage.easy || !free(harder) || !suits(harder, stage, true)) return id;
+  const range = (exercise: ProgramExerciseId) => withDose({ id: exercise, slot }, 1, stage).amount as Range;
+  if (!isMastered(stage.training, id, range(id)) || isTooHard(stage.training, harder, range(harder))) return id;
+  return earned({ id: harder, slot }, stage, free);
+}
+
+const availableSeconds = ({ minutes }: Stage) => (minutes - warmUpMinutes[minutes] - coolDownMinutes[minutes]) * 60;
+const totalSeconds = (items: ProgramItem[]) => items.reduce((sum, item) => sum + secondsFor(item), 0);
+const fits = (items: ProgramItem[], at: number, choice: ProgramItem, stage: Stage) =>
+  totalSeconds(items.map((item, i) => (i === at ? choice : item))) <= availableSeconds(stage);
+
+function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): boolean {
+  const exercise: ProgramExercise = programExercises[id];
+  const { level, place, equipment, sore, afterBirth, senior } = stage;
+  if (exercise.barbell && (isCircuit(stage) || afterBirth)) return false;
+  if (afterBirth && notAfterBirth.includes(id)) return false;
+  if (senior && notForSeniors.includes(id)) return false;
+  if (!anyLevel && exercise.from && levelOrder.indexOf(level) < levelOrder.indexOf(exercise.from)) return false;
   if (exercise.avoid.some((area) => sore.includes(area))) return false;
   // Members who swim also train in a gym.
-  const has = place === 'home' ? equipment : ['gym'];
+  const has = place === 'home' ? ['home', ...equipment] : ['gym'];
   return !exercise.needs || exercise.needs.some((need) => has.includes(need));
 }
 
-/** Takes exercises in order until the minutes are used, then spends what is left on more sets. */
-function fitToTime(picks: Picked[], answers: Answers): ProgramItem[] {
-  const { minutes, level } = answers;
-  const available = (minutes - warmUpMinutes[minutes] - coolDownMinutes[minutes]) * 60;
-  const { usual, most } = setsByLevel[level];
-  const total = (items: ProgramItem[]) => items.reduce((sum, item) => sum + secondsFor(item), 0);
+/** Takes exercises in order until the minutes are used, then spends what is left on sets for muscles that need more in the week. */
+function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
+  const { level, goal, senior } = stage;
+  const available = availableSeconds(stage);
+  const { usual, most: normalMost } = setsByLevel[level];
+  const forMuscle = goal === 'muscle' && level !== 'beginner' && !isCircuit(stage);
+  const most = forMuscle ? MUSCLE_MOST_SETS : normalMost;
 
-  const take = (sets: number) => {
+  const take = (picks: Picked[], sets: number) => {
     const items: ProgramItem[] = [];
     for (const pick of picks.slice(0, MAX_EXERCISES)) {
-      const next = [...items, withDose(pick, sets, answers)];
-      if (total(next) > available) break;
+      const next = [...items, withDose(pick, forMuscle && smallSlots.includes(pick.slot) ? Math.min(sets, FEWEST_SETS) : sets, stage)];
+      if (totalSeconds(next) > available) break;
       items.push(next[next.length - 1]);
     }
     return items;
   };
 
-  // Fewer sets rather than fewer than three exercises.
-  let items = take(usual);
-  for (let sets = usual - 1; items.length < MIN_EXERCISES && sets >= FEWEST_SETS; sets--) items = take(sets);
+  const workouts = week.map((all) => {
+    const big = all.filter((pick) => !smallSlots.includes(pick.slot));
+    const picks = forMuscle && stage.minutes <= ONLY_BIG_MINUTES && big.length >= MIN_EXERCISES ? big : all;
+    // Fewer sets rather than fewer than three exercises.
+    let items = take(picks, usual);
+    for (let sets = usual - 1; items.length < MIN_EXERCISES && sets >= (senior ? 1 : FEWEST_SETS); sets--) items = take(picks, sets);
+    return items;
+  });
 
-  if (isCircuit(answers)) {
+  if (isCircuit(stage)) {
     // Everyone in a circuit does the same number of rounds.
-    for (;;) {
-      const more = items.map((item) => ({ ...item, sets: item.sets + 1 }));
-      if (more[0].sets > most || total(more) > available) return items;
-      items = more;
+    return workouts.map((start) => {
+      let items = start;
+      for (;;) {
+        const more = items.map((item) => ({ ...item, sets: item.sets + 1 }));
+        if (more[0].sets > normalMost || totalSeconds(more) > available) break;
+        items = more;
+      }
+      return items;
+    });
+  }
+
+  const goalSets = weeklySets[level === 'beginner' || senior ? 'beginner' : forMuscle && level === 'advanced' ? 'muscleAdvanced' : goal];
+  for (;;) {
+    const done = setsPerMuscle(workouts.flat().map(({ id, sets }) => ({ ...programExercises[id], sets })));
+    const missing = (muscle: Muscle) => Math.max(0, (bigMuscles.includes(muscle) ? goalSets : SMALL_WEEKLY_SETS) - (done[muscle] ?? 0));
+    let best: ProgramItem | null = null;
+    let bestNeed = 0;
+    for (const items of workouts) for (const item of items) {
+      if (item.sets >= most || totalSeconds(items) + secondsFor({ ...item, sets: 1 }) > available) continue;
+      const { main } = programExercises[item.id];
+      // Big muscles come first. Among equals, the exercise with fewer sets, then the earlier one.
+      const need = Math.max(...main.map((m) => missing(m) * (bigMuscles.includes(m) ? 10 : 1))) - item.sets / 100;
+      if (main.some((m) => missing(m) > 0) && need > bestNeed) { best = item; bestNeed = need; }
     }
+    if (!best) break;
+    best.sets++;
   }
-  for (const item of items) {
-    while (item.sets < most && total(items) + secondsFor({ ...item, sets: 1 }) <= available) item.sets++;
-  }
-  return items;
+  return workouts;
 }
 
-function withDose({ id, slot }: Picked, sets: number, answers: Answers): ProgramItem {
-  const { goal, level } = answers;
+function withDose({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem {
+  const { goal, level, senior, gentle, afterBirth } = stage;
   const exercise: ProgramExercise = programExercises[id];
   const { load } = exercise;
   const weight = weightDoses[level === 'beginner' ? 'beginner' : goal];
   const perSide = exercise.perSide ?? false;
-  const rest = isCircuit(answers) ? CIRCUIT_REST : load === 'weight' ? weight.rest : SHORT_REST;
-  const base = { id, slot, sets, perSide, rest, loaded: load === 'weight' };
+  const loaded = load === 'weight';
+  const base = { id, slot, sets, perSide, rest: restFor(), loaded };
   if (load === 'hold') return { ...base, amount: [holdSeconds[level]], unit: 'seconds' };
   return { ...base, amount: exercise.reps ?? repsFor(), unit: 'reps' };
 
+  function restFor(): number {
+    if (isCircuit(stage)) return CIRCUIT_REST;
+    if (senior) return loaded ? seniorRest.weight : seniorRest.other;
+    return loaded ? weight.rest : SHORT_REST;
+  }
+
   function repsFor(): Range {
     if (load === 'light') return lightReps;
-    if (load === 'body') return perSide ? perSideReps : bodyReps[level];
-    if (goal === 'strength' && level !== 'beginner') return isCircuit(answers) ? circuitStrengthReps : weight.reps;
+    if (load === 'body') return perSide ? perSideReps : senior ? gentleReps : bodyReps[level];
+    if (afterBirth) return afterBirthReps;
+    // The higher half does not fit the shortest workouts, so circuits stay at the beginner's repetitions.
+    if (senior || gentle) return isCircuit(stage) ? weightDoses.beginner.reps : gentleReps;
+    if (goal === 'strength' && level !== 'beginner') return isCircuit(stage) ? circuitStrengthReps : weight.reps;
     return perSide ? perSideReps : weight.reps;
   }
 }
@@ -168,4 +299,15 @@ export function workoutMinutes({ warmUp, coolDown, items }: ProgramWorkout): num
 /** The amount for one set, such as "8–10" or "30 s". */
 export function amountText({ amount, unit }: ProgramItem): string {
   return `${amount.join('–')}${unit === 'seconds' ? '\u00a0s' : ''}`;
+}
+
+/** What a member with this height and weight should do besides the program. */
+export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal' | 'week' | 'afterBirth' | 'easy'>, { height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>): string {
+  const lowImpact = afterBirth || easy || (height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 >= LOW_IMPACT_BMI);
+  const effort = `Lëviz aq sa mund të flasësh, por jo të këndosh${lowImpact ? ', dhe pa kërcime' : ''}.`;
+  if (afterBirth) return `Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në ${cardio.afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. ${effort}`;
+  if (goal !== 'weight') return `Për shëndetin, synimi është ${cardio.goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. ${effort}`;
+  const minutes = Math.min(cardio.goal, cardio.start + cardio.more * (week - 1));
+  const later = minutes < cardio.goal ? `Çdo javë shto ${cardio.more} minuta, deri në ${cardio.goal}.` : 'Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.';
+  return `Këtë javë ec ${minutes} minuta gjithsej, në ditët pa stërvitje. ${later} ${effort}`;
 }

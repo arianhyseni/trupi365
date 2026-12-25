@@ -140,6 +140,35 @@ it("keeps the doctor's yes until a health answer changes, and does not count it 
   expect((await read()).doctor_agreed).toBe(false);
 });
 
+it('gives every member their own number, which they cannot choose', async () => {
+  const numberOf = async (id: string) => (await as(id, 'select member_number from public.profiles')).rows[0].member_number;
+  const before = await numberOf(ANA);
+  expect(before).not.toBe(await numberOf(BESA));
+  await as(ANA, `update public.profiles set first_name = 'Ana B'`);
+  expect(await numberOf(ANA)).toBe(before);
+  await expect(as(ANA, 'update public.profiles set member_number = default')).rejects.toThrow(/permission denied/);
+});
+
+it('starts the first weeks again when the answer about recent training changes', async () => {
+  const from = async () => (await as(ANA, `select program_from = current_date as today from public.profiles`)).rows[0].today;
+  await db.query(`update public.profiles set program_from = '2026-01-01'`);
+  await as(ANA, `update public.profiles set birth_year = 1990`);
+  expect(await from()).toBe(false);
+  await as(ANA, `update public.profiles set trained_lately = false`);
+  expect(await from()).toBe(true);
+  await expect(as(ANA, `update public.profiles set program_from = '2020-01-01'`)).rejects.toThrow(/permission denied/);
+});
+
+it('sends members to a doctor after a birth, and keeps the day the doctor agreed', async () => {
+  const read = async () => (await as(ANA, 'select needs_doctor, doctor_agreed, doctor_agreed_on = current_date as today from public.health_answers')).rows[0];
+  await as(ANA, 'update public.health_answers set recent_birth = true, questions_version = 2');
+  expect(await read()).toEqual({ needs_doctor: true, doctor_agreed: false, today: null });
+  await as(ANA, 'update public.health_answers set doctor_agreed = true');
+  expect(await read()).toEqual({ needs_doctor: true, doctor_agreed: true, today: true });
+  await as(ANA, 'update public.health_answers set recent_birth = false');
+  expect(await read()).toEqual({ needs_doctor: false, doctor_agreed: false, today: null });
+});
+
 it('does not let members confirm for others', async () => {
   await as(ANA, `update public.health_answers set doctor_agreed = true where user_id = '${BESA}'`);
   expect((await as(BESA, 'select doctor_agreed from public.health_answers')).rows).toEqual([{ doctor_agreed: false }]);

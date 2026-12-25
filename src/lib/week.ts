@@ -4,8 +4,9 @@ import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
 import { plans, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { todayIso } from './date';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
-import type { ExercisePlan } from './training';
+import type { ExercisePlan, SavedWorkout } from './training';
 import type { WorkoutSets } from './volume';
 
 export interface WeekExercise extends WorkoutSets {
@@ -69,6 +70,7 @@ export function programPlan(item: ProgramItem): ExercisePlan {
     id, slot, sets, perSide, rest, ...programLogging(id),
     name: programExercises[id].name,
     target: amountText(item),
+    range: unit === 'reps' && amount.length === 2 ? amount : undefined,
     preset: amount.length === 1 ? { [unit]: amount[0] } : {},
   };
 }
@@ -76,8 +78,8 @@ export function programPlan(item: ProgramItem): ExercisePlan {
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
     const { name, circuit, warmUp, coolDown, items } = workout;
-    const extra = coolDown ? `ngrohjen (${warmUp}\u00a0min) dhe qetësimin (${coolDown}\u00a0min)` : `ngrohjen (${warmUp}\u00a0min)`;
-    const intro = [`Rreth ${workoutMinutes(workout)} minuta, bashkë me ${extra}.`];
+    const extra = coolDown ? `ngrohjen (${warmUp}\u00a0min) dhe shtriqjen në fund (${coolDown}\u00a0min)` : `ngrohjen (${warmUp}\u00a0min)`;
+    const intro = [`Rreth ${workoutMinutes(workout)} minuta, bashkë me ${extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.`];
     if (circuit) intro.push(`Bëji ushtrimet radhazi, me ${items[0].rest} sekonda pushim pas secilit. Përsërite rrethin ${items[0].sets} herë.`);
     return {
       name,
@@ -104,9 +106,9 @@ export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
 export const mayTrain = (health: SavedHealth | null) => !health?.pregnancy && (!health?.needs_doctor || health.doctor_agreed);
 
 /** The workouts this member can start. Empty when they have none. */
-export function memberWorkouts(profile: Profile, health: SavedHealth | null): WeekWorkout[] {
+export function memberWorkouts(profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): WeekWorkout[] {
   if (!mayTrain(health)) return [];
   if (profile.sport !== 'fitness') return sampleWeek(profile.place, profile.days_per_week);
-  const program = buildFitnessProgram(profile, health);
+  const program = buildFitnessProgram(profile, health, { today: todayIso(), workouts: history });
   return program.status === 'ready' ? programWeek(program.workouts) : [];
 }

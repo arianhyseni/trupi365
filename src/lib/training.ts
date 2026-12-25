@@ -1,4 +1,4 @@
-import type { Slot } from '../data/fitnessProgram';
+import type { Range, Slot } from '../data/fitnessProgram';
 import type { LogKind } from '../data/logging';
 import { formatNumber } from './text';
 
@@ -33,6 +33,8 @@ export interface ExercisePlan {
   perSide: boolean;
   /** The amount for one set, such as "8–10". */
   target: string;
+  /** The lowest and highest repetitions of a personal program. */
+  range?: Range;
   /** Filled in beforehand when the plan gives one exact number. */
   preset: LoggedSet;
   rest: number;

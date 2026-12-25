@@ -41,7 +41,7 @@ export function AddWorkoutPage() {
   if (!account.profile) return <Navigate to="/fillimi" replace />;
 
   // Some weeks repeat a workout.
-  const workouts = memberWorkouts(account.profile, account.health).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
+  const workouts = memberWorkouts(account.profile, account.health, history.workouts).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
   if (!workouts.length) {
     return (
       <FormPage title={title}>

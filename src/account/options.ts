@@ -41,14 +41,18 @@ export const minuteOptions = [
 
 // Draft content. The health questions still need the trainer's approval.
 export const healthQuestions = [
-  { key: 'heart_condition', text: 'A ke sëmundje të zemrës ose tension të lartë?' },
+  { key: 'heart_condition', text: 'A ke sëmundje të zemrës, tension të lartë, diabet ose sëmundje të veshkave?' },
   { key: 'chest_pain', text: 'A ndien dhimbje në gjoks, në qetësi ose kur lodhesh?' },
   { key: 'dizziness', text: 'A ke pasur marramendje ose humbje të vetëdijes gjatë vitit të fundit?' },
   { key: 'joint_problem', text: 'A ke problem me kocka, nyja ose shpinë që mund të keqësohet nga stërvitja?' },
   { key: 'heart_medicine', text: 'A merr ilaçe për zemrën ose për tensionin?' },
-  { key: 'pregnancy', text: 'A je shtatzënë, ose ke lindur gjatë 6 muajve të fundit?' },
+  { key: 'pregnancy', text: 'A je shtatzënë?', onlyWomen: true },
+  { key: 'recent_birth', text: 'A ke lindur gjatë 12 muajve të fundit?', onlyWomen: true },
   { key: 'other_reason', text: 'A ka ndonjë arsye tjetër pse nuk duhet të stërvitesh pa pyetur mjekun?' },
-] as const;
+] as const satisfies readonly { key: string; text: string; onlyWomen?: true }[];
+
+/** Goes up when the questions change, so members with older answers are asked again. */
+export const HEALTH_VERSION = 2;
 
 export const soreAreas = [
   { value: 'neck', label: 'Qafa' },
@@ -69,9 +73,13 @@ export type HealthQuestion = (typeof healthQuestions)[number]['key'];
 export type SoreArea = (typeof soreAreas)[number]['value'];
 
 export interface Profile {
+  /** Given by the database, different for everyone. It decides which of the equally good exercises the member gets. */
+  member_number: number;
   first_name: string;
   sex: Sex;
-  /** Height and weight are optional. They do not change the program yet. */
+  /** Empty for members who joined before this was asked. */
+  birth_year: number | null;
+  /** Height and weight are optional. Together they decide whether cardio is low-impact. */
   height_cm: number | null;
   weight_kg: number | null;
   /** Empty for members who joined before sports were offered. */
@@ -79,17 +87,30 @@ export interface Profile {
   goal: Goal;
   target_date: string | null;
   level: Level;
+  /** Regular training in the last 3 months. Empty for members who joined before this was asked. */
+  trained_lately: boolean | null;
+  /** The database sets this when `trained_lately` changes. The first weeks count from here. */
+  program_from: string;
   place: Place;
   equipment: Equipment[];
   days_per_week: DaysPerWeek;
   minutes: Minutes;
 }
 
-export type HealthAnswers = Record<HealthQuestion, boolean> & { sore_areas: SoreArea[] };
+/** What the member fills in. The database adds the rest. */
+export type ProfileAnswers = Omit<Profile, 'member_number' | 'program_from'>;
+
+export type HealthAnswers = Record<Exclude<HealthQuestion, 'recent_birth'>, boolean> & {
+  /** Empty when it was not asked. */
+  recent_birth: boolean | null;
+  questions_version: number;
+  sore_areas: SoreArea[];
+};
 export type SavedHealth = HealthAnswers & {
   needs_doctor: boolean;
   /** The member says a doctor agreed. The database clears it when a health answer changes. */
   doctor_agreed: boolean;
+  doctor_agreed_on: string | null;
 };
 
 /** Reads a sport from outside the forms, such as the address or the sign-up data. */
