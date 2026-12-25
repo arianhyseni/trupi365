@@ -10,7 +10,7 @@ export function LanguageSwitch({ short }: { short?: boolean }) {
   const name = other === 'en' ? 'English' : 'Albanian';
   return (
     <a className="language" href={addressIn(other, useLocation())} hrefLang={other} lang="en" aria-label={short ? name : undefined} onClick={() => chooseLanguage(other)}>
-      {short ? other.toUpperCase() : name}
+      {short ? (other === 'en' ? 'EN' : 'AL') : name}
     </a>
   );
 }

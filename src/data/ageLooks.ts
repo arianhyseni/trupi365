@@ -18,8 +18,8 @@ export const MAX_AGE = 75;
 // Draft texts and exercises, not yet checked by the trainer.
 export const ageLooks: AgeLook[] = [
   { id: 'young', from: 18, title: t('Kërce. Tani.'), text: t('Zgjidh çfarë të pëlqen dhe nis sot.'), exercise: 'starJump', exerciseName: t('Kërcim yll') },
-  { id: 'busy', from: 25, title: t('Pak kohë? Mjafton.'), text: t('Stërvitje që hyn mes punës dhe gjithçkaje tjetër.'), exercise: 'lunge', exerciseName: t('Hap prapa') },
-  { id: 'steady', from: 35, title: t('Shpina të falënderon.'), text: t('Ngadalë, me frymëmarrje dhe pa nxitim.'), exercise: 'birdDog', exerciseName: t('Krah e këmbë të kundërta') },
+  { id: 'busy', from: 25, title: t('Pak kohë mjafton.'), text: t('Stërvitje që hyn mes punës dhe jetës.'), exercise: 'lunge', exerciseName: t('Hap prapa') },
+  { id: 'steady', from: 35, title: t('Shpinë e fortë.'), text: t('Ngadalë, me frymëmarrje dhe pa nxitim.'), exercise: 'birdDog', exerciseName: t('Krah e këmbë të kundërta') },
   { id: 'strong', from: 45, title: t('Fort në këmbë.'), text: t('Për të filluar mjafton një karrige.'), exercise: 'chairSquat', exerciseName: t('Ulje deri te karrigia') },
 ];
 

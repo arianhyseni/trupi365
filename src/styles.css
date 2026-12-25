@@ -16,7 +16,7 @@
   --main: oklch(0.8 0.115 var(--h));
   --link: oklch(0.87 0.09 var(--h));
   --on-main: oklch(0.19 0.04 var(--h));
-  /* Orange only marks the main button and warnings. The first page has a see-through one, .button--glass. */
+  /* Orange only marks the main button and warnings. The first page's main button, .button--glass, takes the color of the age or the sport. */
   --orange: #c2500f;
   --orange-press: #a8430a;
   /* The lit part of the logo, a little lighter so it stands out on the dark page. */
@@ -82,8 +82,8 @@ img { max-width: none; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 16px; font-weight: 550; text-align: center; text-decoration: none; }
 .button--accent { background: var(--orange); color: #fff; }
 .button--accent:hover { background: var(--orange-press); color: #fff; }
-.button--glass { border: 2px solid #f0722a; background: rgb(224 92 24 / 0.46); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.button--glass:hover { background: rgb(224 92 24 / 0.62); color: #fff; }
+.button--glass { border: 2px solid var(--main); background: color-mix(in oklab, oklch(0.62 0.17 var(--h)) 58%, transparent); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.button--glass:hover { background: color-mix(in oklab, oklch(0.62 0.17 var(--h)) 78%, transparent); color: #fff; }
 .button--quiet { border: 1px solid var(--edge); background: var(--tint); color: var(--ink); }
 .button--quiet:hover { background: var(--glow); }
 .button--danger { background: #b3261e; color: #fff; }
@@ -159,10 +159,11 @@ img { max-width: none; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 
 /* Home: the age number. Each age group has its own colors and its own voice of the same typeface. */
+.age-hero, .age-hero__text { --weight: 560; --letter: 0; --sharp: 0; --slant: 0; }
 .age-hero {
   --side: 22px;
   --bg: #02090d; --glow: #063245; --ink: #f1f8fb; --soft: #a3bcc8; --main: #46c8f5; --mark: #ff7a2e; --edge: #ffffff40; --tint: #ffffff1f;
-  --weight: 560; --letter: 0; --sharp: 0; --slant: 0; --recolor: none;
+  --recolor: none;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -175,9 +176,12 @@ img { max-width: none; }
   color: var(--ink);
   overflow: hidden;
 }
-.age-hero[data-age='young'] { --bg: #ffc400; --glow: #ffd84a; --ink: #17130a; --soft: #4b3c08; --main: #17130a; --mark: var(--orange); --weight: 880; --sharp: 100; --slant: -10; --recolor: hue-rotate(188deg) saturate(1.2) brightness(1.25); }
-.age-hero[data-age='steady'] { --bg: #1c0d09; --glow: #7e3a1c; --ink: #fff3e8; --soft: #dcb9a4; --main: #f0ae70; --weight: 340; --letter: 1; --recolor: hue-rotate(188deg) saturate(1.1) brightness(1.3); }
-.age-hero[data-age='strong'] { --bg: #04140f; --glow: #0c4a38; --ink: #f0faf5; --soft: #a9cbbd; --main: #1d7a5d; --weight: 470; --recolor: hue-rotate(-42deg) brightness(1.15); }
+.age-hero[data-age='young'] { --bg: #ffc400; --glow: #ffd84a; --ink: #17130a; --soft: #4b3c08; --main: #17130a; --mark: var(--orange); --recolor: hue-rotate(188deg) saturate(1.2) brightness(1.25); }
+.age-hero [data-age='young'], .age-hero[data-age='young'] { --weight: 880; --sharp: 100; --slant: -10; }
+.age-hero[data-age='steady'] { --bg: #1c0d09; --glow: #7e3a1c; --ink: #fff3e8; --soft: #dcb9a4; --main: #f0ae70; --recolor: hue-rotate(188deg) saturate(1.1) brightness(1.3); }
+.age-hero [data-age='steady'], .age-hero[data-age='steady'] { --weight: 340; --letter: 1; }
+.age-hero[data-age='strong'] { --bg: #04140f; --glow: #0c4a38; --ink: #f0faf5; --soft: #a9cbbd; --main: #1d7a5d; --recolor: hue-rotate(-42deg) brightness(1.15); }
+.age-hero [data-age='strong'], .age-hero[data-age='strong'] { --weight: 470; }
 .site-header:has(+ main .age-hero) { --link: #fff; --ink: #fff; --edge: #ffffff40; --tint: #ffffff1f; --glow: #ffffff33; }
 .site-header:has(+ main .age-hero[data-age='young']) { --link: #17130a; --ink: #17130a; --edge: #17130a55; --tint: #17130a14; --glow: #17130a1f; }
 .age-hero__stage { position: relative; flex: 1; min-height: 0; margin-inline: calc(-1 * var(--side)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -197,14 +201,19 @@ img { max-width: none; }
 .age-hero__scale b { position: absolute; left: -1px; bottom: 28px; font-size: var(--t-small); font-style: normal; font-weight: 450; line-height: 1; color: var(--soft); translate: -50% 0; }
 .age-hero__scale input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .age-hero__scale:has(:focus-visible) { outline: 3px solid var(--main); outline-offset: -3px; }
-.age-hero__text { margin: 2px 0 14px; }
+.age-hero__texts { display: grid; margin: 2px 0 14px; }
+.age-hero__text { grid-area: 1 / 1; }
+.age-hero__text[data-shown='false'] { visibility: hidden; }
 .age-hero h1 { font-size: var(--t-number); line-height: 1.04; }
 .age-hero__text p { max-width: 36ch; margin-top: 8px; color: var(--soft); }
 .age-hero__go { display: grid; justify-items: center; }
 .age-hero__go .button { width: 100%; }
 .age-hero[data-age='young'] .button { border-radius: 4px; transform: skewX(-8deg); }
-.age-hero[data-age='young'] .button--glass { border-color: var(--orange); background: rgb(194 80 15 / 0.36); color: var(--ink); }
-.age-hero[data-age='young'] .button--glass:hover { background: rgb(194 80 15 / 0.5); }
+.age-hero .button--glass { background: color-mix(in oklab, var(--main) 36%, transparent); }
+.age-hero .button--glass:hover { background: color-mix(in oklab, var(--main) 52%, transparent); }
+.age-hero[data-age='strong'] .button--glass { border-color: #35b48c; background: color-mix(in oklab, var(--main) 70%, transparent); }
+.age-hero[data-age='young'] .button--glass { background: color-mix(in oklab, var(--main) 84%, transparent); }
+.age-hero[data-age='young'] .button--glass:hover { background: var(--main); }
 .age-hero[data-age='steady'] .button { border-radius: 40px; }
 
 /* Home: sport choice */
@@ -227,7 +236,7 @@ img { max-width: none; }
 .picker__names { z-index: 1; display: grid; gap: 8px; width: 118px; margin-left: var(--side); touch-action: pan-y; }
 .picker__names button { --color: oklch(0.62 0.17 var(--own)); --rim: oklch(0.8 0.13 var(--own)); min-height: 46px; padding: 0 10px 0 12px; border: 1.5px solid color-mix(in oklab, var(--rim) 75%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--color) 36%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-align: left; transition: background 0.25s, border-color 0.25s; }
 .picker__names button:hover { background: color-mix(in oklab, var(--color) 50%, transparent); }
-.picker__names button[aria-pressed='true'] { border-color: var(--rim); background: color-mix(in oklab, var(--color) 72%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--rim) 45%, transparent); font-weight: 550; }
+.picker__names button[aria-pressed='true'] { border-color: oklch(0.92 0.07 var(--own)); background: color-mix(in oklab, var(--color) 82%, transparent); box-shadow: 0 0 6px var(--rim), 0 0 20px var(--color), 0 0 44px color-mix(in oklab, var(--color) 75%, transparent), inset 0 0 14px color-mix(in oklab, var(--rim) 60%, transparent); font-weight: 550; }
 .picker__go { position: relative; z-index: 1; padding: 10px var(--side) 6px; text-align: center; }
 .picker__go .button { width: 100%; }
 .picker__go p { font-size: var(--t-body); white-space: nowrap; }
@@ -703,7 +712,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   }
   .age-hero__stage { grid-area: 1 / 2 / 5 / 3; margin: 0 0 72px; }
   .age-hero__scale { grid-area: 4 / 2; align-self: end; margin: 0; }
-  .age-hero__text { grid-area: 2 / 1; margin: 0 0 28px; }
+  .age-hero__texts { grid-area: 2 / 1; margin: 0 0 28px; }
   .age-hero__go { grid-area: 3 / 1; justify-items: start; }
   .age-hero__go .button { width: auto; min-width: 300px; }
   .age-hero__number { font-size: min(40vw, 60svh); }
