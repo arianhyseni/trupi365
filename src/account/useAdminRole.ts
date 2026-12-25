@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react';
+import type { AdminRole } from '../admin/data';
+import { useAuth } from './AuthProvider';
+import { supabase } from './supabase';
+
+let known: { userId: string; role: Promise<AdminRole | null> } | null = null;
+
+async function load(): Promise<AdminRole | null> {
+  const { data, error } = await supabase.rpc('my_admin_role');
+  if (error) throw error;
+  return data as AdminRole | null;
+}
+
+/** The admin role of the signed-in member. Undefined while it loads, null for everyone else. */
+export function useAdminRole(): AdminRole | null | undefined {
+  const { status, user } = useAuth();
+  const userId = user?.id;
+  const [found, setFound] = useState<{ userId: string; role: AdminRole | null } | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let current = true;
+    if (known?.userId !== userId) known = { userId, role: load() };
+    known.role.then(
+      (role) => { if (current) setFound({ userId, role }); },
+      // Asked again on the next page. Until then the member sees the normal site.
+      () => { known = null; if (current) setFound({ userId, role: null }); },
+    );
+    return () => { current = false; };
+  }, [userId]);
+
+  if (status === 'out') return null;
+  return found?.userId === userId ? found?.role : undefined;
+}

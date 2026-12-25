@@ -1,13 +1,15 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
+import { useExerciseEdits } from '../account/exerciseEdits';
 import { groupNames, type ExerciseGroup } from '../data/exercises';
 import { figures } from '../data/figures';
 import { library } from '../data/library';
 import { levelsOf } from '../data/muscles';
+import { withEdit } from '../lib/exerciseEdit';
 import { muscleList, searchExercises } from '../lib/search';
 import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
-import { ExerciseName } from './ExerciseName';
+import { ExerciseNames } from './ExerciseName';
 
 type Filter = ExerciseGroup | 'all';
 
@@ -20,7 +22,9 @@ export function ExerciseLibrary() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const inputId = useId();
-  const found = searchExercises(library, query, filter);
+  const edits = useExerciseEdits();
+  const shown = library.filter((e) => !edits.get(e.id)?.hidden).map((e) => withEdit(e, edits.get(e.id)));
+  const found = searchExercises(shown, query, filter);
 
   return (
     <section className="section gutter">
@@ -45,7 +49,7 @@ export function ExerciseLibrary() {
                     ? <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />
                     : <><BodyMap sex="f" side="front" levels={levelsOf(e)} /><BodyMap sex="f" side="back" levels={levelsOf(e)} /></>}
                 </span>
-                <b><ExerciseName name={e.name} /></b>
+                <b><ExerciseNames {...e} /></b>
                 <span className="library__muscles">{muscleList(e.main.length ? e.main : e.helping)}</span>
               </Link>
             </li>

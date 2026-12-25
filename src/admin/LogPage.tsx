@@ -1,0 +1,43 @@
+import { Link } from 'react-router';
+import { useExerciseEdits } from '../account/exerciseEdits';
+import { library } from '../data/library';
+import { withEdit } from '../lib/exerciseEdit';
+import { AdminPage } from './AdminPages';
+import { loadLog, type LogAction, type LogRow } from './data';
+import { formatMoment } from './format';
+import { useLoad } from './useLoad';
+
+const actions: Record<LogAction, string> = {
+  block: 'Bllokoi një llogari',
+  unblock: 'Zhbllokoi një llogari',
+  delete: 'Fshiu një llogari',
+  make_admin: 'Shtoi një admin',
+  remove_admin: 'Hoqi një admin',
+  exercise: 'Ndryshoi një ushtrim',
+  announcement: 'Ndryshoi njoftimin',
+};
+
+export function LogPage() {
+  const { data, error } = useLoad(loadLog);
+  return (
+    <AdminPage title="Ditari" error={error} loading={!data}>
+      <p className="lead">200 ndryshimet e fundit në panel. Llogaritë e fshira nuk kanë më emër këtu.</p>
+      {data?.length === 0 && <p>Ende asnjë ndryshim.</p>}
+      <ul className="day-list">
+        {data?.map((row) => (
+          <li key={row.id}>
+            <span><b>{actions[row.action]}</b><Subject row={row} /></span>
+            <span className="admin__end"><small>{formatMoment(row.created_at)}</small><small>{row.admin ?? 'Llogari e fshirë'}</small></span>
+          </li>
+        ))}
+      </ul>
+    </AdminPage>
+  );
+}
+
+function Subject({ row }: { row: LogRow }) {
+  const edits = useExerciseEdits();
+  if (row.member_id) return <small><Link to={`/admin/anetaret/${row.member_id}`}>{row.member}</Link></small>;
+  const exercise = library.find((e) => e.id === row.exercise_id);
+  return exercise ? <small><Link to={`/admin/ushtrimet/${exercise.id}`}>{withEdit(exercise, edits.get(exercise.id)).name}</Link></small> : null;
+}
