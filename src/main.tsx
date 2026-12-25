@@ -1,4 +1,4 @@
-import '@fontsource-variable/geologica';
+import '@fontsource-variable/geologica/full.css';
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

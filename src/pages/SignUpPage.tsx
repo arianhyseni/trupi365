@@ -41,7 +41,7 @@ export function SignUpPage() {
     );
   }
 
-  if (!sport) return <Navigate to="/" replace />;
+  if (!sport) return <Navigate to="/#sporti" replace />;
 
   return (
     <FormPage title="Regjistrohu falas">
@@ -67,7 +67,7 @@ function ChosenSport({ sport }: { sport: Sport }) {
     <div className="chosen-sport" ref={ref} tabIndex={-1}>
       <span className="chosen-sport__picture"><img src={sportLooks[sport].image} alt="" width="900" height="1125" /></span>
       <p>Sporti yt<b>{labelOf(sports, sport)}</b></p>
-      <Link to={`/?sporti=${sport}`}>Ndrysho</Link>
+      <Link to={`/?sporti=${sport}#sporti`}>Ndrysho</Link>
     </div>
   );
 }
