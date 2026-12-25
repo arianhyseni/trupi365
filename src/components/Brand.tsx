@@ -1,22 +1,12 @@
-/* The name with its mark: a T that is also a torso. One half is drawn and mirrored. */
+/* The name with its mark: a hexagon of six parts, one for each sport on the first page, with one lit. */
 export function Brand() {
   return (
     <span className="brand">
-      <svg viewBox="2 8 96 88" aria-hidden="true">
-        <BrandHalf />
-        <g transform="matrix(-1 0 0 1 100 0)"><BrandHalf /></g>
+      <svg viewBox="8 2 84 96" aria-hidden="true">
+        <path className="brand__lit" d="M52.4 3.3L89.1 24.6L70.1 35.6L52.4 25.3Z" />
+        <path d="M91.5 28.7L91.5 71.2L72.5 60.2L72.5 39.7ZM89.1 75.3L52.4 96.6L52.4 74.6L70.1 64.3ZM47.6 96.6L10.8 75.3L29.8 64.3L47.6 74.6ZM8.4 71.2L8.4 28.7L27.4 39.7L27.4 60.2ZM10.8 24.6L47.6 3.3L47.6 25.3L29.8 35.6Z" />
       </svg>
       <span className="brand__name">Trupi365</span>
     </span>
-  );
-}
-
-function BrandHalf() {
-  return (
-    <>
-      <path className="brand__shoulder" d="M66 8H82C92 8 98 14.5 98 23.5C98 32 92.5 37 84.5 37H81Z" />
-      <path d="M52 8H61L77 40C73 45 64 46.5 52 46.5Z" />
-      <path d="M52 50.5C62 50.5 70 49.5 75 46C73.5 56 67 64 66 74C65.5 82 68 89 69 96H52Z" />
-    </>
   );
 }
