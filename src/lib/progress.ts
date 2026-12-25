@@ -71,7 +71,7 @@ const someMiss = (sets: LoggedSet[], low: number) => sets.some((s) => reps(s) < 
 
 /**
  * How many workouts in a row have to show the same before something changes: two, or one when the member says it felt that way too.
- * The trainer still has to approve this. `careful` members never move up faster.
+ * `careful` members never move up faster.
  */
 const agree = (feeling: SavedWorkout['feeling'], expected: 'easy' | 'hard', careful = false) => (feeling === expected && !careful ? 1 : 2);
 
