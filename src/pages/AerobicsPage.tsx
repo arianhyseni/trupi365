@@ -9,6 +9,7 @@ import { steps } from '../data/aerobicsProgram';
 import { sportLooks } from '../data/sportLooks';
 import { buildAerobicsProgram, timeline, type AerobicsClass } from '../lib/aerobics';
 import { todayIso } from '../lib/date';
+import { TRAVEL_CLASS } from '../lib/travel';
 import { useSportColor } from '../lib/useSportColor';
 import { className, classPlans } from '../lib/week';
 import { t } from '../i18n';
@@ -22,7 +23,8 @@ export function AerobicsPage() {
   if (problem) return <FormPage title={t('Orë aerobie')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (account.profile?.sport !== 'aerobics') return <Navigate to="/java-ime" replace />;
-  const program = buildAerobicsProgram(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
+  const profile = params.get('minuta') === String(TRAVEL_CLASS) ? { ...account.profile, minutes: TRAVEL_CLASS } as const : account.profile;
+  const program = buildAerobicsProgram(profile, account.health, { today: todayIso(), workouts: history.workouts });
   // My week says why there is no program.
   if (program.status !== 'ready') return <Navigate to="/java-ime" replace />;
   return <Class lesson={(params.get('lloji') === 'hi-lo' && program.hiLo) || program.class} sex={account.profile.sex} />;

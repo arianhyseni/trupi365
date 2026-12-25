@@ -14,10 +14,11 @@ import { SetTable } from '../components/SetTable';
 import { StopSigns } from '../components/StopSigns';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
-import { workoutName } from '../data/plans';
+import { isTravel, workoutName } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
 import { stageOf, swapChoices } from '../lib/program';
 import { weightChange, type WeightChange } from '../lib/progress';
+import { comparable, travelling } from '../lib/travel';
 import { formatNumber } from '../lib/text';
 import { changedWeight } from '../lib/weights';
 import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type Feeling, type SavedWorkout } from '../lib/training';
@@ -101,14 +102,16 @@ function Training({ userId, opened, account, history }: Props) {
     replaceExercise({ ...exercise, sets }, { rest: next });
   };
 
+  const travel = isTravel(draft.name);
   const training = { today: draft.date, workouts: history ?? [] };
+  const results = comparable(training.workouts, travel);
   const stage = profile ? stageOf(profile, account.health, training) : null;
-  const change = exercise.range && exercise.kind === 'weight' ? weightChange(training, exercise.id, exercise.range, stage?.careful ?? true) : null;
+  const change = exercise.range && exercise.kind === 'weight' ? weightChange({ ...training, workouts: results }, exercise.id, exercise.range, stage?.careful ?? true) : null;
   const beginner = !stage || stage.level === 'beginner';
   const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
 
   const swaps = profile && exercise.slot
-    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), profile, account.health, training)
+    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : profile, account.health, training)
     : [];
 
   const next = nextExercise(draft, current);
@@ -202,8 +205,8 @@ function Training({ userId, opened, account, history }: Props) {
 
           {!anyDone && workout.intro.length > 0 && <p className="training__intro">{workout.intro.join(' ')}</p>}
           <div className="card">
-            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || reasons[change.change]}</p>}
-            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(history, draft, exercise.id) : undefined} suggested={suggested ?? undefined} circuit={circuit} onChange={changeSets} />
+            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
+            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(results, draft, exercise.id) : undefined} suggested={suggested ?? undefined} circuit={circuit} onChange={changeSets} />
             {!history && <p>{t('Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.')}</p>}
           </div>
 

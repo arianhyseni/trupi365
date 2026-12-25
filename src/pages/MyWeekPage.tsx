@@ -17,6 +17,7 @@ import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
 import { buildHiitProgram } from '../lib/hiit';
 import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
+import { hiitEffort, strengthEffort } from '../lib/effort';
 import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { todayIso } from '../lib/date';
@@ -70,10 +71,6 @@ function SampleWeek({ profile, health }: { profile: Profile; health: SavedHealth
   );
 }
 
-const effort = (few: number, many: number) =>
-  t('Zgjidh një peshë me të cilën mund të bësh edhe {few} ose {many} përsëritje më shumë, dhe ndalo aty. Kur e arrin numrin më të lartë në çdo seri, dy stërvitje radhazi, faqja të sugjeron peshë më të madhe ose një variant më të vështirë.', { few, many });
-const SENIOR_EFFORT = t('Puno me lodhje mesatare, 5 ose 6 nga 10, dhe pusho plotësisht mes serive. Tri ditë në javë ushtro drejtpeshimin: qëndro në një këmbë pranë një karrigeje, 10 deri 30 sekonda për këmbë.');
-
 interface OwnWeek extends Account {
   profile: Profile;
   reload: () => Promise<void>;
@@ -97,7 +94,7 @@ function AerobicsWeek({ profile, health, reload }: OwnWeek) {
         sex={profile.sex} days={days} workouts={aerobicsWeek(lesson, days)}
         advice={stage.senior ? SENIOR_AEROBICS : AEROBICS_EFFORT} cardio={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)}
         start={(workout) => !isWalk(workout) && (
-          <div className="start"><Link className="button button--accent button--big" to={`/ora-e-aerobise${lesson.hiLo ? '?lloji=hi-lo' : ''}`}>{t('Fillo orën')}</Link></div>
+          <div className="start"><Link className="button button--accent button--big" to={`/ora-e-aerobise${lesson.hiLo ? '?lloji=hi-lo' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
         )}
         details={(workout) => (isWalk(workout)
           ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: lesson.minutes })}</p>
@@ -123,17 +120,16 @@ function HiitWeek({ profile, health, reload }: OwnWeek) {
   if (program.status !== 'ready') return <WithoutProgram profile={profile} status={program.status} health={health} reload={reload} />;
   const { stage, base, jumps, strength } = program;
   const lesson = (type === 'plus' && jumps) || program.class;
-  const strengthEffort = stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? effort(3, 4) : effort(2, 3);
   const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
       <WeekView
         sex={profile.sex} days={profile.days_per_week} workouts={hiitWeek(lesson, strength, profile.days_per_week)} cardio={cardioAdvice(stage, profile)}
-        advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort)}
+        advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => (isWalk(workout) ? null : isHiit(workout)
-          ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link></div>
-          : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
+          ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
+          : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
       >
         <Title profile={profile} />
@@ -146,8 +142,8 @@ function HiitWeek({ profile, health, reload }: OwnWeek) {
   );
 }
 
-const hiitEffort = (level: string) =>
-  t('Puno me lodhje {level} nga 10 dhe pusho mirë mes lëvizjeve. Kur teknika prishet, ngadalëso. Lëri së paku 48 orë mes dy orëve HIIT.', { level });
+/** For days away from the usual place, or with little time. */
+const TravelLink = () => <Link className="button button--quiet start__other" to="/udhetim">{t('Udhëtoj ose kam pak kohë')}</Link>;
 
 const WeekSummary = ({ minutes, advice }: { minutes: number; advice: string }) => (
   <>
@@ -198,7 +194,7 @@ function FitnessWeek({ profile, health, reload }: OwnWeek) {
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
-      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={stage.senior ? SENIOR_EFFORT : stage.level === 'beginner' ? effort(3, 4) : effort(2, 3)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}>
+      <WeekView sex={profile.sex} days={profile.days_per_week} workouts={programWeek(program.workouts)} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}>
         <Title profile={profile} />
         {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}

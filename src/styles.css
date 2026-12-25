@@ -595,7 +595,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .start { margin: 18px 0 10px; }
 .start .button { width: 100%; }
-.start p { margin-top: 10px; }
+.start p, .start .start__other { margin-top: 10px; }
+.travel { display: grid; gap: 18px; margin-block: 18px; }
 .training { padding-block: 4px 120px; }
 .training__top, .training__columns { width: 100%; max-width: 1100px; margin-inline: auto; }
 .training__steps { display: flex; gap: 8px; margin-top: 8px; }

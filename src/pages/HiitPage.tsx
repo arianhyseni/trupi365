@@ -9,6 +9,7 @@ import { moves } from '../data/hiitProgram';
 import { sportLooks } from '../data/sportLooks';
 import { todayIso } from '../lib/date';
 import { buildHiitProgram, hiitTimeline, type HiitClass } from '../lib/hiit';
+import { TRAVEL_CLASS } from '../lib/travel';
 import { useSportColor } from '../lib/useSportColor';
 import { hiitName, hiitPlans } from '../lib/week';
 import { t } from '../i18n';
@@ -22,7 +23,8 @@ export function HiitPage() {
   if (problem) return <FormPage title={t('Orë HIIT')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (account.profile?.sport !== 'hiit') return <Navigate to="/java-ime" replace />;
-  const program = buildHiitProgram(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
+  const profile = params.get('minuta') === String(TRAVEL_CLASS) ? { ...account.profile, minutes: TRAVEL_CLASS } as const : account.profile;
+  const program = buildHiitProgram(profile, account.health, { today: todayIso(), workouts: history.workouts });
   // My week says why there is no program.
   if (program.status !== 'ready') return <Navigate to="/java-ime" replace />;
   return <Class lesson={(params.get('lloji') === 'plus' && program.jumps) || program.class} sex={account.profile.sex} />;

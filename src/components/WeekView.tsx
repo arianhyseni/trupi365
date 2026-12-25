@@ -109,14 +109,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
                 <PanelTitle title={selected.name} note={weekdays[day]} />
                 {selected.intro.map((line) => <p key={line} className="day-intro">{line}</p>)}
                 {start?.(selected)}
-                {details?.(selected) ?? <ul className="day-list exercise-rows">
-                  {selected.exercises.map((e) => (
-                    <li key={e.name}>
-                      <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
-                      <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
-                    </li>
-                  ))}
-                </ul>}
+                {details?.(selected) ?? <DayRows exercises={selected.exercises} />}
                 {advice && <p className="advice">{typeof advice === 'string' ? advice : advice(selected)}</p>}
                 {advice && <StopSigns />}
               </>
@@ -145,6 +138,18 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
     </section>
   );
 }
+
+/** The exercises of a workout, each one a link to its page. */
+export const DayRows = ({ exercises }: Pick<WeekWorkout, 'exercises'>) => (
+  <ul className="day-list exercise-rows">
+    {exercises.map((e) => (
+      <li key={e.name}>
+        <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
+        <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
+      </li>
+    ))}
+  </ul>
+);
 
 function PanelTitle({ title, note }: { title: string; note?: string }) {
   return (

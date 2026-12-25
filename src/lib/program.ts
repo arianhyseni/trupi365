@@ -47,7 +47,7 @@ export type Program =
   | { status: 'pain' };
 
 type Picked = Pick<ProgramItem, 'id' | 'slot'>;
-type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'>;
+type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** Away from home and gym, so without any equipment. */ travel?: true };
 type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'doctor_agreed_on' | 'pregnancy' | 'recent_birth' | 'sore_areas'>;
 
 /** Where the member stands: their answers together with their age, health and training so far. */
@@ -219,7 +219,7 @@ export function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): bo
   if (!anyLevel && exercise.from && levelOrder.indexOf(level) < levelOrder.indexOf(exercise.from)) return false;
   if (exercise.avoid.some((area) => sore.includes(area))) return false;
   // Members who swim also train in a gym.
-  const has = place === 'home' ? ['home', ...equipment] : ['gym'];
+  const has = stage.travel ? [] : place === 'home' ? ['home', ...equipment] : ['gym'];
   return !exercise.needs || exercise.needs.some((need) => has.includes(need));
 }
 
@@ -329,7 +329,7 @@ export function amountText({ amount, unit }: ProgramItem): string {
 }
 
 /** About 100 steps a minute is a moderate pace for most adults. Ten seconds of counting are enough to check it. */
-export const walkingPace = () => t('Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.');
+export const walkingPace = () => `${t('Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.')} ${t('Ecjen mund ta ndash në disa pjesë gjatë ditës.')}`;
 
 /** What a member with this height and weight should do besides the program. */
 export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal' | 'week' | 'afterBirth' | 'easy'>, { height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>): string {
