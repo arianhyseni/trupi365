@@ -81,7 +81,7 @@ export const programExercises = {
   deadBug: { name: 'Krah e këmbë të kundërta, shtrirë (dead bug)', english: 'Dead bug', main: ['abs'], helping: ['obliques'], load: 'body', avoid: ['neck'], perSide: true },
   birdDog: { name: 'Krah e këmbë të kundërta, në gjunjë (bird dog)', english: 'Bird dog', main: ['abs', 'lower-back'], helping: ['gluteal'], load: 'body', avoid: ['wrists', 'knees'], perSide: true },
 
-  // Added on 25 December 2026 so that members with the same answers get different programs. The trainer has not approved these yet.
+  // Added on 25 December 2026 so that members with the same answers get different programs. The trainer approved them the same day.
   barbellFrontSquat: { ...more(moreExercises.barbellFrontSquat), load: 'weight', needs: ['gym'], from: 'advanced', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
   hackSquatMachine: { ...more(moreExercises.hackSquatMachine), load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders'] },
   dumbbellReverseLunge: { ...more(moreExercises.dumbbellReverseLunge), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['knees', 'hips', 'ankles', 'wrists'], perSide: true },
