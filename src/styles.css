@@ -95,6 +95,9 @@ img { max-width: none; }
 
 .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
+.card-stack { display: grid; gap: 16px; }
+.body-form { max-width: 620px; margin-block: 20px 0; }
+
 /* Date field and its calendar */
 .date-field { position: relative; }
 .date-field__box { position: relative; }
