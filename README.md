@@ -54,6 +54,16 @@ Exercise names, steps and visibility changed in the panel are in `exercise_edits
 
 Every member has a `member_number` from the database. It picks among equally good exercises (`equals` in `src/data/fitnessProgram.ts`), so members with the same answers get different programs. More exercises in `equals` mean more different programs.
 
+### Knowledge
+
+On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. Nothing reads them automatically: Claude reads the new ones when the trainer asks, and adds its proposals to the `proposals` table in the SQL Editor. Then it sets `read_at` of the source. The super admin approves, changes or declines each one, and can take it back.
+
+- `kind = 'rule'`, `change = {"rule": "rest.strength", "value": 180}`: a number from `src/data/programRules.ts`, or two for repetitions. Numbers outside its limits are ignored.
+- `kind = 'exercise'`, `change = {"exercise": "farmersWalk", "beside": ["plank"], "load": "hold", "needs": ["gym"], "avoid": ["back"]}`: an exercise from `src/data/moreExercises.ts` that some members get instead of the ones in `beside`. Always fill in `avoid`, the painful areas that rule it out.
+- `kind = 'option'`, no `change`: something new for the site, which still has to be built.
+
+`src/lib/programChanges.ts` puts the approved changes on top of the rules in the code. Rules for pain, pregnancy, the weeks after a birth and ages from 65 are only changed in the code. Write titles and reasons in Albanian and in own words, with the page of the source in `origin`, and never copy text from books.
+
 ## Hosting
 
 Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.jsonc`. Every push to `main` goes live. Until launch, `public/_headers` keeps the site out of search engines.

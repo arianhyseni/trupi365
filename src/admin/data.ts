@@ -1,6 +1,7 @@
 import type { Goal, Level, Minutes, Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import type { DaysPerWeek, Place } from '../data/plans';
+import type { ExerciseChange, RuleChange } from '../lib/programChanges';
 
 export type AdminRole = 'super' | 'admin';
 
@@ -64,7 +65,8 @@ export interface AdminRow {
   created_at: string;
 }
 
-export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove';
+export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal';
 
 export interface LogRow {
   id: number;
@@ -135,3 +137,68 @@ export const saveExerciseEdit = (id: string, edit: { name: string; english: stri
 
 /** Changes only the approved mark. Answers how many exercises really changed. */
 export const approveExercises = (ids: string[], approved: boolean) => call<number>('admin_approve_exercises', { ids, is_approved: approved });
+
+export interface Source {
+  id: string;
+  kind: 'file' | 'link' | 'note';
+  title: string;
+  file_path: string | null;
+  url: string | null;
+  body: string | null;
+  created_at: string;
+  read_at: string | null;
+  proposals: number;
+}
+
+export type ProposalStatus = 'open' | 'commented' | 'approved' | 'declined';
+
+export type Proposal = {
+  id: number;
+  title: string;
+  reason: string;
+  audience: string;
+  origin: string;
+  status: ProposalStatus;
+  comment: string | null;
+  decided_at: string | null;
+} & ({ kind: 'rule'; change: RuleChange } | { kind: 'exercise'; change: ExerciseChange } | { kind: 'option'; change: null });
+
+export const loadKnowledge = () => call<{ sources: Source[]; proposals: Proposal[] }>('admin_knowledge');
+export const addLink = (title: string, url: string) => call<void>('admin_add_source', { kind: 'link', title, url });
+export const addNote = (title: string, body: string) => call<void>('admin_add_source', { kind: 'note', title, body });
+
+/** The same limit as the storage has. */
+export const MAX_FILE_MB = 50;
+const files = supabase.storage.from('knowledge');
+
+export async function addFile(file: File) {
+  const ending = /\.(\w{1,8})$/.exec(file.name)?.[1].toLowerCase() ?? 'bin';
+  const path = `${crypto.randomUUID()}.${ending}`;
+  const { error } = await files.upload(path, file);
+  if (error) throw error;
+  try {
+    await call<void>('admin_add_source', { kind: 'file', title: file.name.slice(0, 200), file_path: path });
+  } catch (e) {
+    // A file that is not in the list could never be found again.
+    await files.remove([path]);
+    throw e;
+  }
+}
+
+/** An address that opens the private file for five minutes. */
+export async function fileAddress(path: string): Promise<string> {
+  const { data, error } = await files.createSignedUrl(path, 300);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+export async function deleteSource({ id, file_path }: Source) {
+  if (file_path) {
+    const { error } = await files.remove([file_path]);
+    if (error) throw error;
+  }
+  await call<void>('admin_delete_source', { source: id });
+}
+
+export const decideProposal = (id: number, decision: ProposalStatus, more: { value?: number | number[]; comment?: string } = {}) =>
+  call<void>('admin_decide_proposal', { proposal: id, decision, new_value: more.value ?? null, new_comment: more.comment ?? null });

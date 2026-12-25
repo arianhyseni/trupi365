@@ -18,6 +18,12 @@ const actions: Record<LogAction, string> = {
   announcement: t('Ndryshoi njoftimin'),
   approve: t('Miratoi ushtrime'),
   unapprove: t('Hoqi miratimin'),
+  add_source: t('Shtoi një burim'),
+  delete_source: t('Fshiu një burim'),
+  approve_proposal: t('Miratoi një propozim'),
+  decline_proposal: t('Nuk pranoi një propozim'),
+  comment_proposal: t('Kërkoi ndryshim te një propozim'),
+  reopen_proposal: t('Ktheu prapa një vendim'),
 };
 
 export function LogPage() {

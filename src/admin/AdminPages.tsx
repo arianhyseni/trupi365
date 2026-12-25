@@ -6,6 +6,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { AdminsPage } from './AdminsPage';
 import { AnnouncementPage } from './AnnouncementPage';
 import { ExerciseEditPage, ExerciseListPage } from './ExercisePages';
+import { KnowledgePage } from './KnowledgePage';
 import { LogPage } from './LogPage';
 import { MemberPage } from './MemberPage';
 import { MembersPage } from './MembersPage';
@@ -15,6 +16,7 @@ import { t } from '../i18n';
 
 const tabs = [
   { to: '/admin', label: t('Përmbledhja') },
+  { to: '/admin/njohurite', label: t('Njohuritë') },
   { to: '/admin/anetaret', label: t('Anëtarët') },
   { to: '/admin/stervitjet', label: t('Stërvitjet') },
   { to: '/admin/ushtrimet', label: t('Ushtrimet') },
@@ -45,6 +47,7 @@ export function AdminPages() {
         </nav>
         <Routes>
           <Route index element={<OverviewPage />} />
+          <Route path="njohurite" element={<KnowledgePage isSuper={isSuper} />} />
           <Route path="anetaret" element={<MembersPage />} />
           <Route path="anetaret/:id" element={<MemberPage isSuper={isSuper} />} />
           <Route path="stervitjet" element={<WorkoutsPage />} />

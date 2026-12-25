@@ -1,4 +1,5 @@
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
+import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
 
 const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, minutes';
@@ -14,6 +15,7 @@ export async function loadAccount(): Promise<Account> {
   const [profile, health] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).maybeSingle().overrideTypes<Profile, { merge: false }>(),
     supabase.from('health_answers').select(HEALTH_COLUMNS).maybeSingle().overrideTypes<SavedHealth, { merge: false }>(),
+    loadProgramChanges(),
   ]);
   if (profile.error) throw profile.error;
   if (health.error) throw health.error;
