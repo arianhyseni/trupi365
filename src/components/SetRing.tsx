@@ -36,6 +36,8 @@ export function SetRing({ sets, row, nameOf, onPick, rest, children }: Props) {
               <g key={i} role="button" tabIndex={0} aria-label={nameOf(i)} aria-pressed={i === row} data-done={set.done} onClick={() => onPick(i)} onKeyDown={press}>
                 <path className="set-ring__touch" d={line} />
                 <path d={line} />
+                {/* Fills while someone holds the button. */}
+                {i === row && <path className="set-ring__fill" d={line} pathLength="100" />}
               </g>
             );
           })}
