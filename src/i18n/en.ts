@@ -479,6 +479,8 @@ const training = {
   'Rrëshqit te numri yt.': 'Slide to your number.',
   'Kalo pushimin': 'Skip the rest',
   'E bëra': 'Done',
+  'mbaje': 'hold',
+  'Mbaje butonin shtypur.': 'Hold the button down.',
   'Tjetri': 'Next',
   'Rreth ushtrimit': 'About the exercise',
   'Dhimbje ose marramendje? <b>Ndalo.</b>': 'Pain or dizziness? <b>Stop.</b>',
