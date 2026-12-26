@@ -12,7 +12,7 @@ export function SleepLine() {
   const [today] = sleepWeek(sleep?.notes ?? [], todayIso()).slice(-1);
   const ask = sleep !== null && !today.night;
   return (
-    <div className="sleep-line">
+    <div className="page-line">
       <Moon />
       <p>
         <b>{today.night ? t('Mbrëmë fjete {length}', { length: lengthText(today.slept) }) : ask ? t('Si fjete mbrëmë?') : t('Gjumi')}</b>
