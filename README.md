@@ -59,6 +59,10 @@ Every member has a `member_number` from the database. It picks among equally goo
 
 `src/data/splits.ts` holds the ways to divide a Fitnes week, with the workouts for each number of days. `profiles.split` keeps what a member chose, and is empty while they follow the suggestion. A chosen split that no longer fits the member gives way to the suggested one. A workout with its own `dose` (heavy, light or medium) needs a name that no other kind of day has, because past weights are matched by that name.
 
+### Sleep
+
+Sleep notes (`sleep_notes`) need a row in `sleep_consent`, and deleting that row deletes every note. No admin function reads them, and the privacy page says so: change both together. Times are the member's own clock, without a time zone. The advice rules are in `src/lib/sleep.ts`, and the page shows only the first one that fits.
+
 ### Knowledge
 
 On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:

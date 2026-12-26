@@ -518,3 +518,42 @@ it('keeps an own program private, and resetting the answers only stops using it'
   await as(ANA, 'delete from public.own_programs');
   expect((await as(ANA, all)).rows).toEqual([]);
 });
+
+it('takes sleep notes only after the member agrees, keeps them private, and deletes them with the consent', async () => {
+  const NIGHT = '00000000-0000-0000-0000-000000000002';
+  const night = (id: string, ended: string, kind = 'night') => `insert into public.sleep_notes (id, kind, started_at, ended_at, feeling, slow_start)
+    values ('${id}', '${kind}', '2026-12-25T23:00', '${ended}', 'good', false)
+    on conflict (id) do update set id = excluded.id, kind = excluded.kind, started_at = excluded.started_at, ended_at = excluded.ended_at, feeling = excluded.feeling, slow_start = excluded.slow_start`;
+  const agree = (user: string) => `insert into public.sleep_consent (user_id) values ('${user}')`;
+  const all = 'select woke_on::text, ended_at::text from public.sleep_notes';
+
+  await expect(as(ANA, night(NIGHT, '2026-12-26T06:30'))).rejects.toThrow(/foreign key/);
+  await expect(as(ANA, agree(BESA))).rejects.toThrow(/row-level security/);
+  await as(ANA, agree(ANA));
+  await as(BESA, agree(BESA));
+  await as(ANA, night(NIGHT, '2026-12-26T06:30'));
+  await as(ANA, night(NIGHT, '2026-12-26T07:00'));
+  const saved = [{ woke_on: '2026-12-26', ended_at: '2026-12-26 07:00:00' }];
+  expect((await as(ANA, all)).rows).toEqual(saved);
+
+  // One night a day, and no impossible times.
+  await expect(as(ANA, night(WORKOUT, '2026-12-26T08:00'))).rejects.toThrow(/unique/);
+  await expect(as(ANA, night(WORKOUT, '2026-12-25T22:00', 'nap'))).rejects.toThrow(/check/);
+  await expect(as(ANA, night(WORKOUT, '2026-12-27T00:00', 'nap'))).rejects.toThrow(/check/);
+
+  // Others and visitors, and admins too, see and change nothing.
+  await db.exec(`insert into public.admins (user_id, role) values ('${BESA}', 'super')`);
+  await as(BESA, `update public.sleep_notes set feeling = 'bad'`);
+  await as(BESA, 'delete from public.sleep_notes');
+  await as(BESA, 'delete from public.sleep_consent');
+  expect((await as(BESA, all)).rows).toEqual([]);
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, `update public.sleep_notes set user_id = '${BESA}'`)).rejects.toThrow(/permission denied/);
+  expect((await as(ANA, all)).rows).toEqual(saved);
+
+  // Starting the questions again keeps the notes. Taking back the consent deletes them.
+  await as(ANA, 'select public.reset_my_answers()');
+  expect((await as(ANA, all)).rows).toEqual(saved);
+  await as(ANA, 'delete from public.sleep_consent');
+  expect((await as(ANA, all)).rows).toEqual([]);
+});
