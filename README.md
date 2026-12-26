@@ -63,6 +63,10 @@ Every member has a `member_number` from the database. It picks among equally goo
 
 Sleep notes (`sleep_notes`) need a row in `sleep_consent`, and deleting that row deletes every note. No admin function reads them, and the privacy page says so: change both together. Times are the member's own clock, without a time zone. The advice rules are in `src/lib/sleep.ts`, and the page shows only the first one that fits.
 
+### Goal and progress
+
+The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
+
 ### Knowledge
 
 On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:

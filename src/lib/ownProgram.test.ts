@@ -8,7 +8,7 @@ import { newDraft, toSaved, type SavedWorkout } from './training';
 
 const training = { today: '2026-12-26', workouts: [] };
 const arta: Profile = {
-  member_number: 7, first_name: 'Arta', sex: 'f', birth_year: 1995, height_cm: null, weight_kg: null, sport: 'fitness', goal: 'muscle', target_date: null, level: 'middle',
+  member_number: 7, first_name: 'Arta', sex: 'f', birth_year: 1995, height_cm: null, weight_kg: null, sport: 'fitness', goal: 'muscle', target_date: null, target_weight_kg: null, level: 'middle',
   trained_lately: true, program_from: '2026-12-01', place: 'gym', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45,
 };
 const health = (change: Partial<SavedHealth> = {}): SavedHealth => ({

@@ -11,6 +11,7 @@ import { MyWeekPage } from './pages/MyWeekPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { NutritionPage } from './pages/NutritionPage';
+import { ProgressPage } from './pages/ProgressPage';
 import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { SleepPage } from './pages/SleepPage';
@@ -75,6 +76,7 @@ export function App() {
             <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
             <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
+            <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />
             <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
             <Route path="/privatesia" element={<PrivacyPage />} />
             <Route path="/kushtet" element={<TermsPage />} />

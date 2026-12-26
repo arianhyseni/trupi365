@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { FormError, FormPage } from '../components/FormParts';
+import { CalendarTabs } from '../components/CalendarTabs';
 import { Rich } from '../components/Rich';
 import { feelingNames } from '../data/aerobicsProgram';
 import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
@@ -10,8 +11,7 @@ import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, w
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
 import { isClass, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
-import { ownWeekInUse } from '../lib/ownProgram';
-import { plannedDays } from '../lib/week';
+import { daysToTrain } from '../lib/ownProgram';
 import { t } from '../i18n';
 
 export function CalendarPage() {
@@ -26,8 +26,9 @@ export function CalendarPage() {
       <title>{t('Kalendari, Trupi365')}</title>
       <div className="container">
         <h1 className="visually-hidden">{t('Kalendari')}</h1>
+        <CalendarTabs />
         <p role="status" className={state?.saved ? 'history__saved' : undefined}>{state?.saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved: state.saved }} />}</p>
-        {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={ownWeekInUse(account.own, account.profile, account.health, { today: todayIso(), workouts })?.days.length || plannedDays(account.profile, account.health, workouts)} />}
+        {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={daysToTrain(account.own, account.profile, account.health, { today: todayIso(), workouts })} />}
         <History workouts={workouts} start={state?.month ?? todayIso()} />
       </div>
     </section>

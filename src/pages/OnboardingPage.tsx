@@ -20,7 +20,7 @@ const steps = [t('Rreth teje'), t('Java jote'), t('Shëndeti yt')];
 type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileAnswers['sex'] | null };
 
 const emptyProfile: ProfileDraft = {
-  first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, level: 'beginner', trained_lately: null,
+  first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner', trained_lately: null,
   place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20,
 };
 

@@ -24,7 +24,7 @@ export function PrivacyPage() {
       <h2>{t('Çfarë ruajmë')}</h2>
       <ul>
         <li><Rich text="<b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /></li>
-        <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan." /></li>
+        <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
         <li><Rich text="<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh." /></li>
         <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
@@ -35,9 +35,10 @@ export function PrivacyPage() {
       <p>{t('Për ta krijuar programin tënd dhe për të ta treguar në çdo pajisje. Gjininë e përdorim për ta vizatuar trupin. Vitin e lindjes e përdorim për përsëritjet, pushimet dhe ushtrimet që i përshtaten moshës, kurse gjatësinë dhe peshën për këshillën e ecjes. Çdo anëtar merr edhe një numër, që programi të mos jetë i njëjtë me të të tjerëve. Rezultatet e stërvitjeve i përdorim për të të treguar çfarë bëre herën e kaluar, për të të sugjeruar peshën dhe ushtrimet e radhës, kalendarin dhe javët radhazi. Përgjigjet për shëndetin i përdorim për të të paralajmëruar kur duhet të flasësh me mjekun, për ta zgjedhur nivelin e programit dhe për t\'i hequr ushtrimet që ngarkojnë pjesët ku ke dhimbje. Nuk i shesim të dhënat dhe nuk i përdorim për reklama.')}</p>
       <p>{t('Shënimet për gjumin i përdorim vetëm për të të treguar javën tënde dhe një këshillë për gjumin. Për këshillën shikojmë edhe moshën, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin.')}</p>
       <p>{t('Për këshillën te "Ushqimi" shikojmë qëllimin, vitin e lindjes, gjininë, gjatësinë e peshën nëse i ke shkruar dhe, nëse i ke dhënë, përgjigjet për shëndetin. Për të nuk ruajmë asgjë tjetër.')}</p>
+      <p>{t('Shënimet për peshën i përdorim për të ta treguar progresin te "Progresi". Shënimi i fundit është pesha jote te "Profili im".')}</p>
       <h2>{t('Kush i sheh')}</h2>
       <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar. Përgjigjet për shëndetin nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
-      <p>{t('As shënimet për gjumin nuk shfaqen në panelin e administratorëve.')}</p>
+      <p>{t('As pesha dhe shënimet për gjumin nuk shfaqen në panelin e administratorëve.')}</p>
       <h2>{t('Ku ruhen')}</h2>
       <p>{t('Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh. Ruan edhe nëse e ke kthyer trupin me rrëshqitje, që këshilla të mos dalë më.')}</p>
       <p>{t('Shfletuesi yt ruan edhe gjuhën që zgjedh. Kur ke llogari, e ruajmë edhe aty, që email-et tona të vijnë në atë gjuhë.')}</p>
@@ -45,6 +46,7 @@ export function PrivacyPage() {
       <h2>{t('Të drejtat e tua')}</h2>
       <p>{t('Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.')}</p>
       <p>{t('Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.')}</p>
+      <p>{t('Te "Progresi" mund ta ndryshosh ose ta fshish çdo shënim për peshën.')}</p>
     </LegalPage>
   );
 }

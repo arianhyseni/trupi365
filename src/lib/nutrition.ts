@@ -3,7 +3,7 @@ import { SENIOR_AGE } from '../data/fitnessProgram';
 import { partsOf } from './date';
 
 /** Below this body mass index there is no advice for losing weight. From the plan the trainer approved on 26/12/2026. */
-const LOW_BMI = 20;
+export const LOW_BMI = 20;
 
 export type FoodAdvice = Goal | 'pregnancy' | 'doctor' | 'low-weight' | 'after-birth';
 
@@ -19,7 +19,7 @@ export function foodAdvice(member: Member | null, health: Health | null): FoodAd
   return member?.goal ?? 'fitness';
 }
 
-const isLight = ({ height_cm, weight_kg }: Member) => height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 < LOW_BMI;
+export const isLight = ({ height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>) => height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 < LOW_BMI;
 
 /** From 65 on, a line about protein goes with advice that does not speak of it. More protein is not for everyone who needs a doctor. */
 export const needsProteinLine = (advice: FoodAdvice, member: Member | null, today: string): boolean =>
