@@ -15,6 +15,7 @@ import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { NutritionLine } from '../components/NutritionLine';
 import { SleepLine } from '../components/SleepLine';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
@@ -70,6 +71,7 @@ export function MyWeekPage() {
         </div>
       )}
       <SleepLine />
+      <NutritionLine />
     </>
   );
   const week = { profile, health, own, reload, programs };
@@ -119,7 +121,7 @@ const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
 interface OwnWeek extends Account {
   profile: Profile;
   reload: () => Promise<void>;
-  /** The choice between the program of the site and the member's own, and last night's sleep. */
+  /** The choice between the program of the site and the member's own, last night's sleep, and the way to the food advice. */
   programs: ReactNode;
 }
 

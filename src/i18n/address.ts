@@ -5,7 +5,7 @@ import { lang, type Language } from './index';
 // Pages, links and the router only know the Albanian addresses. The English ones exist only in the address bar.
 const pages = {
   ushtrimet: 'exercises', regjistrohu: 'sign-up', hyr: 'sign-in', konfirmo: 'confirm', 'harrova-fjalekalimin': 'forgot-password', 'fjalekalim-i-ri': 'new-password',
-  fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', 'ora-e-aerobise': 'aerobics-class', 'ora-hiit': 'hiit-class', udhetim: 'travel', kalendari: 'calendar', shto: 'add', 'programi-im': 'my-program', gjumi: 'sleep', privatesia: 'privacy', kushtet: 'terms',
+  fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', 'ora-e-aerobise': 'aerobics-class', 'ora-hiit': 'hiit-class', udhetim: 'travel', kalendari: 'calendar', shto: 'add', 'programi-im': 'my-program', gjumi: 'sleep', ushqimi: 'food', privatesia: 'privacy', kushtet: 'terms',
   anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log', njohurite: 'knowledge', fjalet: 'words',
 };
 /** Names in the ?query. */

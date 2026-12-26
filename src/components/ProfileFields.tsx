@@ -172,7 +172,7 @@ export function HealthFields({ sex, value, onChange }: Props<HealthDraft> & { se
         <YesNo key={q.key} name={q.key} legend={q.text} value={value.answers[q.key]} onChange={(answer) => onChange({ answers: { ...value.answers, [q.key]: answer } })} />
       ))}
       <MultiChoice label={t('Ku ke dhimbje ose lëndim?')} hint={t('Nëse askund, lëre bosh.')} options={soreAreas} values={value.sore} onChange={(sore) => onChange({ sore })} />
-      <Checkbox required><Rich text="Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim. Mund t'i fshij kur të dua. <a>Lexo më shumë</a>" tags={{ a: <Link to="/privatesia" target="_blank" /> }} /></Checkbox>
+      <Checkbox required><Rich text="Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim dhe për këshillat e ushqimit. Mund t'i fshij kur të dua. <a>Lexo më shumë</a>" tags={{ a: <Link to="/privatesia" target="_blank" /> }} /></Checkbox>
     </>
   );
 }

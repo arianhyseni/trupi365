@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { agreeToSleepNotes, deleteSleep, useSleep } from '../account/sleep';
 import { useAccount } from '../account/useAccount';
@@ -6,6 +6,7 @@ import { useSubmit } from '../account/useSubmit';
 import { useUserId } from '../account/useUserId';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { More } from '../components/More';
 import { Rich } from '../components/Rich';
 import { Moon } from '../components/SleepLine';
 import { NapSheet, NightSheet } from '../components/SleepSheets';
@@ -103,9 +104,9 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
               <button type="button" className="button button--quiet" onClick={() => setOpen({ nap: null })}>{t('+ Gjumë dite')}</button>
             </div>
           </div>
-          <div className="sleep__advice" role="status"><h2>{title}</h2><p>{text}</p></div>
+          <div className="tip" role="status"><h2>{title}</h2><p>{text}</p></div>
           <WeekChart week={week} range={range} onPick={(day) => setOpen({ night: day })} />
-          <div className="sleep__more">
+          <div className="folds">
             <More title={t('Çfarë e ndihmon gjumin')}>
               <ul className="dots">
                 <li>{t('Dritë dite në mëngjes.')}</li>
@@ -134,8 +135,6 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
     </section>
   );
 }
-
-const More = ({ title, children }: { title: string; children: ReactNode }) => <details><summary>{title}</summary><div>{children}</div></details>;
 
 /** The least height of the drawing, in minutes. */
 const TALLEST = 600;
