@@ -8,7 +8,7 @@ import { newDraft, type ExercisePlan } from '../lib/training';
 import type { WeekWorkout } from '../lib/week';
 
 /** Starts a workout, or goes back to the one that is still open. */
-export function StartButton({ workout }: { workout: Pick<WeekWorkout, 'name' | 'circuit' | 'intro'> & { plans: ExercisePlan[] } }) {
+export function StartButton({ workout }: { workout: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed'> & { plans: ExercisePlan[] } }) {
   const navigate = useNavigate();
   const userId = useAuth().user?.id;
   if (!userId) return null;

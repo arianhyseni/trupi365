@@ -16,6 +16,7 @@ const tools = {
 export function toolOf(exerciseId: string): keyof typeof tools {
   const exercise = (programExercises as Record<string, ProgramExercise>)[exerciseId];
   if (exercise?.barbell) return 'barbell';
+  if (exerciseId === 'kettlebellSwing') return 'dumbbell';
   if (readyExtra(exerciseId)?.machine) return 'machine';
   // Loaded exercises that only a gym has are done on a machine or a cable.
   return exercise?.load === 'weight' && exercise.needs?.every((need) => need === 'gym') ? 'machine' : 'dumbbell';

@@ -5,6 +5,7 @@ import {
   notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses,
   type ProgramExercise, type ProgramExerciseId, type Range, type Slot,
 } from '../data/fitnessProgram';
+import { roundReps, roundRests } from '../data/functionalProgram';
 import type { Muscle } from '../data/muscles';
 import { isSplit, splitOf, splits, strengthDays, suggestions, type SplitId, type WorkoutPlan } from '../data/splits';
 import { partsOf } from './date';
@@ -48,7 +49,7 @@ export type Program =
   | { status: 'pain' };
 
 type Picked = Pick<ProgramItem, 'id' | 'slot'>;
-type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** The split the member chose. Without it, or when it does not suit them, the site chooses. */ split?: string | null; /** Away from home and gym, so without any equipment. */ travel?: true };
+type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** The split the member chose. Without it, or when it does not suit them, the site chooses. */ split?: string | null; /** Away from home and gym, so without any equipment. */ travel?: true; /** In a round of functional training, which has its own repetitions and rest. */ round?: true };
 type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'doctor_agreed_on' | 'pregnancy' | 'recent_birth' | 'sore_areas'>;
 
 /** Where the member stands: their answers together with their age, health and training so far. */
@@ -182,7 +183,7 @@ export function swapChoices({ id, slot, sets }: Pick<ProgramItem, 'id' | 'slot' 
 }
 
 /** From 65, everyone rests fully, so short workouts have fewer sets instead. */
-const isCircuit = ({ minutes, senior }: Pick<Stage, 'minutes' | 'senior'>) => minutes <= CIRCUIT_MINUTES && !senior;
+const isCircuit = ({ minutes, senior, round }: Pick<Stage, 'minutes' | 'senior' | 'round'>) => round || (minutes <= CIRCUIT_MINUTES && !senior);
 
 function pickExercises({ slots, main }: WorkoutPlan, stage: Stage): Picked[] {
   const picked: Picked[] = main && suits(main, stage) ? [{ id: main, slot: slots[0] }] : [];
@@ -244,13 +245,13 @@ function progress(week: ProgramItem[][], stages: Stage[]): ProgramItem[][] {
 }
 
 /** Someone who can do the harder version does not get the easier one as a variation. */
-function tooEasy(id: ProgramExerciseId, stage: Stage): boolean {
+export function tooEasy(id: ProgramExerciseId, stage: Stage): boolean {
   const harder = harderVersion[id];
   return stage.level !== 'beginner' && harder !== undefined && suits(harder, stage);
 }
 
 /** The hardest version the member has worked up to. The level does not matter, because the results do. */
-function earned({ id, slot }: Picked, stage: Stage, free: (id: ProgramExerciseId) => boolean): ProgramExerciseId {
+export function earned({ id, slot }: Picked, stage: Stage, free: (id: ProgramExerciseId) => boolean): ProgramExerciseId {
   const harder = harderVersion[id];
   if (!harder || stage.easy || !free(harder) || !suits(harder, stage, true)) return id;
   const range = (exercise: ProgramExerciseId) => withDose({ id: exercise, slot }, 1, stage).amount as Range;
@@ -363,12 +364,14 @@ export function withDose({ id, slot }: Picked, sets: number, stage: Stage): Prog
   return { ...base, amount: exercise.reps ?? repsFor(), unit: 'reps' };
 
   function restFor(): number {
+    if (stage.round) return roundRests[senior ? 'senior' : level];
     if (isCircuit(stage)) return CIRCUIT_REST;
     if (senior) return loaded ? seniorRest.weight : seniorRest.other;
     return loaded ? weight.rest : SHORT_REST;
   }
 
   function repsFor(): Range {
+    if (stage.round && !afterBirth && !senior && !gentle) return perSide ? perSideReps : roundReps;
     if (load === 'light') return lightReps;
     if (load === 'body') return perSide ? perSideReps : senior ? gentleReps : bodyReps[level];
     if (afterBirth) return afterBirthReps;

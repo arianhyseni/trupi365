@@ -26,7 +26,7 @@ import { comparable, travelling } from '../lib/travel';
 import { formatNumber } from '../lib/text';
 import { changedWeight } from '../lib/weights';
 import {
-  doneSets, draftExercise, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, toSaved, typeClock,
+  doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, toSaved, typeClock,
   type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
 } from '../lib/training';
 import { tapeScale, withGoal } from '../lib/tape';
@@ -88,8 +88,9 @@ function Training({ userId, opened, account, history }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const [missingField, setMissingField] = useState<Field | null>(null);
   const { draft, current, rest } = workout;
-  const { circuit, exercises } = draft;
+  const { exercises, timed } = draft;
   const exercise = exercises[current];
+  const circuit = draft.circuit || exercise.circuit !== undefined;
   const profile = account?.profile;
 
   const update = (change: Partial<OpenWorkout>) => setWorkout((before) => ({ ...before, ...change }));
@@ -108,6 +109,11 @@ function Training({ userId, opened, account, history }: Props) {
   };
   const { left, add: addRest } = useRest(rest, (r) => update({ rest: r }));
 
+  // As many rounds as possible, from when the member starts the time.
+  const { clock } = workout;
+  const { left: clockLeft } = useRest(clock && clock !== 'over' ? clock : null, () => setWorkout((before) => ({ ...before, clock: 'over', draft: withoutEmptyRound(before.draft) })));
+  const waiting = timed !== undefined && exercise.circuit !== undefined && !clock;
+
   const travel = isTravel(draft.name);
   const training = { today: draft.date, workouts: history ?? [] };
   const results = comparable(training.workouts, draft.name, profile?.goal);
@@ -117,7 +123,7 @@ function Training({ userId, opened, account, history }: Props) {
   const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
 
   const swaps = profile && exercise.slot
-    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal }, account.health, training)
+    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal, ...(exercise.circuit && { round: true as const }) }, account.health, training)
     : [];
 
   const last = history ? lastTime(results, draft, exercise.id) : undefined;
@@ -142,11 +148,13 @@ function Training({ userId, opened, account, history }: Props) {
     const read = readSet(exercise, shown);
     if ('missing' in read) return setMissingField(read.missing);
     settle();
-    const after = { ...draft, exercises: exercises.map((e, i) => (i === current ? { ...e, sets: sets.map((s, n) => (n === row ? { ...s, done: true } : s)) } : e)) };
+    const ticked = { ...draft, exercises: exercises.map((e, i) => (i === current ? { ...e, sets: sets.map((s, n) => (n === row ? { ...s, done: true } : s)) } : e)) };
+    const after = clockLeft > 0 ? withNextRound(ticked) : ticked;
     // Nothing to rest for after the last set.
-    const resting = openSets(after) > 0 && exercise.rest > 0;
-    replaceSet({ ...shown, done: true }, {
-      rest: resting ? { endsAt: Date.now() + exercise.rest * 1000, seconds: exercise.rest } : null,
+    const seconds = openSets(after) > 0 ? restAfter(after, exercise) : 0;
+    update({
+      draft: after,
+      rest: seconds > 0 ? { endsAt: Date.now() + seconds * 1000, seconds } : null,
       // In a circuit, every set is followed by the next exercise.
       ...(circuit && { current: nextExercise(after, current) ?? current }),
     });
@@ -193,6 +201,9 @@ function Training({ userId, opened, account, history }: Props) {
   const setName = (i: number) => `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
   const lineOf = () => {
     if (missingField) return missingField === 'kg' ? t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
+    if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
+    if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: row + 1, time: formatClock(clockLeft) });
+    if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
     const place = circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
     if (!anyDone && workout.intro.length) return `${place} ${t('Ngrohu më parë.')}`;
@@ -206,6 +217,7 @@ function Training({ userId, opened, account, history }: Props) {
   const mainButton = () => {
     // A set that is already ticked is being looked at again.
     if (picked !== null && onRing.done) return { label: t('Vazhdo'), icon: check, press: settle, look: 'is-done' };
+    if (waiting) return { label: t('Nis kohën'), icon: 'M8 5l11 7-11 7z', press: () => update({ clock: { endsAt: Date.now() + timed * 60_000, seconds: timed * 60 } }) };
     if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), icon: arrow, press: () => goTo(next) };
     if (left && picked === null) return { label: t('Kalo pushimin'), press: () => update({ rest: null }), look: 'is-rest' };
     return { label: t('{name} u krye', { name: setName(row) }), icon: check, press: tick };
@@ -298,7 +310,7 @@ function Training({ userId, opened, account, history }: Props) {
           {doneSets(exercise) > 0 && <p><b>{t('Seritë që ke shënuar për këtë ushtrim fshihen.')}</b></p>}
           <ul className="swap">
             {swaps.map((item) => {
-              const plan = programPlan(item);
+              const plan = exercise.circuit ? { ...programPlan(item), circuit: exercise.circuit, rest: exercise.rest } : programPlan(item);
               return (
                 <li key={item.id}>
                   <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); settle(); }}>

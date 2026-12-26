@@ -13,6 +13,7 @@ import { ChangeDays } from '../components/ChangeDays';
 import { ChangeSplit } from '../components/ChangeSplit';
 import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
+import { FunctionalPlan } from '../components/FunctionalPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { Pad, PadLink, padIcons } from '../components/Pad';
@@ -21,6 +22,7 @@ import { SleepPad } from '../components/SleepPad';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
+import { buildFunctionalProgram } from '../lib/functional';
 import { buildHiitProgram } from '../lib/hiit';
 import { buildFitnessProgram, cardioAdvice, splitChoices, stageOf, type Program } from '../lib/program';
 import { hiitEffort, strengthEffort } from '../lib/effort';
@@ -28,7 +30,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { splitOf } from '../data/splits';
 import { todayIso } from '../lib/date';
-import { aerobicsWeek, fitnessWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from '../lib/week';
+import { aerobicsWeek, fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from '../lib/week';
 import { copyOfWeek, ownWeek } from '../lib/ownProgram';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { t } from '../i18n';
@@ -77,7 +79,7 @@ export function MyWeekPage() {
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
       <div className="gutter"><div className="container"><FormError message={switchError} /></div></div>
-      {chosen === 'own' ? <MadeWeek {...week} /> : profile.sport === 'fitness' ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : <SampleWeek {...week} />}
+      {chosen === 'own' ? <MadeWeek {...week} /> : profile.sport === 'fitness' ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : profile.sport === 'crossfit' ? <FunctionalWeek {...week} /> : <SampleWeek {...week} />}
     </>
   );
 }
@@ -204,6 +206,36 @@ function HiitWeek({ profile, health, reload, settings }: OwnWeek) {
         </>}
       >
         {jumps && <Choice label={t('Lloji i orës')} options={[{ value: 'low', label: t('Pa kërcime') }, { value: 'plus', label: t('Me kërcime') }]} value={type} onChange={setType} />}
+      </WeekView>
+    </>
+  );
+}
+
+function FunctionalWeek({ profile, health, reload, settings }: OwnWeek) {
+  const history = useWorkouts();
+  const [type, setType] = useState<'low' | 'plus'>('low');
+  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  const program = buildFunctionalProgram(profile, health, { today: todayIso(), workouts: history.workouts });
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
+  const { stage, jumps } = program;
+  return (
+    <>
+      <ProgramNotices profile={profile} health={health} />
+      <WeekView
+        sex={profile.sex} days={trainingDaysOf(profile)} workouts={functionalWeek((type === 'plus' && jumps) || program.workouts, profile.days_per_week)} cardio={cardioAdvice(stage, profile)}
+        advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
+        start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
+        details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : <FunctionalPlan workout={workout} />)}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        notes={<>
+          {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
+          {stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
+          {stage.easierWeek && <p>{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}
+          {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
+        </>}
+      >
+        {jumps && <Choice label={t('Lloji i stërvitjes')} options={[{ value: 'low', label: t('Pa kërcime') }, { value: 'plus', label: t('Me kërcime') }]} value={type} onChange={setType} />}
       </WeekView>
     </>
   );

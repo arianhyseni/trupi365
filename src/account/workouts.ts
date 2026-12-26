@@ -65,6 +65,8 @@ export interface OpenWorkout {
   /** The exercise on screen. */
   current: number;
   rest: { endsAt: number; seconds: number } | null;
+  /** The time for as many rounds as possible, once it runs. */
+  clock?: { endsAt: number; seconds: number } | 'over';
 }
 
 const key = (userId: string) => `trupi365:stervitja:${userId}`;

@@ -28,7 +28,7 @@ export function TravelPage() {
   if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
-  if (!profile || !['fitness', 'hiit', 'aerobics'].includes(profile.sport ?? '')) return <Navigate to="/java-ime" replace />;
+  if (!profile || !['fitness', 'hiit', 'aerobics', 'crossfit'].includes(profile.sport ?? '')) return <Navigate to="/java-ime" replace />;
 
   const training = { today: todayIso(), workouts: history.workouts };
   const back = <p><Link to="/java-ime">{t('Kthehu te java ime')}</Link></p>;
