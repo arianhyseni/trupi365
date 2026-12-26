@@ -1,6 +1,7 @@
 import type { Range, Slot } from '../data/fitnessProgram';
 import type { LogKind } from '../data/logging';
 import { nameToSave } from '../data/plans';
+import { t } from '../i18n';
 import { formatNumber } from './text';
 
 /** Results are saved as numbers and typed as text. */
@@ -74,6 +75,8 @@ export const fieldsOf: Record<LogKind, Field[]> = {
   clock: ['seconds'],
   distance: ['meters', 'seconds'],
 };
+
+export const fieldNames: Record<Field, string> = { kg: 'kg', reps: t('përsëritje'), seconds: t('sekonda'), meters: t('metra') };
 
 const limits: Record<Field, number> = { kg: 999, reps: 999, seconds: 5999, meters: 9999 };
 

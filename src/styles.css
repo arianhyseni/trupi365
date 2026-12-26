@@ -711,12 +711,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .travel { display: grid; gap: 18px; margin-block: 18px; }
 .training { padding-block: 4px 120px; }
 .training__top, .training__columns { width: 100%; max-width: 1100px; margin-inline: auto; }
-.training__steps { display: flex; gap: 8px; margin-top: 8px; }
-.training__steps li { flex: 0 1 58px; }
-.training__steps button { position: relative; display: grid; place-items: center; width: 100%; height: 52px; border: 2px solid transparent; border-radius: 16px; background: var(--card); font-weight: 550; overflow: hidden; }
-.training__steps button[aria-current] { border-color: var(--main); }
-.training__steps button.is-done { color: var(--main); }
-.training__steps button span { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--main); }
 .training svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .exercise-figure { position: relative; height: 300px; margin-block: 12px 6px; }
 .exercise-figure .movement__stage { width: 240px; height: 300px; translate: -34px 0; }
@@ -728,18 +722,94 @@ html:has(.sheet[open]) { overflow: hidden; }
 .exercise-figure__side { position: absolute; right: 0; bottom: 8px; display: grid; justify-items: end; gap: 8px; font-size: var(--t-body); font-weight: 500; }
 .exercise-figure__side .button { gap: 8px; padding-inline: 14px; font-size: var(--t-body); }
 .exercise-figure__side svg { width: 17px; height: 17px; fill: currentColor; stroke: none; }
-.training__name { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.training__name h1 { font-size: var(--t-head); line-height: 1.25; letter-spacing: -0.015em; }
-.training__name h1:focus { outline: none; }
-.training__name p { margin-top: 5px; }
-.training__name .button { flex: none; padding-inline: 16px; font-size: var(--t-body); }
-.training__intro { margin-top: 14px; padding: 12px 16px; border-radius: 18px; background: var(--tint); font-size: var(--t-body); }
-.training .card { margin-top: 14px; padding: 6px 16px 14px; }
-.training .swap { padding-block: 16px 8px; }
+/* One set at a time: tapes to slide, and a round button with the sets around it */
+.workout { padding-block: 0 24px; }
+.workout__steps, .workout__columns { width: 100%; max-width: 1100px; margin-inline: auto; }
+.workout__steps { display: flex; gap: 6px; }
+.workout__steps li { flex: 1; }
+.workout__steps button { display: grid; align-items: center; width: 100%; height: 44px; touch-action: manipulation; }
+.workout__steps span { display: block; height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1); }
+.workout__steps button:active span { scale: 1 1.8; }
+.workout__steps [aria-current] span { box-shadow: 0 0 0 2px var(--main); }
+.workout__steps i { display: block; height: 100%; border-radius: 4px; background: var(--main); transition: width 0.4s; }
+.workout__figure { position: relative; min-height: 64px; }
+.workout .exercise-figure { --tall: clamp(130px, 100svh - 606px, 300px); height: var(--tall); margin: 0; }
+.workout .exercise-figure .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); margin-inline: auto; translate: 0 0; }
+.workout .exercise-figure .body-map { height: var(--tall); }
+.workout .exercise-figure__side .button { gap: 0; width: 48px; padding: 0; font-size: 0; }
+.workout__about { position: absolute; left: 0; bottom: 8px; width: 48px; padding: 0; }
+.workout__about[data-waiting='true']::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
+.workout__work { text-align: center; }
+.workout h1 { margin-top: 6px; font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.workout h1:focus { outline: none; }
+.workout h1 .english-name { display: none; }
+.workout__line { margin-top: 5px; line-height: 1.35; color: var(--soft); }
+.workout__line.is-wrong { color: #ffb4a8; }
+.workout__act { display: grid; grid-template-columns: 1fr 176px 1fr; align-items: center; margin-top: 10px; }
+.workout__act .pad { gap: 7px; }
+.workout__act .pad span { width: 66px; border-radius: 22px; }
+.workout__seconds { justify-self: center; width: 62px; height: 62px; border: 1.5px solid var(--edge); border-radius: 50%; background: var(--tint); font-weight: 550; font-variant-numeric: tabular-nums; touch-action: manipulation; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1); }
+.workout__seconds:active { scale: 0.88; }
+.workout__stop { min-height: 44px; margin-top: 2px; padding-inline: 12px; font-size: var(--t-small); color: var(--soft); }
+.workout__stop b { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.tape { position: relative; height: 85px; margin: 9px calc(-1 * clamp(20px, 5vw, 56px)) 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* One tape takes the room of two, so the round button stays in place between exercises. */
+.tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 56px 57px; }
+.tape:active { cursor: grabbing; }
+.tape::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 4px; height: 30px; margin-left: -2px; border-radius: 2px; background: #ff7a2e; pointer-events: none; }
+.tape__marks { position: absolute; inset: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 28% 72%, transparent); mask: linear-gradient(90deg, transparent, #000 28% 72%, transparent); }
+.tape__marks span { position: absolute; bottom: 0; height: 21px; border-radius: 6px; background: color-mix(in oklab, var(--main) 34%, transparent); }
+.tape i { position: absolute; left: 50%; bottom: 0; width: 2px; height: 13px; margin-left: -1px; background: color-mix(in oklab, var(--soft) 60%, transparent); transform: translateX(var(--x)); }
+.tape i[data-long='true'] { height: 21px; background: var(--soft); }
+.tape i b { position: absolute; left: 1px; bottom: 26px; font-size: var(--t-small); font-style: normal; font-weight: 400; line-height: 1; color: var(--soft); translate: -50% 0; transition: opacity 0.2s; font-variant-numeric: tabular-nums; }
+.tape i b[data-near='true'] { opacity: 0; }
+.tape label { position: absolute; left: 50%; top: 4px; translate: -50% 0; }
+.tape input { display: block; width: calc(var(--letters) * 0.68em + 12px); height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 600 var(--t-number)/44px 'Geologica Variable', sans-serif; letter-spacing: -0.03em; text-align: center; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+.tape input::placeholder { color: var(--soft); opacity: 1; }
+.tape input:focus-visible { outline: 2px solid var(--main); outline-offset: 0; background: var(--card); }
+.tape label span { position: absolute; left: 100%; bottom: 5px; margin-left: 3px; color: var(--soft); white-space: nowrap; pointer-events: none; }
+.tape.is-wrong { animation: tape-hint 0.5s ease-in-out; }
+.tape.is-wrong input, .tape.is-wrong input::placeholder { color: #ffb4a8; }
+@keyframes tape-hint { 25% { translate: -14px 0; } 75% { translate: 14px 0; } }
+
+@media (max-width: 899px) and (max-height: 700px) {
+  .workout__steps button { height: 32px; }
+  .tape { height: 79px; margin-top: 4px; }
+  .tape label { top: 0; }
+  .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 45px 52px; }
+  .workout__act { grid-template-columns: 1fr 148px 1fr; --ring: 148px; }
+}
+
+.set-ring { position: relative; width: var(--ring, 176px); height: var(--ring, 176px); }
+.set-ring > svg { width: 100%; height: 100%; overflow: visible; }
+.set-ring :is(path, circle) { fill: none; stroke: var(--tint); stroke-width: 13; stroke-linecap: round; transition: stroke 0.35s; }
+.set-ring g { cursor: pointer; outline: none; }
+.set-ring [aria-pressed='true'] path { stroke: color-mix(in oklab, var(--main) 45%, var(--tint)); }
+.set-ring [data-done='true'] path { stroke: var(--main); }
+.set-ring [data-done='true'][aria-pressed='true'] path { stroke: var(--ink); }
+.set-ring g:focus-visible path { stroke: var(--link); stroke-width: 17; }
+.set-ring g .set-ring__touch { stroke: transparent !important; stroke-width: 28 !important; }
+.set-ring circle { transform: rotate(-90deg); }
+.set-ring .set-ring__rest { stroke: var(--main); transition: stroke-dasharray 0.3s linear; }
+.set-ring__button { position: absolute; inset: 16%; display: grid; place-content: center; justify-items: center; border-radius: 50%; background: var(--orange); color: #fff; touch-action: manipulation; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), background 0.3s; }
+@media (hover: hover) { .set-ring__button:not(.is-done, .is-rest):hover { background: var(--orange-press); } }
+.set-ring__button:active { scale: 0.9; }
+.set-ring__button svg { width: 50px; height: 50px; }
+.set-ring__button path { stroke: currentColor; stroke-width: 2.6; animation: draw 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+.set-ring__button.is-done { background: var(--main); color: var(--on-main); }
+.set-ring__button.is-rest { background: var(--card); color: var(--ink); }
+.set-ring__button output { font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
+.set-ring__button.is-rest output { font-size: var(--t-number); letter-spacing: -0.03em; }
+.set-ring__button small { margin-top: 7px; font-size: var(--t-small); line-height: 1; color: var(--soft); }
+
+.sheet--workout .sheet__body { display: grid; gap: 14px; }
+.sheet--workout dl { display: grid; gap: 12px; }
+.sheet--workout dt { font-size: var(--t-small); color: var(--soft); }
+.sheet--workout dd span:not(:last-child)::after { content: ', '; }
+.sheet--workout .stop-signs { padding: 12px 16px; border-radius: 18px; background: var(--tint); }
+.workout__discard { min-height: 48px; color: var(--link); }
 .swap button { display: block; width: 100%; padding-block: 13px; border-top: 1px solid var(--line); text-align: left; }
-.swap ul { margin-top: 12px; }
-.swap p { font-size: var(--t-body); color: var(--soft); }
-.swap p b { color: var(--ink); }
 .swap button:hover b { color: var(--link); }
 .swap small { display: block; font-size: var(--t-small); color: var(--soft); }
 .training__buttons { display: grid; gap: 10px; margin-top: 16px; }
@@ -806,12 +876,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .logged { padding: 20px 16px 8px; }
 .form-page > .button { margin-bottom: 12px; }
 
-.rest { position: fixed; z-index: 3; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 8px; width: min(100% - 24px, 480px); padding: 10px 10px 10px 18px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); box-shadow: 0 18px 50px oklch(0.08 0.02 var(--h) / 0.8); overflow: hidden; }
-.rest i { position: absolute; inset: 0; background: var(--glow); transform-origin: left; transition: scale 0.25s linear; }
-.rest > :not(i) { position: relative; }
-.rest__time { margin-right: auto; font-size: var(--t-small); line-height: 1.25; color: var(--soft); }
-.rest output { display: block; font-size: var(--t-title); font-weight: 550; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.rest button { min-width: 50px; min-height: 50px; padding: 0 12px; border-radius: 15px; background: var(--bg); font-size: var(--t-body); font-weight: 500; }
 
 /* Workout calendar */
 .history { padding-block: 14px 24px; }
@@ -922,7 +986,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .sets__head { font-size: 11.5px; }
   .exercise-figure.body-pair { gap: 8px; }
   .exercise-figure .body-map { height: 270px; }
-  .rest button { min-width: 44px; padding: 0 9px; }
 }
 
 @media (max-height: 740px) and (max-width: 899px) {
@@ -998,14 +1061,17 @@ html:has(.sheet[open]) { overflow: hidden; }
 
   .card { padding: 32px; }
   .training { padding-top: 20px; }
-  .training__columns { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; margin-top: 20px; }
+  .training__columns, .workout__columns { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; margin-top: 20px; }
+  .workout { padding-top: 12px; }
+  .workout .exercise-figure { --tall: clamp(300px, 100svh - 210px, 550px); }
+  .workout h1 { margin-top: 0; }
+  .tape { margin-inline: 0; }
   .exercise-figure { height: 550px; }
   .exercise-figure .movement__stage { width: 440px; max-width: 100%; height: 550px; translate: 0 0; }
   .lesson .exercise-figure:not(.body-pair) { --tall: clamp(300px, calc(100svh - 210px), 550px); height: var(--tall); }
   .lesson .exercise-figure:not(.body-pair) .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); }
   .exercise-figure .body-map { height: 440px; }
   .exercise-figure.body-pair { align-items: center; }
-  .training .card { padding: 10px 24px 18px; }
   .lesson--text { display: block; }
   .history__columns { grid-template-columns: 5fr 6fr; gap: 6vw; align-items: start; }
   .month { padding: 24px; }

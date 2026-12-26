@@ -21,6 +21,9 @@ export function toolOf(exerciseId: string): keyof typeof tools {
   return exercise?.load === 'weight' && exercise.needs?.every((need) => need === 'gym') ? 'machine' : 'dumbbell';
 }
 
+export const weightStep = (exerciseId: string) => tools[toolOf(exerciseId)].step;
+export const lightestWeight = (exerciseId: string) => tools[toolOf(exerciseId)].weights[0];
+
 /** Weights to choose from, with the current one among them. A heavier current weight moves the choice up. */
 export function weightChoices(exerciseId: string, current: number | null, count = 20): number[] {
   const { weights } = tools[toolOf(exerciseId)];
