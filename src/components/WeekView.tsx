@@ -2,12 +2,12 @@ import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Muscle, Sex } from '../data/muscles';
 import { shortWeekdays, weekdays } from '../data/plans';
-import { formatNumber } from '../lib/text';
-import { LOW_SETS, muscleLevels, setsPerMuscle, weeklyOverview } from '../lib/volume';
+import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { ExerciseName } from './ExerciseName';
 import { StopSigns } from './StopSigns';
 import { MuscleMap } from './MuscleMap';
+import { MuscleSets, PanelTitle } from './MuscleSets';
 import { t } from '../i18n';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
@@ -16,8 +16,6 @@ const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ defaul
 /** Sets that give a muscle its full color, for one week and for one day. */
 const FULL_WEEK = 12;
 const FULL_DAY = 6;
-/** Sets that fill a bar in the list. */
-const FULL_BAR = 14;
 
 interface Props {
   sex: Sex;
@@ -33,6 +31,8 @@ interface Props {
   details?: (workout: WeekWorkout) => ReactNode | undefined;
   /** Replaces the sets for each muscle of the whole week. */
   summary?: ReactNode;
+  /** A program the member made, which they can change. */
+  own?: boolean;
   /** The button that starts a workout. */
   start?: (workout: WeekWorkout) => ReactNode;
   /** The heading above the days. */
@@ -52,7 +52,7 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, details, summary, start, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, children }: Props) {
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
@@ -68,9 +68,6 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   const allExercises = workouts.flatMap((w) => w.exercises);
   const shown = day === null ? allExercises : selected?.exercises ?? [];
   const levels = muscleLevels(shown, day === null ? FULL_WEEK : FULL_DAY);
-
-  const overview = weeklyOverview(allExercises);
-  const forgotten = overview.filter((m) => m.sets < LOW_SETS).map((m) => m.name.toLowerCase());
 
   return (
     <section className="my-week gutter">
@@ -93,23 +90,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
           <div className="card" aria-live="polite">
             {day === null ? summary ?? (
               <>
-                <PanelTitle title={t('Seri për muskul')} note={t('gjithë java')} />
-                <ul className="muscle-bars">
-                  {overview.map((m) => (
-                    <li key={m.id} className={m.sets < LOW_SETS ? 'is-low' : undefined}>
-                      <span>{m.name}</span>
-                      <span className="muscle-bars__track" aria-hidden="true">
-                        <span style={{ width: `${Math.min(100, (m.sets / FULL_BAR) * 100)}%` }} />
-                      </span>
-                      <b>{formatNumber(m.sets)}</b>
-                    </li>
-                  ))}
-                </ul>
-                {/* Members can't change a personal program, so it doesn't point out what they train less. */}
-                {!advice && <p>
-                  {forgotten.length ? t('Pak punë këtë javë: {forgotten}.', { forgotten: forgotten.join(', ') }) : t('Asnjë muskul i harruar këtë javë.')}
-                  {allExercises.some((e) => e.sets === 0) && <> {t('Noti ngjyros trupin, por nuk numërohet si seri.')}</>}
-                </p>}
+                <MuscleSets exercises={allExercises} pointOut={own || !advice} />
               </>
             ) : selected ? (
               <>
@@ -157,12 +138,3 @@ export const DayRows = ({ exercises }: Pick<WeekWorkout, 'exercises'>) => (
     ))}
   </ul>
 );
-
-function PanelTitle({ title, note }: { title: string; note?: string }) {
-  return (
-    <div className="panel-title">
-      <h2>{title}</h2>
-      {note && <span>{note}</span>}
-    </div>
-  );
-}

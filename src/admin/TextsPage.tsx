@@ -32,6 +32,7 @@ const partNames: Record<Part, string> = {
   splits: t('Ndarja e stërvitjeve'),
   training: t('Gjatë stërvitjes'),
   afterWorkout: t('Pas stërvitjes'),
+  ownProgram: t('Programi im'),
   calendar: t('Kalendari'),
   dates: t('Ditët dhe muajt'),
   travel: t('Stërvitja në udhëtim'),

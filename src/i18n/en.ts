@@ -1263,6 +1263,57 @@ const afterWorkout = {
   'Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.': 'A good walking pace is about 100 steps a minute. Count for 10 seconds: you should get about 17.',
 };
 
+// The program a member makes
+const ownProgram = {
+  'Programi': 'Program',
+  'Programi im': 'My program',
+  'Programi im, Trupi365': 'My program, Trupi365',
+  'Zgjidh vetë ditët, ushtrimet dhe seritë. Programi i Trupi365 mbetet aty dhe mund të kthehesh kur të duash.': 'Choose the days, exercises and sets yourself. The Trupi365 program stays there, and you can go back whenever you want.',
+  'Nis nga programi im i tanishëm': 'Start from my current program',
+  'Kopjohet, pastaj ndrysho çfarë të duash.': 'It is copied, then you change what you want.',
+  'Nis nga e para': 'Start from nothing',
+  'Zgjidh një ditë dhe shto ushtrimet.': 'Choose a day and add exercises.',
+  'Ndrysho programin tim': 'Change my program',
+  'Ushtrime që nuk u përshtaten më përgjigjeve të tua për shëndetin: {count}. Nuk shfaqen këtu. Ndërroji te "Ndrysho programin tim".': 'Exercises that no longer suit your health answers: {count}. They are not shown here. Replace them under "Change my program".',
+  'Stërvitja ime': 'My workout',
+  '{first} dhe {second}': '{first} and {second}',
+  '{day}, rreth {minutes} minuta, bashkë me ngrohjen': '{day}, about {minutes} minutes, including the warm-up',
+  'Emri dhe dita': 'Name and day',
+  'Emri i stërvitjes': 'Name of the workout',
+  'Dita': 'Day',
+  'Nëse ajo ditë ka stërvitje, dy ditët i ndërrojnë vendet.': 'If that day has a workout, the two days change places.',
+  'Ky emër përdoret nga faqja. Zgjidh një tjetër.': 'The site uses this name. Choose another one.',
+  'Hiqe këtë stërvitje': 'Remove this workout',
+  'Shto ushtrime': 'Add exercises',
+  'U shtuan {count} nga {most} ushtrime': '{count} of {most} exercises added',
+  'Shto: {name}': 'Add: {name}',
+  'Duhet: {equipment}': 'Needs: {equipment}',
+  'Për nivelin: {level}': 'For the level: {level}',
+  'Disa ushtrime nuk shfaqen, sepse nuk u përshtaten përgjigjeve të tua për shëndetin ose moshës.': 'Some exercises are not shown, because they do not suit your health answers or your age.',
+  'Nuk i përshtatet përgjigjeve të tua për shëndetin': 'Does not suit your health answers',
+  'E sugjeruar për ty: {sets} × {amount}, pushim {rest} s': 'Suggested for you: {sets} × {amount}, rest {rest} s',
+  'Seri': 'Sets',
+  'Përsëritje, nga': 'Reps, from',
+  'deri në': 'up to',
+  'Sekonda': 'Seconds',
+  'Pushim, sekonda': 'Rest, seconds',
+  '{name}, më pak': '{name}, less',
+  '{name}, më shumë': '{name}, more',
+  'Më lart': 'Move up',
+  'Më poshtë': 'Move down',
+  'Hiqe': 'Remove',
+  'Në rregull': 'Done',
+  'për çdo anë, pushim {rest} s': 'each side, rest {rest} s',
+  'pushim {rest} s': 'rest {rest} s',
+  'Ruaj programin': 'Save program',
+  'Shto së paku një ushtrim.': 'Add at least one exercise.',
+  'Ndryshimet nuk janë ruajtur ende.': 'The changes are not saved yet.',
+  'Hidhi ndryshimet': 'Discard changes',
+  'Fshije programin tim': 'Delete my program',
+  '<b>Ta fshijmë programin tënd?</b> Stërvitjet e bëra mbeten te kalendari.': '<b>Delete your program?</b> The workouts you did stay in the calendar.',
+  '<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh.': '<b>Your own program:</b> if you make one, the days, names, exercises, sets and rests that you choose.',
+};
+
 // Travel
 const travel = {
   'Stërvitje udhëtimi': 'Travel workout',
@@ -1335,7 +1386,7 @@ const texts = {
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, workoutNames, splits, training, calendar, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram,
 };
 
 export const en = {
@@ -1367,4 +1418,5 @@ export const en = {
   ...hiit,
   ...afterWorkout,
   ...travel,
+  ...ownProgram,
 };

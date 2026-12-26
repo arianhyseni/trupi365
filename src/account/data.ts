@@ -1,6 +1,7 @@
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
+import { readOwnDays, type OwnDay, type OwnProgram } from '../lib/ownProgram';
 import { withAllowedDays } from '../lib/trainingDays';
 
 const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, training_days, split, minutes';
@@ -10,17 +11,21 @@ const HEALTH_COLUMNS =
 export interface Account {
   profile: Profile | null;
   health: SavedHealth | null;
+  /** The program the member made. */
+  own: OwnProgram | null;
 }
 
 export async function loadAccount(): Promise<Account> {
-  const [profile, health] = await Promise.all([
+  const [profile, health, own] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).maybeSingle().overrideTypes<Profile, { merge: false }>(),
     supabase.from('health_answers').select(HEALTH_COLUMNS).maybeSingle().overrideTypes<SavedHealth, { merge: false }>(),
+    supabase.from('own_programs').select('days, in_use').maybeSingle().overrideTypes<OwnProgram, { merge: false }>(),
     loadProgramChanges(),
   ]);
   if (profile.error) throw profile.error;
   if (health.error) throw health.error;
-  return { profile: profile.data && withAllowedDays(profile.data), health: health.data };
+  if (own.error) throw own.error;
+  return { profile: profile.data && withAllowedDays(profile.data), health: health.data, own: own.data && { ...own.data, days: readOwnDays(own.data.days) } };
 }
 
 // The database fills in whose row it is, so user_id is never sent.
@@ -44,6 +49,23 @@ export async function saveHealth(answers: HealthAnswers) {
 
 export async function confirmDoctorAgreed(userId: string) {
   const { error } = await supabase.from('health_answers').update({ doctor_agreed: true }).eq('user_id', userId);
+  if (error) throw error;
+}
+
+/** Saves the program the member made, and they train with it from now on. */
+export async function saveOwnProgram(days: OwnDay[]) {
+  const { error } = await supabase.from('own_programs').upsert({ days, in_use: true }, { onConflict: 'user_id' });
+  if (error) throw error;
+}
+
+/** Changes between the member's own program and the one of the site. */
+export async function switchProgram(userId: string, in_use: boolean) {
+  const { error } = await supabase.from('own_programs').update({ in_use }).eq('user_id', userId);
+  if (error) throw error;
+}
+
+export async function deleteOwnProgram(userId: string) {
+  const { error } = await supabase.from('own_programs').delete().eq('user_id', userId);
   if (error) throw error;
 }
 

@@ -496,3 +496,25 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
     for (const sql of ['select * from public.knowledge_readings', `select public.finish_reading('${second}', 0, null, '[]')`]) await expect(as(user, sql)).rejects.toThrow(/permission denied/);
   await db.exec('delete from public.proposals; delete from public.knowledge_readings');
 });
+
+it('keeps an own program private, and resetting the answers only stops using it', async () => {
+  const save = (days: string) => `insert into public.own_programs (days, in_use) values ('${days}', true)
+    on conflict (user_id) do update set days = excluded.days, in_use = excluded.in_use`;
+  const all = 'select days, in_use from public.own_programs';
+  await as(ANA, save('[]'));
+  await as(ANA, save('[{"day": 0}]'));
+  await as(BESA, 'update public.own_programs set in_use = false');
+  await as(BESA, 'delete from public.own_programs');
+  expect((await as(BESA, all)).rows).toEqual([]);
+  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: true }]);
+
+  await as(ANA, 'select public.reset_my_answers()');
+  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: false }]);
+
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, `insert into public.own_programs (user_id, days) values ('${BESA}', '[]')`)).rejects.toThrow(/permission denied/);
+  await expect(as(BESA, save('{}'))).rejects.toThrow(/check/);
+  await expect(as(BESA, save('[1,2,3,4,5,6,7,8]'))).rejects.toThrow(/check/);
+  await as(ANA, 'delete from public.own_programs');
+  expect((await as(ANA, all)).rows).toEqual([]);
+});

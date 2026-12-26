@@ -46,6 +46,8 @@ export interface ExercisePlan {
   sets: number;
   /** Only exercises of a personal program can be swapped. */
   slot?: Slot;
+  /** Part of a program that the member made. */
+  own?: true;
 }
 
 export interface DraftSet extends Partial<Record<Field, string>> {

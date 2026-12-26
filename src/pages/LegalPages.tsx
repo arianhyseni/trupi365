@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 // Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
-const UPDATED = '25/12/2026';
+const UPDATED = '26/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -26,6 +26,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /></li>
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
+        <li><Rich text="<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh." /></li>
         <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
       </ul>

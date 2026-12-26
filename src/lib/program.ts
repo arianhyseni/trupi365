@@ -263,17 +263,28 @@ const totalSeconds = (items: ProgramItem[]) => items.reduce((sum, item) => sum +
 const fits = (items: ProgramItem[], at: number, choice: ProgramItem, stage: Stage) =>
   totalSeconds(items.map((item, i) => (i === at ? choice : item))) <= availableSeconds(stage);
 
+/** The rules for pain, age and the weeks after a birth. */
+export function isSafe(id: ProgramExerciseId, { sore, afterBirth, senior }: Pick<Stage, 'sore' | 'afterBirth' | 'senior'>): boolean {
+  const exercise: ProgramExercise = programExercises[id];
+  if (afterBirth && (exercise.barbell || notAfterBirth.includes(id))) return false;
+  if (senior && notForSeniors.includes(id)) return false;
+  return !exercise.avoid.some((area) => sore.includes(area));
+}
+
 export function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): boolean {
   const exercise: ProgramExercise = programExercises[id];
-  const { level, place, equipment, sore, afterBirth, senior } = stage;
-  if (exercise.barbell && (isCircuit(stage) || afterBirth)) return false;
-  if (afterBirth && notAfterBirth.includes(id)) return false;
-  if (senior && notForSeniors.includes(id)) return false;
-  if (!anyLevel && exercise.from && levelOrder.indexOf(level) < levelOrder.indexOf(exercise.from)) return false;
-  if (exercise.avoid.some((area) => sore.includes(area))) return false;
+  if (!isSafe(id, stage) || (exercise.barbell && isCircuit(stage))) return false;
+  if (!anyLevel && exercise.from && levelOrder.indexOf(stage.level) < levelOrder.indexOf(exercise.from)) return false;
+  return needsMet(id, stage);
+}
+
+/** Whether the member has what the exercise needs. */
+export function needsMet(id: ProgramExerciseId, stage: Stage): boolean {
+  const { needs }: ProgramExercise = programExercises[id];
+  const { place, equipment } = stage;
   // Members who swim also train in a gym.
   const has = stage.travel ? [] : place === 'home' ? ['home', ...equipment] : ['gym'];
-  return !exercise.needs || exercise.needs.some((need) => has.includes(need));
+  return !needs || needs.some((need) => has.includes(need));
 }
 
 /**
