@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
-import { clampAge, lookForAge, MAX_AGE, MIN_AGE, toAge } from './ageLooks';
+import { ageTexts, clampAge, lookForAge, MAX_AGE, MIN_AGE, textForAge, toAge } from './ageLooks';
 
-test('every age has one look', () => {
-  expect([18, 24, 25, 34, 35, 44, 45, 75].map((age) => lookForAge(age).id)).toEqual(['young', 'young', 'busy', 'busy', 'steady', 'steady', 'strong', 'strong']);
+test('every age has one text, and the color changes at 40', () => {
+  expect([18, 24, 25, 34, 35, 44, 45, 75].map((age) => ageTexts.indexOf(textForAge(age)))).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  expect([18, 39, 40, 75].map(lookForAge)).toEqual(['blue', 'blue', 'red', 'red']);
 });
 
 test('ages stay on the scale', () => {

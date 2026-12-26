@@ -1,6 +1,5 @@
 import { useId, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router';
-import { useAuth } from '../account/AuthProvider';
 import { choicesQuery, sports, type Sport } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
@@ -30,7 +29,6 @@ const nameLine = (middle: number) => (middle > 90 && middle < 270 ? arc(middle +
 
 /** Inside the window that slides up: a wheel with the sports, and the equipment of the chosen one in the middle. */
 export function SportPicker({ sport, age, onChange }: Props) {
-  const { status } = useAuth();
   const id = useId();
   const index = sports.findIndex((s) => s.value === sport);
   const [turn, setTurn] = useState(index * PART);
@@ -86,14 +84,8 @@ export function SportPicker({ sport, age, onChange }: Props) {
         {sports.map((s) => <p key={s.value} data-shown={s.value === sport}>{sportLooks[s.value].text}</p>)}
       </div>
       <div className="picker__go">
-        {status === 'in' ? (
-          <Link className="button button--big button--glass" to="/java-ime" state={{ sport }}>{t('Hap javën time')}</Link>
-        ) : (
-          <>
-            <Link className="button button--big button--glass" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Vazhdo me {withName}', { withName: sportLooks[sport].withName })}</Link>
-            <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
-          </>
-        )}
+        <Link className="button button--big button--glass" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Vazhdo me {withName}', { withName: sportLooks[sport].withName })}</Link>
+        <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
       </div>
     </div>
   );

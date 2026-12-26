@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ageLooks, clampAge, lookForAge, MAX_AGE, MIN_AGE } from '../data/ageLooks';
+import { ageTexts, clampAge, lookForAge, MAX_AGE, MIN_AGE, textForAge } from '../data/ageLooks';
 import { t } from '../i18n';
 import { Rich } from './Rich';
 
@@ -41,7 +41,7 @@ function useNumbers() {
 export function AgeHero({ chosen, onNext }: Props) {
   const [picked, setPicked] = useState(chosen);
   const age = picked ?? 21;
-  const look = lookForAge(age);
+  const shown = textForAge(age);
   const { ready, load, loadAll } = useNumbers();
   useEffect(() => load(age), [age, load]);
   const choose = (next: number) => setPicked(clampAge(next));
@@ -62,7 +62,7 @@ export function AgeHero({ chosen, onNext }: Props) {
   };
 
   return (
-    <section className="age-hero" data-age={look.id}>
+    <section className="age-hero" data-look={lookForAge(age)}>
       <div className="age-hero__stage" {...drag}>
         <p className="age-hero__ask"><Rich text="<b>Sa vjeç je?</b> Rrëshqit te mosha jote" /></p>
         {ready.has(age)
@@ -75,10 +75,10 @@ export function AgeHero({ chosen, onNext }: Props) {
       </div>
       {/* All the texts lie on top of each other, so the longest one sets the height and nothing moves between ages. */}
       <div className="age-hero__texts">
-        {ageLooks.map(({ id, title, text }) => (
-          <div key={id} className="age-hero__text" data-age={id} data-shown={id === look.id}>
-            <h1>{title}</h1>
-            <p>{text}</p>
+        {ageTexts.map((item) => (
+          <div key={item.from} className="age-hero__text" data-shown={item === shown}>
+            <h1>{item.title}</h1>
+            <p>{item.text}</p>
           </div>
         ))}
       </div>
