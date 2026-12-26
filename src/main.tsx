@@ -9,7 +9,7 @@ import { addressIn, createEnglishHistory } from './i18n/address';
 
 function start() {
   document.documentElement.lang = lang;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('Stërvitje në shqip, në shtëpi, në palestër dhe në pishinë. Zgjidh sportin tënd dhe merr javën tënde.'));
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('Stërvitje në shqip, në shtëpi dhe në palestër. Zgjidh sportin tënd dhe merr javën tënde.'));
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {lang === 'en' ? <HistoryRouter history={createEnglishHistory()}><App /></HistoryRouter> : <BrowserRouter><App /></BrowserRouter>}

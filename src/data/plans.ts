@@ -4,6 +4,7 @@ import { wordingOf } from '../i18n/wording';
 import type { ExerciseId } from './exercises';
 import { readyNames } from './readyWorkouts';
 import { splitWorkoutNames } from './splits';
+import { SHOW_SWIMMING } from './swimming';
 
 export type Place = 'home' | 'gym' | 'swim';
 export type DaysPerWeek = 2 | 3 | 4 | 5 | 6;
@@ -89,11 +90,12 @@ export const shortWeekdays = [t('Hë'), t('Ma'), t('Më'), t('En'), t('Pr'), t('
 /** Three letters each, for the calendar. */
 export const calendarWeekdays = weekdays.map((name) => (lang === 'en' ? name.slice(0, 3) : name.slice(2, 5)));
 
-export const placeOptions = [
+const allPlaces = [
   { value: 'home', label: t('Shtëpi') },
   { value: 'gym', label: t('Palestër') },
   { value: 'swim', label: t('Palestër dhe not') },
 ] as const;
+export const placeOptions = allPlaces.filter((p) => SHOW_SWIMMING || p.value !== 'swim');
 
 export const fewDayOptions = [
   { value: 2, label: '2' },

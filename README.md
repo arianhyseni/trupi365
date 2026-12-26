@@ -1,6 +1,6 @@
 # Trupi365
 
-Albanian fitness website: home, gym and swimming workouts. The first phase is the website, the apps come later.
+Albanian fitness website: home and gym workouts. The first phase is the website, the apps come later.
 
 ## Run it
 
@@ -34,6 +34,16 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 - Links and routes use the Albanian address. A new page or `?name` gets its English word in `src/i18n/address.ts`.
 - Admins can word any Albanian text differently on "Fjalët" (`/admin/fjalet`). The changes are in the table `text_edits`, by the text in the code, and `src/i18n/wording.ts` puts them on top before the first page shows. So when a text changes in the code, its change in the table no longer counts: look there first, and put the trainer's wording in the code. A new part of `src/i18n/en.ts` also needs a name in `src/admin/TextsPage.tsx`.
 - Exercises have `name` and `english` next to each other. In English, `name` already is the English one, and the address of the page comes from it.
+
+## Swimming
+
+Swimming is hidden, but its exercises, sample week, pictures and texts are still in the code. To bring it back:
+
+- Set `SHOW_SWIMMING` in `src/data/swimming.ts` to `true`.
+- Add `swimming` to `parts` in `src/i18n/en.ts`, with a name in `src/admin/TextsPage.tsx`, so admins can word its texts.
+- Mention it again in the description of the site (`index.html` and `src/main.tsx`) and in the walking advice (`cardioAdvice` in `src/lib/program.ts`), if wanted.
+
+The database still accepts swimming as a sport, a goal and a place.
 
 ## Database
 

@@ -8,6 +8,7 @@ import shoulders from '../assets/muscles/shoulders.webp';
 import swimming from '../assets/sports/swimming-small.webp';
 import { t } from '../i18n';
 import type { Muscle } from './muscles';
+import { SHOW_SWIMMING } from './swimming';
 
 /** A part of the body that the exercise library is sorted by. */
 export interface BodyArea {
@@ -27,5 +28,5 @@ export const bodyAreas: BodyArea[] = [
   { id: 'chest', name: t('Gjoksi'), image: chest, muscles: ['chest'] },
   { id: 'shoulders', name: t('Supet'), image: shoulders, muscles: ['deltoids'] },
   { id: 'arms', name: t('Krahët'), image: arms, muscles: ['biceps', 'triceps', 'forearm'] },
-  { id: 'swimming', name: t('Not'), image: swimming, muscles: [] },
+  ...(SHOW_SWIMMING ? [{ id: 'swimming', name: t('Not'), image: swimming, muscles: [] }] : []),
 ];
