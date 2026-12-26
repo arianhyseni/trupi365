@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { goals, sports, toSport } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
 import { en } from '../i18n/en';
 import { musclesOf } from '../data/logging';
@@ -8,7 +9,7 @@ import { readyNames, readyWorkouts } from '../data/readyWorkouts';
 import { exerciseDetails } from '../data/exerciseDetails';
 import { exercises } from '../data/exercises';
 import { library } from '../data/library';
-import { isExtra, plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
+import { isExtra, placeOptions, plans, trainingDays, workouts, type DaysPerWeek } from '../data/plans';
 import { aerobicsFigures } from '../data/aerobicsFigures';
 import { figures, type Figure } from '../data/figures';
 import { positionAt, repSeconds, timeForDepth, type Tempo } from './movement';
@@ -101,6 +102,17 @@ describe('moving figure', () => {
       const last = Math.max(...joints.lines.flat(), ...joints.farLines.flat(), ...joints.arcs.flat());
       for (const frame of joints.frames) expect(frame.length).toBeGreaterThanOrEqual(2 * (last + 1));
     }
+  });
+});
+
+describe('swimming', () => {
+  it('is offered nowhere while it is hidden', () => {
+    const offered = [sports, goals, placeOptions].flatMap((options) => options.map((o) => o.value as string));
+    expect(offered).toHaveLength(5 + 4 + 2);
+    expect(offered.filter((value) => value.startsWith('swim'))).toEqual([]);
+    expect(bodyAreas.map((a) => a.id)).not.toContain('swimming');
+    expect(library.filter((e) => e.group === 'swim')).toEqual([]);
+    expect(toSport('swimming')).toBeNull();
   });
 });
 
