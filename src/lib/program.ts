@@ -404,7 +404,7 @@ export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal
   const lowImpact = afterBirth || easy || (height_cm !== null && weight_kg !== null && weight_kg / (height_cm / 100) ** 2 >= LOW_IMPACT_BMI);
   const effort = `${lowImpact ? t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') : t('Lëviz aq sa mund të flasësh, por jo të këndosh.')} ${walkingPace()}`;
   if (afterBirth) return t('Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në {afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. {effort}', { afterBirth: cardio.afterBirth, effort: t('Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.') });
-  if (goal !== 'weight') return t('Për shëndetin, synimi është {goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. {effort}', { goal: cardio.goal, effort });
+  if (goal !== 'weight') return t('Për shëndetin, synimi është {goal} minuta ecje ose çiklizëm në javë, në ditët pa stërvitje. {effort}', { goal: cardio.goal, effort });
   const minutes = Math.min(cardio.goal, cardio.start + cardio.more * (week - 1));
   const later = minutes < cardio.goal ? t('Çdo javë shto {more} minuta, deri në {goal}.', { more: cardio.more, goal: cardio.goal }) : t('Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.');
   return t('Këtë javë ec {minutes} minuta gjithsej, në ditët pa stërvitje. {later} {effort}', { minutes, later, effort });

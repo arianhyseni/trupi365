@@ -23,7 +23,7 @@ const everywhere = {
   'Jo, mbaji': 'No, keep them',
   'Po, fshije': 'Yes, delete it',
   'ose': 'or',
-  'Stërvitje në shqip, në shtëpi, në palestër dhe në pishinë. Zgjidh sportin tënd dhe merr javën tënde.': 'Training at home, in the gym and in the pool. Choose your sport and get your week.',
+  'Stërvitje në shqip, në shtëpi dhe në palestër. Zgjidh sportin tënd dhe merr javën tënde.': 'Training at home and in the gym. Choose your sport and get your week.',
 };
 
 // Header and footer
@@ -60,13 +60,11 @@ const choices = {
   'Fitnes': 'Fitness',
   'Aerobi': 'Aerobics',
   'Stërvitje funksionale': 'Functional training',
-  'Not': 'Swimming',
   'Tjetër': 'Other',
   'Të jem në formë': 'Get in shape',
   'Të bie në peshë': 'Lose weight',
   'Të bëhem më i fortë ose më e fortë': 'Get stronger',
   'Të shtoj muskuj': 'Build muscle',
-  'Të notoj më mirë': 'Swim better',
   'Fillestar': 'Beginner',
   'Mesatar': 'Intermediate',
   'I avancuar': 'Advanced',
@@ -84,7 +82,6 @@ const choices = {
   'Burrë': 'Man',
   'Shtëpi': 'Home',
   'Palestër': 'Gym',
-  'Palestër dhe not': 'Gym and swimming',
 };
 
 // Health questions
@@ -129,8 +126,6 @@ const firstPage = {
   'stërvitje funksionale': 'functional training',
   'Funksionale': 'Functional',
   'Forcë dhe kondicion bashkë, në raunde.': 'Strength and conditioning together, in rounds.',
-  'not': 'swimming',
-  'Teknikë dhe qëndrueshmëri, metër pas metri.': 'Technique and endurance, meter by meter.',
   'një sport tjetër': 'another sport',
   'Lëvizshmëri, zgjatje ose një sport që nuk e sheh këtu.': 'Mobility, stretching or a sport you don\'t see here.',
   'Cilat ditë ke?': 'Which days do you have?',
@@ -299,7 +294,6 @@ const myWeek = {
   'Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.': 'Week {week} of {weeks} easy ones, to get your body used to training.',
   'Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.': 'This is an easier week, with one set less. Your body rests and gets stronger.',
   'Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.': 'You confirmed that your doctor agreed. Your program starts at beginner level.',
-  'Ky program është për palestrën. Programi i notit vjen më vonë.': 'This program is for the gym. The swimming program comes later.',
   '<b>Për shtatzëninë nuk kemi ende program.</b> Ky program duhet të shkruhet nga një specialist. Deri atëherë, pyet mjekun ose maminë cila lëvizje është e mirë për ty. Nëse ke lindur, ndrysho përgjigjet.': '<b>We don\'t have a program for pregnancy yet.</b> That program must be written by a specialist. Until then, ask your doctor or midwife which movement is good for you. If you have given birth, change your answers.',
   '<b>Ke shënuar dhimbje: {areas}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.': '<b>You marked pain: {areas}.</b> Without the exercises that load these parts, too few are left for a good program. Talk to your doctor or physiotherapist first.',
   'Ndrysho përgjigjet': 'Change answers',
@@ -315,12 +309,11 @@ const myWeek = {
   'Seri për muskul': 'Sets per muscle',
   'Pak punë këtë javë: {forgotten}.': 'Little work this week: {forgotten}.',
   'Asnjë muskul i harruar këtë javë.': 'No forgotten muscle this week.',
-  'Noti ngjyros trupin, por nuk numërohet si seri.': 'Swimming colors the body but does not count as sets.',
   'Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.': 'Rest day. An easy walk, sleep and good food. Muscles grow while you rest.',
   'Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.': 'Move at a pace where you can talk but not sing, and without jumping.',
   'Lëviz aq sa mund të flasësh, por jo të këndosh.': 'Move at a pace where you can talk but not sing.',
   'Ec lehtë pothuajse çdo ditë dhe bëj ushtrime për dyshemenë e legenit. Shto pak nga pak, deri në {afterBirth} minuta në javë, të ndara në 4 ditë ose më shumë. {effort}': 'Walk easily almost every day and do pelvic floor exercises. Add a little at a time, up to {afterBirth} minutes a week, spread over 4 days or more. {effort}',
-  'Për shëndetin, synimi është {goal} minuta ecje, çiklizëm ose not në javë, në ditët pa stërvitje. {effort}': 'For your health, the aim is {goal} minutes of walking, cycling or swimming a week, on days without a workout. {effort}',
+  'Për shëndetin, synimi është {goal} minuta ecje ose çiklizëm në javë, në ditët pa stërvitje. {effort}': 'For your health, the aim is {goal} minutes of walking or cycling a week, on days without a workout. {effort}',
   'Çdo javë shto {more} minuta, deri në {goal}.': 'Add {more} minutes every week, up to {goal}.',
   'Kur të bëhet e lehtë, shto deri në 200 ose 300 minuta.': 'When it gets easy, go up to 200 or 300 minutes.',
   'Këtë javë ec {minutes} minuta gjithsej, në ditët pa stërvitje. {later} {effort}': 'This week, walk {minutes} minutes in total, on days without a workout. {later} {effort}',
@@ -590,7 +583,6 @@ const muscles = {
   'Pak kohë': 'Little time',
   'Pak seri': 'Few sets',
   'Shumë seri': 'Many sets',
-  'punon gjatë notit': 'works while you swim',
   'Kur muskuli vetëm ndihmon, seria numërohet gjysmë.': 'When the muscle only helps, a set counts as half.',
   'Ushtrimet kryesore': 'Main exercises',
   'Ushtrime ku ndihmon': 'Exercises where it helps',
@@ -745,7 +737,6 @@ const equipment = {
   'Shtangë': 'Barbell',
   'Kabllo': 'Cable',
   'Shufër': 'Bar',
-  'Pishinë': 'Pool',
   'Shtangë dhe stol': 'Barbell and bench',
   'Pesha dore dhe stol': 'Dumbbells and bench',
   'Aparat': 'Machine',
@@ -1416,8 +1407,6 @@ const nutrition = {
   'Ha proteina në çdo vakt kryesor': 'Eat protein in every main meal',
   'Një pjesë sa pëllëmba jote: mish pule, peshk, vezë, gjizë ose fasule. Ndaji në 3 deri 4 vakte gjatë ditës.': 'A piece the size of your palm: chicken, fish, eggs, curd cheese or beans. Spread it over 3 to 4 meals a day.',
   'Një pjesë sa pëllëmba jote: mish pule, peshk, vezë, gjizë ose fasule. Mos u stërvit pa ngrënë.': 'A piece the size of your palm: chicken, fish, eggs, curd cheese or beans. Don\'t train hungry.',
-  'Ha para se të notosh gjatë': 'Eat before a long swim',
-  'Ha 1 deri 4 orë para notit të gjatë. Pi ujë edhe kur stërvitesh në pishinë, sepse djersit pa e vënë re.': 'Eat 1 to 4 hours before a long swim. Drink water also when you train in the pool, because you sweat without noticing.',
   'Gjatë shtatzënisë': 'During pregnancy',
   'Tani nuk është koha për dietë': 'Now is not the time for a diet',
   'Ha mirë e larmishëm dhe ndiq këshillat e mjekut. Mos ha mish të papjekur mirë, mëlçi, vezë të gjalla dhe djathë nga qumësht i papasterizuar. Mos pi alkool.': 'Eat well, with variety, and follow your doctor\'s advice. Don\'t eat undercooked meat, liver, raw eggs or cheese from unpasteurised milk. Don\'t drink alcohol.',
@@ -1609,6 +1598,21 @@ const goalPage = {
   'Te "Progresi" mund ta ndryshosh ose ta fshish çdo shënim për peshën.': 'In "Progress" you can change or delete any weight note.',
 };
 
+// Swimming, which is hidden for now (data/swimming.ts). It is not in `parts`, so it does not show on "Fjalët" either.
+const swimming = {
+  'Not': 'Swimming',
+  'Të notoj më mirë': 'Swim better',
+  'Palestër dhe not': 'Gym and swimming',
+  'not': 'swimming',
+  'Teknikë dhe qëndrueshmëri, metër pas metri.': 'Technique and endurance, meter by meter.',
+  'Ky program është për palestrën. Programi i notit vjen më vonë.': 'This program is for the gym. The swimming program comes later.',
+  'Noti ngjyros trupin, por nuk numërohet si seri.': 'Swimming colors the body but does not count as sets.',
+  'punon gjatë notit': 'works while you swim',
+  'Pishinë': 'Pool',
+  'Ha para se të notosh gjatë': 'Eat before a long swim',
+  'Ha 1 deri 4 orë para notit të gjatë. Pi ujë edhe kur stërvitesh në pishinë, sepse djersit pa e vënë re.': 'Eat 1 to 4 hours before a long swim. Drink water also when you train in the pool, because you sweat without noticing.',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
@@ -1649,4 +1653,5 @@ export const en = {
   ...sleep,
   ...nutrition,
   ...goalPage,
+  ...swimming,
 };

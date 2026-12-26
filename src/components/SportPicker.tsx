@@ -14,6 +14,8 @@ interface Props {
 
 /** Each sport's part of the wheel, in degrees. The first one is at the top. */
 const PART = 360 / sports.length;
+/** Half of a part, without the gap to the next one. */
+const HALF = PART / 2 - 1.6;
 /** Middle of the ring with the names, and the space inside it, in the units of the drawing. */
 const RING = 146;
 const INSIDE = 110;
@@ -25,7 +27,7 @@ function arc(from: number, to: number, radius: number): string {
 }
 
 /** Names in the lower half are written the other way round, so nobody has to read upside down. */
-const nameLine = (middle: number) => (middle > 90 && middle < 270 ? arc(middle + 28, middle - 28, RING + 6) : arc(middle - 28, middle + 28, RING - 6));
+const nameLine = (middle: number) => (middle > 90 && middle < 270 ? arc(middle + HALF, middle - HALF, RING + 6) : arc(middle - HALF, middle + HALF, RING - 6));
 
 /** Inside the window that slides up: a wheel with the sports, and the equipment of the chosen one in the middle. */
 export function SportPicker({ sport, age, onChange }: Props) {
@@ -63,7 +65,7 @@ export function SportPicker({ sport, age, onChange }: Props) {
         >
           {sports.map((s, i) => (
             <g key={s.value} data-on={s.value === sport} style={{ '--own': sportLooks[s.value].hue } as CSSProperties}>
-              <path className="dial__part" d={arc(i * PART - 28.4, i * PART + 28.4, RING)} />
+              <path className="dial__part" d={arc(i * PART - HALF, i * PART + HALF, RING)} />
               <path id={`${id}${i}`} fill="none" d={nameLine(i * PART)} />
               <text textAnchor="middle"><textPath href={`#${id}${i}`} startOffset="50%">{sportLooks[s.value].shortName ?? s.label}</textPath></text>
             </g>
@@ -71,7 +73,7 @@ export function SportPicker({ sport, age, onChange }: Props) {
           <circle className="dial__marks" r="108" pathLength="360" />
           <path className="dial__pointer" d="M-9 -107 L9 -107 L0 -118 Z" style={{ rotate: `${turn}deg` }} />
         </svg>
-        {/* All six are there from the start, so the next one appears at once. */}
+        {/* All of them are there from the start, so the next one appears at once. */}
         {sports.map((s) => <img key={s.value} src={sportLooks[s.value].alone} alt="" width="560" height="560" data-shown={s.value === sport} />)}
         {/* The same choice for the keyboard and screen readers. */}
         <fieldset className="visually-hidden">

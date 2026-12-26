@@ -6,6 +6,7 @@ import { programExercises, type ProgramExercise, type ProgramExerciseId } from '
 import { programIdOf } from './logging';
 import { moreExercises, type MoreExercise } from './moreExercises';
 import type { Muscle } from './muscles';
+import { SHOW_SWIMMING } from './swimming';
 
 /** One exercise of the public library: everything in the program, what only other sports use, and more exercises with a figure. */
 export interface LibraryExercise {
@@ -52,4 +53,4 @@ const others = (Object.keys(exercises) as ExerciseId[]).filter((id) => !programI
 
 const more = (Object.entries(moreExercises) as [string, MoreExercise & InBothLanguages][]).filter(([id]) => !(id in programExercises)).map(([id, exercise]): LibraryExercise => ({ id, ...exercise }));
 
-export const library: LibraryExercise[] = [...fromProgram, ...others, ...more];
+export const library: LibraryExercise[] = [...fromProgram, ...others, ...more].filter((e) => SHOW_SWIMMING || e.group !== 'swim');

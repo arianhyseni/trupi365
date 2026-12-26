@@ -1,10 +1,11 @@
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
 import type { SplitId } from '../data/splits';
+import { SHOW_SWIMMING } from '../data/swimming';
 import { t } from '../i18n';
 
 // Draft names. The sports still need the trainer's approval.
-export const sports = [
+const allSports = [
   { value: 'fitness', label: t('Fitnes') },
   { value: 'aerobics', label: t('Aerobi') },
   { value: 'hiit', label: 'HIIT' },
@@ -13,14 +14,16 @@ export const sports = [
   { value: 'swimming', label: t('Not') },
   { value: 'other', label: t('Tjetër') },
 ] as const;
+export const sports = allSports.filter((s) => SHOW_SWIMMING || s.value !== 'swimming');
 
-export const goals = [
+const allGoals = [
   { value: 'fitness', label: t('Të jem në formë') },
   { value: 'weight', label: t('Të bie në peshë') },
   { value: 'strength', label: t('Të bëhem më i fortë ose më e fortë') },
   { value: 'muscle', label: t('Të shtoj muskuj') },
   { value: 'swim', label: t('Të notoj më mirë') },
 ] as const;
+export const goals = allGoals.filter((g) => SHOW_SWIMMING || g.value !== 'swim');
 
 export const levels = [
   { value: 'beginner', label: t('Fillestar') },
