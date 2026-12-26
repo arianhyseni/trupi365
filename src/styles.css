@@ -795,13 +795,19 @@ html:has(.sheet[open]) { overflow: hidden; }
 .set-ring__button { position: absolute; inset: 16%; display: grid; place-content: center; justify-items: center; border-radius: 50%; background: var(--orange); color: #fff; touch-action: manipulation; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), background 0.3s; }
 @media (hover: hover) { .set-ring__button:not(.is-done, .is-rest):hover { background: var(--orange-press); } }
 .set-ring__button:active { scale: 0.9; }
-.set-ring__button svg { width: 50px; height: 50px; }
+.set-ring__button svg { width: 36px; height: 36px; margin-top: -4px; }
+/* Hold to mark a set: its part of the ring fills in the time that HoldButton waits. */
+.set-ring g .set-ring__fill { stroke: var(--main); stroke-dasharray: 0 100; opacity: 0; transition: stroke-dasharray 0.25s, opacity 0.25s; }
+.set-ring:has(.is-holding) g .set-ring__fill { stroke-dasharray: 100 100; opacity: 1; transition: stroke-dasharray 0.6s linear, opacity 0.05s; }
+.set-ring__button.is-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.set-ring__button.is-holding { scale: 0.88; transition: scale 0.6s ease-out; }
+.set-ring__button small { font-size: var(--t-small); line-height: 1.1; opacity: 0.85; }
+.set-ring__button b { font-weight: 600; line-height: 1.15; }
 .set-ring__button path { stroke: currentColor; stroke-width: 2.6; animation: draw 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
 .set-ring__button.is-done { background: var(--main); color: var(--on-main); }
 .set-ring__button.is-rest { background: var(--card); color: var(--ink); }
-.set-ring__button output { font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
-.set-ring__button.is-rest output { font-size: var(--t-number); letter-spacing: -0.03em; }
-.set-ring__button small { margin-top: 7px; font-size: var(--t-small); line-height: 1; color: var(--soft); }
+.set-ring__button output { margin-top: 3px; font-size: var(--t-small); font-weight: 450; line-height: 1; font-variant-numeric: tabular-nums; }
+.set-ring__button.is-rest output { margin: 0 0 6px; font-size: var(--t-number); font-weight: 550; letter-spacing: -0.03em; }
 
 .sheet--workout .sheet__body { display: grid; gap: 14px; }
 .sheet--workout dl { display: grid; gap: 12px; }

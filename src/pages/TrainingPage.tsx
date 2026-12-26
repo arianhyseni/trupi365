@@ -9,6 +9,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
+import { HoldButton } from '../components/HoldButton';
 import { Pad, padIcons } from '../components/Pad';
 import { Rich } from '../components/Rich';
 import { SetRing } from '../components/SetRing';
@@ -87,6 +88,8 @@ function Training({ userId, opened, account, history }: Props) {
   /** A set chosen on the ring. Otherwise the first open one is on the tapes. */
   const [picked, setPicked] = useState<number | null>(null);
   const [missingField, setMissingField] = useState<Field | null>(null);
+  /** The main button was let go too early. */
+  const [tooShort, setTooShort] = useState(false);
   const { draft, current, rest } = workout;
   const { exercises, timed } = draft;
   const exercise = exercises[current];
@@ -100,7 +103,7 @@ function Training({ userId, opened, account, history }: Props) {
   const replaceExercise = (next: DraftExercise, change: Partial<OpenWorkout> = {}) =>
     update({ draft: { ...draft, exercises: exercises.map((e, i) => (i === current ? next : e)) }, ...change });
 
-  const settle = () => { setAsking(null); setPicked(null); setMissingField(null); };
+  const settle = () => { setAsking(null); setPicked(null); setMissingField(null); setTooShort(false); };
   const goTo = (index: number) => {
     settle();
     update({ current: index });
@@ -202,6 +205,7 @@ function Training({ userId, opened, account, history }: Props) {
   const lineOf = () => {
     if (missingField) return missingField === 'kg' ? t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
     if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
+    if (tooShort && !allDone) return t('Mbaje butonin shtypur.');
     if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: row + 1, time: formatClock(clockLeft) });
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
@@ -216,11 +220,11 @@ function Training({ userId, opened, account, history }: Props) {
   const check = 'M5 12.5l4.5 4.5L19 7.5';
   const mainButton = () => {
     // A set that is already ticked is being looked at again.
-    if (picked !== null && onRing.done) return { label: t('Vazhdo'), icon: check, press: settle, look: 'is-done' };
-    if (waiting) return { label: t('Nis kohën'), icon: 'M8 5l11 7-11 7z', press: () => update({ clock: { endsAt: Date.now() + timed * 60_000, seconds: timed * 60 } }) };
-    if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), icon: arrow, press: () => goTo(next) };
-    if (left && picked === null) return { label: t('Kalo pushimin'), press: () => update({ rest: null }), look: 'is-rest' };
-    return { label: t('{name} u krye', { name: setName(row) }), icon: check, press: tick };
+    if (picked !== null && onRing.done) return { label: t('Vazhdo'), word: t('Vazhdo'), icon: arrow, press: settle, look: 'is-done' };
+    if (waiting) return { label: t('Nis kohën'), word: t('Nis'), icon: 'M8 5l11 7-11 7z', press: () => update({ clock: { endsAt: Date.now() + timed * 60_000, seconds: timed * 60 } }) };
+    if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), word: t('Mbaro'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), word: t('Tjetri'), icon: arrow, press: () => goTo(next) };
+    if (left && picked === null) return { label: t('Kalo pushimin'), word: t('Kalo'), press: () => update({ rest: null }), look: 'is-rest' };
+    return { label: t('{name} u krye', { name: setName(row) }), word: t('E bëra'), icon: check, press: tick, hold: 'set' in readSet(exercise, shown) };
   };
   const main = mainButton();
   const resting = main.look === 'is-rest';
@@ -252,7 +256,7 @@ function Training({ userId, opened, account, history }: Props) {
 
         <div className="workout__work">
           <h1 ref={headingRef} tabIndex={-1}><ExerciseName id={exercise.id} name={exercise.name} /></h1>
-          <p className={missingField ? 'workout__line is-wrong' : 'workout__line'} role="status">{lineOf()}</p>
+          <p className={missingField || tooShort ? 'workout__line is-wrong' : 'workout__line'} role="status">{lineOf()}</p>
 
           {fieldsOf[kind].map((field) => (
             <Tape
@@ -274,11 +278,13 @@ function Training({ userId, opened, account, history }: Props) {
               sets={sets} row={picked === null && allDone ? -1 : row} rest={resting && rest ? left / rest.seconds : null} onPick={(i) => { setMissingField(null); setPicked(i === firstOpen ? null : i); }}
               nameOf={(i) => (sets[i].done ? t('{name} u krye', { name: setName(i) }) : setName(i))}
             >
-              <button type="button" className={`set-ring__button ${main.look ?? ''}`.trim()} aria-label={main.label} disabled={finish.busy} onClick={main.press}>
+              <HoldButton className={`set-ring__button ${main.look ?? ''}`.trim()} aria-label={main.label} disabled={finish.busy} hold={main.hold ?? false} onPress={main.press} onShort={() => setTooShort(true)}>
                 {main.icon && <svg key={main.icon} viewBox="0 0 24 24" aria-hidden="true"><path d={main.icon} pathLength="100" /></svg>}
-                {left > 0 && <output role="timer">{formatClock(left)}</output>}
-                {resting && <small>{t('Kalo')}</small>}
-              </button>
+                {resting && <output role="timer">{formatClock(left)}</output>}
+                <b>{main.word}</b>
+                {main.hold && <small>{t('mbaje')}</small>}
+                {!resting && left > 0 && <output role="timer">{formatClock(left)}</output>}
+              </HoldButton>
             </SetRing>
             {resting ? <button type="button" className="workout__seconds" aria-label={t('Shto 15 sekonda')} onClick={() => addRest(15)}>+15</button>
               : <Pad label={t('Mbaro')} icon={padIcons.flag} aria-haspopup="dialog" disabled={finish.busy} onClick={() => (anyDone ? askToFinish() : setAsking('discard'))} />}
