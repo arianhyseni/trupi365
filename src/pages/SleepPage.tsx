@@ -8,7 +8,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { More } from '../components/More';
 import { Rich } from '../components/Rich';
-import { Moon } from '../components/SleepLine';
+import { Moon } from '../components/SleepPad';
 import { NapSheet, NightSheet } from '../components/SleepSheets';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { formatDate, todayIso, weekdayOf } from '../lib/date';
