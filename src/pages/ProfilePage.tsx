@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { deleteAccount, deleteHealth, saveHealth, updateProfile } from '../account/data';
-import { goals, healthQuestions, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
+import { deleteAccount, deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
+import { goals, healthQuestions, labelOf, soreAreas, sports, type Person, type Profile, type SavedHealth } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
@@ -26,9 +26,9 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'sporti' | 'java' | 'shendeti' | 'llogaria';
+type Part = 'une' | 'sporti' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
 
-const titles: Record<Part, string> = { une: t('Rreth teje'), sporti: t('Sporti dhe qëllimi'), java: t('Koha dhe vendi'), shendeti: t('Shëndeti'), llogaria: t('Llogaria') };
+const titles: Record<Part, string> = { une: t('Rreth teje'), sporti: t('Sporti dhe qëllimi'), java: t('Koha dhe vendi'), shendeti: t('Shëndeti'), llogaria: t('Llogaria'), rifillimi: t('Fillo nga e para') };
 
 /** Everything the member told us, with the account itself. Each square opens its own part. */
 export function ProfilePage() {
@@ -64,6 +64,12 @@ export function ProfilePage() {
           <b>{t('Hyrja dhe fjalëkalimi')}</b>
         </Tile>
       </div>
+      <div className="profile__reset">
+        <button type="button" className="button button--quiet" aria-haspopup="dialog" onClick={() => setOpen('rifillimi')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9" /></svg>
+          {titles.rifillimi}
+        </button>
+      </div>
       {open && (
         <Sheet key={open} title={titles[open]} keepOpen onClose={close}>
           {open === 'une' && <PersonForm {...{ profile, health, reload, close }} />}
@@ -71,6 +77,7 @@ export function ProfilePage() {
           {open === 'java' && <WeekForm {...{ profile, reload, close }} />}
           {open === 'shendeti' && <Health {...{ profile, health, reload, close }} />}
           {open === 'llogaria' && <AccountActions />}
+          {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
       )}
     </section>
@@ -277,6 +284,29 @@ function HealthForm({ profile, health, reload, close }: PartProps & { health: Sa
     <EditForm check={() => healthProblem(draft, profile.sex)} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
       <HealthFields sex={profile.sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
     </EditForm>
+  );
+}
+
+/** Clears the answers and opens the questions. What describes the person is handed over, so nobody types it twice. */
+function Reset({ profile, close }: { profile: Profile; close: () => void }) {
+  const navigate = useNavigate();
+  const { busy, error, submit } = useSubmit(async () => {
+    const { first_name, sex, birth_year, height_cm, weight_kg } = profile;
+    const person: Person = { first_name, sex, birth_year, height_cm, weight_kg };
+    await resetAnswers();
+    navigate('/fillimi', { replace: true, state: { person } });
+  });
+  return (
+    <>
+      <div className="profile__reset-facts">
+        <p><Rich text="<b>Fshihen:</b> sporti, qëllimi, ditët, vendi, ndarja, përgjigjet për shëndetin dhe programi i tanishëm." /></p>
+        <p><Rich text="<b>Mbeten:</b> kalendari dhe të gjitha stërvitjet e bëra." /></p>
+      </div>
+      <ConfirmBox label={t('Konfirmo rifillimin')} no={t('Jo, mbaji')} yes={busy ? t('Po fshihen…') : t('Po, fillo nga e para')} danger busy={busy} onNo={close} onYes={() => submit()}>
+        <Rich text="<b>T'i fshijmë dhe t'i fillojmë pyetjet nga e para?</b> Kjo nuk kthehet mbrapa." />
+      </ConfirmBox>
+      <FormError message={error} />
+    </>
   );
 }
 

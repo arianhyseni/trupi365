@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { saveHealth, saveProfile, type Account } from '../account/data';
-import { toSport, type Profile, type ProfileAnswers } from '../account/options';
+import { toSport, type Person, type Profile, type ProfileAnswers } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { BodyFields } from '../components/BodyFields';
@@ -43,24 +43,27 @@ function Questions({ saved }: { saved: Account }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { state } = useLocation();
+  // Members who start again keep what describes them. Nothing from their sign-up is filled in for them.
+  const person: Person | undefined = saved.profile ? undefined : state?.person;
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<ProfileDraft>(() => {
+    if (person) return { ...emptyProfile, first_name: person.first_name, sex: person.sex };
     const start = saved.profile ? answersOf(saved.profile) : { ...emptyProfile, first_name: googleFirstName(user) };
     // Members without a saved sport chose one on the first page, just now or before signing up.
     return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };
   });
   useSportColor(profile.sport);
-  const [body, setBody] = useState(() => bodyText(saved.profile));
+  const [body, setBody] = useState(() => bodyText(saved.profile ?? person ?? null));
   // New members chose an age on the first page, just now or before signing up. It is only a first guess at the year.
   const [ageGuess] = useState(() => {
-    const age = saved.profile || !user ? null : toAge(state?.age) ?? toAge(user.user_metadata.age);
+    const age = saved.profile || person || !user ? null : toAge(state?.age) ?? toAge(user.user_metadata.age);
     if (age === null) return null;
     const [year, other] = birthYearsFor(age, new Date(user!.created_at));
     return { age, year: String(year), other };
   });
-  const [birthYear, setBirthYear] = useState(saved.profile?.birth_year?.toString() ?? ageGuess?.year ?? '');
+  const [birthYear, setBirthYear] = useState((saved.profile ?? person)?.birth_year?.toString() ?? ageGuess?.year ?? '');
   // Members who signed up with Google never saw the sign-up form, so they agree to the terms here.
-  const mustAgree = !saved.profile && user?.app_metadata.provider === 'google';
+  const mustAgree = !saved.profile && !person && user?.app_metadata.provider === 'google';
   const [agreed, setAgreed] = useState(false);
   const [health, setHealth] = useState(() => healthDraft(saved.health, saved.profile?.sex));
   const [incomplete, setIncomplete] = useState<string | null>(null);
