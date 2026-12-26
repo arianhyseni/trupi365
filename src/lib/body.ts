@@ -6,6 +6,8 @@ import { t } from '../i18n';
 const HEIGHT = { min: 100, max: 250 };
 const WEIGHT = { min: 30, max: 350 };
 
+export const WEIGHT_PROBLEM = t('Shkruaje peshën në kilogramë, për shembull 68,5.');
+
 /** Reads a typed number with an Albanian comma or a dot. */
 function parseNumber(text: string): number | null {
   const typed = text.trim();
@@ -45,7 +47,7 @@ export function readBody(sex: Body['sex'] | null, { height, weight }: BodyText):
   const height_cm = parseHeight(height);
   const weight_kg = parseWeight(weight);
   if (height.trim() && height_cm === null) return { problem: t('Shkruaje gjatësinë në centimetra, për shembull 172.') };
-  if (weight.trim() && weight_kg === null) return { problem: t('Shkruaje peshën në kilogramë, për shembull 68,5.') };
+  if (weight.trim() && weight_kg === null) return { problem: WEIGHT_PROBLEM };
   return { sex, height_cm, weight_kg };
 }
 

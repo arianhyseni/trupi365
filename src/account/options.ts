@@ -88,6 +88,8 @@ export interface Profile {
   sport: Sport | null;
   goal: Goal;
   target_date: string | null;
+  /** What the member wants to weigh. Only used with the goal to lose weight. */
+  target_weight_kg: number | null;
   level: Level;
   /** Regular training in the last 3 months. Empty for members who joined before this was asked. */
   trained_lately: boolean | null;

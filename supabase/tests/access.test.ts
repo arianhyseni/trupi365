@@ -557,3 +557,42 @@ it('takes sleep notes only after the member agrees, keeps them private, and dele
   await as(ANA, 'delete from public.sleep_consent');
   expect((await as(ANA, all)).rows).toEqual([]);
 });
+
+it('keeps weight notes private, and the newest one in the profile', async () => {
+  const note = (day: string, kg: number) => `insert into public.weight_notes (noted_on, kg) values ('${day}', ${kg}) on conflict (user_id, noted_on) do update set noted_on = excluded.noted_on, kg = excluded.kg`;
+  const all = 'select noted_on::text, kg::float from public.weight_notes order by noted_on';
+  const current = async (user: string) => (await as(user, 'select weight_kg::float from public.profiles')).rows[0]?.weight_kg;
+
+  // A weight from the questions is the first note, and an unchanged profile adds none.
+  await as(ANA, 'update public.profiles set weight_kg = 74');
+  await as(ANA, `update public.profiles set weight_kg = 74, first_name = 'Ana'`);
+  expect((await as(ANA, 'select kg::float, noted_on = current_date as today from public.weight_notes')).rows).toEqual([{ kg: 74, today: true }]);
+
+  // An older note does not replace the newest weight.
+  await as(ANA, note('2020-01-06', 80));
+  expect(await current(ANA)).toBe(74);
+  await as(ANA, 'delete from public.weight_notes where noted_on = current_date');
+  expect(await current(ANA)).toBe(80);
+  await as(ANA, note('2020-01-06', 79.5));
+  expect(await current(ANA)).toBe(79.5);
+  expect((await as(ANA, all)).rows).toEqual([{ noted_on: '2020-01-06', kg: 79.5 }]);
+  await expect(as(ANA, note('2020-01-07', 10))).rejects.toThrow(/check/);
+
+  // Others and visitors, and admins too, see and change nothing.
+  await db.exec(`insert into public.admins (user_id, role) values ('${BESA}', 'super')`);
+  await as(BESA, 'update public.weight_notes set kg = 50');
+  await as(BESA, 'delete from public.weight_notes');
+  expect((await as(BESA, all)).rows).toEqual([]);
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(BESA, `insert into public.weight_notes (user_id, kg) values ('${ANA}', 50)`)).rejects.toThrow(/permission denied/);
+
+  // Starting the questions again keeps the notes. Without notes the profile has no weight, and the account takes all of it along.
+  await as(ANA, 'select public.reset_my_answers()');
+  expect((await as(ANA, all)).rows).toHaveLength(1);
+  await as(ANA, saveProfile('Ana'));
+  await as(ANA, 'delete from public.weight_notes');
+  expect(await current(ANA)).toBe(null);
+  await as(ANA, note('2020-01-06', 80));
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select * from public.weight_notes')).rows).toEqual([]);
+});

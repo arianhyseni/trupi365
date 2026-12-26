@@ -1019,6 +1019,49 @@ html:has(.sheet[open]) { overflow: hidden; }
   .sheet .yes-no ~ div:not(.form__buttons, [role='alert']) { grid-row: span 2; }
 }
 
+/* Goal and progress */
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.tabs a { display: grid; place-items: center; min-height: 50px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); text-decoration: none; }
+.tabs a:hover { border-color: var(--box); }
+.tabs a[aria-current='page'] { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 550; }
+.progress { padding-block: 14px 32px; }
+.progress__goal { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.progress__goal > .button { flex: none; }
+.progress__parts { display: grid; gap: 16px; margin-top: 16px; }
+.progress__part { display: grid; gap: 14px; align-content: start; }
+.progress__part > :is(p, .panel-title) { margin: 0; }
+.progress__part .muted { font-size: var(--t-small); }
+.progress__number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.progress__number b { font-size: var(--t-number); line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+.progress__number b small { font-size: var(--t-head); letter-spacing: 0; }
+.progress__ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--t-small); color: var(--soft); }
+.progress__ends.has-target { width: 83.5%; }
+.line { display: block; width: 100%; overflow: visible; }
+.line__values { fill: none; stroke: var(--main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.line circle { fill: var(--main); }
+.line .line__now { stroke: var(--card); stroke-width: 2; }
+.line__target { stroke: var(--box); stroke-dasharray: 4 4; }
+.line text { fill: var(--soft); font-size: 14px; }
+/* The calendar of the date field fits in the window on a phone without scrolling. */
+.sheet--goal { max-height: 98dvh; }
+.sheet--goal:has(.calendar) { min-height: min(98dvh, 800px); }
+.sheet--goal .calendar__days button { height: 40px; }
+.lifts li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+.lifts li:first-child { padding-top: 0; border-top: 0; }
+.lifts p > span { display: block; margin-top: 3px; font-size: var(--t-small); color: var(--soft); }
+.lifts b { color: var(--ink); }
+.lifts .line { flex: none; width: 96px; }
+.trained { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.trained li { display: grid; gap: 4px; }
+.trained i { height: 16px; border-radius: 5px; background: var(--line); }
+.trained .is-done { background: var(--main); }
+.trained small { height: 1.5em; font-size: var(--t-small); white-space: nowrap; color: var(--soft); }
+@media (min-width: 900px) {
+  .tabs { width: 420px; }
+  .progress__goal { max-width: 640px; }
+  .progress__parts { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; align-items: start; }
+}
+
 /* Food */
 .food { padding-block: 18px 32px; }
 .food__grid { display: grid; gap: 16px; margin-top: 18px; }

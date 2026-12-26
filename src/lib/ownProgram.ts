@@ -12,7 +12,7 @@ import type { Training } from './progress';
 import { mayUseReady, readyDose, setsFor } from './readyWorkout';
 import type { ExercisePlan } from './training';
 import { trainingDaysOf } from './trainingDays';
-import { fitnessWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from './week';
+import { fitnessWeek, hiitWeek, isHiit, mayTrain, plannedDays, sampleWeek, type WeekWorkout } from './week';
 
 /** One exercise as the member planned it. */
 export interface OwnExercise {
@@ -152,6 +152,10 @@ export function ownWeekInUse(own: OwnProgram | null, profile: Profile, health: S
   if (!own?.in_use || !mayTrain(health)) return null;
   return ownWeek(own, stageOf(profile, health, training), health);
 }
+
+/** Training days a week in the program the member follows now. */
+export const daysToTrain = (own: OwnProgram | null, profile: Profile, health: SavedHealth | null, training: Training): number =>
+  ownWeekInUse(own, profile, health, training)?.days.length || plannedDays(profile, health, training.workouts);
 
 /** The strength workouts of the member's current week, to start an own program from. Classes and walks can't be copied. */
 export function copyOfWeek(profile: Profile, health: SavedHealth | null, training: Training): OwnDay[] {

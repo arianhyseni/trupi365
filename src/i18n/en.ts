@@ -794,7 +794,7 @@ const legal = {
   'Përditësuar më {date}': 'Updated on {date}',
   'Çfarë ruajmë': 'What we keep',
   '<b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin.': '<b>Your account:</b> your email and password. The password is stored encoded, so we can\'t read it. If you sign in with Google, we get your email, name and profile photo from Google, not your password.',
-  '<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan.': '<b>Your body:</b> your gender, your year of birth, and your height and weight if you enter them.',
+  '<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon.': '<b>Your body:</b> your gender, your year of birth, and your height and weight if you enter them. For your weight we also keep the date of each note and the weight you aim for.',
   '<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh.': '<b>Your training:</b> the sport, name, goal, experience, whether you trained regularly in the last 3 months, and the place, equipment, days and minutes you choose.',
   '<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja.': '<b>Your workouts:</b> the date, length, exercises, result of every set you tick and how hard the workout was.',
   '<b>Shëndetin:</b> përgjigjet Po ose Jo, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh.': '<b>Your health:</b> your Yes or No answers, the parts of the body where you have pain and your confirmation that a doctor agreed. We keep these only if you agree.',
@@ -1406,10 +1406,10 @@ const sleep = {
   'Këto shënime i përdorim vetëm për këtë faqe dhe këshillën tënde. <a>Si ruhen të dhënat</a>': 'We use these notes only for this page and your advice. <a>How data is kept</a>',
   'Fshiji të gjitha shënimet': 'Delete all notes',
   '<b>T\'i fshijmë të gjitha shënimet për gjumin dhe ta tërheqim pajtimin tënd?</b> Kjo nuk kthehet mbrapa.': '<b>Delete all your sleep notes and take back your consent?</b> This can\'t be undone.',
-  'Edhe shënimet për gjumin mbeten.': 'Your sleep notes stay too.',
+  'Edhe shënimet për gjumin dhe peshën mbeten.': 'Your sleep and weight notes stay too.',
   '<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh.': '<b>Your sleep:</b> if you note it, when you fell asleep, when you woke up, how you felt, whether falling asleep took long, and your naps. We keep this only if you agree.',
   'Shënimet për gjumin i përdorim vetëm për të të treguar javën tënde dhe një këshillë për gjumin. Për këshillën shikojmë edhe moshën, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin.': 'We use your sleep notes only to show you your week and advice about sleep. For the advice we also look at your age, your training days and, if you gave them, your health answers.',
-  'As shënimet për gjumin nuk shfaqen në panelin e administratorëve.': 'Your sleep notes are not shown in the administrators\' panel either.',
+  'As pesha dhe shënimet për gjumin nuk shfaqen në panelin e administratorëve.': 'Your weight and your sleep notes are not shown in the administrators\' panel either.',
   'Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.': 'In "Sleep" you can change or delete any note. When you delete them all, your consent is taken back too.',
 };
 
@@ -1567,11 +1567,64 @@ const texts = {
   'Ndrysho në {texts}': 'Change in {texts}',
 };
 
+// Goal and progress
+const goalPage = {
+  'Progresi': 'Progress',
+  'Progresi, Trupi365': 'Progress, Trupi365',
+  'Kalendari dhe progresi': 'Calendar and progress',
+  'Qëllimi yt': 'Your goal',
+  'Të bëhem më e fortë': 'Get stronger',
+  'Të bëhem më i fortë': 'Get stronger',
+  'Deri te {kg} kg.': 'Down to {kg} kg.',
+  'E arrite peshën që synove, {kg} kg.': 'You reached the weight you aimed for, {kg} kg.',
+  'Deri më {date}, edhe {weeks} javë.': 'By {date}, {weeks} {weeks:week|weeks} to go.',
+  'Deri më {date}, edhe {days} ditë.': 'By {date}, {days} {days:day|days} to go.',
+  'Data ishte {date}. Zgjidh një të re kur të duash.': 'The date was {date}. Choose a new one whenever you like.',
+  'Sot është dita që zgjodhe.': 'Today is the day you chose.',
+  'Pa datë. Mund ta shtosh kur të duash.': 'No date. You can add one whenever you like.',
+  'Ndrysho qëllimin': 'Change your goal',
+  'Pesha që synon (kg)': 'Weight you aim for (kg)',
+  'Mund ta lësh bosh.': 'You can leave it empty.',
+  'Për ta vendosur peshën që synon, shkruaje së pari gjatësinë te "Profili im".': 'To set the weight you aim for, first enter your height in "My profile".',
+  'Tani për tani nuk vendosim peshë për të synuar. Për ushqimin dhe peshën fol me mjekun.': 'For now we do not set a weight to aim for. Talk to a doctor about food and weight.',
+  'Për gjatësinë tënde, zgjidh së paku {kg} kg.': 'For your height, choose at least {kg} kg.',
+  'Zgjidh një peshë më të vogël se pesha jote tani, {kg} kg.': 'Choose a weight below your weight now, {kg} kg.',
+  'Pesha': 'Weight',
+  'që nga {date}': 'since {date}',
+  '{kg} kg më pak': '{kg} kg less',
+  '{kg} kg më shumë': '{kg} kg more',
+  'Njësoj si në fillim': 'Same as at the start',
+  '+ Shëno peshën': '+ Note your weight',
+  'Shëno peshën': 'Note your weight',
+  'Mjafton një herë në javë, në mëngjes para se të hash. Pesha lëviz nga dita në ditë, prandaj shiko vijën, jo një numër.': 'Once a week is enough, in the morning before you eat. Weight moves from day to day, so look at the line, not at one number.',
+  'Mund ta shënosh peshën, por nuk është e detyrueshme. Anëtarët e tjerë dhe administratorët nuk e shohin në panel.': 'You can note your weight, but you do not have to. Other members and the administrators\' panel do not show it.',
+  'Kur u peshove?': 'When did you weigh yourself?',
+  'Shënimet e peshës': 'Weight notes',
+  'Ndrysho: {kg} kg, {date}': 'Change: {kg} kg, {date}',
+  'Pesha nga {from} deri më {to}: nga {first} kg në {last} kg.': 'Weight from {from} to {to}: from {first} kg to {last} kg.',
+  'Forca': 'Strength',
+  'nga {from} në <b>{to} kg</b>': 'from {from} to <b>{to} kg</b>',
+  'nga {from} në <b>{to} përsëritje</b>': 'from {from} to <b>{to} reps</b>',
+  'nga {from} në <b>{to} s</b>': 'from {from} to <b>{to} s</b>',
+  'Të gjitha ushtrimet': 'All exercises',
+  'Vetëm të parat': 'Only the first ones',
+  'Kur ta bësh të njëjtin ushtrim në dy javë të ndryshme, këtu shihet sa je forcuar.': 'When you do the same exercise in two different weeks, you see here how much stronger you are.',
+  'Seria më e mirë e javës së parë dhe e javës së fundit.': 'The best set of the first week and of the last week.',
+  'Stërvitjet e bëra': 'Workouts done',
+  '8 javët e fundit': 'Last 8 weeks',
+  'nga {planned} ditë të planifikuara': 'of {planned} planned days',
+  'Tani': 'Now',
+  'Java që nis më {date}: {done} nga {planned} ditë': 'Week from {date}: {done} of {planned} days',
+  'Mbaroje stërvitjen e parë dhe këtu shihet çdo javë. <a>Hap javën time</a>': 'Finish your first workout and every week shows here. <a>Open my week</a>',
+  'Shënimet për peshën i përdorim për të ta treguar progresin te "Progresi". Shënimi i fundit është pesha jote te "Profili im".': 'We use your weight notes to show you your progress in "Progress". The newest note is your weight in "My profile".',
+  'Te "Progresi" mund ta ndryshosh ose ta fshish çdo shënim për peshën.': 'In "Progress" you can change or delete any weight note.',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, workoutNames, splits, training, calendar, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage,
 };
 
 export const en = {
@@ -1606,4 +1659,5 @@ export const en = {
   ...ownProgram,
   ...sleep,
   ...nutrition,
+  ...goalPage,
 };
