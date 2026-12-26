@@ -5,6 +5,7 @@ import { useUserId } from '../account/useUserId';
 import { splitOf, type SplitId } from '../data/splits';
 import { t } from '../i18n';
 import { EditForm } from './EditForm';
+import { Pad, padIcons } from './Pad';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -23,7 +24,7 @@ export function ChangeSplit(props: Props) {
   if (props.choices.length < 2) return null;
   return (
     <>
-      <button type="button" className="button button--quiet" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Ndrysho ndarjen')}</button>
+      <Pad label={t('Ndarja')} icon={padIcons.split} aria-haspopup="dialog" onClick={() => setOpen(true)} />
       {open && <Sheet title={t('Ndarja e stërvitjeve')} className="sheet--splits" keepOpen onClose={close}><SplitForm {...props} close={close} /></Sheet>}
     </>
   );

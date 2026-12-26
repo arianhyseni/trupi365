@@ -15,8 +15,9 @@ import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
-import { NutritionLine } from '../components/NutritionLine';
-import { SleepLine } from '../components/SleepLine';
+import { Pad, PadLink, padIcons } from '../components/Pad';
+import { Sheet } from '../components/Sheet';
+import { SleepPad } from '../components/SleepPad';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
@@ -62,42 +63,55 @@ export function MyWeekPage() {
       setSwitchError(errorMessage(e));
     }
   };
-  const programs = (
+  const settings = (
     <>
-      {mayHaveOwn && (
-        <div className="programs">
-          <Choice label={t('Programi')} hideLabel options={[{ value: 'site', label: 'Trupi365' }, { value: 'own', label: t('Programi im') }]} value={chosen} onChange={choose} />
-          <FormError message={switchError} />
-        </div>
-      )}
-      <SleepLine />
-      <NutritionLine />
+      {mayHaveOwn && <ChangeProgram value={chosen} onChange={choose} />}
+      <PadLink label={t('Sporti')} icon={padIcons.dial} to="/profili" aria-label={t('Ndrysho sportin ose qëllimin')} />
     </>
   );
-  const week = { profile, health, own, reload, programs };
+  const week = { profile, health, own, reload, settings };
 
   return (
     <>
       <title>{t('Java ime, Trupi365')}</title>
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
+      <div className="gutter"><div className="container"><FormError message={switchError} /></div></div>
       {chosen === 'own' ? <MadeWeek {...week} /> : profile.sport === 'fitness' ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : <SampleWeek {...week} />}
-      <div className="gutter">
-        <div className="container">
-          <Link className="button button--quiet" to="/profili">{t('Ndrysho sportin ose qëllimin')}</Link>
-        </div>
-      </div>
     </>
   );
 }
 
-const Title = ({ profile }: { profile: Profile }) => <h1 className="title">{t('Java jote, {first_name}', { first_name: profile.first_name })}</h1>;
+const titleOf = (profile: Profile) => t('Java jote, {first_name}', { first_name: profile.first_name });
 
-const WeekTop = ({ profile, reload, programs, children }: Pick<OwnWeek, 'profile' | 'reload' | 'programs'> & { children?: ReactNode }) => (
-  <div className="my-week__top"><Title profile={profile} />{programs}<div className="my-week__buttons"><ChangeDays profile={profile} reload={reload} />{children}</div></div>
+/** The choice between the program of the site and the member's own. */
+function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (value: 'site' | 'own') => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pad label={t('Programi')} icon={padIcons.switch} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      {open && (
+        <Sheet title={t('Programi')} onClose={() => setOpen(false)}>
+          <div className="programs">
+            <Choice label={t('Programi')} hideLabel options={[{ value: 'site', label: 'Trupi365' }, { value: 'own', label: t('Programi im') }]} value={value} onChange={(next) => { setOpen(false); onChange(next); }} />
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+/** Sleep and food belong to every week. The way for days away from the usual place, or with little time, needs a program. */
+const DayPads = ({ travel }: { travel?: boolean }) => (
+  <>
+    <SleepPad />
+    <PadLink label={t('Ushqimi')} icon={padIcons.food} to="/ushqimi" />
+    {travel && <PadLink label={t('Pak kohë')} icon={padIcons.suitcase} to="/udhetim" aria-label={t('Udhëtoj ose kam pak kohë')} />}
+  </>
 );
 
-function SampleWeek({ profile, health, reload, programs }: OwnWeek) {
+function SampleWeek({ profile, health, reload, settings }: OwnWeek) {
+  const { workouts: trained } = useWorkouts();
   const areas = soreNames(health);
   return (
     <>
@@ -108,9 +122,11 @@ function SampleWeek({ profile, health, reload, programs }: OwnWeek) {
           {areas && <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.'} values={{ areas }} /></p>}
         </Notice>
       )}
-      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={sampleWeek(profile.place, profile.days_per_week)} start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}>
-        <WeekTop profile={profile} reload={reload} programs={programs} />
-      </WeekView>
+      <WeekView
+        title={titleOf(profile)} sex={profile.sex} days={trainingDaysOf(profile)} workouts={sampleWeek(profile.place, profile.days_per_week)} trained={trained ?? undefined}
+        start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}
+        pads={<DayPads />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+      />
     </>
   );
 }
@@ -121,17 +137,17 @@ const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
 interface OwnWeek extends Account {
   profile: Profile;
   reload: () => Promise<void>;
-  /** The choice between the program of the site and the member's own, last night's sleep, and the way to the food advice. */
-  programs: ReactNode;
+  /** The choice of the program and the sport, which every week has. */
+  settings: ReactNode;
 }
 
-function AerobicsWeek({ profile, health, reload, programs }: OwnWeek) {
+function AerobicsWeek({ profile, health, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   const [type, setType] = useState<'low' | 'hi-lo'>('low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildAerobicsProgram(profile, health, { today: todayIso(), workouts: history.workouts });
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} programs={programs} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
   const { stage, hiLo } = program;
   const lesson = (type === 'hi-lo' && hiLo) || program.class;
   const days = profile.days_per_week;
@@ -142,30 +158,32 @@ function AerobicsWeek({ profile, health, reload, programs }: OwnWeek) {
         sex={profile.sex} days={trainingDaysOf(profile)} workouts={aerobicsWeek(lesson, days)}
         advice={stage.senior ? SENIOR_AEROBICS : AEROBICS_EFFORT} cardio={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)}
         start={(workout) => !isWalk(workout) && (
-          <div className="start"><Link className="button button--accent button--big" to={`/ora-e-aerobise${lesson.hiLo ? '?lloji=hi-lo' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
+          <div className="start"><Link className="button button--accent button--big" to={`/ora-e-aerobise${lesson.hiLo ? '?lloji=hi-lo' : ''}`}>{t('Fillo orën')}</Link></div>
         )}
         details={(workout) => (isWalk(workout)
           ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: lesson.minutes })}</p>
           : <ClassPlan lesson={lesson} floor={workout.exercises.filter((e) => e.sets > 0)} />)}
         summary={<WeekSummary minutes={weeklyMinutes(lesson, days)} advice={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)} />}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        notes={<>
+          {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
+          {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
+          {(profile.goal === 'strength' || profile.goal === 'muscle') && <p><Rich text="Për forcë dhe muskuj, aerobia nuk mjafton. Shto dy ditë Fitnes në javë. <a>Ndrysho sportin</a>" tags={{ a: <Link to="/profili" /> }} /></p>}
+        </>}
       >
-        <WeekTop profile={profile} reload={reload} programs={programs} />
-        {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
-        {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
-        {(profile.goal === 'strength' || profile.goal === 'muscle') && <p className="muted"><Rich text="Për forcë dhe muskuj, aerobia nuk mjafton. Shto dy ditë Fitnes në javë. <a>Ndrysho sportin</a>" tags={{ a: <Link to="/profili" /> }} /></p>}
         {hiLo && <Choice label={t('Lloji i orës')} options={[{ value: 'low', label: t('Pa kërcime') }, { value: 'hi-lo', label: t('Hi-Lo, me kërcime') }]} value={type} onChange={setType} />}
       </WeekView>
     </>
   );
 }
 
-function HiitWeek({ profile, health, reload, programs }: OwnWeek) {
+function HiitWeek({ profile, health, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   const [type, setType] = useState<'low' | 'plus'>('low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history.workouts });
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} programs={programs} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
   const { stage, base, jumps, strength } = program;
   const lesson = (type === 'plus' && jumps) || program.class;
   return (
@@ -175,22 +193,21 @@ function HiitWeek({ profile, health, reload, programs }: OwnWeek) {
         sex={profile.sex} days={trainingDaysOf(profile)} workouts={hiitWeek(lesson, strength, trainingDaysOf(profile))} cardio={cardioAdvice(stage, profile)}
         advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => (isWalk(workout) ? null : isHiit(workout)
-          ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link><TravelLink /></div>
-          : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>)}
+          ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link></div>
+          : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        notes={<>
+          {strength.length > 0 && stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
+          {base && <p>{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
+          {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
+        </>}
       >
-        <WeekTop profile={profile} reload={reload} programs={programs} />
-        {strength.length > 0 && stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
-        {base && <p className="muted">{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
-        {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
         {jumps && <Choice label={t('Lloji i orës')} options={[{ value: 'low', label: t('Pa kërcime') }, { value: 'plus', label: t('Me kërcime') }]} value={type} onChange={setType} />}
       </WeekView>
     </>
   );
 }
-
-/** For days away from the usual place, or with little time. */
-const TravelLink = () => <Link className="button button--quiet start__other" to="/udhetim">{t('Udhëtoj ose kam pak kohë')}</Link>;
 
 const WeekSummary = ({ minutes, advice }: { minutes: number; advice: string }) => (
   <>
@@ -221,22 +238,28 @@ function ProgramNotices({ profile, health }: Pick<OwnWeek, 'profile' | 'health'>
   );
 }
 
-const WithoutProgram = ({ profile, programs, ...props }: Pick<OwnWeek, 'profile' | 'programs'> & Parameters<typeof NoProgram>[0]) => (
+/** A page without days to show: only what the member can read or do instead. */
+const PlainWeek = ({ profile, settings, children }: Pick<OwnWeek, 'profile' | 'settings'> & { children: ReactNode }) => (
   <section className="my-week gutter">
-    <div className="container">
-      <div className="my-week__top"><Title profile={profile} />{programs}</div>
-      <NoProgram {...props} />
+    <div className="container my-week__plain">
+      <h1 className="title">{titleOf(profile)}</h1>
+      {children}
+      <div className="pads"><DayPads />{settings}</div>
     </div>
   </section>
 );
 
-function FitnessWeek({ profile, health, reload, programs }: OwnWeek) {
+const WithoutProgram = ({ profile, settings, ...props }: Pick<OwnWeek, 'profile' | 'settings'> & Parameters<typeof NoProgram>[0]) => (
+  <PlainWeek profile={profile} settings={settings}><NoProgram {...props} /></PlainWeek>
+);
+
+function FitnessWeek({ profile, health, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
   const program = buildFitnessProgram(profile, health, training);
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} programs={programs} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
   const stage = stageOf(profile, health, training);
   const { name, info } = splitOf(program.split);
   return (
@@ -244,22 +267,24 @@ function FitnessWeek({ profile, health, reload, programs }: OwnWeek) {
       <ProgramNotices profile={profile} health={health} />
       <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={fitnessWeek(program.workouts, profile.days_per_week)} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
-        cardio={cardioAdvice(stage, profile)} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}
-      >
-        <WeekTop profile={profile} reload={reload} programs={programs}><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} /></WeekTop>
-        <p className="muted"><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>
-        {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
-        {stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
-        {stage.easierWeek && <p className="muted">{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}
-        {health?.needs_doctor && <p className="muted">{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
-        {profile.place === 'swim' && <p className="muted">{t('Ky program është për palestrën. Programi i notit vjen më vonë.')}</p>}
-      </WeekView>
+        cardio={cardioAdvice(stage, profile)} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />}
+        settings={<><ChangeDays profile={profile} reload={reload} /><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} />{settings}</>}
+        notes={<>
+          <p><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>
+          {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
+          {stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
+          {stage.easierWeek && <p>{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}
+          {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
+          {profile.place === 'swim' && <p>{t('Ky program është për palestrën. Programi i notit vjen më vonë.')}</p>}
+        </>}
+      />
     </>
   );
 }
 
 /** The program the member made, or how to begin one. */
-function MadeWeek({ profile, health, own, programs }: OwnWeek) {
+function MadeWeek({ profile, health, own, settings }: OwnWeek) {
   const history = useWorkouts();
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -268,34 +293,30 @@ function MadeWeek({ profile, health, own, programs }: OwnWeek) {
   if (!own?.days.length) {
     const copy = copyOfWeek(profile, health, training);
     return (
-      <section className="my-week gutter">
-        <div className="container">
-          <div className="my-week__top"><Title profile={profile} />{programs}</div>
+      <PlainWeek profile={profile} settings={settings}>
           <p className="muted">{t('Zgjidh vetë ditët, ushtrimet dhe seritë. Programi i Trupi365 mbetet aty dhe mund të kthehesh kur të duash.')}</p>
           <div className="begin">
             {copy.length > 0 && <Link to="/programi-im" state={{ days: copy }}><b>{t('Nis nga programi im i tanishëm')}</b><span>{t('Kopjohet, pastaj ndrysho çfarë të duash.')}</span></Link>}
             <Link to="/programi-im"><b>{t('Nis nga e para')}</b><span>{t('Zgjidh një ditë dhe shto ushtrimet.')}</span></Link>
           </div>
-        </div>
-      </section>
+      </PlainWeek>
     );
   }
   const { days, workouts, leftOut } = ownWeek(own, stage, health);
-  const edit = <Link className="button button--quiet" to="/programi-im">{t('Ndrysho programin tim')}</Link>;
-  const top = <div className="my-week__top"><Title profile={profile} />{programs}<div className="my-week__buttons">{edit}</div></div>;
+  const change = <><PadLink label={t('Ushtrimet')} icon={padIcons.list} to="/programi-im" aria-label={t('Ndrysho programin tim')} />{settings}</>;
   const notices = (
     <>
       {!health && <NoHealthAnswers />}
-      {leftOut > 0 && <Notice><p>{t('Ushtrime që nuk u përshtaten më përgjigjeve të tua për shëndetin: {count}. Nuk shfaqen këtu. Ndërroji te "Ndrysho programin tim".', { count: leftOut })}</p></Notice>}
+      {leftOut > 0 && <Notice><p>{t('Ushtrime që nuk u përshtaten më përgjigjeve të tua për shëndetin: {count}. Nuk shfaqen këtu. Ndërroji te "Ushtrimet".', { count: leftOut })}</p></Notice>}
     </>
   );
-  if (!workouts.length) return <>{notices}<section className="my-week gutter"><div className="container">{top}</div></section></>;
+  if (!workouts.length) return <>{notices}<PlainWeek profile={profile} settings={change}>{null}</PlainWeek></>;
   return (
     <>
       {notices}
-      <WeekView own sex={profile.sex} days={days} workouts={workouts} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}>
-        {top}
-      </WeekView>
+      <WeekView own sex={profile.sex} days={days} workouts={workouts} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads />} settings={change}
+      />
     </>
   );
 }

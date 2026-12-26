@@ -4,6 +4,7 @@ import type { Profile } from '../account/options';
 import { useUserId } from '../account/useUserId';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { EditForm } from './EditForm';
+import { Pad, padIcons } from './Pad';
 import { DayFields, weekProblem } from './ProfileFields';
 import { Sheet } from './Sheet';
 import { t } from '../i18n';
@@ -19,7 +20,7 @@ export function ChangeDays(props: Props) {
   const close = () => setOpen(false);
   return (
     <>
-      <button type="button" className="button button--quiet" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Ndrysho ditët')}</button>
+      <Pad label={t('Ditët')} icon={padIcons.days} aria-haspopup="dialog" onClick={() => setOpen(true)} />
       {open && <Sheet title={t('Ditët e stërvitjes')} keepOpen onClose={close}><DaysForm {...props} close={close} /></Sheet>}
     </>
   );

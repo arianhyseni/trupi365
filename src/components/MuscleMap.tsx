@@ -222,7 +222,7 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
           <path d="M4 3v4.5h4.5M20 21v-4.5h-4.5" />
         </svg>
       </button>
-      <p className="heat-title">{t('Ngjyra tregon sa seri bën. Prek një muskul.')}</p>
+      <p className="heat-title">{t('Prek një muskul')}</p>
       <div className="heat-key">{t('Pak seri')}<span aria-hidden="true" />{t('Shumë seri')}</div>
     </div>
   );
