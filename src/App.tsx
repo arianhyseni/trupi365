@@ -22,6 +22,7 @@ const ExercisesPage = lazy(() => import('./pages/ExercisesPage').then((page) => 
 const ExercisePage = lazy(() => import('./pages/ExercisePage').then((page) => ({ default: page.ExercisePage })));
 // Only admins open this.
 const AdminPages = lazy(() => import('./admin/AdminPages').then((page) => ({ default: page.AdminPages })));
+const OwnProgramPage = lazy(() => import('./pages/OwnProgramPage').then((page) => ({ default: page.OwnProgramPage })));
 const TravelPage = lazy(() => import('./pages/TravelPage').then((page) => ({ default: page.TravelPage })));
 const HiitPage = lazy(() => import('./pages/HiitPage').then((page) => ({ default: page.HiitPage })));
 const AerobicsPage = lazy(() => import('./pages/AerobicsPage').then((page) => ({ default: page.AerobicsPage })));
@@ -61,6 +62,7 @@ export function App() {
             <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
             <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
             <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
+            <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
             <Route path="/profili" element={<MembersOnly><ProfilePage /></MembersOnly>} />
             <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
             <Route path="/udhetim" element={<MembersOnly><TravelPage /></MembersOnly>} />

@@ -132,8 +132,8 @@ function Training({ userId, opened, account, history }: Props) {
     await saveWorkout({ ...toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes), ...(feeling.current && { feeling: feeling.current }) });
     leave('/kalendari', { saved: workoutName(draft.name) });
   });
-  // Only a personal program uses the answer.
-  const personal = exercises.some((e) => e.slot);
+  // Only a personal program, also one the member made, uses the answer.
+  const personal = exercises.some((e) => e.slot || e.own);
   const end = () => (personal ? setFinishedAt(Date.now()) : void finish.submit());
   const askToFinish = () => (missing ? setAsking('finish') : end());
   const problem = <FormError message={finish.error && `${finish.error} ${t('Stërvitja është ende në këtë pajisje.')}`} />;
