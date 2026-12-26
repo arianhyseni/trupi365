@@ -1046,6 +1046,25 @@ html:has(.sheet[open]) { overflow: hidden; }
 .sheet--goal { max-height: 98dvh; }
 .sheet--goal:has(.calendar) { min-height: min(98dvh, 800px); }
 .sheet--goal .calendar__days button { height: 40px; }
+@media (max-width: 899px) and (max-height: 820px) {
+  .sheet--goal .sheet__top { padding-block: 12px 6px; }
+  .sheet--goal .sheet__body { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .sheet--goal:not(.sheet--sports) .sheet__body::after { height: 12px; margin-bottom: calc(-1 * (12px + env(safe-area-inset-bottom))); }
+  .sheet--goal .form { gap: 10px; margin-top: 4px; }
+  .sheet--goal .choice__label { margin-bottom: 6px; }
+  .sheet--goal .choice__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .sheet--goal .choice button { min-height: 46px; padding: 4px 8px; line-height: 1.15; }
+  .sheet--goal .field label { margin-bottom: 4px; }
+  .sheet--goal .field input { height: 50px; }
+  .sheet--goal:has(.form-error) .field small { display: none; }
+  /* While a date is picked, the calendar takes the place of the goals. */
+  .sheet--goal:has(.calendar) .choice { display: none; }
+}
+@media (max-height: 580px) {
+  .sheet--goal .calendar { padding-block: 8px; }
+  .sheet--goal .calendar__days button { height: 34px; }
+  .sheet--goal .calendar__clear { min-height: 40px; margin-top: 0; }
+}
 .lifts li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
 .lifts li:first-child { padding-top: 0; border-top: 0; }
 .lifts p > span { display: block; margin-top: 3px; font-size: var(--t-small); color: var(--soft); }
