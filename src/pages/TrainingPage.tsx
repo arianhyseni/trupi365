@@ -205,10 +205,10 @@ function Training({ userId, opened, account, history }: Props) {
   const check = 'M5 12.5l4.5 4.5L19 7.5';
   const mainButton = () => {
     // A set that is already ticked is being looked at again.
-    if (picked !== null && onRing.done) return { label: t('Vazhdo'), icon: check, press: settle, look: 'is-done' };
-    if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), icon: arrow, press: () => goTo(next) };
-    if (left && picked === null) return { label: t('Kalo pushimin'), press: () => update({ rest: null }), look: 'is-rest' };
-    return { label: t('{name} u krye', { name: setName(row) }), icon: check, press: tick };
+    if (picked !== null && onRing.done) return { label: t('Vazhdo'), word: t('Vazhdo'), icon: arrow, press: settle, look: 'is-done' };
+    if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), word: t('Mbaro'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), word: t('Tjetri'), icon: arrow, press: () => goTo(next) };
+    if (left && picked === null) return { label: t('Kalo pushimin'), word: t('Kalo'), press: () => update({ rest: null }), look: 'is-rest' };
+    return { label: t('{name} u krye', { name: setName(row) }), word: t('E bëra'), icon: check, press: tick };
   };
   const main = mainButton();
   const resting = main.look === 'is-rest';
@@ -264,8 +264,9 @@ function Training({ userId, opened, account, history }: Props) {
             >
               <button type="button" className={`set-ring__button ${main.look ?? ''}`.trim()} aria-label={main.label} disabled={finish.busy} onClick={main.press}>
                 {main.icon && <svg key={main.icon} viewBox="0 0 24 24" aria-hidden="true"><path d={main.icon} pathLength="100" /></svg>}
-                {left > 0 && <output role="timer">{formatClock(left)}</output>}
-                {resting && <small>{t('Kalo')}</small>}
+                {resting && <output role="timer">{formatClock(left)}</output>}
+                <b>{main.word}</b>
+                {!resting && left > 0 && <output role="timer">{formatClock(left)}</output>}
               </button>
             </SetRing>
             {resting ? <button type="button" className="workout__seconds" aria-label={t('Shto 15 sekonda')} onClick={() => addRest(15)}>+15</button>
