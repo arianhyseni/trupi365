@@ -16,7 +16,7 @@ interface Extra {
   machine?: boolean;
 }
 
-/** Exercises that no personal program uses, so how they are done and written down is here. */
+/** Exercises that no personal program used at first. How they are done and written down in a ready workout is here. */
 export const readyExtras = {
   wallSit: { load: 'hold', kind: 'time' },
   legExtension: { load: 'light', kind: 'weight', machine: true },

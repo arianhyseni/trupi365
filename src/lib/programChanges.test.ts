@@ -15,7 +15,7 @@ const build = (profile: Partial<Member>, health: Partial<Health> = {}) => buildF
 const itemsOf = (program: Program) => (program.status === 'ready' ? program.workouts.flatMap((w) => w.items) : []);
 const yes = (change: RuleChange | ExerciseChange) => ({ change, active: true });
 
-const farmersWalk: ExerciseChange = { exercise: 'farmersWalk', beside: ['plank', 'sidePlank', 'deadBug', 'birdDog'], load: 'hold', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck'] };
+const weightedPlank: ExerciseChange = { exercise: 'weightedPlank', beside: ['plank', 'sidePlank', 'deadBug', 'birdDog'], load: 'hold', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck'] };
 
 /** Everyone who answers differently, with ages and equipment taking turns. */
 function everyMember(): Member[] {
@@ -67,8 +67,8 @@ it('skips changes that make no sense', () => {
   const wrong = [
     { rule: 'rest.strength', value: 5 }, { rule: 'rest.strength', value: '180' }, { rule: 'rest.strength', value: [90, 180] }, { rule: 'toString', value: 5 },
     { rule: 'reps.muscle', value: [12, 8] }, { rule: 'reps.muscle', value: 10 },
-    { ...farmersWalk, exercise: 'nothing' }, { ...farmersWalk, beside: ['nothing'] }, { ...farmersWalk, beside: [] },
-    { ...farmersWalk, avoid: undefined }, { ...farmersWalk, avoid: ['head'] }, { ...farmersWalk, needs: ['car'] }, { ...farmersWalk, load: 'heavy' },
+    { ...weightedPlank, exercise: 'nothing' }, { ...weightedPlank, beside: ['nothing'] }, { ...weightedPlank, beside: [] },
+    { ...weightedPlank, avoid: undefined }, { ...weightedPlank, avoid: ['head'] }, { ...weightedPlank, needs: ['car'] }, { ...weightedPlank, load: 'heavy' },
   ] as (RuleChange | ExerciseChange)[];
   const before = members.map((m) => build(m));
   for (const change of wrong) expect(problemOf(change), JSON.stringify(change)).not.toBeNull();
@@ -79,30 +79,30 @@ it('skips changes that make no sense', () => {
 it('gives a new exercise to some members, and changes nothing for the others', () => {
   const crowd = Array.from({ length: 60 }, (_, member_number) => ({ member_number }));
   const before = crowd.map((m) => itemsOf(build(m)));
-  applyChanges([yes(farmersWalk)]);
-  expectFullPrograms('farmersWalk');
+  applyChanges([yes(weightedPlank)]);
+  expectFullPrograms('weightedPlank');
   const after = crowd.map((m) => itemsOf(build(m)));
-  const got = after.map((items) => items.some((i) => (i.id as string) === 'farmersWalk'));
+  const got = after.map((items) => items.some((i) => (i.id as string) === 'weightedPlank'));
   expect(got).toContain(true);
   expect(got).toContain(false);
   after.forEach((items, n) => { if (!got[n]) expect(items).toEqual(before[n]); });
 });
 
 it('never gives a new exercise against pain or missing equipment, from 65, or after a birth', () => {
-  applyChanges([yes(farmersWalk)]);
+  applyChanges([yes(weightedPlank)]);
   const has = (profile: Partial<Member>, health?: Partial<Health>) => Array.from({ length: 40 }, (_, member_number) =>
-    itemsOf(build({ ...profile, member_number }, health))).some((items) => items.some((i) => (i.id as string) === 'farmersWalk'));
+    itemsOf(build({ ...profile, member_number }, health))).some((items) => items.some((i) => (i.id as string) === 'weightedPlank'));
   expect(has({})).toBe(true);
-  for (const area of soreAreas) expect(has({}, { sore_areas: [area.value] }), area.value).toBe(!farmersWalk.avoid!.includes(area.value));
+  for (const area of soreAreas) expect(has({}, { sore_areas: [area.value] }), area.value).toBe(!weightedPlank.avoid!.includes(area.value));
   expect(has({ place: 'home' })).toBe(false);
   expect(has({ birth_year: 1950 })).toBe(false);
   expect(has({}, { needs_doctor: true, doctor_agreed: true, doctor_agreed_on: '2026-12-20', recent_birth: true })).toBe(false);
 });
 
 it('still knows an exercise that was taken back, so old results can be read', () => {
-  applyChanges([{ change: farmersWalk, active: false }]);
-  expect((programExercises as Record<string, ProgramExercise>).farmersWalk.name).toBeTruthy();
-  expect(members.flatMap((m) => itemsOf(build(m))).some((i) => (i.id as string) === 'farmersWalk')).toBe(false);
+  applyChanges([{ change: weightedPlank, active: false }]);
+  expect((programExercises as Record<string, ProgramExercise>).weightedPlank.name).toBeTruthy();
+  expect(members.flatMap((m) => itemsOf(build(m))).some((i) => (i.id as string) === 'weightedPlank')).toBe(false);
 });
 
 it('writes numbers the way people say them', () => {

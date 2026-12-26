@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { goals, levels, minuteOptions, soreAreas, type SoreArea } from '../account/options';
 import { highSteps, lowSteps, steps } from '../data/aerobicsProgram';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
-import { dayOptions } from '../data/plans';
+import { fewDayOptions } from '../data/plans';
 import { buildAerobicsProgram, timeline, type AerobicsClass } from './aerobics';
 import { soundsBetween } from './beat';
 import type { Training } from './progress';
@@ -119,7 +119,7 @@ describe('buildAerobicsProgram', () => {
   });
 
   it('has three classes and a walk in a week of four days', () => {
-    for (const days of values(dayOptions)) {
+    for (const days of values(fewDayOptions)) {
       const week = aerobicsWeek(classOf(), days);
       expect(week.length).toBe(days);
       expect(week.filter((w) => w.exercises.length === 0).length).toBe(days === 4 ? 1 : 0);

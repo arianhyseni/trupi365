@@ -2,10 +2,11 @@ import type { Level, Profile, SavedHealth } from '../account/options';
 import {
   CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MAX_EXERCISES, MIN_EXERCISES, MUSCLE_MOST_SETS, ONLY_BIG_MINUTES, SENIOR_AGE, SHORT_REST, SMALL_WEEKLY_SETS,
   added, afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, firstWeightDoses, gentleReps, harderVersion, holdSeconds, lightReps,
-  notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses, workoutPlans,
+  notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses,
   type ProgramExercise, type ProgramExerciseId, type Range, type Slot,
 } from '../data/fitnessProgram';
 import type { Muscle } from '../data/muscles';
+import { isSplit, splitOf, splits, strengthDays, suggestions, type SplitId, type WorkoutPlan } from '../data/splits';
 import { partsOf } from './date';
 import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTired, isTooHard, programWeekNumber, type Training } from './progress';
 import { setsPerMuscle } from './volume';
@@ -38,7 +39,7 @@ export interface ProgramWorkout {
 }
 
 export type Program =
-  | { status: 'ready'; workouts: ProgramWorkout[] }
+  | { status: 'ready'; split: SplitId; /** The strength workouts of this week. Some splits have fewer than training days. */ workouts: ProgramWorkout[] }
   /** A doctor has to agree first. */
   | { status: 'doctor' }
   /** Needs a specialist, so there is no program even after a doctor agrees. */
@@ -47,7 +48,7 @@ export type Program =
   | { status: 'pain' };
 
 type Picked = Pick<ProgramItem, 'id' | 'slot'>;
-type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** Away from home and gym, so without any equipment. */ travel?: true };
+type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** The split the member chose. Without it, or when it does not suit them, the site chooses. */ split?: string | null; /** Away from home and gym, so without any equipment. */ travel?: true };
 type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'doctor_agreed_on' | 'pregnancy' | 'recent_birth' | 'sore_areas'>;
 
 /** Where the member stands: their answers together with their age, health and training so far. */
@@ -100,27 +101,76 @@ export function buildFitnessProgram(profile: Answers, health: Health | null, tra
   if (health?.pregnancy) return { status: 'pregnancy' };
   if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
 
-  let stage = stageOf(profile, health, training);
-  const week = workoutPlans[profile.days_per_week]
-    .map((plan) => plan.map(({ name, slots }) => ({ name, picks: pickExercises(slots, stage) })))
-    .find((plan) => plan.every(({ picks }) => picks.length >= MIN_EXERCISES));
-  if (!week) return { status: 'pain' };
-
-  const picks = week.map((workout) => workout.picks);
-  let fitted = fitToTime(picks, stage);
-  if (fitted.some((workout) => workout.length < MIN_EXERCISES)) {
-    stage = { ...stage, firstDoses: true };
-    fitted = fitToTime(picks, stage);
+  const stage = stageOf(profile, health, training);
+  const chosen = isSplit(profile.split) && offers(profile.split, stage) && isFull(buildWeek(profile.split, stage), stage) ? [profile.split] : [];
+  for (const split of [...chosen, ...suggestedSplits(stage)]) {
+    const workouts = buildWeek(split, stage);
+    if (workouts) return { status: 'ready', split, workouts };
   }
-  const items = progress(vary(fitted, stage), stage);
-  const workouts = week.map(({ name }, i) => ({
+  return { status: 'pain' };
+}
+
+/** More strength days than this in a week are only for members with experience, and never from 65. */
+const MOST_CAREFUL_DAYS = 4;
+
+/** Whether the member's days, level, age, time and place allow this split. Pain is not checked here. */
+function offers(id: SplitId, { days_per_week, level, senior, minutes, place, equipment }: Stage): boolean {
+  const split = splitOf(id);
+  if (!split.weeks[days_per_week]) return false;
+  if (senior && (split.from || strengthDays(id, days_per_week) > MOST_CAREFUL_DAYS)) return false;
+  if (level === 'beginner' && strengthDays(id, days_per_week) > MOST_CAREFUL_DAYS) return false;
+  if (split.from && levelOrder.indexOf(level) < levelOrder.indexOf(split.from)) return false;
+  if (minutes < (split.minutes ?? 0)) return false;
+  return !split.needs || place !== 'home' || (split.needs === 'weights' && equipment.includes('dumbbells'));
+}
+
+const suggestedSplits = (stage: Stage) => suggestions[stage.days_per_week].filter((id) => offers(id, stage));
+
+/** The splits this member can choose from for their number of days, with the suggested one first. */
+export function splitChoices(profile: Answers, health: Health | null, training: Training): SplitId[] {
+  const stage = stageOf(profile, health, training);
+  const suggested = suggestedSplits(stage).find((id) => buildWeek(id, stage));
+  const others = (Object.keys(splits) as SplitId[]).filter((id) => id !== suggested && !splitOf(id).hidden && offers(id, stage) && isFull(buildWeek(id, stage), stage));
+  return suggested ? [suggested, ...others] : others;
+}
+
+/** Little time can leave out a big muscle, and together with pain a third exercise. Then only the suggested split is used. */
+function isFull(week: ProgramWorkout[] | null, { sore }: Stage): boolean {
+  if (!week || week.some(({ items }) => items.length < MIN_EXERCISES)) return false;
+  const sets = weekSets(week.map((w) => w.items));
+  return sore.length > 0 || bigMuscles.every((muscle) => sets[muscle]);
+}
+
+const weekSets = (week: ProgramItem[][]) => setsPerMuscle(week.flat().map(({ id, sets }) => ({ ...programExercises[id], sets })));
+
+/** This week's strength workouts, or null when pain leaves one of them too short. */
+function buildWeek(split: SplitId, normal: Stage): ProgramWorkout[] | null {
+  const plans = splitOf(split).weeks[normal.days_per_week]!;
+  const picks = plans.map((plan) => pickExercises(plan, normal));
+  if (picks.some((workout, i) => workout.length < MIN_EXERCISES || (plans[i].main && workout[0].id !== plans[i].main))) return null;
+
+  const days = strengthDays(split, normal.days_per_week);
+  // How often a week each workout comes, which is less than once when there are more workouts than days.
+  const times = days / plans.length;
+  const stagesFrom = (stage: Stage) => plans.map(({ dose }) => (dose ? { ...stage, goal: dose } : stage));
+  let stages = stagesFrom(normal);
+  let fitted = fitToTime(picks, normal, stages, times);
+  if (fitted.some((workout) => workout.length < MIN_EXERCISES)) {
+    const first = { ...normal, firstDoses: true };
+    stages = stagesFrom(first);
+    fitted = fitToTime(picks, first, stages, times);
+  }
+  const items = progress(vary(fitted, plans, stages), stages);
+  const { minutes, week } = normal;
+  const all = plans.map(({ name }, i): ProgramWorkout => ({
     name,
-    circuit: isCircuit(stage),
-    warmUp: warmUpMinutes[profile.minutes],
-    coolDown: coolDownMinutes[profile.minutes],
+    circuit: isCircuit(normal),
+    warmUp: warmUpMinutes[minutes],
+    coolDown: coolDownMinutes[minutes],
     items: items[i],
   }));
-  return { status: 'ready', workouts };
+  // The workouts take turns, also from one week to the next.
+  return Array.from({ length: days }, (_, day) => all[((week - 1) * days + day) % all.length]);
 }
 
 /** Other exercises that fit the same slot and this member, with the same number of sets. `used` is what the workout already has. */
@@ -134,9 +184,9 @@ export function swapChoices({ id, slot, sets }: Pick<ProgramItem, 'id' | 'slot' 
 /** From 65, everyone rests fully, so short workouts have fewer sets instead. */
 const isCircuit = ({ minutes, senior }: Pick<Stage, 'minutes' | 'senior'>) => minutes <= CIRCUIT_MINUTES && !senior;
 
-function pickExercises(slots: Slot[], stage: Stage): Picked[] {
-  const picked: Picked[] = [];
-  for (const slot of slots) {
+function pickExercises({ slots, main }: WorkoutPlan, stage: Stage): Picked[] {
+  const picked: Picked[] = main && suits(main, stage) ? [{ id: main, slot: slots[0] }] : [];
+  for (const slot of slots.slice(picked.length)) {
     const id = slotChoices[slot].find((choice) => suits(choice, stage) && !picked.some((p) => p.id === choice));
     if (id) picked.push({ id, slot });
   }
@@ -150,11 +200,13 @@ const SPREAD = 1_000_003;
  * Gives each member their own mix of equally good exercises, by reading the member number digit by digit: one digit for each exercise.
  * Two members with the same answers only get the same mix when their numbers differ by a multiple of all possible mixes.
  */
-function vary(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
-  let rest = stage.member_number * SPREAD;
-  return week.map((start) => {
+function vary(week: ProgramItem[][], plans: WorkoutPlan[], stages: Stage[]): ProgramItem[][] {
+  let rest = stages[0].member_number * SPREAD;
+  return week.map((start, day) => {
+    const stage = stages[day];
     const items = [...start];
     items.forEach((item, i) => {
+      if (i === 0 && plans[day].main) return;
       const choices = [item.id, ...(equals[item.id] ?? [])]
         .filter((id) => id === item.id || (suits(id, stage) && !tooEasy(id, stage) && !items.some((other) => other.id === id)))
         .map((id) => withDose({ id, slot: item.slot }, item.sets, stage))
@@ -178,8 +230,9 @@ function withAdded(items: ProgramItem[], at: number, { id, slot, sets }: Program
 }
 
 /** Moves members on to the harder versions they have earned, and gives one set less in an easier week or after hard workouts. */
-function progress(week: ProgramItem[][], stage: Stage): ProgramItem[][] {
-  return week.map((start) => {
+function progress(week: ProgramItem[][], stages: Stage[]): ProgramItem[][] {
+  return week.map((start, day) => {
+    const stage = stages[day];
     const items = [...start];
     items.forEach((item, i) => {
       const free = (id: ProgramExerciseId) => !items.some((other) => other.id === id);
@@ -223,30 +276,34 @@ export function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): bo
   return !exercise.needs || exercise.needs.some((need) => has.includes(need));
 }
 
-/** Takes exercises in order until the minutes are used, then spends what is left on sets for muscles that need more in the week. */
-function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
-  const { level, goal, senior } = stage;
+/**
+ * Takes exercises in order until the minutes are used, then spends what is left on sets for muscles that need more in the week.
+ * `stages` are the same as `stage`, with the goal of each workout. `times` is how often a week each workout comes.
+ */
+function fitToTime(week: Picked[][], stage: Stage, stages: Stage[], times: number): ProgramItem[][] {
+  const { level, goal, senior, gentle } = stage;
   const available = availableSeconds(stage);
   const { usual, most: normalMost } = setsByLevel[level];
   const forMuscle = goal === 'muscle' && level !== 'beginner' && !isCircuit(stage);
   const most = forMuscle ? MUSCLE_MOST_SETS : normalMost;
 
-  const take = (picks: Picked[], sets: number) => {
+  const take = (picks: Picked[], sets: number, own: Stage) => {
     const items: ProgramItem[] = [];
     for (const pick of picks.slice(0, MAX_EXERCISES)) {
-      const next = [...items, withDose(pick, forMuscle && smallSlots.includes(pick.slot) ? Math.min(sets, FEWEST_SETS) : sets, stage)];
+      const next = [...items, withDose(pick, forMuscle && smallSlots.includes(pick.slot) ? Math.min(sets, FEWEST_SETS) : sets, own)];
       if (totalSeconds(next) > available) break;
       items.push(next[next.length - 1]);
     }
     return items;
   };
 
-  const workouts = week.map((all) => {
+  const workouts = week.map((all, day) => {
+    const own = stages[day];
     const big = all.filter((pick) => !smallSlots.includes(pick.slot));
     const picks = forMuscle && stage.minutes <= ONLY_BIG_MINUTES && big.length >= MIN_EXERCISES ? big : all;
     // Fewer sets rather than fewer than three exercises.
-    let items = take(picks, usual);
-    for (let sets = usual - 1; items.length < MIN_EXERCISES && sets >= (senior ? 1 : FEWEST_SETS); sets--) items = take(picks, sets);
+    let items = take(picks, usual, own);
+    for (let sets = usual - 1; items.length < MIN_EXERCISES && sets >= (senior || gentle ? 1 : FEWEST_SETS); sets--) items = take(picks, sets, own);
     return items;
   });
 
@@ -265,8 +322,8 @@ function fitToTime(week: Picked[][], stage: Stage): ProgramItem[][] {
 
   const goalSets = weeklySets[level === 'beginner' || senior ? 'beginner' : forMuscle && level === 'advanced' ? 'muscleAdvanced' : goal];
   for (;;) {
-    const done = setsPerMuscle(workouts.flat().map(({ id, sets }) => ({ ...programExercises[id], sets })));
-    const missing = (muscle: Muscle) => Math.max(0, (bigMuscles.includes(muscle) ? goalSets : SMALL_WEEKLY_SETS) - (done[muscle] ?? 0));
+    const done = weekSets(workouts);
+    const missing = (muscle: Muscle) => Math.max(0, (bigMuscles.includes(muscle) ? goalSets : SMALL_WEEKLY_SETS) - (done[muscle] ?? 0) * times);
     let best: ProgramItem | null = null;
     let bestNeed = 0;
     for (const items of workouts) for (const item of items) {

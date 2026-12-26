@@ -54,7 +54,7 @@ export function buildHiitProgram(profile: Member, health: Health | null, trainin
 /** The strength workouts of the other days. With one day, the two workouts take turns. */
 function strengthFor(profile: Member, health: Health | null, training: Training, week: number): ProgramWorkout[] {
   const days = profile.days_per_week - HIIT_DAYS;
-  const program = days > 0 ? buildFitnessProgram({ ...profile, days_per_week: 2 }, health, training) : null;
+  const program = days > 0 ? buildFitnessProgram({ ...profile, days_per_week: 2, split: null }, health, training) : null;
   if (program?.status !== 'ready') return [];
   return days === 1 ? [program.workouts[(week - 1) % 2]] : program.workouts;
 }

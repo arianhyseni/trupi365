@@ -10,6 +10,7 @@ import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, w
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
 import { isClass, type SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
+import { plannedDays } from '../lib/week';
 import { t } from '../i18n';
 
 export function CalendarPage() {
@@ -25,7 +26,7 @@ export function CalendarPage() {
       <div className="container">
         <h1 className="visually-hidden">{t('Kalendari')}</h1>
         <p role="status" className={state?.saved ? 'history__saved' : undefined}>{state?.saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved: state.saved }} />}</p>
-        {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={account.profile.days_per_week} />}
+        {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={plannedDays(account.profile, account.health, workouts)} />}
         <History workouts={workouts} start={state?.month ?? todayIso()} />
       </div>
     </section>

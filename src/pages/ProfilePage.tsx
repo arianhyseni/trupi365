@@ -228,7 +228,7 @@ function WeekForm({ profile, reload, close }: PartProps & { close: () => void })
   const [value, setValue] = useState({ place, equipment, days_per_week, training_days: training_days && trainingDaysOf(profile), minutes });
   return (
     <EditForm check={() => weekProblem(sport, value)} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
-      <WeekFields sport={sport} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+      <WeekFields sport={sport} split={profile.split} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
     </EditForm>
   );
 }
