@@ -52,6 +52,12 @@ export async function deleteHealth(userId: string) {
   if (error) throw error;
 }
 
+/** Deletes the profile and health answers together. The workouts stay. */
+export async function resetAnswers() {
+  const { error } = await supabase.rpc('reset_my_answers');
+  if (error) throw error;
+}
+
 export async function deleteAccount() {
   const { error } = await supabase.rpc('delete_my_account');
   if (error) throw error;

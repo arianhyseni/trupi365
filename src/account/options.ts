@@ -106,6 +106,9 @@ export interface Profile {
 /** What the member fills in. The database adds the rest. */
 export type ProfileAnswers = Omit<Profile, 'member_number' | 'program_from'>;
 
+/** What stays filled in when a member starts the questions again. */
+export type Person = Pick<ProfileAnswers, 'first_name' | 'sex' | 'birth_year' | 'height_cm' | 'weight_kg'>;
+
 export type HealthAnswers = Record<Exclude<HealthQuestion, 'recent_birth'>, boolean> & {
   /** Empty when it was not asked. */
   recent_birth: boolean | null;

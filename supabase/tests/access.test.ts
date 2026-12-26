@@ -154,6 +154,19 @@ it('gives every member their own number, which they cannot choose', async () => 
   await expect(as(ANA, 'update public.profiles set member_number = default')).rejects.toThrow(/permission denied/);
 });
 
+it('lets members start again without losing workouts, and touches nobody else', async () => {
+  const count = async (id: string, table: string) => (await as(id, `select 1 from public.${table}`)).rows.length;
+  const numberOf = async () => (await as(ANA, 'select member_number from public.profiles')).rows[0].member_number;
+  const before = await numberOf();
+  await as(ANA, saveWorkout('A'));
+  await as(ANA, 'select public.reset_my_answers()');
+  expect([await count(ANA, 'profiles'), await count(ANA, 'health_answers'), await count(ANA, 'workouts')]).toEqual([0, 0, 1]);
+  expect([await count(BESA, 'profiles'), await count(BESA, 'health_answers')]).toEqual([1, 1]);
+  await as(ANA, saveProfile('Ana'));
+  expect(await numberOf()).not.toBe(before);
+  await expect(as(null, 'select public.reset_my_answers()')).rejects.toThrow(/permission denied/);
+});
+
 it('starts the first weeks again when the answer about recent training changes', async () => {
   const from = async () => (await as(ANA, `select program_from = current_date as today from public.profiles`)).rows[0].today;
   await db.query(`update public.profiles set program_from = '2026-01-01'`);
