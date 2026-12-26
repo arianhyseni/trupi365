@@ -184,7 +184,9 @@ it('rejects values that the forms do not offer', async () => {
   await as(ANA, `update public.profiles set training_days = '{1,3,6}'`);
   await expect(as(ANA, 'update public.profiles set days_per_week = 2')).rejects.toThrow(/check constraint/);
   await as(ANA, `update public.profiles set days_per_week = 2, training_days = '{0,6}'`);
-  for (const change of [`goal = 'x'`, `sport = 'x'`, `days_per_week = 7`, `height_cm = 17`, `weight_kg = 685`, `equipment = '{barbell}'`, `first_name = '  '`])
+  await as(ANA, `update public.profiles set days_per_week = 6, training_days = '{0,1,2,3,4,6}', split = 'pushPullLegsTwice'`);
+  for (const days of ['0,1,2,3,4,4', '0,1,2,3,5,4', '0,1,2,3,4']) await expect(as(ANA, `update public.profiles set training_days = '{${days}}'`)).rejects.toThrow(/check constraint/);
+  for (const change of [`goal = 'x'`, `split = 'a b'`, `sport = 'x'`, `days_per_week = 7`, `height_cm = 17`, `weight_kg = 685`, `equipment = '{barbell}'`, `first_name = '  '`])
     await expect(as(ANA, `update public.profiles set ${change}`)).rejects.toThrow(/check constraint/);
 });
 

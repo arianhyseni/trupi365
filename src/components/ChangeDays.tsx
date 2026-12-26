@@ -31,7 +31,7 @@ function DaysForm({ profile, reload, close }: Props & { close: () => void }) {
   const [value, setValue] = useState({ days_per_week, training_days: training_days && trainingDaysOf(profile) });
   return (
     <EditForm check={() => weekProblem(sport, value)} save={() => updateProfile(userId, value)} {...{ reload, close }}>
-      <DayFields sport={sport} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+      <DayFields sport={sport} split={profile.split} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
     </EditForm>
   );
 }

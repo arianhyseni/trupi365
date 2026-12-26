@@ -55,6 +55,10 @@ English exercise names, steps and visibility changed in the panel are in `exerci
 
 Every member has a `member_number` from the database. It picks among equally good exercises (`equals` in `src/data/fitnessProgram.ts`), so members with the same answers get different programs. More exercises in `equals` mean more different programs.
 
+### Splits
+
+`src/data/splits.ts` holds the ways to divide a Fitnes week, with the workouts for each number of days. `profiles.split` keeps what a member chose, and is empty while they follow the suggestion. A chosen split that no longer fits the member gives way to the suggested one. A workout with its own `dose` (heavy, light or medium) needs a name that no other kind of day has, because past weights are matched by that name.
+
 ### Knowledge
 
 On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:
@@ -65,7 +69,7 @@ On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There ar
 The super admin approves, changes or declines each one, and can take it back. The number on the page is the `id` of the proposal. Fill in `advice` (`yes` or `no`) and `advice_why` too: the page shows them, and the super admin can accept all advice at once. When an accepted option goes live, set its `built_at`, so it leaves the list to be built.
 
 - `kind = 'rule'`, `change = {"rule": "rest.strength", "value": 180}`: a number from `src/data/programRules.ts`, or two for repetitions. Numbers outside its limits are ignored.
-- `kind = 'exercise'`, `change = {"exercise": "farmersWalk", "beside": ["plank"], "load": "hold", "needs": ["gym"], "avoid": ["back"]}`: an exercise from `src/data/moreExercises.ts` that some members get instead of the ones in `beside`. Always fill in `avoid`, the painful areas that rule it out.
+- `kind = 'exercise'`, `change = {"exercise": "weightedPlank", "beside": ["plank"], "load": "hold", "needs": ["gym"], "avoid": ["back"]}`: an exercise from `src/data/moreExercises.ts` that some members get instead of the ones in `beside`. Always fill in `avoid`, the painful areas that rule it out.
 - `kind = 'option'`, no `change`: something new for the site, which still has to be built.
 
 `src/lib/programChanges.ts` puts the approved changes on top of the rules in the code. Rules for pain, pregnancy, the weeks after a birth and ages from 65 are only changed in the code. Write titles and reasons in Albanian and in own words, with the page of the source in `origin`, and never copy text from books.

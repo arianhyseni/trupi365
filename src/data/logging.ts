@@ -10,6 +10,7 @@ export type LogKind = 'weight' | 'reps' | 'time' | 'clock' | 'distance';
 const lightWithWeight: ProgramExerciseId[] = [
   'curl', 'triceps', 'hammerCurl', 'cableCurl', 'preacherCurl', 'ropePushdown', 'overheadTricepsExtension', 'skullCrusher',
   'hipAbductionMachine', 'cableGluteKickback', 'seatedCalfRaise', 'dumbbellLateralRaise',
+  'pecDeck', 'dumbbellFly', 'cableLateralRaise', 'reversePecDeck', 'bentOverRearDeltFly', 'facePull', 'dumbbellTricepsKickback', 'legExtension', 'seatedLegCurl', 'lyingLegCurl',
 ];
 
 /** Exercises that work without a weight, but can be made harder with one. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { goals, levels, minuteOptions, soreAreas, type SoreArea } from '../account/options';
 import { jumpRows, moves, rows, type Move } from '../data/hiitProgram';
-import { dayOptions, trainingDays } from '../data/plans';
+import { fewDayOptions, trainingDays } from '../data/plans';
 import { soundsBetween } from './beat';
 import { HIIT_DAYS, buildHiitProgram, hiitTimeline } from './hiit';
 import type { Training } from './progress';
@@ -126,7 +126,7 @@ describe('buildHiitProgram', () => {
 
 describe('hiitWeek', () => {
   it('has two HIIT days and fills the others with strength', () => {
-    for (const days_per_week of values(dayOptions)) for (const week of [1, 2]) {
+    for (const days_per_week of values(fewDayOptions)) for (const week of [1, 2]) {
       const { class: lesson, strength } = ready({ days_per_week }, well(), inWeek(week));
       const plan = hiitWeek(lesson, strength, trainingDays[days_per_week]);
       expect(plan).toHaveLength(days_per_week);

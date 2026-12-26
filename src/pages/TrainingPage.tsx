@@ -15,6 +15,7 @@ import { StopSigns } from '../components/StopSigns';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
 import { isTravel, workoutName } from '../data/plans';
+import { doseOf } from '../data/splits';
 import { sportLooks } from '../data/sportLooks';
 import { stageOf, swapChoices } from '../lib/program';
 import { weightChange, type WeightChange } from '../lib/progress';
@@ -104,14 +105,14 @@ function Training({ userId, opened, account, history }: Props) {
 
   const travel = isTravel(draft.name);
   const training = { today: draft.date, workouts: history ?? [] };
-  const results = comparable(training.workouts, travel);
+  const results = comparable(training.workouts, draft.name, profile?.goal);
   const stage = profile ? stageOf(profile, account.health, training) : null;
   const change = exercise.range && exercise.kind === 'weight' ? weightChange({ ...training, workouts: results }, exercise.id, exercise.range, stage?.careful ?? true) : null;
   const beginner = !stage || stage.level === 'beginner';
   const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
 
   const swaps = profile && exercise.slot
-    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : profile, account.health, training)
+    ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal }, account.health, training)
     : [];
 
   const next = nextExercise(draft, current);

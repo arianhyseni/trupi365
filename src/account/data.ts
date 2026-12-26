@@ -1,8 +1,9 @@
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
+import { withAllowedDays } from '../lib/trainingDays';
 
-const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, training_days, minutes';
+const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, level, trained_lately, program_from, place, equipment, days_per_week, training_days, split, minutes';
 const HEALTH_COLUMNS =
   'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, recent_birth, other_reason, questions_version, sore_areas, needs_doctor, doctor_agreed, doctor_agreed_on';
 
@@ -19,7 +20,7 @@ export async function loadAccount(): Promise<Account> {
   ]);
   if (profile.error) throw profile.error;
   if (health.error) throw health.error;
-  return { profile: profile.data, health: health.data };
+  return { profile: profile.data && withAllowedDays(profile.data), health: health.data };
 }
 
 // The database fills in whose row it is, so user_id is never sent.

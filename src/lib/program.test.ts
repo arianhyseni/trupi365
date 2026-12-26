@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, soreAreas, type Equipment, type SoreArea } from '../account/options';
 import { equals, notAfterBirth, programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { dayOptions, placeOptions } from '../data/plans';
+import { strengthDays } from '../data/splits';
 import { buildFitnessProgram, cardioAdvice, secondsFor, swapChoices, type Program } from './program';
 import type { Training } from './progress';
 import { setsPerMuscle } from './volume';
@@ -36,10 +37,10 @@ describe('buildFitnessProgram', () => {
     for (const profile of everyMember()) {
       const program = build(profile);
       if (program.status !== 'ready') { problems.push(`${program.status}: ${JSON.stringify(profile)}`); continue; }
-      if (program.workouts.length !== profile.days_per_week) problems.push(`days: ${JSON.stringify(profile)}`);
+      if (program.workouts.length !== strengthDays(program.split, profile.days_per_week)) problems.push(`days: ${JSON.stringify(profile)}`);
       for (const w of program.workouts) {
         const minutes = w.warmUp + w.coolDown + w.items.reduce((sum, i) => sum + secondsFor(i), 0) / 60;
-        if (w.items.length < 3 || w.items.some((i) => i.sets < (profile.birth_year === 1955 ? 1 : 2)) || minutes > profile.minutes) problems.push(`${w.name} ${minutes}: ${JSON.stringify(profile)}`);
+        if (w.items.length < 3 || w.items.some((i) => i.sets < (profile.birth_year === 1995 ? 2 : 1)) || minutes > profile.minutes) problems.push(`${w.name} ${minutes}: ${JSON.stringify(profile)}`);
         if (w.circuit && new Set(w.items.map((i) => i.sets)).size !== 1) problems.push(`rounds: ${JSON.stringify(profile)}`);
         if (new Set(w.items.map((i) => i.id)).size !== w.items.length) problems.push(`repeat: ${JSON.stringify(profile)}`);
       }

@@ -64,7 +64,7 @@ describe('weights after travelling', () => {
 it('compares travel results only with results without weights', () => {
   const squat = (day: string, name: string, kg?: number) => workout(day, name, [{ id: 'goblet', name: 'Squat', kind: 'weight', sets: [{ kg, reps: 10 }] }] as SavedWorkout['exercises']);
   const all = [squat('2026-12-20', 'Stërvitje udhëtimi'), squat('2026-12-10', 'Këmbë', 20)];
-  const kept = (away: boolean) => comparable(all, away).filter((w) => w.exercises.length).map((w) => w.performed_on);
+  const kept = (away: boolean) => comparable(all, away ? 'Stërvitje udhëtimi' : 'Këmbë').filter((w) => w.exercises.length).map((w) => w.performed_on);
   expect(kept(true)).toEqual(['2026-12-20']);
   expect(kept(false)).toEqual(['2026-12-10']);
 });

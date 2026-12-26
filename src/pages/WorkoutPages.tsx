@@ -11,6 +11,7 @@ import { SetTable } from '../components/SetTable';
 import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
+import { comparable } from '../lib/travel';
 import { useSportColor } from '../lib/useSportColor';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
 import { ExerciseName } from '../components/ExerciseName';
@@ -112,7 +113,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
             <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && t('Për çdo anë')].filter(Boolean).join('. ')}</p>
             <SetTable
               exercise={exercise}
-              last={lastTime(history, { id: draft.id, date: date ?? draft.date }, exercise.id)}
+              last={lastTime(comparable(history, draft.name), { id: draft.id, date: date ?? draft.date }, exercise.id)}
               onChange={(sets) => setDraft({ ...draft, exercises: draft.exercises.map((e, n) => (n === i ? { ...e, sets } : e)) })}
             />
           </section>

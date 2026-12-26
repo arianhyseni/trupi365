@@ -21,7 +21,7 @@ type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileA
 
 const emptyProfile: ProfileDraft = {
   first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, level: 'beginner', trained_lately: null,
-  place: 'home', equipment: [], days_per_week: 3, training_days: null, minutes: 20,
+  place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20,
 };
 
 /** The goal, week and health questions. Members who come back find their earlier answers. */

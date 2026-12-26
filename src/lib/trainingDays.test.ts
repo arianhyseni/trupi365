@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { trainingDays } from '../data/plans';
-import { daysAdvice, daysProblem, hiitDays, trainingDaysOf } from './trainingDays';
+import { daysAdvice, daysProblem, hiitDays, trainingDaysOf, withAllowedDays } from './trainingDays';
 
 /** Every way to choose this many weekdays. */
 const choices = (count: number, from = 0): number[][] =>
@@ -35,6 +35,21 @@ it('advises a rest day only between full-body workouts', () => {
   for (const [sport, days] of [['fitness', [1, 3, 5]], ['fitness', [0, 1, 2, 3]], ['aerobics', [0, 1, 2]]] as const) expect(daysAdvice(sport, [...days])).toBeNull();
 });
 
-it('needs two to four days', () => {
-  for (const count of [0, 1, 5]) expect(daysProblem('fitness', choices(count)[0])).not.toBeNull();
+it('needs two to four days, and up to six in Fitnes', () => {
+  for (const [sport, most] of [['fitness', 6], ['aerobics', 4], [null, 4]] as const) for (let count = 0; count <= 7; count++)
+    expect(daysProblem(sport, choices(count)[0]) === null, `${sport} ${count}`).toBe(count >= 2 && count <= most);
+});
+
+it('gives 4 days to someone who leaves Fitnes with more', () => {
+  const six = { sport: 'fitness', days_per_week: 6, training_days: [0, 1, 2, 3, 4, 6] } as const;
+  const member = { ...six, training_days: [...six.training_days] };
+  expect(withAllowedDays(member)).toBe(member);
+  expect(withAllowedDays({ ...member, sport: 'hiit' })).toMatchObject({ days_per_week: 4, training_days: null });
+});
+
+it('follows the split in its advice about rest days', () => {
+  expect(daysAdvice('fitness', [0, 1, 2], 'pushPullLegs')).toBeNull();
+  expect(daysAdvice('fitness', [0, 1, 2, 3], 'movements')).not.toBeNull();
+  // This split has no week of 3 days, so the suggested one counts.
+  expect(daysAdvice('fitness', [0, 1, 2], 'oneMuscle')).not.toBeNull();
 });

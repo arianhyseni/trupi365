@@ -97,6 +97,10 @@ img { max-width: none; }
 .choice--days .choice__options { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .choice--days button { min-width: 0; padding-inline: 0; }
 .choice--days button:disabled { opacity: 0.45; }
+.choice--splits .choice__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice--splits button { min-height: 56px; padding: 6px 12px; line-height: 1.2; }
+.choice--splits button small { display: block; margin-top: 2px; color: inherit; font-weight: 400; }
+.sheet--splits .form > * { grid-column: 1 / -1; }
 .choice__advice:not(:empty) { margin: 10px 0 0; }
 .choice button:hover { border-color: var(--box); }
 .choice button[aria-pressed='true'] { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 550; }
@@ -314,6 +318,7 @@ img { max-width: none; }
 .my-week { padding-block: 18px 32px; }
 .my-week .halves { gap: 32px; }
 .my-week__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.my-week__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .my-week__top + p, .my-week__top + p + p { margin-top: 8px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 20px 0 24px; }
 .week button { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 62px; border-radius: 16px; background: var(--card); color: var(--soft); }
@@ -975,6 +980,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 
 @media (min-width: 900px) {
+  .choice--splits .choice__options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .muscle-sheet:has(a) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 32px; }
   .muscle-sheet h3:first-child { margin-top: 0; }
   .muscle-sheet ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }

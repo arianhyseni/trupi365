@@ -1,10 +1,8 @@
 import type { Equipment, Goal, Level, Minutes, SoreArea } from '../account/options';
-import type { Text } from '../i18n';
 import { localized } from '../i18n/content';
 import { exercises, type Exercise } from './exercises';
 import { moreExercises, type MoreExercise } from './moreExercises';
 import type { Muscle } from './muscles';
-import type { DaysPerWeek } from './plans';
 
 // The trainer approved the names and exercises on 24 December 2026, the triceps and the training rules on 25 December. Ask before changing them.
 // The readable version of the rules is https://claude.ai/artifact/WSyqiPpyhChx7LK83iybV4, and it has to say the same.
@@ -13,7 +11,9 @@ import type { DaysPerWeek } from './plans';
 export type Range = readonly [number, number];
 
 /** What an exercise trains. A workout is a list of these, the most important first. */
-export type Slot = 'squat' | 'hinge' | 'glutes' | 'single' | 'calves' | 'push' | 'press' | 'pull' | 'pulldown' | 'rear' | 'arms' | 'triceps' | 'hold' | 'brace' | 'balance';
+export type Slot = 'squat' | 'hinge' | 'glutes' | 'single' | 'calves' | 'push' | 'press' | 'pull' | 'pulldown' | 'rear' | 'arms' | 'triceps' | 'hold' | 'brace' | 'balance'
+  // Only in splits that have a day for a part of the body.
+  | 'fly' | 'shoulders' | 'side' | 'rearDelt' | 'biceps' | 'extension' | 'quads' | 'hams' | 'gluteSide' | 'carry';
 
 /** weight: loaded. body: own weight. light: small muscles. hold: counted in seconds. */
 export type Load = 'weight' | 'body' | 'light' | 'hold';
@@ -139,6 +139,19 @@ export const programExercises = localized({
   highPlank: { ...more(moreExercises.highPlank), load: 'hold', avoid: ['shoulders', 'wrists', 'back', 'neck'] },
   reverseCrunch: { ...more(moreExercises.reverseCrunch), load: 'body', avoid: ['back', 'neck', 'hips'] },
   heelTouch: { ...more(moreExercises.heelTouch), load: 'body', avoid: ['back', 'neck'] },
+
+  // Added on 26 December 2026 for the splits, which have days for one part of the body. The trainer still has to approve them for programs.
+  pecDeck: { ...more(moreExercises.pecDeck), load: 'light', needs: ['gym'], avoid: ['shoulders'] },
+  dumbbellFly: { ...more(moreExercises.dumbbellFly), load: 'light', needs: ['gym'], avoid: ['shoulders', 'wrists', 'neck'] },
+  cableLateralRaise: { ...more(moreExercises.cableLateralRaise), load: 'light', needs: ['gym'], avoid: ['shoulders', 'neck', 'wrists'], perSide: true },
+  reversePecDeck: { ...more(moreExercises.reversePecDeck), load: 'light', needs: ['gym'], avoid: ['shoulders'] },
+  bentOverRearDeltFly: { ...more(moreExercises.bentOverRearDeltFly), load: 'light', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck', 'back', 'wrists'] },
+  facePull: { ...more(moreExercises.facePull), load: 'light', needs: ['gym'], avoid: ['shoulders', 'neck'] },
+  dumbbellTricepsKickback: { ...more(moreExercises.dumbbellTricepsKickback), load: 'light', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'back', 'wrists'], perSide: true },
+  legExtension: { ...more(moreExercises.legExtension), load: 'light', needs: ['gym'], avoid: ['knees'] },
+  seatedLegCurl: { ...more(moreExercises.seatedLegCurl), load: 'light', needs: ['gym'], avoid: ['knees'] },
+  lyingLegCurl: { ...more(moreExercises.lyingLegCurl), load: 'light', needs: ['gym'], avoid: ['knees', 'back', 'neck'] },
+  farmersWalk: { ...more(moreExercises.farmersWalk), load: 'hold', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck', 'shoulders', 'wrists', 'hips', 'knees', 'ankles'] },
 } satisfies Record<string, ProgramExercise>);
 
 export type ProgramExerciseId = keyof typeof programExercises;
@@ -166,6 +179,16 @@ export const slotChoices: Record<Slot, ProgramExerciseId[]> = {
   hold: trunk,
   brace: ['deadBug', 'birdDog', 'plank'],
   balance: ['sidePlank', 'birdDog', 'deadBug'],
+  fly: ['pecDeck', 'dumbbellFly'],
+  shoulders: ['machineShoulderPress', 'seatedDumbbellPress', 'arnoldPress', 'overheadPress'],
+  side: ['dumbbellLateralRaise', 'cableLateralRaise'],
+  rearDelt: ['reversePecDeck', 'bentOverRearDeltFly', 'facePull', 'bandApart', 'proneRaise'],
+  biceps: ['curl', 'hammerCurl', 'cableCurl', 'preacherCurl'],
+  extension: ['triceps', 'overheadTricepsExtension', 'ropePushdown', 'skullCrusher', 'dumbbellTricepsKickback'],
+  quads: ['legExtension'],
+  hams: ['seatedLegCurl', 'lyingLegCurl'],
+  gluteSide: ['hipAbductionMachine', 'sideLeg', 'clamshell', 'fireHydrant', 'donkeyKick'],
+  carry: ['farmersWalk', 'plank', 'deadBug', 'birdDog'],
 };
 
 /** Equally good exercises for the same muscles. The member's number decides which one they get, so members with the same answers train differently. */
@@ -205,6 +228,15 @@ export const equals: Partial<Record<ProgramExerciseId, ProgramExerciseId[]>> = {
   sidePlank: ['birdDog', 'deadBug', 'heelTouch'],
   deadBug: ['birdDog', 'reverseCrunch', 'heelTouch'],
   birdDog: ['deadBug', 'reverseCrunch'],
+  pecDeck: ['dumbbellFly'],
+  machineShoulderPress: ['seatedDumbbellPress', 'arnoldPress'],
+  dumbbellLateralRaise: ['cableLateralRaise'],
+  reversePecDeck: ['bentOverRearDeltFly', 'facePull'],
+  bentOverRearDeltFly: ['facePull', 'reversePecDeck'],
+  hammerCurl: ['cableCurl', 'preacherCurl'],
+  overheadTricepsExtension: ['ropePushdown', 'skullCrusher', 'dumbbellTricepsKickback'],
+  seatedLegCurl: ['lyingLegCurl'],
+  hipAbductionMachine: ['cableGluteKickback', 'clamshell', 'sideLeg'],
 };
 
 /** Exercises that the trainer approved in the admin panel, beside the one they can replace. Filled in by lib/programChanges.ts. */
@@ -228,32 +260,9 @@ export const harderVersion: Partial<Record<ProgramExerciseId, ProgramExerciseId>
 export const changingSlots: Slot[] = ['hold', 'brace', 'balance', 'rear'];
 
 /** Left out in the first weeks after giving birth. */
-export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePlank', 'reverseCrunch', 'heelTouch', 'proneRaise', 'supermanPull', 'singleBridge'];
+export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePlank', 'reverseCrunch', 'heelTouch', 'proneRaise', 'supermanPull', 'singleBridge', 'farmersWalk'];
 /** Left out from 65, because they are hard to balance. */
-export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise'];
-
-interface WorkoutPlan { name: Text; slots: Slot[] }
-
-// Workout C has one more than fits: when both arm exercises are possible, the balance exercise makes room.
-const fullBody: WorkoutPlan[] = [
-  { name: 'Trup i plotë A', slots: ['squat', 'push', 'pull', 'hold', 'glutes', 'calves'] },
-  { name: 'Trup i plotë B', slots: ['hinge', 'push', 'pulldown', 'press', 'single', 'brace'] },
-  { name: 'Trup i plotë C', slots: ['single', 'push', 'pull', 'balance', 'glutes', 'arms', 'triceps'] },
-];
-
-const upperLower: WorkoutPlan[] = [
-  { name: 'Këmbë dhe bark A', slots: ['squat', 'glutes', 'hold', 'single', 'calves'] },
-  { name: 'Trupi i sipërm A', slots: ['push', 'pull', 'press', 'rear', 'arms', 'brace'] },
-  { name: 'Këmbë dhe bark B', slots: ['hinge', 'single', 'brace', 'squat', 'calves'] },
-  { name: 'Trupi i sipërm B', slots: ['press', 'pulldown', 'push', 'rear', 'triceps', 'balance'] },
-];
-
-/** The weeks to try, best first. The next one is used when pain leaves a workout too short. */
-export const workoutPlans: Record<DaysPerWeek, WorkoutPlan[][]> = {
-  2: [fullBody.slice(0, 2)],
-  3: [fullBody],
-  4: [upperLower, [...fullBody, fullBody[0]]],
-};
+export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise', 'farmersWalk'];
 
 /** Repetitions and rest for loaded exercises. A beginner gets the beginner row, whatever the goal. */
 export const weightDoses: Record<'beginner' | Goal, { reps: Range; rest: number }> = {
@@ -294,7 +303,7 @@ export const setsByLevel: Record<Level, { usual: number; most: number }> = {
 /** More sets of one exercise for members who want muscle. */
 export const MUSCLE_MOST_SETS = 5;
 /** Small exercises, which start with fewer sets for members who want muscle, to leave time for the big muscles. */
-export const smallSlots: Slot[] = ['calves', 'rear', 'arms', 'triceps', 'hold', 'brace', 'balance'];
+export const smallSlots: Slot[] = ['calves', 'rear', 'arms', 'triceps', 'hold', 'brace', 'balance', 'fly', 'side', 'rearDelt', 'biceps', 'extension', 'quads', 'hams', 'gluteSide', 'carry'];
 /** Up to this many minutes, members who want muscle only train the big muscles. */
 export const ONLY_BIG_MINUTES = 30;
 export const FEWEST_SETS = 2;

@@ -3,9 +3,12 @@ import { en } from '../i18n/en';
 import { wordingOf } from '../i18n/wording';
 import type { ExerciseId } from './exercises';
 import { readyNames } from './readyWorkouts';
+import { splitWorkoutNames } from './splits';
 
 export type Place = 'home' | 'gym' | 'swim';
-export type DaysPerWeek = 2 | 3 | 4;
+export type DaysPerWeek = 2 | 3 | 4 | 5 | 6;
+/** Only Fitnes has weeks with more than 4 training days. */
+export type FewDays = Exclude<DaysPerWeek, 5 | 6>;
 
 export interface Workout {
   name: Text;
@@ -29,7 +32,8 @@ export const workouts = {
 const workoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
-  'Stërvitje udhëtimi', 'Trup i plotë C', 'Këmbë dhe bark A', 'Trupi i sipërm A', 'Këmbë dhe bark B', 'Trupi i sipërm B',
+  'Stërvitje udhëtimi',
+  ...splitWorkoutNames,
   ...readyNames,
 ];
 
@@ -51,7 +55,7 @@ export const isExtra = (name: string) => readyNames.some((known) => known === na
 
 export type WorkoutId = keyof typeof workouts;
 
-export const plans: Record<Place, Record<DaysPerWeek, WorkoutId[]>> = {
+export const plans: Record<Place, Record<FewDays, WorkoutId[]>> = {
   home: {
     2: ['homeLegs', 'homeUpper'],
     3: ['homeLegs', 'homeUpper', 'homeHiit'],
@@ -74,6 +78,8 @@ export const trainingDays: Record<DaysPerWeek, number[]> = {
   2: [0, 3],
   3: [0, 2, 4],
   4: [0, 1, 3, 5],
+  5: [0, 1, 3, 4, 5],
+  6: [0, 1, 2, 3, 4, 5],
 };
 
 export const weekdays = [t('E hënë'), t('E martë'), t('E mërkurë'), t('E enjte'), t('E premte'), t('E shtunë'), t('E diel')];
@@ -89,8 +95,14 @@ export const placeOptions = [
   { value: 'swim', label: t('Palestër dhe not') },
 ] as const;
 
-export const dayOptions = [
+export const fewDayOptions = [
   { value: 2, label: '2' },
   { value: 3, label: '3' },
   { value: 4, label: '4' },
+] as const;
+
+export const dayOptions = [
+  ...fewDayOptions,
+  { value: 5, label: '5' },
+  { value: 6, label: '6' },
 ] as const;

@@ -9,6 +9,7 @@ import { StartButton } from '../components/StartButton';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
 import { ChangeDays } from '../components/ChangeDays';
+import { ChangeSplit } from '../components/ChangeSplit';
 import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
 import { HiitPlan } from '../components/HiitPlan';
@@ -17,12 +18,13 @@ import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
 import { buildHiitProgram } from '../lib/hiit';
-import { buildFitnessProgram, cardioAdvice, stageOf, type Program } from '../lib/program';
+import { buildFitnessProgram, cardioAdvice, splitChoices, stageOf, type Program } from '../lib/program';
 import { hiitEffort, strengthEffort } from '../lib/effort';
 import { useSportColor } from '../lib/useSportColor';
 import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
+import { splitOf } from '../data/splits';
 import { todayIso } from '../lib/date';
-import { aerobicsWeek, hiitWeek, isHiit, mayTrain, programWeek, sampleWeek, type WeekWorkout } from '../lib/week';
+import { aerobicsWeek, fitnessWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from '../lib/week';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
@@ -55,8 +57,8 @@ export function MyWeekPage() {
 
 const Title = ({ profile }: { profile: Profile }) => <h1 className="title">{t('Java jote, {first_name}', { first_name: profile.first_name })}</h1>;
 
-const WeekTop = ({ profile, reload }: Pick<OwnWeek, 'profile' | 'reload'>) => (
-  <div className="my-week__top"><Title profile={profile} /><ChangeDays profile={profile} reload={reload} /></div>
+const WeekTop = ({ profile, reload, children }: Pick<OwnWeek, 'profile' | 'reload'> & { children?: ReactNode }) => (
+  <div className="my-week__top"><Title profile={profile} /><div className="my-week__buttons"><ChangeDays profile={profile} reload={reload} />{children}</div></div>
 );
 
 function SampleWeek({ profile, health, reload }: OwnWeek) {
@@ -77,6 +79,9 @@ function SampleWeek({ profile, health, reload }: OwnWeek) {
   );
 }
 
+/** A training day without a workout. */
+const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
+
 interface OwnWeek extends Account {
   profile: Profile;
   reload: () => Promise<void>;
@@ -92,7 +97,6 @@ function AerobicsWeek({ profile, health, reload }: OwnWeek) {
   const { stage, hiLo } = program;
   const lesson = (type === 'hi-lo' && hiLo) || program.class;
   const days = profile.days_per_week;
-  const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
@@ -126,7 +130,6 @@ function HiitWeek({ profile, health, reload }: OwnWeek) {
   if (program.status !== 'ready') return <WithoutProgram profile={profile} status={program.status} health={health} reload={reload} />;
   const { stage, base, jumps, strength } = program;
   const lesson = (type === 'plus' && jumps) || program.class;
-  const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
@@ -197,11 +200,16 @@ function FitnessWeek({ profile, health, reload }: OwnWeek) {
   const program = buildFitnessProgram(profile, health, training);
   if (program.status !== 'ready') return <WithoutProgram profile={profile} status={program.status} health={health} reload={reload} />;
   const stage = stageOf(profile, health, training);
+  const { name, info } = splitOf(program.split);
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
-      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={programWeek(program.workouts)} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}>
-        <WeekTop profile={profile} reload={reload} />
+      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={fitnessWeek(program.workouts, profile.days_per_week)} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
+        details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
+        cardio={cardioAdvice(stage, profile)} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }}><TravelLink /></StartButton>}
+      >
+        <WeekTop profile={profile} reload={reload}><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} /></WeekTop>
+        <p className="muted"><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>
         {stage.easy && <p className="muted">{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
         {stage.tired && <p className="muted">{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
         {stage.easierWeek && <p className="muted">{t('Kjo është javë më e lehtë, me një seri më pak. Trupi pushon dhe forcohet.')}</p>}

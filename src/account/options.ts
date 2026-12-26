@@ -1,5 +1,6 @@
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
+import type { SplitId } from '../data/splits';
 import { t } from '../i18n';
 
 // Draft names. The sports still need the trainer's approval.
@@ -97,6 +98,8 @@ export interface Profile {
   days_per_week: DaysPerWeek;
   /** Chosen weekdays from Monday (0), one for each of `days_per_week`. Empty while the member keeps the suggested ones. */
   training_days: number[] | null;
+  /** How the workouts are split over the week, from data/splits.ts. Empty while the member keeps the suggested one. Only for Fitnes. */
+  split: SplitId | null;
   minutes: Minutes;
 }
 

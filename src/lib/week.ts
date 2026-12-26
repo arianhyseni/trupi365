@@ -3,7 +3,7 @@ import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { library, programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
-import { plans, workoutName, workouts, type DaysPerWeek, type Place } from '../data/plans';
+import { plans, workoutName, workouts, type DaysPerWeek, type FewDays, type Place } from '../data/plans';
 import { classLog, aerobicsMuscles } from '../data/aerobicsProgram';
 import { WALK_DAY, buildAerobicsProgram, classDays, type AerobicsClass } from './aerobics';
 import { todayIso } from './date';
@@ -59,7 +59,7 @@ export function samplePlan(id: ExerciseId): ExercisePlan {
 
 /** The sample week, for sports whose own program is not written yet. */
 export function sampleWeek(place: Place, days: DaysPerWeek): WeekWorkout[] {
-  return plans[place][days].map((id) => ({
+  return plans[place][Math.min(days, 4) as FewDays].map((id) => ({
     name: workoutName(workouts[id].name),
     circuit: false,
     intro: [],
@@ -125,6 +125,17 @@ const floorExercise = (item: ProgramItem): WeekExercise => {
   return { name, link: linkTo(programSlug(item.id)), dose: `${item.sets} × ${amountText(item)}`, sets: item.sets, main, helping, plan: programPlan(item) };
 };
 const walk = (): WeekWorkout => ({ name: t('Ecje e shpejtë'), circuit: false, intro: [], exercises: [] });
+
+/** One workout for each training day. When there are fewer strength workouts, walking takes every second day. */
+export function fitnessWeek(program: ProgramWorkout[], days: DaysPerWeek): WeekWorkout[] {
+  const strength = programWeek(program);
+  if (strength.length === days) return strength;
+  return Array.from({ length: days }, (_, i) => (i % 2 ? walk() : strength[i / 2]));
+}
+
+/** Days a week that a member can write down a workout for. Walking days are not written down. */
+export const plannedDays = (profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): number =>
+  (profile.sport === 'fitness' && memberWorkouts(profile, health, history).length) || profile.days_per_week;
 
 /** Two HIIT classes with other days between them. Strength fills those days, or walking when pain rules it out. */
 export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: number[]): WeekWorkout[] {
