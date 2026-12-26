@@ -478,6 +478,8 @@ const training = {
   'Rrëshqit te pesha jote.': 'Slide to your weight.',
   'Rrëshqit te numri yt.': 'Slide to your number.',
   'Kalo pushimin': 'Skip the rest',
+  'E bëra': 'Done',
+  'Tjetri': 'Next',
   'Rreth ushtrimit': 'About the exercise',
   'Dhimbje ose marramendje? <b>Ndalo.</b>': 'Pain or dizziness? <b>Stop.</b>',
   'Mbaro': 'Finish',
