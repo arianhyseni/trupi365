@@ -1,11 +1,10 @@
 import { Fragment, useState } from 'react';
 import {
-  fieldsOf, isClock as isClockField, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
+  fieldNames, fieldsOf, isClock as isClockField, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
 } from '../lib/training';
 import { WeightPicker } from './WeightPicker';
 import { t } from '../i18n';
 
-const fieldNames: Record<Field, string> = { kg: 'kg', reps: t('përsëritje'), seconds: t('sekonda'), meters: t('metra') };
 const headings: Record<Field, string> = { kg: 'kg', reps: t('Përs.'), seconds: t('Sek.'), meters: 'm' };
 
 const problems: Record<Field, string> = {
@@ -19,22 +18,13 @@ interface Props {
   exercise: DraftExercise;
   /** Results of the last workout with this exercise. */
   last?: LoggedSet[];
-  /** Today's weight, when it should differ from last time. */
-  suggested?: number;
-  /** In a circuit, a set is called a round. */
-  circuit?: boolean;
   onChange: (sets: DraftSet[]) => void;
-  /** Called after a set is ticked, not after a tick is removed. */
-  onDone?: () => void;
 }
 
 /** One row per set: last time's result, today's fields and the tick. */
-export function SetTable({ exercise, last: before, suggested, circuit, onChange, onDone }: Props) {
+export function SetTable({ exercise, last, onChange }: Props) {
   const { kind, sets } = exercise;
-  const unit = circuit ? t('Raundi') : t('Seria');
   const fields = fieldsOf[kind];
-  // With another weight, last time's repetitions say little.
-  const last = suggested === undefined ? before : before?.map(() => ({ kg: suggested }));
   const [problem, setProblem] = useState<{ row: number; field: Field } | null>(null);
   /** The set whose weight is being chosen. */
   const [choosing, setChoosing] = useState<number | null>(null);
@@ -63,7 +53,6 @@ export function SetTable({ exercise, last: before, suggested, circuit, onChange,
     setProblem(null);
     setChoosing(null);
     replace(row, { ...shown, done: true });
-    onDone?.();
   };
 
   const fieldId = (row: number, field: Field) => `${exercise.id}-${row}-${field}`;
@@ -72,21 +61,21 @@ export function SetTable({ exercise, last: before, suggested, circuit, onChange,
   return (
     <div className="sets" data-fields={fields.length}>
       <div className="sets__row sets__head" aria-hidden="true">
-        <span>{unit}</span>
+        <span>{t('Seria')}</span>
         <span>{t('Herën e kaluar')}</span>
         {fields.map((field) => <span key={field}>{isClock(field) ? t('Koha') : headings[field]}</span>)}
         <span />
       </div>
       {sets.map((set, row) => {
         const shown = shownSet(exercise, row, last);
-        const name = `${unit} ${row + 1}`;
+        const name = `${t('Seria')} ${row + 1}`;
         return (
           <Fragment key={row}>
             <div className={set.done ? 'sets__row is-done' : 'sets__row'} role="group" aria-label={name}>
               <span>{row + 1}</span>
               <span className="sets__last">
                 <span className="visually-hidden">{t('Herën e kaluar:')}{' '}</span>
-                {before?.[row] ? setText(kind, before[row]) : '–'}
+                {last?.[row] ? setText(kind, last[row]) : '–'}
               </span>
               {fields.map((field) => {
                 const wrong = problem?.row === row && problem.field === field;
@@ -131,7 +120,7 @@ export function SetTable({ exercise, last: before, suggested, circuit, onChange,
       <div role="alert">
         {problem && <p className="sets__problem" id={`${exercise.id}-problem`}>{isClock(problem.field) ? t('Shkruaje kohën, për shembull 1:05.') : problems[problem.field]}</p>}
       </div>
-      <button type="button" className="sets__add" onClick={() => onChange([...sets, { done: false }])}>{circuit ? t('Shto raund') : t('Shto seri')}</button>
+      <button type="button" className="sets__add" onClick={() => onChange([...sets, { done: false }])}>{t('Shto seri')}</button>
     </div>
   );
 }

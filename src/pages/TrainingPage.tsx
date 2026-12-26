@@ -9,9 +9,12 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
-import { RestTimer } from '../components/RestTimer';
-import { SetTable } from '../components/SetTable';
+import { Pad, padIcons } from '../components/Pad';
+import { Rich } from '../components/Rich';
+import { SetRing } from '../components/SetRing';
+import { Sheet } from '../components/Sheet';
 import { StopSigns } from '../components/StopSigns';
+import { Tape } from '../components/Tape';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
 import { isTravel, workoutName } from '../data/plans';
@@ -22,7 +25,12 @@ import { weightChange, type WeightChange } from '../lib/progress';
 import { comparable, travelling } from '../lib/travel';
 import { formatNumber } from '../lib/text';
 import { changedWeight } from '../lib/weights';
-import { doneSets, draftExercise, lastTime, nextExercise, openSets, toSaved, type DraftExercise, type DraftSet, type Feeling, type SavedWorkout } from '../lib/training';
+import {
+  doneSets, draftExercise, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, toSaved, typeClock,
+  type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
+} from '../lib/training';
+import { tapeScale, withGoal } from '../lib/tape';
+import { useRest } from '../lib/useRest';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
 import { ExerciseName, exerciseName } from '../components/ExerciseName';
@@ -74,8 +82,11 @@ interface Props {
 function Training({ userId, opened, account, history }: Props) {
   const navigate = useNavigate();
   const [workout, setWorkout] = useState(opened);
-  const [asking, setAsking] = useState<'finish' | 'discard' | 'swap' | null>(null);
+  const [asking, setAsking] = useState<'finish' | 'discard' | 'swap' | 'about' | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  /** A set chosen on the ring. Otherwise the first open one is on the tapes. */
+  const [picked, setPicked] = useState<number | null>(null);
+  const [missingField, setMissingField] = useState<Field | null>(null);
   const { draft, current, rest } = workout;
   const { circuit, exercises } = draft;
   const exercise = exercises[current];
@@ -88,20 +99,14 @@ function Training({ userId, opened, account, history }: Props) {
   const replaceExercise = (next: DraftExercise, change: Partial<OpenWorkout> = {}) =>
     update({ draft: { ...draft, exercises: exercises.map((e, i) => (i === current ? next : e)) }, ...change });
 
+  const settle = () => { setAsking(null); setPicked(null); setMissingField(null); };
   const goTo = (index: number) => {
-    setAsking(null);
+    settle();
     update({ current: index });
     window.scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus({ preventScroll: true });
   };
-
-  const changeSets = (sets: DraftSet[]) => {
-    const ticked = sets.filter((s) => s.done).length > doneSets(exercise);
-    const left = openSets(draft) - (ticked ? 1 : 0);
-    // Nothing to rest for after the last set.
-    const next = ticked ? (left ? { endsAt: Date.now() + exercise.rest * 1000, seconds: exercise.rest } : null) : rest;
-    replaceExercise({ ...exercise, sets }, { rest: next });
-  };
+  const { left, add: addRest } = useRest(rest, (r) => update({ rest: r }));
 
   const travel = isTravel(draft.name);
   const training = { today: draft.date, workouts: history ?? [] };
@@ -114,6 +119,38 @@ function Training({ userId, opened, account, history }: Props) {
   const swaps = profile && exercise.slot
     ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal }, account.health, training)
     : [];
+
+  const last = history ? lastTime(results, draft, exercise.id) : undefined;
+  // With another weight, last time's repetitions say little.
+  const start = suggested ? last?.map(() => ({ kg: suggested })) : last;
+  const { kind, sets } = exercise;
+  const firstOpen = sets.findIndex((s) => !s.done);
+  const allDone = firstOpen < 0;
+  const row = Math.min(picked ?? (allDone ? sets.length - 1 : firstOpen), sets.length - 1);
+  const onRing = sets[row];
+  const shown = shownSet(exercise, row, start);
+  for (const field of fieldsOf[kind]) shown[field] = withGoal(exercise, field, shown[field] ?? '');
+
+  const replaceSet = (set: DraftSet, change?: Partial<OpenWorkout>) => replaceExercise({ ...exercise, sets: sets.map((s, i) => (i === row ? set : s)) }, change);
+  const type = (field: Field, value: string) => {
+    const set = { ...shown, done: onRing.done, [field]: isClock(kind, field) ? typeClock(value) : value };
+    setMissingField(null);
+    // A ticked set always holds results that can be saved.
+    replaceSet({ ...set, done: set.done && 'set' in readSet(exercise, set) });
+  };
+  const tick = () => {
+    const read = readSet(exercise, shown);
+    if ('missing' in read) return setMissingField(read.missing);
+    settle();
+    const after = { ...draft, exercises: exercises.map((e, i) => (i === current ? { ...e, sets: sets.map((s, n) => (n === row ? { ...s, done: true } : s)) } : e)) };
+    // Nothing to rest for after the last set.
+    const resting = openSets(after) > 0 && exercise.rest > 0;
+    replaceSet({ ...shown, done: true }, {
+      rest: resting ? { endsAt: Date.now() + exercise.rest * 1000, seconds: exercise.rest } : null,
+      // In a circuit, every set is followed by the next exercise.
+      ...(circuit && { current: nextExercise(after, current) ?? current }),
+    });
+  };
 
   const next = nextExercise(draft, current);
   const anyDone = exercises.some((e) => doneSets(e) > 0);
@@ -153,93 +190,141 @@ function Training({ userId, opened, account, history }: Props) {
     );
   }
 
+  const setName = (i: number) => `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
+  const lineOf = () => {
+    if (missingField) return missingField === 'kg' ? t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
+    if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
+    const place = circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
+    if (!anyDone && workout.intro.length) return `${place} ${t('Ngrohu më parë.')}`;
+    if (suggested) return `${place} ${t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}`;
+    if (last?.[row]) return `${place} ${t('Herën e kaluar:')} ${setText(kind, last[row])}`;
+    return place;
+  };
+
+  const arrow = 'M5 12h14M13 6l6 6-6 6';
+  const check = 'M5 12.5l4.5 4.5L19 7.5';
+  const mainButton = () => {
+    // A set that is already ticked is being looked at again.
+    if (picked !== null && onRing.done) return { label: t('Vazhdo'), icon: check, press: settle, look: 'is-done' };
+    if (allDone) return next === null ? { label: t('Mbaro stërvitjen'), icon: 'M7 21V4M7 5c5-3 7 3 12 0v9c-5 3-7-3-12 0', press: askToFinish } : { label: t('Ushtrimi tjetër'), icon: arrow, press: () => goTo(next) };
+    if (left && picked === null) return { label: t('Kalo pushimin'), press: () => update({ rest: null }), look: 'is-rest' };
+    return { label: t('{name} u krye', { name: setName(row) }), icon: check, press: tick };
+  };
+  const main = mainButton();
+  const resting = main.look === 'is-rest';
+  const aboutWaits = (!anyDone && workout.intro.length > 0) || Boolean(suggested);
+
   return (
-    <section className="training gutter">
+    <section className="training workout gutter">
       <title>{`${workoutName(draft.name)}, Trupi365`}</title>
-      <div className="training__top">
-        <p className="muted">{workoutName(draft.name)}</p>
-        <ol className="training__steps" aria-label={t('Ushtrimet')}>
-          {exercises.map((e, i) => {
-            const done = doneSets(e);
-            const all = done === e.sets.length;
-            return (
-              <li key={e.id}>
-                <button type="button" className={all ? 'is-done' : undefined} aria-current={i === current ? 'step' : undefined} aria-label={t('{n}. {name}, {done} nga {sets} seri', { n: i + 1, name: exerciseName(e.id, e.name), done, sets: e.sets.length })} onClick={() => goTo(i)}>
-                  {all ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : i + 1}
-                  <span style={{ width: `${(done / e.sets.length) * 100}%` }} />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+      <ol className="workout__steps" aria-label={t('Ushtrimet')}>
+        {exercises.map((e, i) => {
+          const done = doneSets(e);
+          return (
+            <li key={e.id}>
+              <button type="button" aria-current={i === current ? 'step' : undefined} aria-label={t('{n}. {name}, {done} nga {sets} seri', { n: i + 1, name: exerciseName(e.id, e.name), done, sets: e.sets.length })} onClick={() => goTo(i)}>
+                <span><i style={{ width: `${(done / e.sets.length) * 100}%` }} /></span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
 
-      <div className="training__columns">
-        <ExerciseFigure id={exercise.id} name={exerciseName(exercise.id, exercise.name)} sex={profile?.sex ?? 'f'} hue={profile?.sport ? sportLooks[profile.sport].hue : FIGURE_HUE} />
+      <div className="workout__columns">
+        <div className="workout__figure">
+          <ExerciseFigure id={exercise.id} name={exerciseName(exercise.id, exercise.name)} sex={profile?.sex ?? 'f'} hue={profile?.sport ? sportLooks[profile.sport].hue : FIGURE_HUE} />
+          <button type="button" className="button button--quiet workout__about" data-waiting={aboutWaits} aria-haspopup="dialog" aria-label={t('Rreth ushtrimit')} onClick={() => setAsking('about')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6v.01" /></svg>
+          </button>
+        </div>
 
-        <div className="training__work">
-          <div className="training__name">
-            <div>
-              <h1 ref={headingRef} tabIndex={-1}><ExerciseName id={exercise.id} name={exercise.name} /></h1>
-              <p className="muted">{exercise.sets.length} × {exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}. {t('Punojnë: {muscles}', { muscles: mainMuscles(exercise.id) })}</p>
-            </div>
-            {swaps.length > 0 && <button type="button" className="button button--quiet" aria-expanded={asking === 'swap'} onClick={() => setAsking(asking === 'swap' ? null : 'swap')}>{t('Ndërro')}</button>}
+        <div className="workout__work">
+          <h1 ref={headingRef} tabIndex={-1}><ExerciseName id={exercise.id} name={exercise.name} /></h1>
+          <p className={missingField ? 'workout__line is-wrong' : 'workout__line'} role="status">{lineOf()}</p>
+
+          {fieldsOf[kind].map((field) => (
+            <Tape
+              key={`${exercise.id}-${field}`} scale={tapeScale(exercise, field)} text={shown[field] ?? ''} value={parseField(kind, field, shown[field] ?? '')}
+              unit={exercise.perSide && field === 'reps' ? t('për çdo anë') : isClock(kind, field) ? t('min') : fieldNames[field]}
+              label={`${setName(row)}, ${isClock(kind, field) ? t('koha në minuta dhe sekonda') : fieldNames[field]}`}
+              format={(value) => formatField(kind, field, value)} inputMode={field === 'kg' ? 'decimal' : 'numeric'}
+              placeholder={field === 'kg' && exercise.optionalWeight ? '0' : undefined}
+              wrong={missingField === field} onChange={(value) => type(field, value)}
+            />
+          ))}
+
+          <div className="workout__act">
+            {resting ? <button type="button" className="workout__seconds" aria-label={t('Hiq 15 sekonda')} onClick={() => addRest(-15)}>−15</button>
+              : picked !== null && onRing.done ? <Pad label={t('Hiqe')} icon={padIcons.undo} onClick={() => { replaceSet({ ...onRing, done: false }); settle(); }} />
+              : allDone ? <Pad label={circuit ? t('Shto raund') : t('Shto seri')} icon={padIcons.plus} onClick={() => replaceExercise({ ...exercise, sets: [...sets, { done: false }] })} />
+              : swaps.length > 0 ? <Pad label={t('Ndërro')} icon={padIcons.switch} aria-haspopup="dialog" onClick={() => setAsking('swap')} /> : <span />}
+            <SetRing
+              sets={sets} row={picked === null && allDone ? -1 : row} rest={resting && rest ? left / rest.seconds : null} onPick={(i) => { setMissingField(null); setPicked(i === firstOpen ? null : i); }}
+              nameOf={(i) => (sets[i].done ? t('{name} u krye', { name: setName(i) }) : setName(i))}
+            >
+              <button type="button" className={`set-ring__button ${main.look ?? ''}`.trim()} aria-label={main.label} disabled={finish.busy} onClick={main.press}>
+                {main.icon && <svg key={main.icon} viewBox="0 0 24 24" aria-hidden="true"><path d={main.icon} pathLength="100" /></svg>}
+                {left > 0 && <output role="timer">{formatClock(left)}</output>}
+                {resting && <small>{t('Kalo')}</small>}
+              </button>
+            </SetRing>
+            {resting ? <button type="button" className="workout__seconds" aria-label={t('Shto 15 sekonda')} onClick={() => addRest(15)}>+15</button>
+              : <Pad label={t('Mbaro')} icon={padIcons.flag} aria-haspopup="dialog" disabled={finish.busy} onClick={() => (anyDone ? askToFinish() : setAsking('discard'))} />}
           </div>
 
-          {asking === 'swap' && (
-            <div className="card swap" role="group" aria-label={t('Ndërro ushtrimin')}>
-              <p>{t('Vetëm për sot.')}{doneSets(exercise) > 0 && <b> {t('Seritë që ke shënuar për këtë ushtrim fshihen.')}</b>}</p>
-              <ul>
-                {swaps.map((item) => {
-                  const plan = programPlan(item);
-                  return (
-                    <li key={item.id}>
-                      <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); setAsking(null); headingRef.current?.focus({ preventScroll: true }); }}>
-                        <b><ExerciseName id={plan.id} name={plan.name} /></b><small>{plan.target}{plan.perSide && <> {t('për çdo anë')}</>}</small>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-
-          {!anyDone && workout.intro.length > 0 && <p className="training__intro">{workout.intro.join(' ')}</p>}
-          <div className="card">
-            {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
-            <SetTable key={exercise.id} exercise={exercise} last={history ? lastTime(results, draft, exercise.id) : undefined} suggested={suggested ?? undefined} circuit={circuit} onChange={changeSets} />
-            {!history && <p>{t('Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.')}</p>}
-          </div>
-
-          {asking === 'finish' ? (
-            <ConfirmBox label={t('Mbaro stërvitjen')} no={t('Vazhdo stërvitjen')} yes={finish.busy ? t('Po ruhet…') : t('Mbaro dhe ruaj')} busy={finish.busy} onNo={() => setAsking(null)} onYes={end}>
-              <b>{missing === 1 ? t('Ke edhe 1 seri pa shënuar.') : t('Ke edhe {missing} seri pa shënuar.', { missing })}</b> {t('Ruhen vetëm seritë e shënuara.')}
-            </ConfirmBox>
-          ) : asking === 'discard' ? (
-            <ConfirmBox label={t('Hidhe stërvitjen')} no={t('Jo, mbaje')} yes={t('Po, hidhe')} danger onNo={() => setAsking(null)} onYes={() => leave('/java-ime')}>
-              <b>{t('Ta hedhim këtë stërvitje?')}</b> {anyDone ? t('Seritë e shënuara humbin.') : t('Nuk ke shënuar ende asnjë seri.')}
-            </ConfirmBox>
-          ) : (
-            <div className="training__buttons">
-              {next === null && anyDone ? (
-                <button type="button" className="button button--accent button--big" disabled={finish.busy} onClick={askToFinish}>{finish.busy ? t('Po ruhet…') : t('Mbaro stërvitjen')}</button>
-              ) : next !== null && (
-                <>
-                  <button type="button" className="button button--accent button--big" onClick={() => goTo(next)}>{t('Ushtrimi tjetër')}</button>
-                  <p className="muted">{t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) })}</p>
-                </>
-              )}
-              <div className="form__buttons">
-                {next !== null && anyDone && <button type="button" className="button button--quiet" disabled={finish.busy} onClick={askToFinish}>{t('Mbaro tani')}</button>}
-                <button type="button" className="button button--quiet" onClick={() => setAsking('discard')}>{t('Hidhe')}</button>
-              </div>
-            </div>
-          )}
-          <StopSigns />
+          <button type="button" className="workout__stop" aria-haspopup="dialog" onClick={() => setAsking('about')}><Rich text="Dhimbje ose marramendje? <b>Ndalo.</b>" /></button>
+          {!history && <p className="muted">{t('Rezultatet e kaluara nuk u hapën. Kontrollo internetin. Mund të vazhdosh dhe të shënosh.')}</p>}
+          {finish.busy && <p className="muted" role="status">{t('Po ruhet…')}</p>}
           {problem}
         </div>
       </div>
-      {rest && <RestTimer rest={rest} onChange={(r) => update({ rest: r })} />}
+
+      {asking === 'about' && (
+        <Sheet title={exerciseName(exercise.id, exercise.name)} className="sheet--workout" onClose={() => setAsking(null)}>
+          <StopSigns />
+          <dl>
+            <div><dt>{workoutName(draft.name)}</dt><dd>{sets.length} × {exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}</dd></div>
+            {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
+            {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
+          </dl>
+          {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
+          {workout.intro.map((line) => <p key={line}>{line}</p>)}
+          {/* Also here, because the rest clock takes the place of its button. */}
+          {swaps.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('swap')}>{t('Ndërro ushtrimin')}</button>}
+        </Sheet>
+      )}
+      {asking === 'swap' && (
+        <Sheet title={t('Ndërro ushtrimin')} subtitle={<p>{t('Vetëm për sot.')}</p>} className="sheet--workout" onClose={() => setAsking(null)}>
+          {doneSets(exercise) > 0 && <p><b>{t('Seritë që ke shënuar për këtë ushtrim fshihen.')}</b></p>}
+          <ul className="swap">
+            {swaps.map((item) => {
+              const plan = programPlan(item);
+              return (
+                <li key={item.id}>
+                  <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); settle(); }}>
+                    <b><ExerciseName id={plan.id} name={plan.name} /></b><small>{plan.target}{plan.perSide && <> {t('për çdo anë')}</>}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
+      {asking === 'finish' && (
+        <Sheet title={t('Mbaro stërvitjen')} className="sheet--workout" onClose={() => setAsking(null)}>
+          <ConfirmBox label={t('Mbaro stërvitjen')} no={t('Vazhdo stërvitjen')} yes={t('Mbaro dhe ruaj')} onNo={() => setAsking(null)} onYes={() => { setAsking(null); end(); }}>
+            <b>{missing === 1 ? t('Ke edhe 1 seri pa shënuar.') : t('Ke edhe {missing} seri pa shënuar.', { missing })}</b> {t('Ruhen vetëm seritë e shënuara.')}
+          </ConfirmBox>
+          <button type="button" className="workout__discard" onClick={() => setAsking('discard')}>{t('Hidhe stërvitjen')}</button>
+        </Sheet>
+      )}
+      {asking === 'discard' && (
+        <Sheet title={t('Hidhe stërvitjen')} className="sheet--workout" onClose={() => setAsking(null)}>
+          <ConfirmBox label={t('Hidhe stërvitjen')} no={t('Jo, mbaje')} yes={t('Po, hidhe')} danger onNo={() => setAsking(null)} onYes={() => leave('/java-ime')}>
+            <b>{t('Ta hedhim këtë stërvitje?')}</b> {anyDone ? t('Seritë e shënuara humbin.') : t('Nuk ke shënuar ende asnjë seri.')}
+          </ConfirmBox>
+        </Sheet>
+      )}
     </section>
   );
 }
