@@ -15,6 +15,7 @@ import { Choice } from '../components/Choice';
 import { ClassPlan } from '../components/ClassPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { SleepLine } from '../components/SleepLine';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
 import { buildAerobicsProgram, walkingAdvice, weeklyMinutes } from '../lib/aerobics';
@@ -60,11 +61,16 @@ export function MyWeekPage() {
       setSwitchError(errorMessage(e));
     }
   };
-  const programs = mayHaveOwn && (
-    <div className="programs">
-      <Choice label={t('Programi')} hideLabel options={[{ value: 'site', label: 'Trupi365' }, { value: 'own', label: t('Programi im') }]} value={chosen} onChange={choose} />
-      <FormError message={switchError} />
-    </div>
+  const programs = (
+    <>
+      {mayHaveOwn && (
+        <div className="programs">
+          <Choice label={t('Programi')} hideLabel options={[{ value: 'site', label: 'Trupi365' }, { value: 'own', label: t('Programi im') }]} value={chosen} onChange={choose} />
+          <FormError message={switchError} />
+        </div>
+      )}
+      <SleepLine />
+    </>
   );
   const week = { profile, health, own, reload, programs };
 
@@ -113,7 +119,7 @@ const isWalk = (workout: WeekWorkout) => workout.exercises.length === 0;
 interface OwnWeek extends Account {
   profile: Profile;
   reload: () => Promise<void>;
-  /** The choice between the program of the site and the member's own. */
+  /** The choice between the program of the site and the member's own, and last night's sleep. */
   programs: ReactNode;
 }
 

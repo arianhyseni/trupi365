@@ -14,7 +14,7 @@ interface MenuItem {
   icon: string;
 }
 
-const week: MenuItem = { name: t('Java ime'), to: '/java-ime', also: ['/stervitja', '/programi-im'], icon: 'M8.5 12h7M5 6h3.5v12H5ZM19 6h-3.5v12H19ZM2 9.5v5M22 9.5v5' };
+const week: MenuItem = { name: t('Java ime'), to: '/java-ime', also: ['/stervitja', '/programi-im', '/gjumi'], icon: 'M8.5 12h7M5 6h3.5v12H5ZM19 6h-3.5v12H19ZM2 9.5v5M22 9.5v5' };
 const calendar: MenuItem = { name: t('Kalendari'), to: '/kalendari', icon: 'M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z' };
 const admin: MenuItem = { name: 'Admin', to: '/admin', icon: 'M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8ZM8.8 12l2.3 2.3 4.2-4.5' };
 const profile: MenuItem = { name: t('Profili im'), to: '/profili', icon: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6' };

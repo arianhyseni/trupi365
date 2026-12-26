@@ -300,7 +300,7 @@ function Reset({ profile, close }: { profile: Profile; close: () => void }) {
     <>
       <div className="profile__reset-facts">
         <p><Rich text="<b>Fshihen:</b> sporti, qëllimi, ditët, vendi, ndarja, përgjigjet për shëndetin dhe programi i tanishëm." /></p>
-        <p><Rich text="<b>Mbeten:</b> kalendari dhe të gjitha stërvitjet e bëra." /></p>
+        <p><Rich text="<b>Mbeten:</b> kalendari dhe të gjitha stërvitjet e bëra." /> {t('Edhe shënimet për gjumin mbeten.')}</p>
       </div>
       <ConfirmBox label={t('Konfirmo rifillimin')} no={t('Jo, mbaji')} yes={busy ? t('Po fshihen…') : t('Po, fillo nga e para')} danger busy={busy} onNo={close} onYes={() => submit()}>
         <Rich text="<b>T'i fshijmë dhe t'i fillojmë pyetjet nga e para?</b> Kjo nuk kthehet mbrapa." />
