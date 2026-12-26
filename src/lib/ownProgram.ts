@@ -7,12 +7,13 @@ import { isExtra, isTravel, nameToSave, workoutName } from '../data/plans';
 import { readyExtra, readyMinutes } from '../data/readyWorkouts';
 import { t } from '../i18n';
 import { amountText, buildFitnessProgram, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
+import { buildFunctionalProgram } from './functional';
 import { buildHiitProgram } from './hiit';
 import type { Training } from './progress';
 import { mayUseReady, readyDose, setsFor } from './readyWorkout';
 import type { ExercisePlan } from './training';
 import { trainingDaysOf } from './trainingDays';
-import { fitnessWeek, hiitWeek, isHiit, mayTrain, plannedDays, sampleWeek, type WeekWorkout } from './week';
+import { fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, plannedDays, sampleWeek, type WeekWorkout } from './week';
 
 /** One exercise as the member planned it. */
 export interface OwnExercise {
@@ -169,6 +170,9 @@ export function copyOfWeek(profile: Profile, health: SavedHealth | null, trainin
   } else if (profile.sport === 'hiit') {
     const program = buildHiitProgram(profile, health, training);
     if (program.status === 'ready') week = hiitWeek(program.class, program.strength, days);
+  } else if (profile.sport === 'crossfit') {
+    const program = buildFunctionalProgram(profile, health, training);
+    if (program.status === 'ready') week = functionalWeek(program.workouts, profile.days_per_week);
   } else if (profile.sport !== 'aerobics' && mayTrain(health)) {
     week = sampleWeek(profile.place, profile.days_per_week);
     approved = false;
@@ -177,14 +181,14 @@ export function copyOfWeek(profile: Profile, health: SavedHealth | null, trainin
   const less = stage.easierWeek || stage.tired ? 1 : 0;
   return week.flatMap((workout, i): OwnDay[] => {
     if (isHiit(workout)) return [];
-    const exercises = workout.exercises.filter((e) => mayAdd(e.plan.id, stage, health)).map(({ plan }): OwnExercise => {
+    const exercises = workout.exercises.filter((e) => mayAdd(e.plan.id, stage, health)).map(({ plan, sets }): OwnExercise => {
       const suggested = suggestedDose(plan.id, stage);
       if (!approved) return suggested;
       return {
-        id: plan.id, sets: plan.sets + less,
+        id: plan.id, sets: sets + less,
         amount: plan.range ?? (isHeld(plan.id) ? [plan.preset.seconds!] : suggested.amount),
         // Circuits have a short rest because the exercises take turns. Here every exercise is done to the end first.
-        rest: workout.circuit ? suggested.rest : plan.rest,
+        rest: workout.circuit || plan.circuit ? suggested.rest : plan.rest,
       };
     });
     return exercises.length ? [{ day: days[i], name: nameToSave(workout.name), exercises }] : [];

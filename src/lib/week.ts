@@ -9,6 +9,7 @@ import { WALK_DAY, buildAerobicsProgram, classDays, type AerobicsClass } from '.
 import { todayIso } from './date';
 import { moves, type Move, type MoveId } from '../data/hiitProgram';
 import { buildHiitProgram, intervalMinutes, type HiitClass } from './hiit';
+import { buildFunctionalProgram, functionalDays, roundRest, type FunctionalWorkout } from './functional';
 import { amountText, buildFitnessProgram, workoutMinutes, type ProgramItem, type ProgramWorkout } from './program';
 import type { ExercisePlan, SavedWorkout } from './training';
 import { hiitDays } from './trainingDays';
@@ -32,6 +33,8 @@ export interface WeekWorkout {
   /** How to do the workout, above the exercises. */
   intro: string[];
   exercises: WeekExercise[];
+  /** Minutes for as many rounds as possible. */
+  timed?: number;
 }
 
 /** The sample week has no approved rest times. Members can change the rest while it runs. */
@@ -81,31 +84,63 @@ export function programPlan(item: ProgramItem): ExercisePlan {
   };
 }
 
+const introOf = (minutes: number, { warmUp, coolDown }: Pick<ProgramWorkout, 'warmUp' | 'coolDown'>) => t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', {
+  workout: minutes, extra: coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : t('ngrohjen ({warmUp}\u00a0min)', { warmUp }),
+});
+
+function weekExercise(item: ProgramItem, circuit: boolean): WeekExercise {
+  const exercise: ProgramExercise = programExercises[item.id];
+  return {
+    name: exercise.name,
+    link: linkTo(programSlug(item.id)),
+    detail: [item.perSide && t('Për çdo anë'), !circuit && t('Pushim {rest} s', { rest: item.rest })].filter(Boolean).join('. '),
+    dose: circuit ? amountText(item) : `${item.sets} × ${amountText(item)}`,
+    sets: item.sets,
+    main: exercise.main,
+    helping: exercise.helping,
+    plan: programPlan(item),
+  };
+}
+
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
-    const { circuit, warmUp, coolDown, items } = workout;
-    const extra = coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : t('ngrohjen ({warmUp}\u00a0min)', { warmUp });
-    const intro = [t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', { workout: workoutMinutes(workout), extra })];
+    const { circuit, items } = workout;
+    const intro = [introOf(workoutMinutes(workout), workout)];
     if (circuit) intro.push(t('Bëji ushtrimet radhazi, me {rest} sekonda pushim pas secilit. Përsërite rrethin {sets} herë.', { rest: items[0].rest, sets: items[0].sets }));
+    return { name: workoutName(workout.name), circuit, intro, exercises: items.map((item) => weekExercise(item, circuit)) };
+  });
+}
+
+/** Functional training: big exercises first, then rounds. */
+export function functionalWorkouts(program: FunctionalWorkout[]): WeekWorkout[] {
+  return program.map((workout) => {
+    const { name, minutes, strength, round, timed } = workout;
+    const [{ rest, sets }] = round;
+    const intro = [introOf(minutes, workout)];
+    if (strength.length) intro.push(t('Bëji të gjitha seritë e forcës, pastaj rrethin.'));
+    intro.push(timed
+      ? t('Rrethi sot është me kohë: bëj sa më shumë rrethe të mira në {timed} minuta. Pusho kur të duhet dhe mos e prish teknikën.', { timed })
+      : t('Bëji ushtrimet e rrethit radhazi, me {rest} sekonda pushim pas secilit dhe {between} sekonda mes rretheve. Përsërite {sets} herë.', { rest, between: roundRest(round), sets }));
     return {
-      name: workoutName(workout.name),
-      circuit,
-      intro,
-      exercises: items.map((item) => {
-        const exercise: ProgramExercise = programExercises[item.id];
-        return {
-          name: exercise.name,
-          link: linkTo(programSlug(item.id)),
-          detail: [item.perSide && t('Për çdo anë'), !circuit && t('Pushim {rest} s', { rest: item.rest })].filter(Boolean).join('. '),
-          dose: circuit ? amountText(item) : `${item.sets} × ${amountText(item)}`,
-          sets: item.sets,
-          main: exercise.main,
-          helping: exercise.helping,
-          plan: programPlan(item),
-        };
-      }),
+      name: workoutName(name), circuit: false, intro, ...(timed && { timed }),
+      exercises: [
+        ...strength.map((item) => weekExercise(item, false)),
+        ...round.map((item) => {
+          const exercise = weekExercise(item, true);
+          // Against the clock, the next round only comes when one is done.
+          const plan = { ...exercise.plan, circuit: { roundRest: roundRest(round) }, ...(timed && { sets: 1, rest: 0 }) };
+          return { ...exercise, plan };
+        }),
+      ],
     };
   });
+}
+
+/** One workout for each training day, and fast walking on the fourth. */
+export function functionalWeek(program: FunctionalWorkout[], days: DaysPerWeek): WeekWorkout[] {
+  const week = functionalWorkouts(program);
+  if (days > functionalDays(days)) week.splice(WALK_DAY, 0, walk());
+  return week;
 }
 
 const clockPlan = (id: keyof typeof classLog, minutes: number): ExercisePlan =>
@@ -135,7 +170,7 @@ export function fitnessWeek(program: ProgramWorkout[], days: DaysPerWeek): WeekW
 
 /** Days a week that a member can write down a workout for. Walking days are not written down. */
 export const plannedDays = (profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): number =>
-  (profile.sport === 'fitness' && memberWorkouts(profile, health, history).length) || profile.days_per_week;
+  ((profile.sport === 'fitness' || profile.sport === 'crossfit') && memberWorkouts(profile, health, history).length) || profile.days_per_week;
 
 /** Two HIIT classes with other days between them. Strength fills those days, or walking when pain rules it out. */
 export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: number[]): WeekWorkout[] {
@@ -202,6 +237,10 @@ export function memberWorkouts(profile: Profile, health: SavedHealth | null, his
     const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history });
     if (program.status !== 'ready') return [];
     return [...[program.class, program.jumps].flatMap((lesson) => (lesson ? [classEntry(hiitName(lesson), hiitPlans(lesson))] : [])), ...programWeek(program.strength)];
+  }
+  if (profile.sport === 'crossfit') {
+    const program = buildFunctionalProgram(profile, health, { today: todayIso(), workouts: history });
+    return program.status === 'ready' ? functionalWorkouts(program.workouts) : [];
   }
   if (profile.sport !== 'fitness') return sampleWeek(profile.place, profile.days_per_week);
   const program = buildFitnessProgram(profile, health, { today: todayIso(), workouts: history });

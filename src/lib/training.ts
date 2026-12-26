@@ -49,6 +49,8 @@ export interface ExercisePlan {
   slot?: Slot;
   /** Part of a program that the member made. */
   own?: true;
+  /** In a round with others, with this many seconds of rest after the last one. The exercises before it are done to the end first. */
+  circuit?: { roundRest: number };
 }
 
 export interface DraftSet extends Partial<Record<Field, string>> {
@@ -65,6 +67,8 @@ export interface Draft {
   name: string;
   date: string;
   circuit: boolean;
+  /** Minutes for as many rounds as possible. */
+  timed?: number;
   exercises: DraftExercise[];
 }
 
@@ -110,8 +114,8 @@ export function typeClock(text: string): string {
   return digits.length > 2 ? `${digits.slice(0, -2)}:${digits.slice(-2)}` : digits;
 }
 
-export function newDraft(workout: { name: string; circuit: boolean; plans: ExercisePlan[] }, date: string): Draft {
-  return { id: crypto.randomUUID(), name: nameToSave(workout.name), date, circuit: workout.circuit, exercises: workout.plans.map(draftExercise) };
+export function newDraft(workout: { name: string; circuit: boolean; timed?: number; plans: ExercisePlan[] }, date: string): Draft {
+  return { id: crypto.randomUUID(), name: nameToSave(workout.name), date, circuit: workout.circuit, ...(workout.timed && { timed: workout.timed }), exercises: workout.plans.map(draftExercise) };
 }
 
 export function draftExercise({ sets, ...plan }: ExercisePlan): DraftExercise {
@@ -221,8 +225,27 @@ export const openSets = (draft: Draft) => draft.exercises.reduce((sum, e) => sum
 export function nextExercise({ exercises, circuit }: Draft, current: number): number | null {
   const following = exercises.map((_, i) => (current + 1 + i) % exercises.length).filter((i) => i !== current && doneSets(exercises[i]) < exercises[i].sets.length);
   if (!following.length) return null;
-  if (!circuit) return following[0];
+  const inRound = following.filter((i) => circuit || exercises[i].circuit);
+  if (!(circuit || exercises[current].circuit) || !inRound.length) return following[0];
   // In a circuit, the round that is furthest behind comes first.
-  const round = Math.min(...following.map((i) => doneSets(exercises[i])));
-  return following.find((i) => doneSets(exercises[i]) === round) ?? following[0];
+  const round = Math.min(...inRound.map((i) => doneSets(exercises[i])));
+  return inRound.find((i) => doneSets(exercises[i]) === round) ?? following[0];
+}
+
+const inCircuit = ({ exercises }: Draft) => exercises.filter((e) => e.circuit);
+
+/** Rest after a set of this exercise. The last one of a round is followed by a longer rest. */
+export function restAfter(draft: Draft, { circuit, rest }: DraftExercise): number {
+  const done = inCircuit(draft).map(doneSets);
+  return circuit && rest && done.every((n) => n === done[0]) ? circuit.roundRest : rest;
+}
+
+/** Adds a round when all are done, for a circuit that runs against the clock. */
+export const withNextRound = (draft: Draft): Draft =>
+  (inCircuit(draft).some((e) => doneSets(e) < e.sets.length) ? draft : { ...draft, exercises: draft.exercises.map((e) => (e.circuit ? { ...e, sets: [...e.sets, { done: false }] } : e)) });
+
+/** Takes away a round that nobody started, when the time is over. */
+export function withoutEmptyRound(draft: Draft): Draft {
+  const empty = inCircuit(draft).every((e) => e.sets.length > 1 && doneSets(e) === e.sets.length - 1);
+  return empty ? { ...draft, exercises: draft.exercises.map((e) => (e.circuit ? { ...e, sets: e.sets.filter((s) => s.done) } : e)) } : draft;
 }

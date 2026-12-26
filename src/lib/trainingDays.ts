@@ -34,10 +34,13 @@ export function daysProblem(sport: Sport | null, days: number[]): string | null 
   return null;
 }
 
-/** Some Fitnes weeks train the whole body in every workout. */
+/** Functional training and some Fitnes weeks train the whole body in every workout. */
 export function daysAdvice(sport: Sport | null, days: number[], split: SplitId | null = null): string | null {
   const { length } = days;
-  if (sport !== 'fitness' || !isDaysPerWeek(length) || !inARow(days)) return null;
+  if (!isDaysPerWeek(length) || !inARow(days)) return null;
+  // With four functional days, one of them is for walking.
+  if (sport === 'crossfit' && length < 4) return t('Çdo stërvitje e jotja punon gjithë trupin. Më mirë lër së paku një ditë pushim mes tyre.');
+  if (sport !== 'fitness') return null;
   const own = split && splitOf(split);
   if (!(own?.weeks[length] ? own : splitOf(suggestions[length][0])).wholeBody) return null;
   return t('Çdo stërvitje e jotja punon gjithë trupin. Më mirë lër së paku një ditë pushim mes tyre.');

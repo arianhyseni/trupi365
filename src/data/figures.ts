@@ -92,6 +92,8 @@ export const figures: Partial<Record<string, Figure>> = {
   sidePlank: figure('side-plank', seconds(1.7, 0.15, 1.9, 0.15), [t('Mbaje'), t('Mbaje')]),
   deadBug: figure('dead-bug', seconds(3.4, 0.5, 3.4, 0.5), [t('Ndërro'), t('Ndërro')]),
   birdDog: figure('bird-dog', seconds(3.4, 0.5, 3.4, 0.5), [t('Ndërro'), t('Ndërro')]),
+  // The step from aerobics, faster. It goes round, so there is no way back.
+  march: { ...figure('aerobics-march', seconds(0.8, 0, 0, 0), [t('Me ritëm'), t('Me ritëm')]), sharp: true },
 };
 
 /** The figures are drawn in this color, the one for fitness. */

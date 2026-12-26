@@ -13,7 +13,9 @@ export type Range = readonly [number, number];
 /** What an exercise trains. A workout is a list of these, the most important first. */
 export type Slot = 'squat' | 'hinge' | 'glutes' | 'single' | 'calves' | 'push' | 'press' | 'pull' | 'pulldown' | 'rear' | 'arms' | 'triceps' | 'hold' | 'brace' | 'balance'
   // Only in splits that have a day for a part of the body.
-  | 'fly' | 'shoulders' | 'side' | 'rearDelt' | 'biceps' | 'extension' | 'quads' | 'hams' | 'gluteSide' | 'carry';
+  | 'fly' | 'shoulders' | 'side' | 'rearDelt' | 'biceps' | 'extension' | 'quads' | 'hams' | 'gluteSide' | 'carry'
+  // The rounds of functional training.
+  | 'roundSquat' | 'roundHinge' | 'roundPush' | 'roundPull' | 'roundMove' | 'roundCore';
 
 /** weight: loaded. body: own weight. light: small muscles. hold: counted in seconds. */
 export type Load = 'weight' | 'body' | 'light' | 'hold';
@@ -152,6 +154,13 @@ export const programExercises = localized({
   seatedLegCurl: { ...more(moreExercises.seatedLegCurl), load: 'light', needs: ['gym'], avoid: ['knees'] },
   lyingLegCurl: { ...more(moreExercises.lyingLegCurl), load: 'light', needs: ['gym'], avoid: ['knees', 'back', 'neck'] },
   farmersWalk: { ...more(moreExercises.farmersWalk), load: 'hold', needs: ['gym', 'dumbbells'], avoid: ['back', 'neck', 'shoulders', 'wrists', 'hips', 'knees', 'ankles'] },
+
+  // Only in the rounds of functional training.
+  march: { ...known(exercises.march), load: 'hold', avoid: [] },
+  bearCrawl: { ...more(moreExercises.bearCrawl), load: 'hold', avoid: ['shoulders', 'wrists', 'knees', 'back', 'neck'] },
+  kettlebellSwing: { ...more(moreExercises.kettlebellSwing), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['back', 'hips', 'shoulders', 'neck', 'wrists'] },
+  boxJump: { ...more(moreExercises.boxJump), load: 'body', needs: ['gym'], from: 'advanced', avoid: ['knees', 'hips', 'ankles', 'back'] },
+  burpee: { ...more(moreExercises.burpee), load: 'body', from: 'advanced', avoid: ['shoulders', 'wrists', 'neck', 'knees', 'hips', 'ankles', 'back'] },
 } satisfies Record<string, ProgramExercise>);
 
 export type ProgramExerciseId = keyof typeof programExercises;
@@ -189,6 +198,13 @@ export const slotChoices: Record<Slot, ProgramExerciseId[]> = {
   hams: ['seatedLegCurl', 'lyingLegCurl'],
   gluteSide: ['hipAbductionMachine', 'sideLeg', 'clamshell', 'fireHydrant', 'donkeyKick'],
   carry: ['farmersWalk', 'plank', 'deadBug', 'birdDog'],
+  // The approved exercises first, then some that count as equally good in Fitnes and need no machine.
+  roundSquat: ['bodySquat', 'gobletSquat', 'lunge', 'stepUp', 'chairSquat', 'sumoSquat', 'forwardLunge', 'dumbbellReverseLunge'],
+  roundHinge: ['bridge', 'rdl', 'kettlebellSwing', 'singleBridge', 'donkeyKick', 'singleLegRomanianDeadlift'],
+  roundPush: ['pushUp', 'kneePushUp', 'overheadPress', 'wideGripPushUp', 'inclinePushUp', 'bandPress', 'wallPushUp'],
+  roundPull: ['dumbbellRow', 'bandRow', 'supermanPull', 'bandApart', 'proneRaise'],
+  roundMove: ['farmersWalk', 'bearCrawl', 'march'],
+  roundCore: ['plank', 'birdDog', 'deadBug', 'highPlank', 'heelTouch'],
 };
 
 /** Equally good exercises for the same muscles. The member's number decides which one they get, so members with the same answers train differently. */
@@ -260,9 +276,9 @@ export const harderVersion: Partial<Record<ProgramExerciseId, ProgramExerciseId>
 export const changingSlots: Slot[] = ['hold', 'brace', 'balance', 'rear'];
 
 /** Left out in the first weeks after giving birth. */
-export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePlank', 'reverseCrunch', 'heelTouch', 'proneRaise', 'supermanPull', 'singleBridge', 'farmersWalk'];
+export const notAfterBirth: ProgramExerciseId[] = ['plank', 'highPlank', 'sidePlank', 'reverseCrunch', 'heelTouch', 'proneRaise', 'supermanPull', 'singleBridge', 'farmersWalk', 'bearCrawl', 'kettlebellSwing', 'boxJump', 'burpee'];
 /** Left out from 65, because they are hard to balance. */
-export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise', 'farmersWalk'];
+export const notForSeniors: ProgramExerciseId[] = ['narrowStanceSquat', 'walkingLunge', 'singleLegRomanianDeadlift', 'singleLegCalfRaise', 'farmersWalk', 'bearCrawl', 'kettlebellSwing', 'boxJump', 'burpee'];
 
 /** Repetitions and rest for loaded exercises. A beginner gets the beginner row, whatever the goal. */
 export const weightDoses: Record<'beginner' | Goal, { reps: Range; rest: number }> = {

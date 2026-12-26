@@ -2,6 +2,7 @@ import { lang, t, type Text } from '../i18n';
 import { en } from '../i18n/en';
 import { wordingOf } from '../i18n/wording';
 import type { ExerciseId } from './exercises';
+import { functionalNames } from './functionalProgram';
 import { readyNames } from './readyWorkouts';
 import { splitWorkoutNames } from './splits';
 import { SHOW_SWIMMING } from './swimming';
@@ -34,6 +35,7 @@ const workoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
   'Stërvitje udhëtimi',
+  ...functionalNames,
   ...splitWorkoutNames,
   ...readyNames,
 ];
