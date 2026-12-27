@@ -13,9 +13,9 @@ import { todayIso } from '../lib/date';
 import type { TapeScale } from '../lib/tape';
 import { daysAdvice, daysProblem } from '../lib/trainingDays';
 import { formatNumber } from '../lib/text';
-import { Bar } from './Bar';
 import { Choice, sexOptions } from './Choice';
 import { DateField } from './DateField';
+import { DayChoice } from './DayChoice';
 import { Field } from './FormParts';
 import { HeightTape, Nudge } from './HeightTape';
 import { MinutesDial } from './MinutesDial';
@@ -205,7 +205,7 @@ export function WeekStep({ sport, split, value, onChange }: Props<Pick<ProfileAn
   return (
     <>
       <h1>{t('Cilat ditë ke?')}</h1>
-      <Bar label={t('Cilat ditë ke?')} loaded={days} pressed={(day) => days.includes(day)} onPress={press} />
+      <DayChoice label={t('Cilat ditë ke?')} days={days} onPress={press} />
       {/* A message takes the place of the count, so nothing below moves. */}
       <p className="week-says" role="status">
         {(refused ? daysProblem(sport, []) : daysProblem(sport, days)) ?? daysAdvice(sport, days, split) ?? t('{days} ditë stërvitje, {rest} pushim', { days: days.length, rest: 7 - days.length })}
