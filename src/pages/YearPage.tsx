@@ -125,7 +125,7 @@ function Year({ year, today, workouts }: { year: number; today: string; workouts
                 <span className="visually-hidden">{monthNames[m]}: {count}</span>
                 {count > 0 && <b aria-hidden="true">{count}</b>}
                 <i data-any={count > 0} style={{ height: (count / most) * BAR_HEIGHT }} />
-                <span aria-hidden="true">{monthNames[m][0]}</span>
+                <span className="year__month" aria-hidden="true">{monthNames[m]}</span>
               </li>
             ))}
           </ul>
