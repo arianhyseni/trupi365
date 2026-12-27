@@ -1768,7 +1768,8 @@ const startTest = {
 // Messages between members and Trupi365
 const messages = {
   'Na shkruaj': 'Write to us',
-  'Përgjigje e re': 'New answer',
+  'Përgjigje': 'Answer',
+  'Ke një përgjigje të re': 'You have a new answer',
   'Ke një pyetje ose diçka nuk punon? Përgjigjen e gjen po këtu.': 'Do you have a question, or does something not work? You find our answer here too.',
   'Mesazhi yt': 'Your message',
   'Ti': 'You',

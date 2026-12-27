@@ -2,8 +2,8 @@ import { useNewMessages } from '../account/chat';
 import { t } from '../i18n';
 import { PadLink, padIcons } from './Pad';
 
-/** The way to write to Trupi365, with a dot while an answer waits. */
+/** Only on "Java ime" while an answer from Trupi365 waits. The way to write is in "Profili im" and at the end of every page. */
 export function MessagesPad() {
-  const waiting = useNewMessages().answers > 0;
-  return <PadLink label={waiting ? t('Përgjigje e re') : t('Na shkruaj')} icon={padIcons.message} waiting={waiting} to="/mesazhet" />;
+  if (useNewMessages().answers === 0) return null;
+  return <PadLink label={t('Përgjigje')} icon={padIcons.message} waiting aria-label={t('Ke një përgjigje të re')} to="/mesazhet" />;
 }

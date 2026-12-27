@@ -105,7 +105,7 @@ function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (
   );
 }
 
-/** Sleep, food and writing to us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
+/** Sleep, food and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
 const DayPads = ({ travel }: { travel?: boolean }) => (
   <>
     <SleepPad />
