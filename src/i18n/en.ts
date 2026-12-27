@@ -554,6 +554,7 @@ const year = {
   'Kalendari, viti dhe progresi': 'Calendar, year and progress',
   'Viti': 'Year',
   'Viti, Trupi365': 'Year, Trupi365',
+  'Zgjidh vitin': 'Choose the year',
   'në vitin {year}': 'in {year}',
   '{count} stërvitje': '{count} {count:workout|workouts}',
   '{count} orë': '{count} {count:hour|hours}',

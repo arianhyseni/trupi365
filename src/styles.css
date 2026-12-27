@@ -1416,6 +1416,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The year */
 .year { padding-block: 14px 32px; }
+.year .choice { margin-bottom: 20px; }
 .year__columns { display: grid; gap: 22px; }
 .year__columns > div { display: grid; gap: 22px; align-content: start; }
 .year__count { display: flex; align-items: center; gap: 14px; }

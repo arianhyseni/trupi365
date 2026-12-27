@@ -83,7 +83,7 @@ The page `/progresi` reads the saved workouts and the weight notes (`weight_note
 
 ### The year
 
-The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. From December members can share a picture of it, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
+The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
 
 ### Muscles worked this week
 

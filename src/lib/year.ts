@@ -58,9 +58,15 @@ function kindOf(workouts: SavedWorkout[]): DayKind {
   return workouts.reduce((sum, w) => sum + (w.minutes ?? LONG_MINUTES), 0) >= LONG_MINUTES ? 'trained' : 'short';
 }
 
-/** Every day of the year that `today` is in. The planned workout of a day comes before an extra one, as in the calendar. */
-export function yearDays(workouts: SavedWorkout[], today: string): YearDay[] {
-  const { year } = partsOf(today);
+/** The year of today and every earlier one with a saved workout, newest first. */
+export function yearsOf(workouts: SavedWorkout[], today: string): number[] {
+  const now = partsOf(today).year;
+  const past = workouts.map((w) => partsOf(w.performed_on).year).filter((year) => year < now);
+  return [...new Set([now, ...past])].sort((a, b) => b - a);
+}
+
+/** Every day of a year, or of the year that `today` is in. The planned workout of a day comes before an extra one, as in the calendar. */
+export function yearDays(workouts: SavedWorkout[], today: string, year = partsOf(today).year): YearDay[] {
   const byDate = new Map<string, SavedWorkout[]>();
   for (const w of workouts) byDate.set(w.performed_on, [...(byDate.get(w.performed_on) ?? []), w]);
   return Array.from({ length: daysIn(year) }, (_, i) => {
@@ -94,5 +100,5 @@ export function summaryOf(days: YearDay[]): YearSummary {
   return { workouts: sum(months), minutes: sum(minutes), months, strongest: months[best] ? best : null };
 }
 
-/** The picture of the year can be shared from December on, once there is a workout to show. */
-export const mayShareYear = (today: string, { workouts }: Pick<YearSummary, 'workouts'>) => partsOf(today).month === 11 && workouts > 0;
+/** The picture of a year can be shared from its December on, once there is a workout to show. */
+export const mayShareYear = (today: string, { workouts }: Pick<YearSummary, 'workouts'>, year = partsOf(today).year) => today >= toIso(year, 11, 1) && workouts > 0;
