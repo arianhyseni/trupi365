@@ -34,6 +34,7 @@ import {
 } from '../lib/training';
 import { tapeScale, withGoal } from '../lib/tape';
 import { useRest } from '../lib/useRest';
+import { useTopOfPage } from '../lib/useTopOfPage';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
@@ -182,6 +183,7 @@ function Training({ userId, opened, account, history }: Props) {
   };
   // Set before the question, so thinking about the answer doesn't make the workout longer.
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
+  useTopOfPage(finishedAt);
   const feeling = useRef<Feeling>(null);
   const finish = useSubmit(async () => {
     const minutes = Math.max(1, Math.round(((finishedAt ?? Date.now()) - workout.startedAt) / 60000));

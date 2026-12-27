@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
+import { ClassLink } from '../components/ClassLink';
 import { Choice } from '../components/Choice';
 import { FormError, FormPage } from '../components/FormParts';
 import { StartButton } from '../components/StartButton';
@@ -40,7 +41,7 @@ export function TravelPage() {
     return (
       <FormPage title={title}>
         <p className="lead">{t('Bëje orën tënde në {minutes} minuta, në vend të stërvitjes së ditës. Nuk të duhet asnjë pajisje.', { minutes: TRAVEL_CLASS })}</p>
-        <div className="start"><Link className="button button--accent button--big" to={`${hiit ? '/ora-hiit' : '/ora-e-aerobise'}?minuta=${TRAVEL_CLASS}`}>{t('Fillo orën')}</Link></div>
+        <ClassLink to={`${hiit ? '/ora-hiit' : '/ora-e-aerobise'}?minuta=${TRAVEL_CLASS}`} />
         <Missed />
         <StopSigns />
         {back}

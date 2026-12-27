@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { FormError, FormPage } from '../components/FormParts';
@@ -7,6 +7,7 @@ import { StopSigns } from '../components/StopSigns';
 import { CLASSIC, limits, readTabata, tabataSeconds, tabataTimeline, type Tabata } from '../lib/tabata';
 import { formatClock } from '../lib/training';
 import { segmentAt, useClassClock } from '../lib/useClassClock';
+import { useTopOfPage } from '../lib/useTopOfPage';
 import { useRoom } from '../lib/useRoom';
 import { loadKit, readKit, readSoundOn } from '../lib/sounds';
 import { useSoundChoice } from '../lib/useSoundChoice';
@@ -28,7 +29,7 @@ export function TimerPage() {
   const [choice, setChoice] = useState(readSaved);
   const [open, setOpen] = useState(false);
   // The dial is at the top, and the button that opens it may be far below.
-  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [open]);
+  useTopOfPage(open);
   // Ready before the member starts, so the first signal is not missed.
   useEffect(() => { if (readSoundOn()) loadKit(readKit()).catch(() => {}); }, []);
   if (error) return <FormPage title={t('Kohëmatësi Tabata')}><FormError message={error} /></FormPage>;
@@ -103,7 +104,7 @@ function Running({ choice, onClose }: { choice: Tabata; onClose: () => void }) {
   const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const segments = useMemo(() => tabataTimeline(choice), [choice]);
   // The tap that opened this also lets the browser make sounds.
-  const { elapsed, running, setRunning, jump, total } = useClassClock(segments, sound, true);
+  const { elapsed, running, setRunning, jump, total } = useClassClock(segments, sound, { atOnce: true });
   useScreenOn(running);
   const { index, start, segment } = segmentAt(segments, elapsed);
 

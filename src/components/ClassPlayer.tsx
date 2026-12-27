@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
+import { keepOpenClass, planOf, readOpenClass } from '../account/openClass';
 import type { Profile } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { saveWorkout, useWorkouts } from '../account/workouts';
@@ -10,6 +12,7 @@ import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
 import { segmentAt, useClassClock } from '../lib/useClassClock';
 import { useSoundChoice } from '../lib/useSoundChoice';
+import { useTopOfPage } from '../lib/useTopOfPage';
 import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
@@ -51,10 +54,37 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   /** While the sounds are open the class waits, and goes on after if it was running. */
   const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
-  const [ended, setEnded] = useState(false);
-  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound);
+  const userId = useAuth().user!.id;
+  const { pathname, search } = useLocation();
+  const plan = planOf(segments);
+  /** The same class, left before it was over. It waits for a tap to go on. */
+  const [left] = useState(() => {
+    const open = readOpenClass(userId);
+    return open?.plan === plan ? open : null;
+  });
+  const [ended, setEnded] = useState(left?.ended ?? false);
+  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound, { from: left });
   // Kept from the start, so saving again after a lost connection does not add the class twice.
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(() => left?.id ?? crypto.randomUUID());
+  const [date] = useState(() => left?.date ?? todayIso());
+  const over = finished || ended;
+  useTopOfPage(over);
+  /** Saved, or left for good. */
+  const closed = useRef(false);
+  const second = Math.floor(elapsed);
+  useEffect(() => {
+    if (closed.current || elapsed === 0) return;
+    keepOpenClass(userId, { path: pathname + search, id, date, plan, elapsed, done: done.current, moved: [...moved.current], ended, at: Date.now() });
+    // Once a second is enough, and once more when the class stops.
+  }, [second, running, ended]);
+  const close = () => {
+    closed.current = true;
+    keepOpenClass(userId, null);
+  };
+  const leave = () => {
+    close();
+    navigate('/java-ime');
+  };
   useScreenOn(running);
   const { workouts } = useWorkouts();
   const tour = useTour('class', { isNew: workouts?.length === 0, ready: workouts !== null && !running && elapsed === 0 });
@@ -69,13 +99,14 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
         sets: [{ seconds: Math.round(parts.reduce((sum, part) => sum + (done.current[part] ?? 0), 0)) }],
       }))
       .filter((e) => e.sets[0].seconds > 0);
-    await saveWorkout({ id, name, performed_on: todayIso(), minutes: Math.max(1, Math.round(played() / 60)), exercises, feeling: feeling.current });
+    await saveWorkout({ id, name, performed_on: date, minutes: Math.max(1, Math.round(played() / 60)), exercises, feeling: feeling.current });
+    close();
     navigate('/kalendari', { replace: true, state: { saved: name } });
   });
   const feeling = useRef<Feeling>(null);
   const title = <title>{`${name}, Trupi365`}</title>;
 
-  if (finished || ended) {
+  if (over) {
     const long = played() >= LEAST_SECONDS;
     return (
       <FormPage title={long ? t('Bravo, e mbarove orën') : name}>
@@ -83,7 +114,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
         <p className="lead">{long ? t('Si ishte? Sipas kësaj e përshtatim orën e ardhshme.') : t('Ora ishte shumë e shkurtër për ta ruajtur.')}</p>
         {long && <Feelings busy={save.busy} onPick={(value) => { feeling.current = value; void save.submit(); }} />}
         <FormError message={save.error} />
-        <p><Link to="/java-ime">{long ? t('Dil pa e ruajtur') : t('Hap javën time')}</Link></p>
+        <div className="form__buttons"><button type="button" className="button button--quiet" disabled={save.busy} onClick={leave}>{long ? t('Dil pa e ruajtur') : t('Hap javën time')}</button></div>
       </FormPage>
     );
   }
@@ -106,7 +137,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   };
   const stop = () => {
     setRunning(false);
-    if (played() < LEAST_SECONDS) navigate('/java-ime');
+    if (played() < LEAST_SECONDS) leave();
     else setAsking(true);
   };
   const openSounds = () => {
@@ -154,15 +185,17 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
               <b>{t('Ta mbarojmë orën këtu?')}</b> {t('Ruhet koha që ke bërë.')}
             </ConfirmBox>
           ) : (
-            <div className="training__buttons">
-              <button type="button" className="button button--accent button--big" onClick={() => setRunning(!running)}>{running ? t('Pauzë') : started ? t('Vazhdo') : t('Fillo')}</button>
+            <>
+              <div className="training__buttons lesson__go">
+                <button type="button" className="button button--accent button--big" onClick={() => setRunning(!running)}>{running ? t('Pauzë') : started ? t('Vazhdo') : t('Fillo')}</button>
+              </div>
               <div className="form__buttons">
                 {started && <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>}
                 {started && <button type="button" className="button button--quiet" onClick={skip}>{t('Kalo')}</button>}
                 <button type="button" className="button button--quiet lesson__sound" onClick={openSounds}>{t('Zëri')}</button>
                 {started && <button type="button" className="button button--quiet" onClick={stop}>{t('Mbaro tani')}</button>}
               </div>
-            </div>
+            </>
           )}
           <StopSigns />
         </div>

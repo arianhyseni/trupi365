@@ -547,6 +547,8 @@ img { max-width: none; }
 .my-week__day h2 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.025em; }
 .my-week__day h2 + p { margin-top: 4px; }
 .my-week__day p { color: var(--soft); }
+.make-own { gap: 10px; margin-top: 8px; }
+.make-own svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
 .my-week__day .choice { margin-top: 14px; }
 .my-week__day .choice__options { justify-content: center; }
 .my-week__day .pads { grid: auto / auto-flow minmax(0, 76px); justify-content: center; gap: min(20px, 3.4vw); margin-top: 18px; }
@@ -1128,6 +1130,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 .training__buttons > .button { width: 100%; }
 .training__buttons > p { text-align: center; }
 .training__buttons .form__buttons { justify-content: center; }
+/* Always in reach, also when the text is longer than the screen. */
+.lesson__go { position: sticky; z-index: 1; bottom: 0; padding-block: 12px calc(12px + env(safe-area-inset-bottom)); margin-top: 4px; }
+.lesson__go .button { box-shadow: 0 6px 20px rgb(0 0 0 / 0.5); }
+.lesson__go + .form__buttons { justify-content: center; }
 .training__work > .stop-signs { margin-top: 16px; }
 
 /* An aerobics class */

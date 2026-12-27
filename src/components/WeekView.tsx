@@ -10,7 +10,7 @@ import { lazyPart } from '../lib/lazyPart';
 import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
-import { isWeekComplete, litMuscles, nextWorkout, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
+import { litMuscles, nextWorkout, planWeek, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
 import { Choice } from './Choice';
 import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
@@ -55,7 +55,9 @@ interface Props {
   trained?: SavedWorkout[];
   /** What to know about this week, closed behind one line with the other advice. */
   notes?: ReactNode;
-  /** Ways to other pages, under the start button. */
+  /** The way to a program of their own, right under the start button. */
+  make?: ReactNode;
+  /** Ways to other pages, below that. */
   pads: ReactNode;
   /** Something the member can do besides the week, under the pads. */
   offer?: ReactNode;
@@ -72,12 +74,6 @@ function trainedDays(trained: SavedWorkout[]): Set<number> {
   return new Set(trained.filter((w) => w.performed_on >= monday && w.performed_on <= today).map((w) => weekdayOf(w.performed_on)));
 }
 
-/** Today's workout when it is still to do, or the next one of this week. After the last one, a workout that was missed, or else today. */
-function nextTrainingDay(days: number[], done: Set<number>): number {
-  const today = weekdayOf(todayIso());
-  return days.find((d) => d > today || (d === today && !done.has(d))) ?? days.find((d) => !done.has(d)) ?? today;
-}
-
 /** Says how a muscle works in swimming, aerobics or cardio, which have no sets. */
 function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle): string | undefined {
   const exercise = exercises.find((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle));
@@ -85,34 +81,40 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained, notes, pads, offer, settings, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained, notes, make, pads, offer, settings, children }: Props) {
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   const done = trainedDays(trained ?? []);
+  const today = todayIso();
+  const week = planWeek(days, workouts, trained ?? [], today);
+  const { complete } = week;
+  /** The next workout of this week. When none is left, today. */
+  const nextDay = week.next ?? weekdayOf(today);
   /** The chosen weekday, or null for the whole week. */
-  const [day, pick] = useState<number | null>(() => nextTrainingDay(days, done));
+  const [day, pick] = useState<number | null>(nextDay);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [view, setView] = useState<'plan' | 'done'>('plan');
   // New training days show the next workout again.
   const [shownDays, setShownDays] = useState(days);
   if (days.join() !== shownDays.join()) {
     setShownDays(days);
-    pick(nextTrainingDay(days, done));
+    pick(nextDay);
   }
 
-  const workoutOn = (weekday: number): WeekWorkout | undefined => workouts[days.indexOf(weekday)];
+  const workoutOn = (weekday: number): WeekWorkout | undefined => week.workouts[week.days.indexOf(weekday)];
   const selected = day === null ? undefined : workoutOn(day);
   const allExercises = workouts.flatMap((w) => w.exercises);
   const shown = day === null ? allExercises : selected?.exercises ?? [];
   const levels = muscleLevels(shown, day === null ? FULL_WEEK : FULL_DAY);
 
-  const today = todayIso();
   const worked = savedThisWeek(trained ?? [], today).flatMap((w) => w.exercises).flatMap(workedSets);
   const workedLevels = muscleLevels(worked, FULL_WEEK);
   const lit = litMuscles(workedLevels);
   const showsDone = view === 'done';
-  const complete = isWeekComplete(workouts, trained ?? [], today);
   const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit);
+
+  /** Nothing is left to start, so today says that instead. */
+  const rests = complete && day === weekdayOf(today);
 
   const ownDetails = selected && details?.(selected);
 
@@ -121,19 +123,29 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
       <div className="container">
         <div className="my-week__top">
           <h1 className="title">{title}</h1>
-          <button type="button" className="button button--quiet" aria-pressed={day === null} onClick={() => pick(day === null ? nextTrainingDay(days, done) : null)}>{t('Gjithë java')}</button>
+          <button type="button" className="button button--quiet" aria-pressed={day === null} onClick={() => pick(day === null ? nextDay : null)}>{t('Gjithë java')}</button>
         </div>
         <div className="my-week__parts">
           <DayColumns
-            label={t('Zgjidh ditën')} today={today} days={days} done={done} chosen={day} onPick={pick}
+            label={t('Zgjidh ditën')} today={today} days={week.days} done={done} chosen={day} onPick={pick}
             nameOf={(i) => workoutOn(i)?.name ?? t('Pushim')}
           />
           <div className="my-week__day" aria-live="polite">
-            <h2>{day === null ? t('Gjithë java') : selected?.name ?? t('Pushim')}</h2>
-            {day !== null && <p>{selected && !ownDetails ? t('{day}, {count} ushtrime', { day: weekdays[day], count: selected.exercises.length }) : weekdays[day]}</p>}
-            {children}
-            {selected && start?.(selected)}
-            {day !== null && !selected && <p>{cardio ?? t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>}
+            {rests ? (
+              <>
+                <h2>{t('Java e plotë')}</h2>
+                <p>{t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.')}</p>
+              </>
+            ) : (
+              <>
+                <h2>{day === null ? t('Gjithë java') : selected?.name ?? t('Pushim')}</h2>
+                {day !== null && <p>{selected && !ownDetails ? t('{day}, {count} ushtrime', { day: weekdays[day], count: selected.exercises.length }) : weekdays[day]}</p>}
+                {children}
+                {selected && start?.(selected)}
+                {day !== null && !selected && <p>{cardio ?? t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>}
+              </>
+            )}
+            {make}
             <div className="pads">{pads}</div>
             {offer}
           </div>
