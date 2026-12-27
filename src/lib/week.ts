@@ -1,4 +1,4 @@
-import type { Profile, SavedHealth } from '../account/options';
+import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
 import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { library, programSlug } from '../data/library';
@@ -170,7 +170,7 @@ export function fitnessWeek(program: ProgramWorkout[], days: DaysPerWeek): WeekW
 
 /** Days a week that a member can write down a workout for. Walking days are not written down. */
 export const plannedDays = (profile: Profile, health: SavedHealth | null, history: SavedWorkout[]): number =>
-  ((profile.sport === 'fitness' || profile.sport === 'crossfit') && memberWorkouts(profile, health, history).length) || profile.days_per_week;
+  ((hasFitnessProgram(profile.sport) || profile.sport === 'crossfit') && memberWorkouts(profile, health, history).length) || profile.days_per_week;
 
 /** Two HIIT classes with other days between them. Strength fills those days, or walking when pain rules it out. */
 export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: number[]): WeekWorkout[] {
@@ -242,7 +242,7 @@ export function memberWorkouts(profile: Profile, health: SavedHealth | null, his
     const program = buildFunctionalProgram(profile, health, { today: todayIso(), workouts: history });
     return program.status === 'ready' ? functionalWorkouts(program.workouts) : [];
   }
-  if (profile.sport !== 'fitness') return sampleWeek(profile.place, profile.days_per_week);
+  if (!hasFitnessProgram(profile.sport)) return sampleWeek(profile.place, profile.days_per_week);
   const program = buildFitnessProgram(profile, health, { today: todayIso(), workouts: history });
   return program.status === 'ready' ? programWeek(program.workouts) : [];
 }
