@@ -915,7 +915,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 .texts__replacing { display: grid; gap: 14px; margin-top: 22px; }
 .texts__replacing > .field { max-width: 520px; }
 .texts__replacing .texts { margin-top: 0; }
-.texts__replacing li { padding: 12px 18px; border-radius: 20px; background: var(--card); }
+.texts__forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+/* The bar at the bottom must not cover the field in use. */
+.texts__replacing input, .texts__replacing textarea { scroll-margin-bottom: 130px; }
+.texts__preview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; }
+.texts__preview .texts__change { min-height: 44px; }
+.texts__preview .field { grid-column: 1 / -1; }
+.texts__replacing .texts li { padding: 12px 18px; border-radius: 20px; background: var(--card); }
 .texts__replacing .admin__bar { margin-top: 0; }
 .texts__count { margin-top: 18px; }
 .texts__more { width: 100%; margin-top: 14px; }
