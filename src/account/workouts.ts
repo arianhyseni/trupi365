@@ -8,17 +8,27 @@ import { supabase } from './supabase';
 
 const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling';
 
-/** Newest first. */
-async function loadWorkouts(): Promise<SavedWorkout[]> {
-  const [{ data, error }] = await Promise.all([
-    supabase
+/** Supabase never sends more rows than this at once. */
+const PAGE = 1000;
+
+/** Newest first, from every year. */
+async function loadAllRows(): Promise<SavedWorkout[]> {
+  const all: SavedWorkout[] = [];
+  for (;;) {
+    const { data, error } = await supabase
       .from('workouts').select(COLUMNS)
-      .order('performed_on', { ascending: false }).order('created_at', { ascending: false })
-      .overrideTypes<SavedWorkout[], { merge: false }>(),
-    loadProgramChanges(),
-  ]);
-  if (error) throw error;
-  return data;
+      .order('performed_on', { ascending: false }).order('created_at', { ascending: false }).order('id')
+      .range(all.length, all.length + PAGE - 1)
+      .overrideTypes<SavedWorkout[], { merge: false }>();
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < PAGE) return all;
+  }
+}
+
+async function loadWorkouts(): Promise<SavedWorkout[]> {
+  const [workouts] = await Promise.all([loadAllRows(), loadProgramChanges()]);
+  return workouts;
 }
 
 // The database fills in whose row it is, so user_id is never sent.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readyNames } from '../data/readyWorkouts';
 import type { SavedWorkout } from './training';
-import { GRID, dayOfYear, daysIn, mayShareYear, spotsOf, summaryOf, yearDays } from './year';
+import { GRID, dayOfYear, daysIn, mayShareYear, spotsOf, summaryOf, yearDays, yearsOf } from './year';
 import { cardFacts } from './yearCard';
 
 let n = 0;
@@ -51,6 +51,18 @@ describe('days of the year', () => {
   it('leaves out other years', () => {
     expect(summaryOf(yearDays([done('2026-12-31'), done('2027-01-01')], '2027-01-10')).workouts).toBe(1);
   });
+  it('keeps every year with a workout, newest first, and always the one of today', () => {
+    const all = [done('2027-01-02'), done('2024-05-01'), done('2026-12-31'), done('2026-03-01')];
+    expect(yearsOf(all, '2027-01-10')).toEqual([2027, 2026, 2024]);
+    expect(yearsOf(all, '2028-01-01')).toEqual([2028, 2027, 2026, 2024]);
+    expect(yearsOf([], '2027-01-10')).toEqual([2027]);
+  });
+  it('shows an earlier year whole, with only its own workouts', () => {
+    const days = yearDays([done('2026-12-31'), done('2027-01-01')], '2027-01-10', 2026);
+    expect([days.length, days[0].date, days[364].kind, summaryOf(days).workouts]).toEqual([365, '2026-01-01', 'trained', 1]);
+    expect(days.some((d) => d.kind === 'ahead')).toBe(false);
+    expect(yearDays([], '2029-01-10', 2028)).toHaveLength(366);
+  });
   it('opens the planned workout of a day before an extra one', () => {
     const [, day] = yearDays([done('2027-01-02', 20, readyNames[0]), done('2027-01-02')], '2027-01-10');
     expect(day.workouts.map((w) => w.name)).toEqual(['A', readyNames[0]]);
@@ -76,6 +88,11 @@ describe('the picture', () => {
     expect(mayShareYear('2027-11-30', { workouts: 5 })).toBe(false);
     expect(mayShareYear('2027-12-01', { workouts: 1 })).toBe(true);
     expect(mayShareYear('2027-12-31', { workouts: 0 })).toBe(false);
+  });
+  it('stays there for an earlier year', () => {
+    expect(mayShareYear('2027-01-01', { workouts: 5 }, 2026)).toBe(true);
+    expect(mayShareYear('2027-01-01', { workouts: 0 }, 2026)).toBe(false);
+    expect(mayShareYear('2027-01-01', { workouts: 5 }, 2027)).toBe(false);
   });
   it('shows only workouts, time and the strongest month', () => {
     expect(cardFacts(summary(done('2027-09-01', 60), done('2027-09-03', 65)))).toEqual([{ value: '2', label: 'stërvitje' }, { value: '2', label: 'orë' }, { value: 'sht', label: 'muaji më i fortë' }]);
