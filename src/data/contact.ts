@@ -1,2 +1,2 @@
-/** Where members can write to us. Null until the address works: the pages then leave it out. */
-export const contactEmail: string | null = null as string | null;
+/** Where members write to us. Cloudflare Email Routing forwards it to the owner's mailbox. */
+export const contactEmail: string | null = 'info@trupi365.com';

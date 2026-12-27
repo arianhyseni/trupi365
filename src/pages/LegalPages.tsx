@@ -46,6 +46,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
+        <li><Rich text="<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi." /></li>
       </ul>
       <h2>{t('Pse i përdorim')}</h2>
       <ul>
@@ -71,6 +72,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Cloudflare</b> e shpërndan faqen, nga serveri më i afërt me ty." /></li>
         <li><Rich text="<b>Resend</b> i dërgon email-et për llogarinë. Adresa jote dhe email-i ruhen në SHBA për 30 ditë." /></li>
         <li><Rich text={'<b>Google</b> e ngarkon butonin e vet te "Hyr" dhe "Regjistrohu", dhe e di kur hyn me të.'} /></li>
+        <li><Rich text="Email-et që na shkruan i pranon Cloudflare dhe na i dërgon te Gmail, që është i Google." /></li>
       </ul>
       <p>{t('Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.')}</p>
       <h2>{t('Çfarë ruan shfletuesi yt')}</h2>
@@ -78,6 +80,7 @@ export function PrivacyPage() {
       <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
       <h2>{t('Sa gjatë i ruajmë')}</h2>
       <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>
+      <p>{t('Email-et që na shkruan i fshijmë kur na e kërkon.')}</p>
       <h2>{t('Të drejtat e tua')}</h2>
       <ul>
         <li><Rich text={'Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë.'} /></li>

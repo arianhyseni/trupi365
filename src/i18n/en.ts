@@ -788,6 +788,9 @@ const equipment = {
 // Privacy and terms
 const legal = {
   'Çfarë ruajmë': 'What we keep',
+  '<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi.': '<b>Emails you send us:</b> your address and what you write, so that we can answer you.',
+  'Email-et që na shkruan i pranon Cloudflare dhe na i dërgon te Gmail, që është i Google.': 'Emails you send us are received by Cloudflare and passed on to our mailbox at Gmail, which belongs to Google.',
+  'Email-et që na shkruan i fshijmë kur na e kërkon.': 'We delete the emails you sent us when you ask us to.',
   '<b>Llogarinë:</b> email-in, gjuhën dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin.': '<b>Your account:</b> your email, language and password. The password is stored encoded, so we can\'t read it. If you sign in with Google, we get your email, name and profile photo from Google, not your password.',
   '<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon.': '<b>Your body:</b> your gender, your year of birth, and your height and weight if you enter them. For your weight we also keep the date of each note and the weight you aim for.',
   '<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh.': '<b>Your training:</b> the sport, name, goal, experience, whether you trained regularly in the last 3 months, and the place, equipment, days and minutes you choose.',
