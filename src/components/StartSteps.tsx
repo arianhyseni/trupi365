@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { equipmentOptions, goals, healthQuestions, levels, type Goal, type Profile, type ProfileAnswers, type Sport } from '../account/options';
 import plate from '../assets/bar/plate.webp';
 import bands from '../assets/places/bands.webp';
@@ -117,16 +117,42 @@ export function GoalStep({ value, onChange }: Props<Pick<ProfileAnswers, 'goal' 
   );
 }
 
-/** More experience, more plates. */
+/** More experience, more plates. The point follows a finger that slides over the plates or the line, and a tap on a level works too. */
 export function ExperienceStep({ value, onChange }: Props<Pick<ProfileAnswers, 'level' | 'trained_lately'>>) {
   const chosen = levels.findIndex((level) => level.value === value.level);
+  const start = useRef<number | null>(null);
+  // Where the finger is on the line, from 0 for the first level. Null while nobody slides.
+  const [at, setAt] = useState<number | null>(null);
+
+  const slide = (e: PointerEvent<HTMLDivElement>) => {
+    if (start.current === null) return;
+    // A tap that shakes a little is still a tap.
+    if (at === null && Math.abs(e.clientX - start.current) < 6) return;
+    if (at === null) e.currentTarget.setPointerCapture(e.pointerId);
+    const box = e.currentTarget.getBoundingClientRect();
+    const next = Math.min(levels.length - 1, Math.max(0, ((e.clientX - box.left) / box.width) * levels.length - 0.5));
+    setAt(next);
+    const { value: level } = levels[Math.round(next)];
+    if (level !== value.level) onChange({ level });
+  };
+  const stop = () => {
+    start.current = null;
+    setAt(null);
+  };
+
   return (
     <>
       <h1>{t('Sa përvojë ke?')}</h1>
-      <div className="level-plates" aria-hidden="true">
-        {levels.map((level, i) => <img key={level.value} src={plate} alt="" width="304" height="384" data-shown={i <= chosen} style={{ left: `${50 + (i - chosen / 2) * 17}%`, zIndex: levels.length - i }} />)}
+      <div
+        className="level" data-sliding={at !== null} style={{ '--at': at ?? chosen } as CSSProperties}
+        onPointerDown={(e) => { if (e.isPrimary && e.button === 0) start.current = e.clientX; }}
+        onPointerMove={slide} onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}
+      >
+        <div className="level-plates" aria-hidden="true">
+          {levels.map((level, i) => <img key={level.value} src={plate} alt="" draggable={false} width="304" height="384" data-shown={i <= chosen} style={{ left: `${50 + (i - chosen / 2) * 17}%`, zIndex: levels.length - i }} />)}
+        </div>
+        <div className="stops"><Choice label={t('Sa përvojë ke?')} hideLabel options={levels} value={value.level} onChange={(level) => onChange({ level })} /></div>
       </div>
-      <div className="stops"><Choice label={t('Sa përvojë ke?')} hideLabel options={levels} value={value.level} onChange={(level) => onChange({ level })} /></div>
       <TrainedLately value={value} onChange={onChange} />
     </>
   );

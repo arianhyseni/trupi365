@@ -434,15 +434,21 @@ img { max-width: none; }
 .choice--rows svg { flex: none; width: 34px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Experience */
+.level { flex: 1; display: flex; flex-direction: column; gap: 14px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.level[data-sliding='true'] { cursor: grabbing; }
 .level-plates { flex: 1; position: relative; min-height: 140px; }
 .level-plates img { position: absolute; top: 50%; width: auto; height: min(100%, 270px); translate: -50% -50%; filter: hue-rotate(calc((var(--h) - 240) * 1deg)); transition: opacity 0.25s, left 0.5s cubic-bezier(0.34, 1.7, 0.5, 1), scale 0.5s cubic-bezier(0.34, 1.7, 0.5, 1); }
 .level-plates img[data-shown='false'] { opacity: 0; scale: 0.6; }
 .stops .choice__options { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .stops .choice__options::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 21px; height: 4px; border-radius: 2px; background: var(--line); }
 .stops .choice button { position: relative; display: grid; justify-items: center; min-height: 74px; padding: 0; border: 0; background: none; color: var(--soft); }
-.stops .choice button::before { content: ''; width: 18px; height: 18px; margin: 14px; border-radius: 50%; background: var(--line); transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), background 0.2s; }
+.part .stops .choice button { padding: 0; }
+.stops .choice button::before { content: ''; width: 18px; height: 18px; margin: 14px; border-radius: 50%; background: var(--line); }
 .stops .choice button[aria-pressed='true'] { background: none; color: var(--ink); }
-.stops .choice button[aria-pressed='true']::before { background: var(--main); scale: 1.9; }
+@media (max-height: 600px) { .part .level-plates { min-height: 112px; } }
+/* The point to slide. It stays under the finger and settles on the nearest level. */
+.stops .choice__options::after { content: ''; position: absolute; left: calc((var(--at) + 0.5) / 3 * 100%); top: 23px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--main) 70%, #fff), var(--main) 62%); box-shadow: 0 3px 8px rgb(0 0 0 / 0.45); translate: -50% -50%; pointer-events: none; transition: left 0.35s cubic-bezier(0.34, 1.4, 0.5, 1), scale 0.2s; }
+.level[data-sliding='true'] .choice__options::after { scale: 1.2; transition: scale 0.2s; }
 .questions__body--experience .yes-no { display: grid; grid-template-columns: 1fr 1fr; }
 .questions__body--experience .yes-no legend { float: left; grid-column: 1 / -1; padding: 0 0 4px; line-height: 1.35; }
 
