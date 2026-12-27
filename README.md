@@ -118,6 +118,12 @@ The super admin approves, changes or declines each one, and can take it back. Th
 
 Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.jsonc`. Every push to `main` goes live. Until launch, `public/_headers` keeps the site out of search engines.
 
+An update replaces the built files, and pages that are still open ask for the old ones. Three things keep them from going blank:
+
+- `worker/index.ts` answers "not found" for a missing file under `/assets/`. Without it, Cloudflare sends the home page in its place, and the browser keeps that for a year.
+- `public/reload.js` opens the page again, a few times at most, when a file it starts with is missing. Its two texts are in the file itself.
+- `lazyPart` does the same, once a minute at most, for parts that load later. Use it instead of React's `lazy`. When a part still does not open, `PageProblem` shows a message.
+
 ## Good to know
 
 - This repository is public. Keep passwords, private keys and personal data out of it, including the history.

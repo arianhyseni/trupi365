@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { weekdays } from '../data/plans';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
+import { lazyPart } from '../lib/lazyPart';
 import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
@@ -18,7 +19,7 @@ import { Rich } from './Rich';
 import { t } from '../i18n';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
-const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ default: sheet.MuscleSheet })));
+const MuscleSheet = lazyPart(() => import('./MuscleSheet').then((sheet) => sheet.MuscleSheet));
 
 /** Sets that give a muscle its full color, for one week and for one day. */
 const FULL_WEEK = 12;
