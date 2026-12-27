@@ -18,7 +18,9 @@ import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 /** Dumbbells had another Albanian name before, so some pages had another address. */
-const newAddress = (slug: string) => slug.replace('doreza', 'pesha-dore').replace('dorez', 'peshe-dore');
+const newAddress = (slug: string) => slug
+  .replace('doreza', 'pesha-dore').replace('dorez', 'peshe-dore')
+  .replace('ne-aparat-hack', 'ne-pajisjen-hack').replace('me-ndihme-aparati', 'me-ndihmen-e-pajisjes').replace('aparat', 'pajisje').replace(/ne-smith$/, 'ne-pajisjen-smith');
 
 export function ExercisePage() {
   const { slug = '' } = useParams();
