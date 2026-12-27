@@ -3,6 +3,7 @@ import { useExerciseEdits } from '../account/exerciseEdits';
 import { labelOf, levels, type SavedHealth } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
 import { figures } from '../data/figures';
+import { muscleNames, type Muscle } from '../data/muscles';
 import { withEdit } from '../lib/exerciseEdit';
 import { MOST_OWN_EXERCISES, mayAdd, meantFor, missingEquipment, ownLibrary } from '../lib/ownProgram';
 import type { Stage } from '../lib/program';
@@ -14,6 +15,8 @@ import { t } from '../i18n';
 interface Props {
   /** The exercises that the workout already has. */
   added: string[];
+  /** Muscles that the program trains too little so far. */
+  missing: Set<Muscle>;
   stage: Stage;
   health: SavedHealth | null;
   onToggle: (id: string) => void;
@@ -23,7 +26,7 @@ interface Props {
 const areas = bodyAreas.filter((a) => a.muscles.length);
 
 /** Adds exercises to a workout, by part of the body or by name. */
-export function AddExercises({ added, stage, health, onToggle, onClose }: Props) {
+export function AddExercises({ added, missing: lacking, stage, health, onToggle, onClose }: Props) {
   const [area, setArea] = useState(areas[0]);
   const [query, setQuery] = useState('');
   const inputId = useId();
@@ -34,9 +37,10 @@ export function AddExercises({ added, stage, health, onToggle, onClose }: Props)
   const listed = (searching ? searchExercises(shown, query) : exercisesOfArea(shown, area)).map((exercise) => {
     const missing = missingEquipment(exercise.id, stage);
     const from = meantFor(exercise.id, stage);
-    return { exercise, missing, from, later: (missing ? 2 : 0) + (from ? 1 : 0) };
+    const fills = exercise.main.filter((m) => lacking.has(m)).map((m) => muscleNames[m].toLowerCase());
+    return { exercise, missing, from, fills, later: (missing ? 4 : 0) + (from ? 2 : 0) + (fills.length ? 0 : 1) };
   });
-  // First what the member can do right away.
+  // First what the member can do right away, and of that what the program lacks.
   listed.sort((a, b) => a.later - b.later);
   const full = added.length >= MOST_OWN_EXERCISES;
 
@@ -55,13 +59,14 @@ export function AddExercises({ added, stage, health, onToggle, onClose }: Props)
       </div>
       {listed.length === 0 && <p role="status">{t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.')}</p>}
       <ul className="add__list">
-        {listed.map(({ exercise, missing, from }) => {
+        {listed.map(({ exercise, missing, from, fills }) => {
           const on = added.includes(exercise.id);
           return (
             <li key={exercise.id}>
               <img src={figures[exercise.id]?.still} alt="" width="440" height="550" loading="lazy" />
               <span>
                 <b><ExerciseNames {...exercise} /></b>
+                {fills.length > 0 && <small className="add__fills">{t('Të mungon: {muscles}', { muscles: fills.join(', ') })}</small>}
                 {missing && <small>{t('Duhet: {equipment}', { equipment: missing })}</small>}
                 {from && <small>{t('Për nivelin: {level}', { level: labelOf(levels, from).toLowerCase() })}</small>}
               </span>

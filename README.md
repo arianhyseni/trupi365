@@ -85,6 +85,10 @@ The page `/progresi` reads the saved workouts and the weight notes (`weight_note
 
 The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
 
+### Review of a member's own program
+
+While a member builds "Programi im", `src/lib/review.ts` checks it in the browser against fixed rules, without AI: sets, balance, recovery, level and health, reps and rest, time and order. Every limit is a named number at the top of that file. A remark is high, middle or low and always has a button that fixes it, and `review.test.ts` checks that those buttons lead from any program to the A. The site's own programs must never get a high remark, so run that test after changing a rule or a program. Saving is always possible; a high remark only asks once more. Nothing of the review is stored.
+
 ### Muscles worked this week
 
 "E bëra" on "Java ime" colors the body from this week's saved workouts, with the set counting of the plan. The rules are in `src/lib/weekDone.ts`. A class has only its time as a result, so its exercises are saved next to it as `moves` in `workouts.exercises`. A class without them, such as one from before 28 December 2026, gets the usual muscles of its kind.

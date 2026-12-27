@@ -31,14 +31,17 @@ export function Header() {
       <div className="site-header__row">
         <Link to="/"><Brand /></Link>
         {status === 'in' ? (
-          <nav aria-label={t('Menyja')}>
-            {[week, calendar, ...(adminRole ? [admin] : []), profile].map((item) => (
-              <Link key={item.to} to={item.to} aria-current={current(item)} aria-label={item === admin && members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={item === admin && members > 0}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-                <span>{item.name}</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="site-header__member">
+            <nav aria-label={t('Menyja')}>
+              {[week, calendar, ...(adminRole ? [admin] : []), profile].map((item) => (
+                <Link key={item.to} to={item.to} aria-current={current(item)} aria-label={item === admin && members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={item === admin && members > 0}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+                  <span>{item.name}</span>
+                </Link>
+              ))}
+            </nav>
+            <LanguageSwitch short />
+          </div>
         ) : (
           <div className="site-header__visitor">
             <LanguageSwitch short />
