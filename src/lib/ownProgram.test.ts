@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth, SoreArea } from '../account/options';
-import { programExercises } from '../data/fitnessProgram';
+import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
+import { library } from '../data/library';
+import { ownExtras } from '../data/ownExtras';
+import { readyExtras } from '../data/readyWorkouts';
 import { weightChange } from './progress';
-import { copyOfWeek, isTakenName, mayAdd, moveDay, ownLibrary, ownName, ownWeek, ownWeekInUse, readOwnDays, suggestedDose, type OwnDay } from './ownProgram';
+import { copyOfWeek, isFast, isTakenName, mayAdd, meantFor, missingEquipment, moveDay, ownLibrary, ownName, ownWeek, ownWeekInUse, readOwnDays, suggestedDose, type OwnDay } from './ownProgram';
 import { stageOf } from './program';
+import { reviewOwn } from './review';
 import { newDraft, toSaved, type SavedWorkout } from './training';
 
 const training = { today: '2026-12-26', workouts: [] };
@@ -30,9 +34,46 @@ describe('own program', () => {
     }
   });
 
+  it('has the whole library, each exercise from one table only', () => {
+    expect(ownLibrary).toHaveLength(library.length);
+    const known = new Set(library.map((e) => e.id));
+    for (const id of Object.keys(ownExtras)) {
+      expect(known, id).toContain(id);
+      expect(id in programExercises || id in readyExtras, id).toBe(false);
+    }
+    expect(Object.keys(ownExtras)).toHaveLength(104);
+  });
+
+  it('suggests doses for the exercises that only members choose, which the review agrees with', () => {
+    for (const goal of ['fitness', 'weight', 'strength', 'muscle'] as const) {
+      const now = stage({ ...arta, goal, level: 'advanced' });
+      for (const id of Object.keys(ownExtras)) {
+        const remarks = reviewOwn([{ day: 0, name: '', exercises: [suggestedDose(id, now)] }], now, health());
+        expect(remarks.filter((r) => ['level', 'dose', 'time'].includes(r.check)), `${goal} ${id}`).toEqual([]);
+      }
+    }
+    expect(suggestedDose('snatch', stage())).toMatchObject({ amount: [3, 5], rest: 120 });
+    expect(suggestedDose('weightedDip', stage())).toMatchObject({ amount: [5, 8] });
+    expect(suggestedDose('mountainClimber', stage())).toMatchObject({ amount: [30], rest: 45 });
+    expect(isFast('jumpSquat') && !isFast('pistolSquat')).toBe(true);
+    expect(meantFor('snatch', stage())).toBe('advanced');
+  });
+
+  it('knows what is needed at home and who should not see an exercise', () => {
+    const home = stage({ ...arta, place: 'home', equipment: ['dumbbells'] });
+    expect(missingEquipment('dumbbellSideBend', home)).toBeNull();
+    expect(missingEquipment('crunch', home)).toBeNull();
+    expect(missingEquipment('snatch', home)).toBe('Shtangë');
+    const mayNot = (id: string, profile = arta, answers = health()) => !mayAdd(id, stage(profile, answers), answers);
+    expect(mayNot('jumpSquat', { ...arta, birth_year: 1950 })).toBe(true);
+    expect(mayNot('crunch', { ...arta, birth_year: 1950 })).toBe(false);
+    expect(mayNot('crunch', arta, health({ recent_birth: true, doctor_agreed: true, doctor_agreed_on: '2026-12-20' }))).toBe(true);
+    expect(mayNot('incline', arta, health({ sore_areas: ['wrists'] }))).toBe(true);
+  });
+
   it('leaves out what loads a painful area, and what is not for after a birth or from 65', () => {
     const areas: SoreArea[] = ['knees', 'back', 'shoulders'];
-    for (const area of areas) for (const id of allowed(health({ sore_areas: [area] }))) expect(programExercises[id as 'plank'].avoid, id).not.toContain(area);
+    for (const area of areas) for (const id of allowed(health({ sore_areas: [area] }))) expect(((programExercises as Record<string, ProgramExercise>)[id] ?? ownExtras[id]).avoid, id).not.toContain(area);
     expect(allowed(health({ recent_birth: true, needs_doctor: true, doctor_agreed: true, doctor_agreed_on: '2026-12-20' }))).not.toContain('barbellSquat');
     expect(allowed(health(), { ...arta, birth_year: 1950 }).length).toBeLessThan(ownLibrary.length);
   });

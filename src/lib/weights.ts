@@ -1,6 +1,7 @@
 import { lighter, programExercises, weightSteps, type ProgramExercise } from '../data/fitnessProgram';
 import { musclesOf } from '../data/logging';
 import type { Muscle } from '../data/muscles';
+import { ownExtra } from '../data/ownExtras';
 import { readyExtra } from '../data/readyWorkouts';
 import type { WeightChange } from './progress';
 
@@ -17,6 +18,8 @@ export function toolOf(exerciseId: string): keyof typeof tools {
   const exercise = (programExercises as Record<string, ProgramExercise>)[exerciseId];
   if (exercise?.barbell) return 'barbell';
   if (exerciseId === 'kettlebellSwing') return 'dumbbell';
+  const own = ownExtra(exerciseId)?.tool;
+  if (own) return own;
   if (readyExtra(exerciseId)?.machine) return 'machine';
   // Loaded exercises that only a gym has are done on a machine or a cable.
   return exercise?.load === 'weight' && exercise.needs?.every((need) => need === 'gym') ? 'machine' : 'dumbbell';
