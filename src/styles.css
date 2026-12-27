@@ -1442,6 +1442,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .year__months b { color: var(--ink); font-weight: 400; }
 .year__months i { width: 100%; min-height: 4px; margin-block: 3px 4px; border-radius: 4px; background: var(--ahead); }
 .year__months i[data-any='true'] { background: var(--main); }
+/* The whole name, read from the bottom up. One height for all, so the bars stand on one line. */
+.year__month { height: 5.6em; margin-top: 3px; writing-mode: vertical-rl; rotate: 180deg; text-align: end; white-space: nowrap; }
 .year__key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--t-small); color: var(--soft); }
 .year__key li { display: flex; align-items: center; gap: 7px; }
 .year__key i { width: 12px; height: 12px; border-radius: 3px; background: var(--kind); }
