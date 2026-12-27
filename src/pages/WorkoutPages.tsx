@@ -135,7 +135,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi stërvitjen')}</button>
       ))}
       <FormError message={remove.error} />
-      <p><Link to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
+      <p><Link className="button button--quiet button--small" to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
     </FormPage>
   );
 }

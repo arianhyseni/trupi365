@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { Field, FormError, FormPage } from '../components/FormParts';
+import { Field, FormError } from '../components/FormParts';
+import { GatePage } from '../components/GatePage';
 import { linkTo } from '../i18n/address';
 import { MIN_PASSWORD } from './SignUpPage';
 import { t } from '../i18n';
@@ -19,18 +20,18 @@ export function ForgotPasswordPage() {
   });
 
   return (
-    <FormPage title={t('Harrova fjalëkalimin')}>
+    <GatePage title={t('Harrova fjalëkalimin')}>
       {sent ? (
         <p className="lead" role="status">{t('Nëse ka llogari me këtë email, të dërguam një lidhje për fjalëkalim të ri. Kërko edhe te "Spam".')}</p>
       ) : (
         <form className="form" onSubmit={submit}>
-          <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field icon="mail" label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <FormError message={error} />
           <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po dërgohet…') : t('Dërgo lidhjen')}</button>
         </form>
       )}
-      <p><Link to="/hyr">{t('Kthehu te hyrja')}</Link></p>
-    </FormPage>
+      <p><Link className="button button--quiet button--small" to="/hyr">{t('Kthehu te hyrja')}</Link></p>
+    </GatePage>
   );
 }
 
@@ -46,16 +47,16 @@ export function NewPasswordPage() {
   });
 
   return (
-    <FormPage title={t('Fjalëkalim i ri')}>
+    <GatePage title={t('Fjalëkalim i ri')}>
       {status === 'loading' && <p role="status">{t('Po hapet…')}</p>}
       {status === 'out' && <p className="lead"><Rich text="Lidhja ka skaduar ose është përdorur. <a>Kërko një të re</a>." tags={{ a: <Link to="/harrova-fjalekalimin" /> }} /></p>}
       {status === 'in' && (
         <form className="form" onSubmit={submit}>
-          <Field label={t('Fjalëkalimi i ri')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field icon="lock" label={t('Fjalëkalimi i ri')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
           <FormError message={error} />
           <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po ruhet…') : t('Ruaje')}</button>
         </form>
       )}
-    </FormPage>
+    </GatePage>
   );
 }

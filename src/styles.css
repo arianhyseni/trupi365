@@ -472,15 +472,6 @@ img { max-width: none; }
 .questions__body--health > .button { margin-top: 22px; }
 
 /* The chosen sport on top of the sign-up form */
-.site-header:has(+ main .sport-band) { --ink: #fff; --tint: #ffffff1f; --edge: #ffffff40; --glow: #ffffff33; }
-.sport-band { margin-top: calc(-1 * var(--header)); padding-top: var(--header); background: radial-gradient(70% 90% at 72% 60%, oklch(0.42 0.12 var(--h)), transparent), oklch(0.13 0.02 var(--h)); overflow: hidden; }
-.sport-band__row { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; max-width: 520px; height: 142px; margin-inline: auto; padding-bottom: 6px; }
-.sport-band__row:focus { outline: none; }
-.sport-band img { position: absolute; right: 0; bottom: -34px; width: 196px; height: auto; }
-.sport-band p { position: relative; font-size: var(--t-small); color: oklch(0.86 0.03 var(--h)); }
-.sport-band b { display: block; max-width: 10ch; font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.025em; color: #fff; }
-.sport-band a { position: relative; display: inline-flex; align-items: center; min-height: 46px; color: #fff; }
-.sport-band ~ .section { padding-top: 26px; }
 
 .page-status { min-height: 60vh; padding: 72px 24px; text-align: center; }
 

@@ -525,3 +525,35 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .sleep__tips .icon { width: 72px; height: 72px; }
   .folds--cards { grid-template-columns: 1fr 1fr; align-items: start; }
 }
+
+/* The way in: a form inside the open logo */
+.gate { display: grid; place-items: center; min-height: calc(100svh - var(--header) - var(--dock)); padding: 28px 0 40px; background: radial-gradient(900px 700px at 62% 30%, #5b6473, #363c47 55%, #1f232b); }
+.gate > img { position: absolute; left: 50%; top: 50%; width: 1040px; max-width: none; margin: -640px 0 0 -513px; filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.5)); animation: gate-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes gate-in { from { transform: scale(0.86) rotate(-9deg); opacity: 0; } }
+.gate__door { --cut: 110px; --card: #14171d; --box: #727d8e; --tint: #3b424e; --glow: #4c5564; --edge: transparent; position: relative; display: grid; align-content: center; gap: 12px; width: 480px; min-height: 640px; margin-inline: -60px; padding: 92px 77px 84px; background: linear-gradient(#2c313a, #22262e); clip-path: polygon(50% 0, 100% var(--cut), 100% calc(100% - var(--cut)), 50% 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
+.gate__door h1 { text-align: center; }
+.gate__door > p { text-align: center; }
+.gate__door .google { gap: 12px; margin: 0; }
+.gate__door .form { gap: 12px; margin: 0; }
+.gate__door .form > [role='alert']:empty { margin-top: -12px; }
+.gate__door .form-error { font-size: var(--t-small); }
+.gate__door .field { position: relative; }
+.gate__door .field label { position: absolute; left: 52px; top: 8px; margin: 0; font-size: var(--t-small); font-weight: 400; color: #c6cedb; pointer-events: none; }
+.gate__door .field .icon { position: absolute; left: 16px; top: 18px; color: #c6cedb; pointer-events: none; }
+.gate__door .field input { height: 60px; padding: 22px 16px 2px 52px; border: 1.5px solid var(--box); border-radius: 14px; }
+.gate__door .checkbox { font-size: var(--t-small); }
+.gate__ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.gate__ways .button { padding-inline: 14px; }
+.gate__sport { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 6px; border-radius: 18px; background: linear-gradient(120deg, oklch(0.42 0.12 var(--sport-h, 250)), #14171d); }
+.gate__sport:focus { outline: none; }
+.gate__sport img { width: 62px; height: 62px; }
+.gate__sport p { margin-right: auto; font-size: var(--t-small); line-height: 1.3; }
+.gate__sport b { display: block; font-size: var(--t-body); }
+.gate__sport .button { padding-inline: 12px; }
+@media (min-width: 900px) {
+  .gate { padding-block: 36px; }
+  .gate > img { width: 1260px; margin: -762px 0 0 -622px; }
+  .gate__door { --cut: 160px; width: 640px; min-height: 738px; margin: 0; padding: 132px 120px 120px; }
+  .gate__door h1 { font-size: 40px; font-weight: 700; margin-bottom: 4px; }
+}
+.exercise-rows + p { margin-top: 12px; }

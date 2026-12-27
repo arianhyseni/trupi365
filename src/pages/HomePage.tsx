@@ -58,7 +58,7 @@ function VisitorPage() {
         <img key={sport} src={look.alone} alt="" width="560" height="560" loading="lazy" />
         <h2>{t('Gati për {withName}?', { withName: look.withName })}</h2>
         <Link className="button button--accent button--big" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Regjistrohu falas')}</Link>
-        <p><Link to="/hyr">{t('Kam llogari, hyr')}</Link></p>
+        <p><Link className="button button--quiet button--small" to="/hyr">{t('Kam llogari, hyr')}</Link></p>
       </section>
     </>
   );

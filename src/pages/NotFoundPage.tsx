@@ -1,14 +1,16 @@
 import { Link } from 'react-router';
+import logo from '../assets/objects/logo.webp';
+import { Poster } from '../components/Poster';
 import { t } from '../i18n';
 
 export function NotFoundPage() {
   return (
-    <section className="section gutter">
+    <section>
       <title>{t('Faqja nuk u gjet, Trupi365')}</title>
-      <div className="container">
-        <h1 className="title">{t('Kjo faqe nuk u gjet')}</h1>
-        <p className="lead">{t('Ndoshta adresa ka një gabim, ose faqja nuk është gati ende.')}</p>
-        <p><Link to="/">{t('Kthehu te fillimi')}</Link></p>
+      <Poster title={t('Kjo faqe nuk u gjet')} image={logo} size={[260, 460]} />
+      <div className="week-part">
+        <p>{t('Ndoshta adresa ka një gabim, ose faqja nuk është gati ende.')}</p>
+        <p><Link className="button button--quiet button--small" to="/">{t('Kthehu te fillimi')}</Link></p>
       </div>
     </section>
   );

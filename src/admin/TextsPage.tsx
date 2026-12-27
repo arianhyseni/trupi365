@@ -103,7 +103,7 @@ export function TextsPage() {
     const close = () => change('pjesa', '');
     return (
       <AdminPage title={t('Ndrysho një fjalë kudo')} error={error}>
-        <p className="lead"><Link to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
+        <p><Link className="button button--quiet button--small" to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
         <ReplaceForm first={query} wording={wording} onSave={async (changes) => { await save(changes); setQuery(''); close(); }} onClose={close} />
       </AdminPage>
     );
@@ -119,7 +119,7 @@ export function TextsPage() {
   return (
     <AdminPage title={shownPart || t('Fjalët')} error={error}>
       {shownPart
-        ? <p className="lead"><Link to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
+        ? <p><Link className="button button--quiet button--small" to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
         : <p className="lead">{t('Ndrysho çdo fjalë shqipe që shohin anëtarët. Kërko një fjalë, ose hap një pjesë të faqes.')}</p>}
       <div className="admin__search"><Field label={t('Kërko një fjalë ose fjali')} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSaved(null); }} /></div>
       <SavedMessage saved={saved} onUndo={save} />

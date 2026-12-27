@@ -4,7 +4,9 @@ import { useAuth } from '../account/AuthProvider';
 import { choicesQuery, labelOf, sports, toSport, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { AgreeToTerms, Field, FormError, FormPage } from '../components/FormParts';
+import { AgreeToTerms, Field, FormError } from '../components/FormParts';
+import { GatePage } from '../components/GatePage';
+import { Icon } from '../components/Icon';
 import { GoogleButton } from '../components/GoogleButton';
 import { lang } from '../i18n';
 import { linkTo } from '../i18n/address';
@@ -43,30 +45,28 @@ export function SignUpPage() {
 
   if (sent) {
     return (
-      <FormPage title={t('Shiko email-in')}>
+      <GatePage title={t('Shiko email-in')}>
         <p className="lead" role="status"><Rich text={'Të dërguam një lidhje te <b>{email}</b>. Hape për ta konfirmuar llogarinë, pastaj vazhdojmë me qëllimin tënd.'} values={{ email: email.trim() }} /></p>
         <p><Rich text={'Nuk erdhi? Kërko te "Spam". Nëse ke llogari me këtë email, <a>hyr këtu</a>.'} tags={{ a: <Link to="/hyr" /> }} /></p>
-      </FormPage>
+      </GatePage>
     );
   }
 
   if (!sport) return <Navigate to="/#sporti" replace />;
 
   return (
-    <>
-      <ChosenSport sport={sport} age={age} />
-      <FormPage title={t('Regjistrohu falas')}>
+      <GatePage title={t('Regjistrohu falas')}>
+        <ChosenSport sport={sport} age={age} />
         <GoogleButton text="signup_with" />
         <form className="form" onSubmit={submit}>
-          <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field label={t('Fjalëkalimi')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field icon="mail" label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field icon="lock" label={t('Fjalëkalimi')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
           <AgreeToTerms />
           <FormError message={error} />
           <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po krijohet…') : t('Krijo llogarinë')}</button>
         </form>
-        <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
-      </FormPage>
-    </>
+        <div className="gate__ways"><Link className="button button--quiet button--small" to="/hyr">{t('Kam llogari, hyr')}</Link></div>
+      </GatePage>
   );
 }
 
@@ -75,12 +75,10 @@ function ChosenSport({ sport, age }: { sport: Sport; age: number | null }) {
   // The button that was pressed is gone, so keyboard and screen reader users continue here.
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="sport-band gutter">
-      <div className="sport-band__row" ref={ref} tabIndex={-1}>
-        <img src={sportLooks[sport].alone} alt="" width="560" height="560" />
-        <p>{age === null ? null : t('{age} vjeç', { age })}<b>{labelOf(sports, sport)}</b></p>
-        <Link to={`/?${choicesQuery(sport, age)}#sporti`} aria-label={t('Ndrysho sportin')}>{t('Ndrysho')}</Link>
-      </div>
+    <div className="gate__sport" ref={ref} tabIndex={-1}>
+      <img src={sportLooks[sport].alone} alt="" width="560" height="560" />
+      <p><b>{labelOf(sports, sport)}</b>{age === null ? null : t('{age} vjeç', { age })}</p>
+      <Link className="button button--quiet button--small" to={`/?${choicesQuery(sport, age)}#sporti`} aria-label={t('Ndrysho sportin')}><Icon name="edit" />{t('Ndrysho')}</Link>
     </div>
   );
 }

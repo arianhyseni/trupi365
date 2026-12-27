@@ -380,7 +380,7 @@ function NoProgram({ status, health, reload }: { status: Exclude<Program['status
       ) : (
         <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.'} values={{ areas: soreNames(health) }} /></p>
       )}
-      <p><Link to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>
+      <p><Link className="button button--quiet button--small" to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>
     </div>
   );
 }

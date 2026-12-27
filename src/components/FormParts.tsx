@@ -1,17 +1,24 @@
 import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { objectOf } from '../data/pageObjects';
+import { pageOf } from '../data/pages';
+import { Icon, type IconName } from './Icon';
+import { Poster } from './Poster';
 import { Rich } from './Rich';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
+  /** A small picture at the start of the field. */
+  icon?: IconName;
 }
 
-export function Field({ label, hint, ...input }: FieldProps) {
+export function Field({ label, hint, icon, ...input }: FieldProps) {
   const id = useId();
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
+      {icon && <Icon name={icon} />}
       <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
       {hint && <small id={`${id}-hint`}>{hint}</small>}
     </div>
@@ -62,12 +69,12 @@ export function FormError({ message }: { message: string | null }) {
 /** The narrow page that holds a single form. */
 export function FormPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="section gutter">
+    <>
       <title>{`${title}, Trupi365`}</title>
-      <div className="form-page">
-        <h1 className="title">{title}</h1>
-        {children}
-      </div>
-    </section>
+      <Poster title={title} image={objectOf(pageOf(useLocation().pathname))} size={[220, 340]} />
+      <section className="section gutter">
+        <div className="form-page">{children}</div>
+      </section>
+    </>
   );
 }

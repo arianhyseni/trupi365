@@ -162,7 +162,7 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
 
   return (
     <AdminPage title={withEdit(exercise, edit).name}>
-      <p className="lead"><Link to={`/ushtrimet/${exercise.slug}`}>{t('Shiko faqen e ushtrimit')}</Link></p>
+      <p><Link className="button button--quiet button--small" to={`/ushtrimet/${exercise.slug}`}>{t('Shiko faqen e ushtrimit')}</Link></p>
       <form className="form admin__form" onSubmit={submit} onChange={() => setSaved(false)}>
         <Field label={t('Emri shqip')} hint={name.trim() === exercise.original ? undefined : t('Emri i parë: {albanian}', { albanian: exercise.original })} required maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
         <Field label={t('Emri anglisht')} required maxLength={120} pattern=".*\S.*" value={english} onChange={(e) => setEnglish(e.target.value)} />
