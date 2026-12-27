@@ -10,6 +10,7 @@ import { lang } from '../i18n';
 import { linkTo } from '../i18n/address';
 import { toAge } from '../data/ageLooks';
 import { sportLooks } from '../data/sportLooks';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
@@ -23,6 +24,7 @@ export function SignUpPage() {
   const sport = toSport(params.get('sporti'));
   const age = toAge(params.get('mosha'));
   useSportColor(sport);
+  useRoom('account');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sent, setSent] = useState(false);
@@ -51,18 +53,20 @@ export function SignUpPage() {
   if (!sport) return <Navigate to="/#sporti" replace />;
 
   return (
-    <FormPage title={t('Regjistrohu falas')}>
+    <>
       <ChosenSport sport={sport} age={age} />
-      <GoogleButton text="signup_with" />
-      <form className="form" onSubmit={submit}>
-        <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label={t('Fjalëkalimi')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <AgreeToTerms />
-        <FormError message={error} />
-        <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po krijohet…') : t('Krijo llogarinë')}</button>
-      </form>
-      <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
-    </FormPage>
+      <FormPage title={t('Regjistrohu falas')}>
+        <GoogleButton text="signup_with" />
+        <form className="form" onSubmit={submit}>
+          <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field label={t('Fjalëkalimi')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <AgreeToTerms />
+          <FormError message={error} />
+          <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po krijohet…') : t('Krijo llogarinë')}</button>
+        </form>
+        <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
+      </FormPage>
+    </>
   );
 }
 
@@ -71,10 +75,12 @@ function ChosenSport({ sport, age }: { sport: Sport; age: number | null }) {
   // The button that was pressed is gone, so keyboard and screen reader users continue here.
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="chosen-sport" ref={ref} tabIndex={-1}>
-      <span className="chosen-sport__picture"><img src={sportLooks[sport].small} alt="" width="480" height="480" /></span>
-      <p><Rich text={'Sporti yt<b>{sport}</b>'} values={{ sport: labelOf(sports, sport) }} /></p>
-      <Link to={`/?${choicesQuery(sport, age)}#sporti`}>{t('Ndrysho')}</Link>
+    <div className="sport-band gutter">
+      <div className="sport-band__row" ref={ref} tabIndex={-1}>
+        <img src={sportLooks[sport].alone} alt="" width="560" height="560" />
+        <p>{age === null ? null : t('{age} vjeç', { age })}<b>{labelOf(sports, sport)}</b></p>
+        <Link to={`/?${choicesQuery(sport, age)}#sporti`} aria-label={t('Ndrysho sportin')}>{t('Ndrysho')}</Link>
+      </div>
     </div>
   );
 }
