@@ -2,14 +2,12 @@ import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import {
-  HEALTH_VERSION, equipmentOptions, goals, healthQuestions, labelOf, levels, minuteOptions, soreAreas, sports,
+  HEALTH_VERSION, healthQuestions, labelOf, soreAreas, sports,
   type HealthAnswers, type HealthQuestion, type Profile, type ProfileAnswers, type SavedHealth, type SoreArea, type Sport,
 } from '../account/options';
-import { dayOptions, placeOptions, shortWeekdays, trainingDays, weekdays } from '../data/plans';
-import { todayIso } from '../lib/date';
+import { dayOptions, shortWeekdays, trainingDays, weekdays } from '../data/plans';
 import { daysAdvice, daysProblem, isDaysPerWeek, mostDays } from '../lib/trainingDays';
 import { Choice } from './Choice';
-import { DateField } from './DateField';
 import { Checkbox, MultiChoice } from './FormParts';
 import { t } from '../i18n';
 import { Rich } from './Rich';
@@ -37,14 +35,8 @@ function YesNo({ name, legend, value, onChange }: { name: string; legend: string
   );
 }
 
-type SportProps = Props<Pick<ProfileAnswers, 'sport'>>;
-
-export function SportField({ value, onChange }: SportProps) {
-  return <Choice label={t('Cili është sporti yt?')} options={sports} value={value.sport} onChange={(sport) => onChange({ sport })} />;
-}
-
 /** One line for a sport that is already chosen. The question opens only to change it, or when there is no sport yet. */
-export function SportLine({ value, onChange }: SportProps) {
+export function SportLine({ value, onChange }: Props<Pick<ProfileAnswers, 'sport'>>) {
   const [asking, setAsking] = useState(!value.sport);
   const ref = useRef<HTMLDivElement>(null);
   // The button that was pressed goes away, so keyboard and screen reader users continue on what takes its place.
@@ -55,7 +47,7 @@ export function SportLine({ value, onChange }: SportProps) {
   return (
     <div ref={ref}>
       {asking || !value.sport
-        ? <SportField value={value} onChange={(changes) => { onChange(changes); show(false); }} />
+        ? <Choice label={t('Cili është sporti yt?')} options={sports} value={value.sport} onChange={(sport) => { onChange({ sport }); show(false); }} />
         : (
           <div className="sport-line">
             <p><Rich text="Sporti yt: <b>{sport}</b>" values={{ sport: labelOf(sports, value.sport) }} /></p>
@@ -63,18 +55,6 @@ export function SportLine({ value, onChange }: SportProps) {
           </div>
         )}
     </div>
-  );
-}
-
-/** Goal and experience. */
-export function GoalFields({ value, onChange }: Props<Omit<GoalAnswers, 'sport'>>) {
-  return (
-    <>
-      <Choice label={t('Çfarë dëshiron më shumë?')} options={goals} value={value.goal} onChange={(goal) => onChange({ goal })} />
-      <DateField label={t('Deri kur? (nëse ke një datë)')} min={todayIso()} value={value.target_date} onChange={(target_date) => onChange({ target_date })} />
-      <Choice label={t('Sa përvojë ke?')} options={levels} value={value.level} onChange={(level) => onChange({ level })} />
-      <TrainedLately value={value} onChange={onChange} />
-    </>
   );
 }
 
@@ -127,22 +107,8 @@ export function DayFields({ sport, split, value, onChange }: Props<DayAnswers> &
 
 export const weekProblem = (sport: Sport | null, value: DayAnswers) => daysProblem(sport, chosenDays(value));
 
-/** Place, equipment, days and minutes. */
-export function WeekFields({ sport, split, value, onChange }: Props<WeekAnswers> & { sport: Sport | null; split?: Profile['split'] }) {
-  return (
-    <>
-      <Choice label={t('Ku stërvitesh?')} options={placeOptions} value={value.place} onChange={(place) => onChange({ place })} />
-      {value.place === 'home' && (
-        <MultiChoice label={t('Çfarë ke në shtëpi?')} hint={t('Nëse nuk ke asgjë, lëre bosh.')} options={equipmentOptions} values={value.equipment} onChange={(equipment) => onChange({ equipment })} />
-      )}
-      <DayFields sport={sport} split={split} value={value} onChange={onChange} />
-      <Choice label={t('Sa minuta ke në ditë?')} options={minuteOptions} value={value.minutes} onChange={(minutes) => onChange({ minutes })} />
-    </>
-  );
-}
-
 /** Equipment only counts at home. */
-export const homeEquipment = ({ place, equipment }: WeekAnswers) => (place === 'home' ? equipment : []);
+export const homeEquipment = ({ place, equipment }: Pick<WeekAnswers, 'place' | 'equipment'>) => (place === 'home' ? equipment : []);
 
 /** The health answers while the form is open. Unanswered questions are missing. */
 export interface HealthDraft {

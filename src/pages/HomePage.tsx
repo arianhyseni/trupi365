@@ -6,6 +6,7 @@ import { hasSavedSession } from '../account/supabase';
 import { AgeHero } from '../components/AgeHero';
 import { DayBar } from '../components/DayBar';
 import { Reasons } from '../components/Reasons';
+import { Rich } from '../components/Rich';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { toAge } from '../data/ageLooks';
@@ -39,7 +40,10 @@ function VisitorPage() {
       <AgeHero chosen={age} onNext={(picked) => { if (picked) keep({ mosha: String(picked) }); setChoosing(true); }} />
       {choosing && (
         <Sheet className="sheet--sports" title={t('Zgjidh sportin tënd')} onClose={() => setChoosing(false)}>
-          <SportPicker sport={sport} age={age} onChange={(value) => keep({ sporti: value })} />
+          <SportPicker sport={sport} onChange={(value) => keep({ sporti: value })}>
+            <Link className="button button--big button--glass" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Vazhdo me {withName}', { withName: look.withName })}</Link>
+            <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
+          </SportPicker>
         </Sheet>
       )}
 

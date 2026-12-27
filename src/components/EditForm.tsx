@@ -4,16 +4,17 @@ import { FormError } from './FormParts';
 import { t } from '../i18n';
 
 interface Props {
-  /** Says what is missing or wrong, before anything is saved. */
+  /** Says what is missing or wrong, before anything is saved. An empty text means that there is more to answer. */
   check: () => string | null;
   save: () => Promise<void>;
   reload: () => Promise<void>;
   close: () => void;
+  className?: string;
   children: ReactNode;
 }
 
 /** Changes some saved answers, in a sheet. */
-export function EditForm({ check, save, reload, close, children }: Props) {
+export function EditForm({ check, save, reload, close, className = 'form', children }: Props) {
   const [problem, setProblem] = useState<string | null>(null);
   const { busy, error, submit } = useSubmit(async () => {
     await save();
@@ -24,10 +25,10 @@ export function EditForm({ check, save, reload, close, children }: Props) {
     event.preventDefault();
     const found = check();
     setProblem(found);
-    if (!found) submit();
+    if (found === null) submit();
   };
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className={className} onSubmit={onSubmit}>
       {children}
       <FormError message={problem ?? error} />
       <div className="form__buttons">

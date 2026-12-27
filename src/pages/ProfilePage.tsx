@@ -2,19 +2,21 @@ import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteAccount, deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
-import { goals, healthQuestions, labelOf, soreAreas, sports, type Person, type Profile, type SavedHealth } from '../account/options';
+import { goals, healthQuestions, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout } from '../account/workouts';
-import { BodyFields } from '../components/BodyFields';
+import plate from '../assets/bar/plate.webp';
 import { sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { EditForm } from '../components/EditForm';
-import { Field, FormError, FormPage } from '../components/FormParts';
-import { GoalFields, HealthFields, SportField, WeekFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { FormError, FormPage } from '../components/FormParts';
+import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Sheet } from '../components/Sheet';
+import { SportPicker } from '../components/SportPicker';
+import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
 import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
@@ -22,60 +24,81 @@ import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/bo
 import { formatDate } from '../lib/date';
 import { formatNumber } from '../lib/text';
 import { trainingDaysOf } from '../lib/trainingDays';
+import { useRoom, type Room } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'sporti' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
+type Part = 'une' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
 
-const titles: Record<Part, string> = { une: t('Rreth teje'), sporti: t('Sporti dhe qëllimi'), java: t('Koha dhe vendi'), shendeti: t('Shëndeti'), llogaria: t('Llogaria'), rifillimi: t('Fillo nga e para') };
+/** The window of each part: the question on top, and the background of its topic. */
+const windows: Record<Part, { title: string; room: Room; className?: string }> = {
+  une: { title: t('Rreth teje'), room: 'you', className: 'sheet--part' },
+  trupi: { title: t('Trupi'), room: 'body', className: 'sheet--part sheet--tall sheet--two' },
+  sporti: { title: t('Zgjidh sportin tënd'), room: 'account', className: 'sheet--sports' },
+  qellimi: { title: t('Çfarë dëshiron më shumë?'), room: 'goal', className: 'sheet--part sheet--tall sheet--two' },
+  pervoja: { title: t('Sa përvojë ke?'), room: 'experience', className: 'sheet--part sheet--tall' },
+  vendi: { title: t('Ku stërvitesh?'), room: 'place', className: 'sheet--part sheet--tall' },
+  java: { title: t('Cilat ditë ke?'), room: 'week', className: 'sheet--part sheet--tall sheet--two' },
+  shendeti: { title: t('Shëndeti'), room: 'health', className: 'sheet--part' },
+  llogaria: { title: t('Llogaria'), room: 'account' },
+  rifillimi: { title: t('Fillo nga e para'), room: 'account' },
+};
 
-/** Everything the member told us, with the account itself. Each square opens its own part. */
+/** Everything the member told us, with the account itself. Each square has the color of its topic and opens its own part. */
 export function ProfilePage() {
   const { account, error, reload } = useAccount();
   // Other pages link to a #part, which opens at once.
   const linked = useLocation().hash.slice(1);
-  const [open, setOpen] = useState<Part | null>(linked in titles ? (linked as Part) : null);
-  useSportColor(account?.profile?.sport);
+  const [open, setOpen] = useState<Part | null>(linked in windows ? (linked as Part) : null);
+  // The page takes the color of a sport while the member looks at it on the wheel.
+  const [picked, setPicked] = useState<Sport | null>(null);
+  useSportColor(picked ?? account?.profile?.sport);
+  useRoom('account');
   if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
   const { profile, health } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;
-  const close = () => setOpen(null);
+  const close = () => { setOpen(null); setPicked(null); };
+  const part = { profile, reload, close };
   return (
     <section className="profile gutter">
       <title>{t('Profili im, Trupi365')}</title>
+      <h1 className="visually-hidden">{t('Profili im')}</h1>
       <div className="profile__top">
-        <div>
-          <h1 className="title">{t('Profili im')}</h1>
-          <p className="muted">{profile.first_name}</p>
-        </div>
+        <button type="button" className="profile__person" aria-haspopup="dialog" onClick={() => setOpen('une')}>
+          {/* The first letter of the name, where a picture can stand later. */}
+          <span className="profile__face" aria-hidden="true">{Array.from(profile.first_name.trim())[0]?.toUpperCase()}</span>
+          <span><b>{profile.first_name}</b><small>{[labelOf(sexOptions, profile.sex), profile.birth_year].filter(Boolean).join(', ')}</small><u>{t('Ndrysho')}</u></span>
+        </button>
         <SignOutButton />
       </div>
-      <div className="tiles">
-        <SportTile profile={profile} onOpen={setOpen} />
-        <PersonTile profile={profile} onOpen={setOpen} />
-        <WeekTile profile={profile} onOpen={setOpen} />
-        <Tile part="shendeti" icon={<path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />} onOpen={setOpen}>
-          <b>{painText(health)}</b>
-        </Tile>
-        <Tile part="llogaria" icon={<><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>} onOpen={setOpen}>
-          <b>{t('Hyrja dhe fjalëkalimi')}</b>
-        </Tile>
-      </div>
-      <div className="profile__reset">
-        <button type="button" className="button button--quiet" aria-haspopup="dialog" onClick={() => setOpen('rifillimi')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9" /></svg>
-          {titles.rifillimi}
-        </button>
-      </div>
+      <Tiles profile={profile} health={health} onOpen={setOpen} />
+      <ul className="profile__rows">
+        <li>
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpen('llogaria')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            {t('Hyrja dhe fjalëkalimi')}
+          </button>
+        </li>
+        <li>
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpen('rifillimi')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9" /></svg>
+            {t('Fillo nga e para')}
+          </button>
+        </li>
+      </ul>
       {open && (
-        <Sheet key={open} title={titles[open]} keepOpen onClose={close}>
-          {open === 'une' && <PersonForm {...{ profile, health, reload, close }} />}
-          {open === 'sporti' && <GoalForm {...{ profile, reload, close }} />}
-          {open === 'java' && <WeekForm {...{ profile, reload, close }} />}
-          {open === 'shendeti' && <Health {...{ profile, health, reload, close }} />}
+        <Sheet key={open} {...windows[open]} keepOpen onClose={close}>
+          {open === 'une' && <PersonForm {...part} health={health} />}
+          {open === 'trupi' && <BodyForm {...part} />}
+          {open === 'sporti' && <SportForm {...part} sport={picked ?? profile.sport ?? 'fitness'} onPick={setPicked} />}
+          {open === 'qellimi' && <GoalForm {...part} />}
+          {open === 'pervoja' && <ExperienceForm {...part} />}
+          {open === 'vendi' && <PlaceForm {...part} />}
+          {open === 'java' && <WeekForm {...part} />}
+          {open === 'shendeti' && <Health {...part} health={health} />}
           {open === 'llogaria' && <AccountActions />}
           {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
@@ -102,61 +125,61 @@ function SignOutButton() {
 
 interface TileProps {
   part: Part;
-  icon?: ReactNode;
-  className?: string;
+  name: string;
+  /** The drawing of the topic, behind the text. */
+  art: ReactNode;
   onOpen: (part: Part) => void;
   children: ReactNode;
 }
 
-function Tile({ part, icon, className = '', onOpen, children }: TileProps) {
-  return (
-    <button type="button" className={`tile ${className}`} aria-haspopup="dialog" onClick={() => onOpen(part)}>
-      <span className="tile__name">{titles[part]}{icon && <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>}</span>
-      <span className="tile__value">{children}</span>
-    </button>
-  );
-}
+const Tile = ({ part, name, art, onOpen, children }: TileProps) => (
+  <button type="button" className={`tile tile--${part}`} data-room={windows[part].room} aria-haspopup="dialog" onClick={() => onOpen(part)}>
+    {art}
+    <span className="tile__name">{name}</span>
+    <span className="tile__value">{children}</span>
+  </button>
+);
 
-type SummaryProps = { profile: Profile } & Pick<TileProps, 'onOpen'>;
-
-function SportTile({ profile, onOpen }: SummaryProps) {
-  const look = profile.sport && sportLooks[profile.sport];
-  return (
-    <Tile part="sporti" className="tile--sport" onOpen={onOpen}>
-      {look && <img src={look.small} alt="" width="480" height="480" />}
-      <b>{profile.sport ? (look?.shortName ?? labelOf(sports, profile.sport)) : t('Zgjidh sportin')}</b>
-      <span>{labelOf(goals, profile.goal)}</span>
-    </Tile>
-  );
-}
-
-/** The weight in large, or the height when there is no weight. Both are optional. */
-function PersonTile({ profile, onOpen }: SummaryProps) {
-  const sex = labelOf(sexOptions, profile.sex);
-  const { height_cm, weight_kg } = profile;
-  const [value, unit] = weight_kg !== null ? [formatNumber(weight_kg), 'kg'] : height_cm !== null ? [height_cm, 'cm'] : [];
-  return (
-    <Tile part="une" onOpen={onOpen}>
-      {value === undefined ? <b>{sex}</b> : (
-        <>
-          <span className="tile__number">{value} <small>{unit}</small></span>
-          <small>{[weight_kg !== null && height_cm !== null && `${height_cm} cm`, sex].filter(Boolean).join(', ')}</small>
-        </>
-      )}
-    </Tile>
-  );
-}
-
-function WeekTile({ profile, onOpen }: SummaryProps) {
+function Tiles({ profile, health, onOpen }: { profile: Profile; health: SavedHealth | null } & Pick<TileProps, 'onOpen'>) {
+  const { sport, goal, target_date, level, place, minutes, height_cm, weight_kg } = profile;
+  const look = sport && sportLooks[sport];
   const days = trainingDaysOf(profile);
+  const { way, end } = goalLines[goal];
+  const cm = height_cm === null ? null : `${formatNumber(height_cm)} cm`;
+  const kg = weight_kg === null ? null : `${formatNumber(weight_kg)} kg`;
   return (
-    <Tile part="java" onOpen={onOpen}>
-      <span className="tile__days" aria-hidden="true">
-        {Array.from({ length: 7 }, (_, day) => <i key={day} className={days.includes(day) ? 'is-training' : undefined} />)}
-      </span>
-      <b>{t('{days_per_week} ditë', { days_per_week: profile.days_per_week })}</b>
-      <small>{t('{place}, {minutes}\u00a0min', { place: labelOf(placeOptions, profile.place), minutes: profile.minutes })}</small>
-    </Tile>
+    <div className="tiles">
+      <Tile part="sporti" name={t('Sporti')} onOpen={onOpen} art={look && <img src={look.alone} alt="" width="560" height="560" />}>
+        <b>{sport ? (look?.shortName ?? labelOf(sports, sport)) : t('Zgjidh sportin')}</b>
+      </Tile>
+      <Tile
+        part="qellimi" name={t('Qëllimi yt')} onOpen={onOpen}
+        art={<svg viewBox="20 0 336 340" preserveAspectRatio="none" aria-hidden="true"><path className="tile__area" d={`${way}V340H20Z`} /><path d={way} /><path className="tile__end" d={`M354 ${end}V340`} /></svg>}
+      >
+        <b>{labelOf(goals, goal)}</b>
+        {target_date && <small>{formatDate(target_date)}</small>}
+      </Tile>
+      <Tile
+        part="java" name={t('Ditët')} onOpen={onOpen}
+        art={<span className="tile__days" aria-hidden="true">{Array.from({ length: 7 }, (_, day) => <i key={day} className={days.includes(day) ? 'is-training' : undefined} />)}</span>}
+      >
+        <b>{t('{days_per_week} ditë', { days_per_week: profile.days_per_week })}</b>
+        <small>{t('{minutes} min', { minutes })}</small>
+      </Tile>
+      <Tile part="vendi" name={t('Vendi')} onOpen={onOpen} art={placePictures[place] && <img src={placePictures[place]} alt="" width="780" height="483" />}>
+        <b>{labelOf(placeOptions, place)}</b>
+      </Tile>
+      <Tile part="pervoja" name={t('Përvoja')} onOpen={onOpen} art={<span className="tile__plates" aria-hidden="true">{levels.slice(0, levels.findIndex((l) => l.value === level) + 1).map((l) => <img key={l.value} src={plate} alt="" width="304" height="384" />)}</span>}>
+        <b>{labelOf(levels, level)}</b>
+      </Tile>
+      <Tile part="trupi" name={t('Trupi')} onOpen={onOpen} art={<span className="tile__tape" aria-hidden="true" />}>
+        {kg ?? cm ? <b>{kg ?? cm}</b> : <small>{t('Pa përgjigje')}</small>}
+        {kg && cm && <small>{cm}</small>}
+      </Tile>
+      <Tile part="shendeti" name={t('Shëndeti')} onOpen={onOpen} art={<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>}>
+        <b>{painText(health)}</b>
+      </Tile>
+    </div>
   );
 }
 
@@ -175,73 +198,125 @@ function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
 interface PartProps {
   profile: Profile;
   reload: () => Promise<void>;
+  close: () => void;
 }
 
-function PersonForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null; close: () => void }) {
+/** One question of the sign-up again, with the saved answer. */
+const PartForm = ({ room, children, ...form }: { room: Room } & Omit<Parameters<typeof EditForm>[0], 'className'>) => (
+  <EditForm {...form} className="part"><div className={`part__body questions__body--${room}`}>{children}</div></EditForm>
+);
+
+function PersonForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const userId = useUserId();
-  const [name, setName] = useState(profile.first_name);
-  const [sex, setSex] = useState(profile.sex);
-  const [text, setText] = useState(() => bodyText(profile));
+  const [value, setValue] = useState({ first_name: profile.first_name, sex: profile.sex });
   const [birthYear, setBirthYear] = useState(profile.birth_year?.toString() ?? '');
   const [draft, setDraft] = useState(() => healthDraft(health, profile.sex));
+  const { sex } = value;
   // Some health questions depend on the gender, so saved answers are checked again when it changes.
   const askHealth = health !== null && sex !== profile.sex;
 
+  const [healthOpen, setHealthOpen] = useState(false);
+
   const check = () => {
-    const body = readBody(sex, text);
-    if ('problem' in body) return body.problem;
     if (readBirthYear(birthYear) === null) return BIRTH_YEAR_PROBLEM;
-    return askHealth ? healthProblem(draft, sex) : null;
+    if (!askHealth) return null;
+    if (healthOpen) return healthProblem(draft, sex);
+    setHealthOpen(true);
+    return '';
   };
   const save = async () => {
-    const body = readBody(sex, text);
-    if ('problem' in body) return;
     // Health goes first: if the second step fails, the member is never left with a gender whose questions were not asked.
     if (askHealth) await saveHealth(healthAnswers(draft, sex));
-    await updateProfile(userId, { ...body, first_name: name.trim(), birth_year: readBirthYear(birthYear) });
+    await updateProfile(userId, { sex, first_name: value.first_name.trim(), birth_year: readBirthYear(birthYear) });
   };
 
   return (
-    <EditForm {...{ check, save, reload, close }}>
-      <Field label={t('Emri')} autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
-      <BodyFields sex={sex} text={text} onSex={setSex} onText={setText} />
-      <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
-      {askHealth && (
-        <>
-          <p><Rich text="<b>Disa pyetje për shëndetin varen nga gjinia.</b> Kontrolloji edhe një herë." /></p>
-          <HealthFields sex={sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
-        </>
-      )}
-    </EditForm>
+    <PartForm room={healthOpen ? 'health' : 'you'} {...{ check, save, reload, close }}>
+      {healthOpen
+        ? (
+          <>
+            <p><Rich text="<b>Disa pyetje për shëndetin varen nga gjinia.</b> Kontrolloji edhe një herë." /></p>
+            <HealthFields sex={sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
+          </>
+        )
+        : <YouStep value={value} onChange={({ first_name, sex }) => setValue((v) => ({ first_name: first_name ?? v.first_name, sex: sex ?? v.sex }))} birthYear={birthYear} onBirthYear={setBirthYear} guess={null} />}
+    </PartForm>
   );
 }
 
-function GoalForm({ profile, reload, close }: PartProps & { close: () => void }) {
+function BodyForm({ profile, reload, close }: PartProps) {
   const userId = useUserId();
-  const { sport, goal, target_date, level, trained_lately } = profile;
-  const [value, setValue] = useState({ sport, goal, target_date, level, trained_lately });
-  const change = (changes: Partial<typeof value>) => setValue((v) => ({ ...v, ...changes }));
+  const [text, setText] = useState(() => bodyText(profile));
+  const read = readBody(profile.sex, text);
   return (
-    <EditForm check={() => goalProblem(value)} save={() => updateProfile(userId, value)} {...{ reload, close }}>
-      <SportField value={value} onChange={change} />
-      <GoalFields value={value} onChange={change} />
-    </EditForm>
+    <PartForm
+      room="body" {...{ reload, close }} check={() => ('problem' in read ? read.problem : null)}
+      save={async () => { if (!('problem' in read)) await updateProfile(userId, { height_cm: read.height_cm, weight_kg: read.weight_kg }); }}
+    >
+      <BodyStep text={text} onText={setText} />
+    </PartForm>
   );
 }
 
-function WeekForm({ profile, reload, close }: PartProps & { close: () => void }) {
+/** The wheel of the first page. */
+function SportForm({ sport, onPick, reload, close }: Omit<PartProps, 'profile'> & { sport: Sport; onPick: (sport: Sport) => void }) {
   const userId = useUserId();
-  const { sport, place, equipment, days_per_week, training_days, minutes } = profile;
-  const [value, setValue] = useState({ place, equipment, days_per_week, training_days: training_days && trainingDaysOf(profile), minutes });
+  const { busy, error, submit } = useSubmit(async () => {
+    await updateProfile(userId, { sport });
+    await reload();
+    close();
+  });
   return (
-    <EditForm check={() => weekProblem(sport, value)} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
-      <WeekFields sport={sport} split={profile.split} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
-    </EditForm>
+    <SportPicker sport={sport} onChange={onPick}>
+      <FormError message={error} />
+      <button type="button" className="button button--accent button--big" disabled={busy} onClick={() => submit()}>{busy ? t('Po ruhet…') : t('Ruaj')}</button>
+    </SportPicker>
+  );
+}
+
+function GoalForm({ profile, reload, close }: PartProps) {
+  const userId = useUserId();
+  const [value, setValue] = useState({ goal: profile.goal, target_date: profile.target_date });
+  return (
+    <PartForm room="goal" check={() => null} save={() => updateProfile(userId, value)} {...{ reload, close }}>
+      <GoalStep value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+    </PartForm>
+  );
+}
+
+function ExperienceForm({ profile, reload, close }: PartProps) {
+  const userId = useUserId();
+  const [value, setValue] = useState({ level: profile.level, trained_lately: profile.trained_lately });
+  return (
+    <PartForm room="experience" check={() => goalProblem({ ...profile, ...value, sport: profile.sport ?? 'fitness' })} save={() => updateProfile(userId, value)} {...{ reload, close }}>
+      <ExperienceStep value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+    </PartForm>
+  );
+}
+
+function PlaceForm({ profile, reload, close }: PartProps) {
+  const userId = useUserId();
+  const [value, setValue] = useState({ place: profile.place, equipment: profile.equipment });
+  return (
+    <PartForm room="place" check={() => null} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
+      <PlaceStep value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+    </PartForm>
+  );
+}
+
+function WeekForm({ profile, reload, close }: PartProps) {
+  const userId = useUserId();
+  const { sport, days_per_week, training_days, minutes } = profile;
+  const [value, setValue] = useState({ days_per_week, training_days: training_days && trainingDaysOf(profile), minutes });
+  return (
+    <PartForm room="week" check={() => weekProblem(sport, value)} save={() => updateProfile(userId, value)} {...{ reload, close }}>
+      <WeekStep sport={sport} split={profile.split} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
+    </PartForm>
   );
 }
 
 /** The saved answers first. Changing or deleting them is one more step. */
-function Health({ profile, health, reload, close }: PartProps & { health: SavedHealth | null; close: () => void }) {
+function Health({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const userId = useUserId();
   const [step, setStep] = useState<'answers' | 'form' | 'delete'>('answers');
   const remove = useSubmit(async () => {
@@ -253,17 +328,17 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
   if (!health || step === 'form') return <HealthForm {...{ profile, health, reload, close }} />;
   if (step === 'delete') {
     return (
-      <>
+      <div className="part">
         <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaji')} yes={remove.busy ? t('Po fshihen…') : t('Po, fshiji')} danger busy={remove.busy} onNo={() => setStep('answers')} onYes={() => remove.submit()}>
           <Rich text="<b>T'i fshijmë përgjigjet për shëndetin?</b> Kjo nuk kthehet mbrapa." />
         </ConfirmBox>
         <FormError message={remove.error} />
-      </>
+      </div>
     );
   }
   const yes = healthQuestions.filter((q) => health[q.key]);
   return (
-    <>
+    <div className="part">
       <Facts rows={[
         [t('Përgjigje me Po'), yes.length || t('Asnjë')],
         [t('Dhimbje ose lëndim'), areaNames(health) || t('Askund')],
@@ -274,16 +349,16 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
         <button type="button" className="button button--quiet" onClick={() => setStep('form')}>{t('Ndrysho')}</button>
         <button type="button" className="button button--quiet" onClick={() => setStep('delete')}>{t('Fshi përgjigjet')}</button>
       </div>
-    </>
+    </div>
   );
 }
 
-function HealthForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null; close: () => void }) {
+function HealthForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const [draft, setDraft] = useState(() => healthDraft(health, profile.sex));
   return (
-    <EditForm check={() => healthProblem(draft, profile.sex)} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
+    <PartForm room="health" check={() => healthProblem(draft, profile.sex)} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
       <HealthFields sex={profile.sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
-    </EditForm>
+    </PartForm>
   );
 }
 
