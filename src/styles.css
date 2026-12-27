@@ -931,8 +931,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 .confirm .form__buttons { margin-top: 16px; }
 .legal { max-width: 720px; margin-inline: auto; }
 .legal h2 { margin: 34px 0 10px; }
-.legal ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
-.legal p + p:not(.muted + p), .legal ul + p { margin-top: 12px; }
+.legal :is(ul, ol) { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
+.legal ol { margin-block: 14px 18px; list-style: decimal; }
+.legal p + p:not(.muted + p), .legal ul + p, .legal p + ul { margin-top: 12px; }
 
 /* Exercise list and calculator */
 .library__top { display: grid; gap: 22px; margin-bottom: 18px; }
