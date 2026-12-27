@@ -134,7 +134,7 @@ function Builder({ profile, health, saved, stage }: Props) {
                 const setSets = (sets: number) => setExercises(exercises.map((x) => (x === e ? { ...e, sets } : x)));
                 return (
                   <li key={e.id}>
-                    <img src={figures[e.id]?.still} alt="" width="440" height="550" />
+                    {figures[e.id] ? <img src={figures[e.id]!.still} alt="" width="440" height="550" /> : <span />}
                     <span>
                       <b><ExerciseName id={e.id} name={name} /></b>
                       {remark && <span className={`own__flag is-${remark.severity}`}><Mark kind={remark.severity} />{mayAdd(e.id, stage, health) ? checks[remark.check] : t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</span>}

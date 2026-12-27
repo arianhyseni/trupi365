@@ -1518,7 +1518,7 @@ const ownProgram = {
   'Shkurtoje': 'Shorten it',
   '{exercise} duhet në fillim': '{exercise} belongs at the start',
   '{exercise} vjen para ushtrimeve të rënda': '{exercise} comes before the heavy exercises',
-  '{day}. Kërcimet bëhen me këmbë të freskëta.': '{day}. Jumps need fresh legs.',
+  '{day}. Lëvizjet e shpejta duan muskuj të freskët.': '{day}. Fast moves need fresh muscles.',
   '{day}. Muskujt e vegjël lodhen dhe ushtrimi i rëndë humb forcë.': '{day}. The small muscles tire and the heavy exercise loses strength.',
   'Rregullo rendin': 'Fix the order',
 };

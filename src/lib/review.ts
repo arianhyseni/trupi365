@@ -1,11 +1,10 @@
 import type { Level, SavedHealth } from '../account/options';
-import { bigMuscles, programExercises, type Load, type ProgramExercise } from '../data/fitnessProgram';
+import { bigMuscles, type Load } from '../data/fitnessProgram';
 import { trackedMuscles, type Muscle, type TrackedMuscle } from '../data/muscles';
 import { weekdays } from '../data/plans';
-import { readyExtra } from '../data/readyWorkouts';
 import type { SplitId } from '../data/splits';
 import { lang, t } from '../i18n';
-import { MOST_OWN_EXERCISES, mayAdd, meantFor, missingEquipment, ownAmount, ownLibrary, ownMinutes, suggestedDose, type OwnDay, type OwnExercise } from './ownProgram';
+import { MOST_OWN_EXERCISES, isFast, loadOf, mayAdd, meantFor, missingEquipment, ownAmount, ownLibrary, ownMinutes, suggestedDose, type OwnDay, type OwnExercise } from './ownProgram';
 import type { Stage } from './program';
 import { formatNumber } from './text';
 import { LOW_SETS, setsPerMuscle } from './volume';
@@ -64,9 +63,6 @@ const MOST_ADDED = 4;
 const OVER_TIME = 4 / 3;
 /** Splits the trainer approved with some muscles only once a week. */
 const onceAWeek: (SplitId | null)[] = ['pushPullLegs', 'fourParts', 'mainLift', 'oneMuscle'];
-/** Jumps and Olympic lifts, which need fresh legs. */
-const fast = ['boxJump'];
-
 const byId = new Map(ownLibrary.map((e) => [e.id, e]));
 const infoOf = (id: string) => byId.get(id)!;
 /** With the English name too, for those who know the exercise by that one. */
@@ -74,7 +70,6 @@ function bothNames(id: string): string {
   const { name, english } = infoOf(id);
   return lang === 'sq' && !name.includes('(') && name !== english ? `${name} (${english})` : name;
 }
-const loadOf = (id: string): Load => ((programExercises as Record<string, ProgramExercise>)[id] ?? readyExtra(id)!).load;
 const levelOrder: Level[] = ['beginner', 'middle', 'advanced'];
 
 const setsOf = (exercises: OwnExercise[]) => setsPerMuscle(exercises.map((e) => ({ sets: e.sets, main: infoOf(e.id).main, helping: infoOf(e.id).helping })));
@@ -96,7 +91,7 @@ const change = (days: OwnDay[], day: number, exercises: OwnExercise[]) =>
 function choicesFor(muscle: Muscle, stage: Stage, health: SavedHealth | null): string[] {
   const order: Load[] = ['weight', 'body', 'light', 'hold'];
   return ownLibrary
-    .filter((e) => e.main.includes(muscle) && !fast.includes(e.id) && mayAdd(e.id, stage, health) && !missingEquipment(e.id, stage) && !meantFor(e.id, stage))
+    .filter((e) => e.main.includes(muscle) && !isFast(e.id) && mayAdd(e.id, stage, health) && !missingEquipment(e.id, stage) && !meantFor(e.id, stage))
     .sort((a, b) => Number(b.main[0] === muscle) - Number(a.main[0] === muscle) || order.indexOf(loadOf(a.id)) - order.indexOf(loadOf(b.id)))
     .map((e) => e.id);
 }
@@ -122,7 +117,7 @@ const mostMinutes = ({ minutes }: Stage) => minutes * OVER_TIME;
 
 /** Fast lifts, then heavy ones, then small muscles and holds. Exercises of one kind keep their order. */
 function inOrder(exercises: OwnExercise[]): OwnExercise[] {
-  const rank = (id: string) => (fast.includes(id) ? 0 : { weight: 1, body: 1, light: 2, hold: 3 }[loadOf(id)]);
+  const rank = (id: string) => (isFast(id) ? 0 : { weight: 1, body: 1, light: 2, hold: 3 }[loadOf(id)]);
   return [...exercises].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
@@ -281,7 +276,7 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
   }
   const pushSets = (now: OwnDay[]) => allOf(now).reduce((sum, e) => {
     const { main } = infoOf(e.id);
-    const pushes = main.includes('chest') || (main.includes('deltoids') && loadOf(e.id) !== 'light');
+    const pushes = main.includes('chest') || (main.includes('deltoids') && ['weight', 'body'].includes(loadOf(e.id)));
     return sum + (pushes ? e.sets : 0);
   }, 0);
   const pullSets = (now: OwnDay[]) => mainSets(allOf(now), 'upper-back');
@@ -363,7 +358,7 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
         fix: { label: t('Shkurtoje'), days: shorter },
       });
     }
-    const late = d.exercises.filter((e, i) => fast.includes(e.id) && d.exercises.slice(0, i).some((x) => !fast.includes(x.id)));
+    const late = d.exercises.filter((e, i) => isFast(e.id) && d.exercises.slice(0, i).some((x) => !isFast(x.id)));
     // A small exercise before the first heavy one for the same muscle. For the glutes that is a good warm-up.
     const early = d.exercises.filter((e, i) => {
       if (loadOf(e.id) !== 'light' || infoOf(e.id).main.includes('gluteal')) return false;
@@ -375,7 +370,7 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
     say({
       id: `order-${d.day}`, check: 'time', severity: late.length ? 'middle' : 'low', day: d.day, exercises: [first.id], subject: first.id,
       title: late.length ? t('{exercise} duhet në fillim', { exercise: infoOf(first.id).name }) : t('{exercise} vjen para ushtrimeve të rënda', { exercise: infoOf(first.id).name }),
-      why: late.length ? t('{day}. Kërcimet bëhen me këmbë të freskëta.', { day: weekdays[d.day] }) : t('{day}. Muskujt e vegjël lodhen dhe ushtrimi i rëndë humb forcë.', { day: weekdays[d.day] }),
+      why: late.length ? t('{day}. Lëvizjet e shpejta duan muskuj të freskët.', { day: weekdays[d.day] }) : t('{day}. Muskujt e vegjël lodhen dhe ushtrimi i rëndë humb forcë.', { day: weekdays[d.day] }),
       fix: { label: t('Rregullo rendin'), days: change(days, d.day, inOrder(d.exercises)) },
     });
   }

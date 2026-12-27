@@ -63,7 +63,7 @@ export function AddExercises({ added, missing: lacking, stage, health, onToggle,
           const on = added.includes(exercise.id);
           return (
             <li key={exercise.id}>
-              <img src={figures[exercise.id]?.still} alt="" width="440" height="550" loading="lazy" />
+              {figures[exercise.id] ? <img src={figures[exercise.id]!.still} alt="" width="440" height="550" loading="lazy" /> : <span />}
               <span>
                 <b><ExerciseNames {...exercise} /></b>
                 {fills.length > 0 && <small className="add__fills">{t('Të mungon: {muscles}', { muscles: fills.join(', ') })}</small>}

@@ -302,8 +302,9 @@ function fitsLevel(id: ProgramExerciseId, { level, push_start }: Stage): boolean
 }
 
 /** Whether the member has what the exercise needs. */
-export function needsMet(id: ProgramExerciseId, stage: Stage): boolean {
-  const { needs }: ProgramExercise = programExercises[id];
+export const needsMet = (id: ProgramExerciseId, stage: Stage): boolean => hasEquipment(programExercises[id] as ProgramExercise, stage);
+
+export function hasEquipment({ needs }: Pick<ProgramExercise, 'needs'>, stage: Stage): boolean {
   const { place, equipment } = stage;
   // Members who swim also train in a gym.
   const has = stage.travel ? [] : place === 'home' ? ['home', ...equipment] : ['gym'];
@@ -373,15 +374,17 @@ function fitToTime(week: Picked[][], stage: Stage, stages: Stage[], times: numbe
   return workouts;
 }
 
-export function withDose({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem {
+export const withDose = ({ id, slot }: Picked, sets: number, stage: Stage): ProgramItem => ({ id, slot, ...doseOf(programExercises[id] as ProgramExercise, sets, stage) });
+
+/** Repetitions or seconds, and the rest, of an exercise of this kind for this member. */
+export function doseOf(exercise: Pick<ProgramExercise, 'load' | 'perSide' | 'reps'>, sets: number, stage: Stage): Omit<ProgramItem, 'id' | 'slot'> {
   const { goal, level, senior, gentle, afterBirth, firstDoses } = stage;
-  const exercise: ProgramExercise = programExercises[id];
   const { load } = exercise;
   const doses = firstDoses ? firstWeightDoses : weightDoses;
   const weight = doses[level === 'beginner' ? 'beginner' : goal];
   const perSide = exercise.perSide ?? false;
   const loaded = load === 'weight';
-  const base = { id, slot, sets, perSide, rest: restFor(), loaded };
+  const base = { sets, perSide, rest: restFor(), loaded };
   if (load === 'hold') return { ...base, amount: [holdSeconds[level]], unit: 'seconds' };
   return { ...base, amount: exercise.reps ?? repsFor(), unit: 'reps' };
 

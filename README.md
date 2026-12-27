@@ -91,6 +91,8 @@ The page `/viti` draws the year as the number 365, one square for each day, from
 
 ### Review of a member's own program
 
+Members choose from the whole library. Exercises that the site's own programs don't use have their type, level, painful areas and who should not see them in `src/data/ownExtras.ts`, which the trainer approved. A new exercise in the library needs a row there, or `ownProgram.test.ts` fails.
+
 While a member builds "Programi im", `src/lib/review.ts` checks it in the browser against fixed rules, without AI: sets, balance, recovery, level and health, reps and rest, time and order. Every limit is a named number at the top of that file. A remark is high, middle or low and always has a button that fixes it, and `review.test.ts` checks that those buttons lead from any program to the A. The site's own programs must never get a high remark, so run that test after changing a rule or a program. Saving is always possible; a high remark only asks once more. Nothing of the review is stored.
 
 ### Muscles worked this week
