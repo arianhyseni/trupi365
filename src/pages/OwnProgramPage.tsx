@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { deleteOwnProgram, saveOwnProgram } from '../account/data';
 import { keepOwnDraft, readOwnDraft } from '../account/ownDraft';
@@ -13,12 +13,14 @@ import { ExerciseName } from '../components/ExerciseName';
 import { FormError, FormPage } from '../components/FormParts';
 import { MuscleSets } from '../components/MuscleSets';
 import { DoseSheet, NameSheet } from '../components/OwnSheets';
+import { Mark, ProgramReview, Seal, verdictTitle } from '../components/ProgramReview';
 import { Rich } from '../components/Rich';
 import { figures } from '../data/figures';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { todayIso } from '../lib/date';
-import { isPerSide, mayAdd, moveDay, ownAmount, ownLibrary, ownMinutes, ownName, suggestedDose, type OwnDay, type OwnExercise } from '../lib/ownProgram';
+import { isPerSide, mayAdd, moveDay, ownAmount, ownLibrary, ownLimits, ownMinutes, ownName, suggestedDose, type OwnDay, type OwnExercise } from '../lib/ownProgram';
 import { stageOf, type Stage } from '../lib/program';
+import { checks, missingMuscles, reviewOwn } from '../lib/review';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
 import { t } from '../i18n';
@@ -38,6 +40,8 @@ export function OwnProgramPage() {
   return <Builder profile={profile} health={health} saved={own?.days ?? null} stage={stageOf(profile, health, { today: todayIso(), workouts: history.workouts })} />;
 }
 
+const showReview = () => document.getElementById('review')?.scrollIntoView({ block: 'start' });
+
 interface Props {
   profile: Profile;
   health: SavedHealth | null;
@@ -46,7 +50,7 @@ interface Props {
   stage: Stage;
 }
 
-function Builder({ health, saved, stage }: Props) {
+function Builder({ profile, health, saved, stage }: Props) {
   const userId = useUserId();
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { days?: OwnDay[] } | null };
@@ -58,6 +62,10 @@ function Builder({ health, saved, stage }: Props) {
   const [open, setOpen] = useState<'add' | 'name' | { dose: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [empty, setEmpty] = useState(false);
+  /** Asks once more before saving a program with a serious remark. */
+  const [asking, setAsking] = useState(false);
+  /** The program before the last fix. */
+  const [before, setBefore] = useState<OwnDay[] | null>(null);
   const close = () => setOpen(null);
 
   const change = (next: OwnDay[]) => {
@@ -65,7 +73,13 @@ function Builder({ health, saved, stage }: Props) {
     setDays(filled);
     setChanged(true);
     setEmpty(false);
+    setAsking(false);
+    setBefore(null);
     keepOwnDraft(userId, filled);
+  };
+  const fix = (next: OwnDay[]) => {
+    change(next);
+    setBefore(days);
   };
   const workout = days.find((d) => d.day === day);
   const exercises = workout?.exercises ?? [];
@@ -86,6 +100,8 @@ function Builder({ health, saved, stage }: Props) {
   });
 
   const dosed = typeof open === 'object' && open ? exercises.find((e) => e.id === open.dose) : undefined;
+  const remarks = useMemo(() => (days.length ? reviewOwn(days, stage, health, profile.split) : null), [days, stage, health, profile.split]);
+  const serious = remarks?.some((r) => r.severity === 'high') ?? false;
   const week = days.flatMap((d) => d.exercises).map((e) => ({ sets: e.sets, main: byId.get(e.id)!.main, helping: byId.get(e.id)!.helping }));
 
   return (
@@ -112,28 +128,52 @@ function Builder({ health, saved, stage }: Props) {
               {workout && <button type="button" className="button button--quiet" aria-haspopup="dialog" onClick={() => setOpen('name')}>{t('Emri dhe dita')}</button>}
             </div>
             <ul className="own__rows">
-              {exercises.map((e) => (
-                <li key={e.id}>
-                  <img src={figures[e.id]?.still} alt="" width="440" height="550" />
-                  <span>
-                    <b><ExerciseName id={e.id} name={byId.get(e.id)!.name} /></b>
-                    {!mayAdd(e.id, stage, health) && <small className="own__warning">{t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</small>}
-                  </span>
-                  <button type="button" className="own__dose" aria-haspopup="dialog" onClick={() => setOpen({ dose: e.id })}>
-                    {e.sets} × {ownAmount(e)}
-                    <small>{t(isPerSide(e.id) ? 'për çdo anë, pushim {rest} s' : 'pushim {rest} s', { rest: e.rest })}</small>
-                    <span className="visually-hidden">{t('Ndrysho')}: {byId.get(e.id)!.name}</span>
-                  </button>
-                </li>
-              ))}
+              {exercises.map((e) => {
+                const remark = remarks?.find((r) => r.exercises?.includes(e.id) && (r.day === undefined || r.day === day));
+                const name = byId.get(e.id)!.name;
+                const setSets = (sets: number) => setExercises(exercises.map((x) => (x === e ? { ...e, sets } : x)));
+                return (
+                  <li key={e.id}>
+                    <img src={figures[e.id]?.still} alt="" width="440" height="550" />
+                    <span>
+                      <b><ExerciseName id={e.id} name={name} /></b>
+                      {remark && <span className={`own__flag is-${remark.severity}`}><Mark kind={remark.severity} />{mayAdd(e.id, stage, health) ? checks[remark.check] : t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</span>}
+                    </span>
+                    <span className="own__sets">
+                      <button type="button" aria-label={t('{name}, një seri më pak', { name })} disabled={e.sets <= ownLimits.sets[0]} onClick={() => setSets(e.sets - 1)}>−</button>
+                      <button type="button" className="own__dose" aria-haspopup="dialog" onClick={() => setOpen({ dose: e.id })}>
+                        {e.sets} × {ownAmount(e)}
+                        <small>{t(isPerSide(e.id) ? 'për çdo anë, pushim {rest} s' : 'pushim {rest} s', { rest: e.rest })}</small>
+                        <span className="visually-hidden">{t('Ndrysho')}: {name}</span>
+                      </button>
+                      <button type="button" aria-label={t('{name}, një seri më shumë', { name })} disabled={e.sets >= ownLimits.sets[1]} onClick={() => setSets(e.sets + 1)}>+</button>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
             <button type="button" className="button button--quiet own__add" aria-haspopup="dialog" onClick={() => setOpen('add')}>{t('Shto ushtrime')}</button>
           </div>
-          {days.length > 0 && <div className="card"><MuscleSets exercises={week} pointOut /></div>}
+          <div className="own__side">
+            <ProgramReview remarks={remarks} onFix={fix} onUndo={before ? () => change(before) : undefined} />
+            {days.length > 0 && <div className="card"><MuscleSets exercises={week} pointOut={false} /></div>}
+          </div>
         </div>
 
         <div className="own__save">
-          <button type="button" className="button button--accent button--big" disabled={save.busy} onClick={() => (days.length ? save.submit() : setEmpty(true))}>{save.busy ? t('Po ruhet…') : t('Ruaj programin')}</button>
+          {asking && remarks ? (
+            <ConfirmBox label={t('Ruaj programin')} no={t('Shih vërejtjet')} yes={save.busy ? t('Po ruhet…') : t('Ruaje gjithsesi')} busy={save.busy} onNo={() => { setAsking(false); showReview(); }} onYes={() => save.submit()}>
+              <b>{t('Ka vërejtje të lartë.')}</b> {remarks[0].title}.
+            </ConfirmBox>
+          ) : (
+            <>
+              <button type="button" className="own__verdict" onClick={showReview}>
+                <Seal remarks={remarks} small />
+                <span>{remarks ? verdictTitle(remarks) : t('Vlerësimi')}{remarks && <small>{remarks.length ? t('{count} vërejtje', { count: remarks.length }) : t('Nota A')}</small>}</span>
+              </button>
+              <button type="button" className="button button--accent button--big" disabled={save.busy} onClick={() => (!days.length ? setEmpty(true) : serious ? setAsking(true) : save.submit())}>{save.busy ? t('Po ruhet…') : t('Ruaj programin')}</button>
+            </>
+          )}
         </div>
         <FormError message={empty ? t('Shto së paku një ushtrim.') : save.error ?? remove.error} />
         {deleting ? (
@@ -151,7 +191,7 @@ function Builder({ health, saved, stage }: Props) {
 
       {open === 'add' && (
         <AddExercises
-          added={exercises.map((e) => e.id)} stage={stage} health={health} onClose={close}
+          added={exercises.map((e) => e.id)} missing={missingMuscles(days)} stage={stage} health={health} onClose={close}
           onToggle={(id) => setExercises(exercises.some((e) => e.id === id) ? exercises.filter((e) => e.id !== id) : [...exercises, suggestedDose(id, stage)])}
         />
       )}
