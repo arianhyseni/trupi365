@@ -9,7 +9,7 @@ import { useUserId } from '../account/useUserId';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout } from '../account/workouts';
 import plate from '../assets/bar/plate.webp';
-import { sexOptions } from '../components/Choice';
+import { Choice, sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { EditForm } from '../components/EditForm';
 import { FormError, FormPage } from '../components/FormParts';
@@ -17,6 +17,7 @@ import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, h
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
+import { avatarAgeOf, avatarAges, avatarPicture, avatarsFor } from '../data/avatars';
 import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
@@ -29,11 +30,12 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
+type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
 
 /** The window of each part: the question on top, and the background of its topic. */
 const windows: Record<Part, { title: string; room: Room; className?: string }> = {
   une: { title: t('Rreth teje'), room: 'you', className: 'sheet--part' },
+  foto: { title: t('Zgjidh foton tënde'), room: 'you', className: 'sheet--part sheet--tall sheet--two' },
   trupi: { title: t('Trupi'), room: 'body', className: 'sheet--part sheet--tall sheet--two' },
   sporti: { title: t('Zgjidh sportin tënd'), room: 'account', className: 'sheet--sports' },
   qellimi: { title: t('Çfarë dëshiron më shumë?'), room: 'goal', className: 'sheet--part sheet--tall sheet--two' },
@@ -67,9 +69,11 @@ export function ProfilePage() {
       <title>{t('Profili im, Trupi365')}</title>
       <h1 className="visually-hidden">{t('Profili im')}</h1>
       <div className="profile__top">
+        <button type="button" className="profile__photo" aria-label={t('Zgjidh foton tënde')} aria-haspopup="dialog" onClick={() => setOpen('foto')}>
+          <Face avatar={profile.avatar} name={profile.first_name} />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.5L9 6h6l1.5 2.5H20V18H4Z" /><circle cx="12" cy="13" r="3" /></svg>
+        </button>
         <button type="button" className="profile__person" aria-haspopup="dialog" onClick={() => setOpen('une')}>
-          {/* The first letter of the name, where a picture can stand later. */}
-          <span className="profile__face" aria-hidden="true">{Array.from(profile.first_name.trim())[0]?.toUpperCase()}</span>
           <span><b>{profile.first_name}</b><small>{[labelOf(sexOptions, profile.sex), profile.birth_year].filter(Boolean).join(', ')}</small><u>{t('Ndrysho')}</u></span>
         </button>
         <SignOutButton />
@@ -98,6 +102,7 @@ export function ProfilePage() {
       {open && (
         <Sheet key={open} {...windows[open]} keepOpen onClose={close}>
           {open === 'une' && <PersonForm {...part} health={health} />}
+          {open === 'foto' && <PhotoForm {...part} />}
           {open === 'trupi' && <BodyForm {...part} />}
           {open === 'sporti' && <SportForm {...part} sport={picked ?? profile.sport ?? 'fitness'} onPick={setPicked} />}
           {open === 'qellimi' && <GoalForm {...part} />}
@@ -111,6 +116,12 @@ export function ProfilePage() {
       )}
     </section>
   );
+}
+
+/** The chosen picture, or the first letter of the name. */
+function Face({ avatar, name }: { avatar: string | null; name: string }) {
+  const picture = avatarPicture(avatar);
+  return <span className="face" aria-hidden="true">{picture ? <img src={picture} alt="" width="320" height="320" /> : Array.from(name.trim())[0]?.toUpperCase()}</span>;
 }
 
 function SignOutButton() {
@@ -208,7 +219,7 @@ interface PartProps {
 }
 
 /** One question of the sign-up again, with the saved answer. */
-const PartForm = ({ room, children, ...form }: { room: Room } & Omit<Parameters<typeof EditForm>[0], 'className'>) => (
+const PartForm = ({ room, children, ...form }: { room: Room | 'photo' } & Omit<Parameters<typeof EditForm>[0], 'className'>) => (
   <EditForm {...form} className="part"><div className={`part__body questions__body--${room}`}>{children}</div></EditForm>
 );
 
@@ -246,6 +257,28 @@ function PersonForm({ profile, health, reload, close }: PartProps & { health: Sa
           </>
         )
         : <YouStep value={value} onChange={({ first_name, sex }) => setValue((v) => ({ first_name: first_name ?? v.first_name, sex: sex ?? v.sex }))} birthYear={birthYear} onBirthYear={setBirthYear} guess={null} />}
+    </PartForm>
+  );
+}
+
+/** A large look at the picture, with five for each age, and the first letter for who wants none. */
+function PhotoForm({ profile, reload, close }: PartProps) {
+  const userId = useUserId();
+  const [avatar, setAvatar] = useState(profile.avatar);
+  const [age, setAge] = useState(() => avatarAgeOf(profile.avatar, profile.birth_year));
+  return (
+    <PartForm room="photo" check={() => null} save={() => updateProfile(userId, { avatar })} {...{ reload, close }}>
+      <div className="photo__now" key={avatar}><Face avatar={avatar} name={profile.first_name} /></div>
+      <div className="photo__pick">
+        <Choice label={t('Mosha')} hideLabel options={avatarAges} value={age} onChange={setAge} />
+        <div className="photo__faces" role="group" aria-label={t('Fotot')}>
+          {[...avatarsFor(profile.sex, age), null].map((choice, i) => (
+            <button key={choice} type="button" aria-label={choice ? t('Fotoja {n}', { n: i + 1 }) : t('Pa foto')} aria-pressed={choice === avatar} onClick={() => setAvatar(choice)}>
+              <Face avatar={choice} name={profile.first_name} />
+            </button>
+          ))}
+        </div>
+      </div>
     </PartForm>
   );
 }
@@ -372,8 +405,8 @@ function HealthForm({ profile, health, reload, close }: PartProps & { health: Sa
 function Reset({ profile, close }: { profile: Profile; close: () => void }) {
   const navigate = useNavigate();
   const { busy, error, submit } = useSubmit(async () => {
-    const { first_name, sex, birth_year, height_cm, weight_kg } = profile;
-    const person: Person = { first_name, sex, birth_year, height_cm, weight_kg };
+    const { first_name, avatar, sex, birth_year, height_cm, weight_kg } = profile;
+    const person: Person = { first_name, avatar, sex, birth_year, height_cm, weight_kg };
     await resetAnswers();
     navigate('/fillimi', { replace: true, state: { person } });
   });

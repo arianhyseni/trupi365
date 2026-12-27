@@ -85,6 +85,8 @@ export interface Profile {
   /** Given by the database, different for everyone. It decides which of the equally good exercises the member gets. */
   member_number: number;
   first_name: string;
+  /** The chosen picture, from data/avatars.ts. Empty while the first letter of the name stands there. */
+  avatar: string | null;
   sex: Sex;
   /** Empty for members who joined before this was asked. */
   birth_year: number | null;
@@ -118,7 +120,7 @@ export interface Profile {
 export type ProfileAnswers = Omit<Profile, 'member_number' | 'program_from'>;
 
 /** What stays filled in when a member starts the questions again. */
-export type Person = Pick<ProfileAnswers, 'first_name' | 'sex' | 'birth_year' | 'height_cm' | 'weight_kg'>;
+export type Person = Pick<ProfileAnswers, 'first_name' | 'avatar' | 'sex' | 'birth_year' | 'height_cm' | 'weight_kg'>;
 
 export type HealthAnswers = Record<Exclude<HealthQuestion, 'recent_birth'>, boolean> & {
   /** Empty when it was not asked. */
