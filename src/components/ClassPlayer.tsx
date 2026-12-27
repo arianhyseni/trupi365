@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Profile } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
-import { saveWorkout } from '../account/workouts';
+import { saveWorkout, useWorkouts } from '../account/workouts';
 import { STEP_BEATS } from '../data/aerobicsProgram';
 import { figures } from '../data/figures';
 import type { Segment } from '../lib/aerobics';
@@ -18,6 +18,7 @@ import { Feelings } from './Feelings';
 import { FormError, FormPage } from './FormParts';
 import { SoundSheet } from './SoundSheet';
 import { StopSigns } from './StopSigns';
+import { Tour, useTour } from './Tour';
 import { t } from '../i18n';
 
 /** Beats a minute for the figure of a step without a beat of its own. */
@@ -55,6 +56,8 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   // Kept from the start, so saving again after a lost connection does not add the class twice.
   const [id] = useState(() => crypto.randomUUID());
   useScreenOn(running);
+  const { workouts } = useWorkouts();
+  const tour = useTour('class', { isNew: workouts?.length === 0, ready: workouts !== null && !running && elapsed === 0 });
 
   const played = () => Object.values(done.current).reduce((sum, s) => sum + s, 0);
   const save = useSubmit(async () => {
@@ -156,7 +159,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
               <div className="form__buttons">
                 {started && <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>}
                 {started && <button type="button" className="button button--quiet" onClick={skip}>{t('Kalo')}</button>}
-                <button type="button" className="button button--quiet" onClick={openSounds}>{t('Zëri')}</button>
+                <button type="button" className="button button--quiet lesson__sound" onClick={openSounds}>{t('Zëri')}</button>
                 {started && <button type="button" className="button button--quiet" onClick={stop}>{t('Mbaro tani')}</button>}
               </div>
             </div>
@@ -164,6 +167,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
           <StopSigns />
         </div>
       </div>
+      {tour.open && <Tour name="class" onClose={tour.close} />}
       {choosing && <SoundSheet value={sound} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
     </section>
   );

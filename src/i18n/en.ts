@@ -1713,6 +1713,7 @@ const travel = {
 
 // Words in the admin panel
 const texts = {
+  'Ballonat e ndihmës': 'Help balloons',
   'Fjalët': 'Words',
   '1 tekst': '1 text',
   '{n} tekste': '{n} texts',
@@ -1955,11 +1956,39 @@ const swimming = {
   'Ha 1 deri 4 orë para notit të gjatë. Pi ujë edhe kur stërvitesh në pishinë, sepse djersit pa e vënë re.': 'Eat 1 to 4 hours before a long swim. Drink water also when you train in the pool, because you sweat without noticing.',
 };
 
+// The balloons that show a new member around
+const tour = {
+  'Si funksionon?': 'How does it work?',
+  '{n} nga {all}': '{n} of {all}',
+  'Kapërce': 'Skip',
+  'E kuptova': 'Got it',
+  'Kjo është java jote': 'This is your week',
+  'Prek një ditë ose rrëshqit gishtin mbi ditët.': 'Tap a day, or slide your finger over the days.',
+  'Këtu fillon': 'Start here',
+  'Të tregojmë çdo ushtrim, hap pas hapi.': 'We show you every exercise, step by step.',
+  'Muskujt që punojnë': 'The muscles that work',
+  'Ktheje trupin me gisht. Prek një muskul për ushtrimet e tij.': 'Turn the body with your finger. Tap a muscle to see its exercises.',
+  'Bëje sipas vetes': 'Make it yours',
+  'Këtu ndryshon ditët, sportin dhe programin.': 'Change your days, sport and program here.',
+  'Çdo stërvitje ruhet': 'Every workout is saved',
+  'Te kalendari i gjen të gjitha, bashkë me progresin tënd.': 'Find them all in the calendar, together with your progress.',
+  'Rrëshqit te numri yt': 'Slide to your number',
+  'Kështu shënon peshën, përsëritjet ose kohën.': 'This is how you note the weight, reps or time.',
+  'Mbaje shtypur': 'Press and hold',
+  'Kur e mbaron serinë, mbaje butonin derisa të mbushet. Pastaj nis pushimi.': 'When you finish a set, hold the button until it fills. Then your rest starts.',
+  'Para se të fillosh': 'Before you start',
+  'Këtu gjen ngrohjen, muskujt dhe kur duhet të ndalosh.': 'Here you find the warm-up, the muscles and when to stop.',
+  'Fillo dhe ndiq figurën': 'Start and follow the figure',
+  'Ora ecën vetë. Mund ta ndalosh ose të kalosh përpara kur të duash.': 'The class runs by itself. Pause or skip ahead whenever you like.',
+  'Zgjidh zërin': 'Choose the sound',
+  'Të mban ritmin, që të mos e shikosh ekranin gjithë kohën.': 'It keeps the rhythm, so you do not have to watch the screen all the time.',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages, tour,
 };
 
 export const en = {
@@ -1998,5 +2027,6 @@ export const en = {
   ...goalPage,
   ...startTest,
   ...messages,
+  ...tour,
   ...swimming,
 };
