@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteAccount, deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
 import { goals, healthQuestions, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
@@ -76,6 +76,12 @@ export function ProfilePage() {
       </div>
       <Tiles profile={profile} health={health} onOpen={setOpen} />
       <ul className="profile__rows">
+        <li>
+          <Link to="/mesazhet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" /></svg>
+            {t('Na shkruaj')}
+          </Link>
+        </li>
         <li>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen('llogaria')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>

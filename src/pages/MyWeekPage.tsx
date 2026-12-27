@@ -17,6 +17,7 @@ import { ClassPlan } from '../components/ClassPlan';
 import { FunctionalPlan } from '../components/FunctionalPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { MessagesPad } from '../components/MessagesPad';
 import { Pad, PadLink, padIcons } from '../components/Pad';
 import { Sheet } from '../components/Sheet';
 import { SleepPad } from '../components/SleepPad';
@@ -104,12 +105,13 @@ function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (
   );
 }
 
-/** Sleep and food belong to every week. The way for days away from the usual place, or with little time, needs a program. */
+/** Sleep, food and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
 const DayPads = ({ travel }: { travel?: boolean }) => (
   <>
     <SleepPad />
     <PadLink label={t('Ushqimi')} icon={padIcons.food} to="/ushqimi" />
     {travel && <PadLink label={t('Pak kohë')} icon={padIcons.suitcase} to="/udhetim" aria-label={t('Udhëtoj ose kam pak kohë')} />}
+    <MessagesPad />
   </>
 );
 

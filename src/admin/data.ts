@@ -1,4 +1,5 @@
 import type { Goal, Level, Minutes, Sport } from '../account/options';
+import type { Message } from '../account/chat';
 import { supabase } from '../account/supabase';
 import type { DaysPerWeek, Place } from '../data/plans';
 import { applyWording, type Wording } from '../i18n/wording';
@@ -67,7 +68,7 @@ export interface AdminRow {
 }
 
 export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
-  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'texts';
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'texts' | 'answer';
 
 export interface LogRow {
   id: number;
@@ -124,6 +125,16 @@ export const loadMember = (member: string) => call<MemberDetail | null>('admin_m
 export const setBlocked = (member: string, blocked: boolean) => call<void>('admin_set_blocked', { member, blocked });
 export const deleteMember = (member: string) => call<void>('admin_delete_member', { member });
 export const setAdmin = (member: string, makeAdmin: boolean) => call<void>('admin_set_admin', { member, make_admin: makeAdmin });
+export interface ConversationPage {
+  total: number;
+  /** Each with its last message. */
+  conversations: { member_id: string; first_name: string | null; email: string | null; body: string; from_team: boolean; created_at: string; is_new: boolean }[];
+}
+export const loadConversations = (firstRow: number, maxRows: number) => call<ConversationPage>('admin_conversations', { first_row: firstRow, max_rows: maxRows });
+/** Opening it marks the member's messages as read. */
+export const loadConversation = (member: string) => call<{ first_name: string | null; email: string | null; messages: Message[] } | null>('admin_conversation', { member });
+export const answer = (member: string, id: string, message: string) => call<void>('admin_answer', { member, message_id: id, message });
+
 export const loadAdmins = () => call<AdminRow[]>('admin_list_admins');
 export const loadLog = () => call<LogRow[]>('admin_list_log');
 

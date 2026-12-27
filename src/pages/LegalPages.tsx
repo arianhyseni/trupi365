@@ -47,6 +47,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Testin:</b> nëse e bën, datën, sa pompa, ulje dhe sekonda bëre, masën e belit dhe pulsin. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
+        <li><Rich text={'<b>Mesazhet:</b> atë që na shkruan te "Na shkruaj", përgjigjet tona dhe kur u lexuan. I lexojnë administratorët e Trupi365. Për shëndetin shkruaj vetëm atë që dëshiron ta dimë.'} /></li>
         <li><Rich text="<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi." /></li>
       </ul>
       <h2>{t('Pse i përdorim')}</h2>
@@ -89,6 +90,7 @@ export function PrivacyPage() {
         <li><Rich text={'Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje, dhe te "Progresi" çdo shënim për peshën.'} /></li>
         <li><Rich text={'Te "Progresi" mund ta fshish edhe çdo test. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
         <li><Rich text={'Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
+        <li><Rich text={'Te "Na shkruaj" mund ta fshish krejt bisedën me ne.'} /></li>
         <li><Rich text="Mund të kërkosh edhe një kopje të të dhënave të tua, t'i marrësh me vete te një shërbim tjetër, ta kufizosh përdorimin e tyre ose ta kundërshtosh." /></li>
       </ul>
       {contactEmail && <p><Rich text="Për këto na shkruaj te {email}. Përgjigjemi brenda 30 ditësh." values={{ email: <Email /> }} /></p>}

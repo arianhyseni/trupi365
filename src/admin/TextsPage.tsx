@@ -38,6 +38,7 @@ const partNames: Record<Part, string> = {
   startTest: t('Testi'),
   nutrition: t('Ushqimi'),
   calendar: t('Kalendari'),
+  messages: t('Mesazhet'),
   dates: t('Ditët dhe muajt'),
   travel: t('Stërvitja në udhëtim'),
   aerobics: t('Aerobi dhe zgjatje'),

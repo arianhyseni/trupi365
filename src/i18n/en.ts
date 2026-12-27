@@ -788,6 +788,8 @@ const equipment = {
 // Privacy and terms
 const legal = {
   'Çfarë ruajmë': 'What we keep',
+  '<b>Mesazhet:</b> atë që na shkruan te "Na shkruaj", përgjigjet tona dhe kur u lexuan. I lexojnë administratorët e Trupi365. Për shëndetin shkruaj vetëm atë që dëshiron ta dimë.': '<b>Messages:</b> what you write to us in "Write to us", our answers and when they were read. The administrators of Trupi365 read them. About your health, write only what you want us to know.',
+  'Te "Na shkruaj" mund ta fshish krejt bisedën me ne.': 'In "Write to us" you can delete the whole conversation with us.',
   '<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi.': '<b>Emails you send us:</b> your address and what you write, so that we can answer you.',
   'Email-et që na shkruan i pranon Cloudflare dhe na i dërgon te Gmail, që është i Google.': 'Emails you send us are received by Cloudflare and passed on to our mailbox at Gmail, which belongs to Google.',
   'Email-et që na shkruan i fshijmë kur na e kërkon.': 'We delete the emails you sent us when you ask us to.',
@@ -1763,6 +1765,31 @@ const startTest = {
   'Ta fshijmë testin e datës {date}? Kjo nuk kthehet mbrapa.': 'Delete the test of {date}? This can\'t be undone.',
 };
 
+// Messages between members and Trupi365
+const messages = {
+  'Na shkruaj': 'Write to us',
+  'Përgjigje': 'Answer',
+  'Ke një përgjigje të re': 'You have a new answer',
+  'Ke një pyetje ose diçka nuk punon? Përgjigjen e gjen po këtu.': 'Do you have a question, or does something not work? You find our answer here too.',
+  'Mesazhi yt': 'Your message',
+  'Ti': 'You',
+  'e lexuar': 'read',
+  'Dërgo': 'Send',
+  'Po dërgohet…': 'Sending…',
+  'Fshi bisedën': 'Delete conversation',
+  '<b>Ta fshijmë krejt bisedën?</b> Fshihet edhe te ne dhe nuk kthehet mbrapa.': '<b>Delete the whole conversation?</b> It is deleted on our side too and can\'t be undone.',
+  'Ke dërguar shumë mesazhe sot. Provo përsëri nesër.': 'You have sent many messages today. Try again tomorrow.',
+  'Mesazhet': 'Messages',
+  'Admin, mesazhe të reja': 'Admin, new messages',
+  'Ende nuk ka shkruar askush.': 'Nobody has written yet.',
+  'I ri': 'New',
+  'Kjo llogari nuk ekziston më. <a>Kthehu te mesazhet</a>': 'This account no longer exists. <a>Back to messages</a>',
+  'Përgjigja jote': 'Your answer',
+  'Anëtari sheh "Trupi365", jo emrin ose email-in tënd.': 'The member sees "Trupi365", not your name or email.',
+  'Shkruaji': 'Write to them',
+  'I shkroi një anëtari': 'Wrote to a member',
+};
+
 // Swimming, which is hidden for now (data/swimming.ts). It is not in `parts`, so it does not show on "Fjalët" either.
 const swimming = {
   'Not': 'Swimming',
@@ -1782,7 +1809,7 @@ const swimming = {
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, workoutNames, splits, training, calendar, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages,
 };
 
 export const en = {
@@ -1819,5 +1846,6 @@ export const en = {
   ...nutrition,
   ...goalPage,
   ...startTest,
+  ...messages,
   ...swimming,
 };

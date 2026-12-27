@@ -222,6 +222,7 @@ const adminCalls = [
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
+  'admin_conversations()', `admin_conversation('${BESA}')`, `admin_answer('${BESA}', gen_random_uuid(), 'X')`,
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -628,4 +629,65 @@ it('keeps the test at home private, and holds one result a day', async () => {
   expect((await as(ANA, all)).rows).toEqual(saved);
   await as(ANA, 'select public.delete_my_account()');
   expect((await db.query('select * from public.fitness_tests')).rows).toEqual([]);
+});
+
+const M1 = '11111111-0000-4000-8000-000000000001';
+const M2 = '11111111-0000-4000-8000-000000000002';
+const M3 = '11111111-0000-4000-8000-000000000003';
+const send = (id: string, text: string) => `select public.send_message('${id}', '${text}')`;
+const readMessages = 'select id, user_id, from_team, body, read_at from public.messages order by created_at, id';
+
+it('keeps messages between the member and the admins', async () => {
+  await as(ANA, send(M1, ' Hi '));
+  await as(ANA, send(M1, 'Hi'));
+  expect((await as(ANA, readMessages)).rows).toEqual([{ id: M1, user_id: ANA, from_team: false, body: 'Hi', read_at: null }]);
+  expect((await as(BESA, readMessages)).rows).toEqual([]);
+  await as(BESA, `delete from public.messages`);
+  expect((await db.query('select id from public.messages')).rows).toHaveLength(1);
+  for (const sql of [readMessages, send(M2, 'X'), 'select public.read_answers()', 'select public.new_messages()']) await expect(as(null, sql)).rejects.toThrow(/permission denied/);
+  for (const sql of [
+    'select admin_id from public.messages', 'select * from public.messages', `update public.messages set body = 'X'`,
+    `insert into public.messages (id, user_id, from_team, body) values ('${M2}', '${ANA}', true, 'X')`,
+  ]) await expect(as(ANA, sql)).rejects.toThrow(/permission denied/);
+  for (const text of ['  ', 'x'.repeat(2001)]) await expect(as(ANA, send(M2, text))).rejects.toThrow(/check constraint/);
+});
+
+it('lets admins answer, and shows each side what is new', async () => {
+  await makeAdmin(BESA, 'admin');
+  await as(ANA, send(M1, 'Question'));
+  expect(await call(ANA, 'new_messages()')).toEqual({ answers: 0, members: 0 });
+  expect(await call(BESA, 'new_messages()')).toEqual({ answers: 0, members: 1 });
+  expect(await call(BESA, 'admin_conversations()')).toMatchObject({ total: 1, conversations: [{ member_id: ANA, first_name: 'Ana', email: 'ana@example.com', body: 'Question', from_team: false, is_new: true }] });
+  expect(await call(BESA, `admin_conversation('${ANA}')`)).toMatchObject({ first_name: 'Ana', messages: [{ id: M1, body: 'Question' }] });
+  expect(await call(BESA, 'new_messages()')).toEqual({ answers: 0, members: 0 });
+  expect((await as(ANA, readMessages)).rows[0]).toMatchObject({ read_at: expect.any(Date) });
+
+  await as(BESA, `select public.admin_answer('${ANA}', '${M2}', 'Answer')`);
+  await as(BESA, `select public.admin_answer('${ANA}', '${M2}', 'Answer')`);
+  expect((await db.query('select admin_id, action, member_id from public.admin_log where action = \'answer\'')).rows).toEqual([{ admin_id: BESA, action: 'answer', member_id: ANA }]);
+  expect(await call(ANA, 'new_messages()')).toEqual({ answers: 1, members: 0 });
+  expect((await as(ANA, readMessages)).rows).toMatchObject([{ id: M1 }, { id: M2, from_team: true, body: 'Answer' }]);
+  await as(ANA, 'select public.read_answers()');
+  expect(await call(ANA, 'new_messages()')).toEqual({ answers: 0, members: 0 });
+  expect(JSON.stringify(await call(BESA, `admin_conversation('${ANA}')`))).not.toContain(BESA);
+  expect(await call(BESA, `admin_conversation('${M3}')`)).toBeNull();
+
+  await as(ANA, `delete from public.messages where user_id = '${ANA}'`);
+  expect(await call(BESA, 'admin_conversations()')).toEqual({ total: 0, conversations: [] });
+});
+
+it('takes at most 20 messages a day from a member', async () => {
+  await db.query(`insert into public.messages (id, user_id, from_team, body) select gen_random_uuid(), '${ANA}', n > 19, 'X' from generate_series(1, 25) n`);
+  await as(ANA, send(M1, 'The 20th'));
+  await expect(as(ANA, send(M2, 'One more'))).rejects.toMatchObject({ hint: 'too_many_messages' });
+  await as(ANA, send(M1, 'The 20th'));
+  await as(BESA, send(M3, 'Another member'));
+  await db.query(`update public.messages set created_at = now() - interval '25 hours'`);
+  await as(ANA, send(M2, 'The next day'));
+});
+
+it('deletes the messages with the account', async () => {
+  await as(ANA, send(M1, 'Hi'));
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select id from public.messages')).rows).toEqual([]);
 });
