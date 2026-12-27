@@ -1,8 +1,10 @@
 import { Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { weekdays } from '../data/plans';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
+import { askTours } from '../lib/help';
 import { lazyPart } from '../lib/lazyPart';
 import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
@@ -13,6 +15,7 @@ import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
 import { More } from './More';
 import { StopSigns } from './StopSigns';
+import { Tour, useTour } from './Tour';
 import { MuscleMap } from './MuscleMap';
 import { MuscleSets } from './MuscleSets';
 import { Rich } from './Rich';
@@ -81,8 +84,10 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained = [], notes, pads, offer, settings, children }: Props) {
-  const done = trainedDays(trained);
+export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained, notes, pads, offer, settings, children }: Props) {
+  const userId = useAuth().user?.id;
+  const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
+  const done = trainedDays(trained ?? []);
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days, done));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
@@ -101,12 +106,12 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   const levels = muscleLevels(shown, day === null ? FULL_WEEK : FULL_DAY);
 
   const today = todayIso();
-  const worked = savedThisWeek(trained, today).flatMap((w) => w.exercises).flatMap(workedSets);
+  const worked = savedThisWeek(trained ?? [], today).flatMap((w) => w.exercises).flatMap(workedSets);
   const workedLevels = muscleLevels(worked, FULL_WEEK);
   const lit = litMuscles(workedLevels);
   const showsDone = view === 'done';
-  const complete = isWeekComplete(workouts, trained, today);
-  const next = complete ? null : nextWorkout(days, workouts, trained, today, lit);
+  const complete = isWeekComplete(workouts, trained ?? [], today);
+  const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit);
 
   const ownDetails = selected && details?.(selected);
 
@@ -154,7 +159,10 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
               </More>
             </div>
             <div className="my-week__settings">
-              <h2>{t('Ndrysho')}</h2>
+              <div>
+                <h2>{t('Ndrysho')}</h2>
+                <button type="button" aria-haspopup="dialog" onClick={() => { if (userId) askTours(userId); tour.start(); }}>{t('Si funksionon?')}</button>
+              </div>
               <div className="pads">{settings}</div>
             </div>
           </div>
@@ -171,6 +179,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
             />
           </Suspense>
         )}
+        {tour.open && <Tour name="week" onClose={tour.close} />}
       </div>
     </section>
   );

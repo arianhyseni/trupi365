@@ -40,6 +40,7 @@ const partNames: Record<Part, string> = {
   calendar: t('Kalendari'),
   year: t('Viti'),
   messages: t('Mesazhet'),
+  tour: t('Ballonat e ndihmës'),
   dates: t('Ditët dhe muajt'),
   travel: t('Stërvitja në udhëtim'),
   aerobics: t('Aerobi dhe zgjatje'),

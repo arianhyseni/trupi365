@@ -568,7 +568,8 @@ img { max-width: none; }
 .my-week__more { display: grid; gap: 20px; }
 .my-week__more .card > .exercise-rows { margin-top: -14px; margin-bottom: -14px; }
 .my-week__more .folds p + p { margin-top: 10px; }
-.my-week__settings h2 { margin-bottom: 14px; }
+.my-week__settings > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-bottom: 8px; }
+.my-week__settings > div:first-child button { min-height: 44px; font-size: var(--t-small); color: var(--link); text-decoration: underline; text-underline-offset: 0.22em; }
 .my-week__plain { display: grid; gap: 22px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 20px 0 24px; }
 .week button { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 62px; border-radius: 16px; background: var(--card); color: var(--soft); }
@@ -1087,7 +1088,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .workout__act { grid-template-columns: 1fr 148px 1fr; --ring: 148px; }
 }
 
-.set-ring { position: relative; width: var(--ring, 176px); height: var(--ring, 176px); }
+.set-ring { position: relative; border-radius: 50%; width: var(--ring, 176px); height: var(--ring, 176px); }
 .set-ring > svg { width: 100%; height: 100%; overflow: visible; }
 .set-ring :is(path, circle) { fill: none; stroke: var(--tint); stroke-width: 13; stroke-linecap: round; transition: stroke 0.35s; }
 .set-ring g { cursor: pointer; outline: none; }
@@ -1730,6 +1731,48 @@ html:has(.sheet[open]) { overflow: hidden; }
   .sleep-form > :is(.form__buttons, .sixths, [role='alert'], div:first-child:not(.halves-choice)) { grid-column: 1 / -1; }
 }
 
+/* The balloons that show a new member around: a light on one thing at a time, a finger that shows what to do, and a balloon that points there. */
+.tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; touch-action: none; }
+.tour::backdrop { background: none; }
+.tour__light { position: absolute; top: 0; left: 0; container-type: size; box-shadow: 0 0 0 200vmax oklch(0.08 0.02 var(--h) / 0.74); will-change: transform; animation: tour-dim 0.5s ease-out; }
+.tour__light::before { content: ''; position: absolute; inset: 0; border: 2.5px solid var(--main); border-radius: inherit; animation: tour-glow 2.2s ease-in-out infinite; }
+@keyframes tour-dim { from { opacity: 0; } }
+@keyframes tour-glow { 50% { box-shadow: 0 0 34px 4px color-mix(in oklab, var(--main) 55%, transparent); } }
+.tour__light i { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px; border: 2px solid #fff; border-radius: 50%; background: rgb(255 255 255 / 0.38); box-shadow: 0 4px 18px rgb(0 0 0 / 0.45); opacity: 0; transition: opacity 0.2s; }
+.tour[data-here='true'] .tour__light i { opacity: 1; }
+[data-finger='tap'] { animation: tour-tap 1.8s ease-in-out infinite; }
+[data-finger='slide'] { animation: tour-slide 3.2s cubic-bezier(0.6, 0, 0.35, 1) infinite; }
+[data-finger='hold'] { animation: tour-hold 2.8s ease-in-out infinite; }
+.tour__light i::after { content: ''; position: absolute; inset: -2px; border: 2px solid #fff; border-radius: 50%; opacity: 0; }
+[data-finger='tap']::after { animation: tour-wave 1.8s ease-out infinite; }
+[data-finger='hold']::after { animation: tour-fill 2.8s linear infinite; }
+@keyframes tour-tap { 0%, 60%, 100% { scale: 1.15; } 30% { scale: 0.8; } }
+@keyframes tour-wave { 0%, 30% { opacity: 0; scale: 0.8; } 35% { opacity: 0.9; } 85%, 100% { opacity: 0; scale: 2.3; } }
+@keyframes tour-slide { 0%, 100% { translate: -32cqw 0; } 50% { translate: 32cqw 0; } }
+@keyframes tour-hold { 0%, 12%, 85%, 100% { scale: 1.15; } 22%, 72% { scale: 0.85; } }
+@keyframes tour-fill { 0%, 22% { opacity: 0; scale: 1; } 25% { opacity: 1; } 70% { opacity: 1; scale: 2; } 85%, 100% { opacity: 0; scale: 2.3; } }
+
+.tour__place { position: absolute; top: 0; left: 0; width: min(330px, 100vw - 24px); will-change: transform; }
+.tour__balloon { --paper: oklch(0.97 0.014 var(--h)); position: relative; padding: 20px 20px 16px; border-radius: 26px; background: var(--paper); color: oklch(0.22 0.03 var(--h)); box-shadow: 0 22px 50px rgb(0 0 0 / 0.5); transform-origin: var(--from, var(--tail) 0); scale: 0.4; opacity: 0; visibility: hidden; transition: scale 0.15s ease-in, opacity 0.15s ease-in, visibility 0s 0.15s; }
+.tour__balloon::before { content: ''; position: absolute; top: -9px; left: calc(var(--tail) - 11px); width: 22px; height: 22px; border-radius: 5px; background: var(--paper); rotate: 45deg; }
+.tour__balloon[data-side='above'] { --from: var(--tail) 100%; }
+.tour__balloon[data-side='above']::before { top: auto; bottom: -9px; }
+.tour__balloon[data-side='right'] { --from: 0 var(--tail); }
+.tour__balloon[data-side='right']::before { top: calc(var(--tail) - 11px); left: -9px; }
+.tour__balloon[data-side='left'] { --from: 100% var(--tail); }
+.tour__balloon[data-side='left']::before { top: calc(var(--tail) - 11px); left: auto; right: -9px; }
+.tour[data-here='true'] .tour__balloon { scale: 1; opacity: 1; visibility: visible; transition: scale 0.55s cubic-bezier(0.34, 1.56, 0.5, 1), opacity 0.18s; animation: tour-float 4.4s ease-in-out 0.55s infinite; }
+@keyframes tour-float { 50% { translate: 0 -5px; } }
+.tour__balloon p { margin-top: 6px; line-height: 1.42; }
+.tour__foot { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.tour__foot span { display: flex; gap: 6px; margin-right: auto; }
+.tour__foot span i { width: 8px; height: 8px; border-radius: 4px; background: oklch(0.78 0.03 var(--h)); transition: width 0.35s cubic-bezier(0.34, 1.56, 0.5, 1), background 0.35s; }
+.tour__foot span i[data-on='true'] { width: 22px; background: oklch(0.45 0.12 var(--h)); }
+.tour__foot button:not(.button) { min-height: 46px; padding-inline: 12px; font-size: var(--t-small); color: oklch(0.42 0.04 var(--h)); }
+.tour__foot .button { min-height: 46px; }
+.tour:not([data-keys]) :focus-visible { outline: none; }
+.tour__foot :focus-visible { outline-color: oklch(0.45 0.12 var(--h)); }
+
 /* Laptops with little height. */
 @media (min-width: 900px) and (max-height: 700px) {
   /* The buttons stand under the consent, beside the sore places. */
@@ -1807,4 +1850,5 @@ html:has(.sheet[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
   .sheet, .pad path, .muscle-map::before { animation: none !important; }
+  .tour, .tour *, .tour *::before, .tour *::after { animation: none !important; }
 }

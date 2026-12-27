@@ -39,6 +39,10 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 
 Classes and the starting test play the kind of sound the member chose under "Zëri" (`src/lib/sounds.ts`, kept on the device). Each kind has four short files in `src/assets/sounds`: `first` (the first of 8 beats), `beat`, `countdown` and `signal`. `src/lib/beat.ts` plays them at the speed of the class. They are our own, made with code, so they need no licence.
 
+## Help balloons
+
+New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.
+
 ## Swimming
 
 Swimming is hidden, but its exercises, sample week, pictures and texts are still in the code. To bring it back:

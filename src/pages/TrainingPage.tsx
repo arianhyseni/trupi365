@@ -16,6 +16,7 @@ import { SetRing } from '../components/SetRing';
 import { Sheet } from '../components/Sheet';
 import { StopSigns } from '../components/StopSigns';
 import { Tape } from '../components/Tape';
+import { Tour, useTour } from '../components/Tour';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
 import { isTravel, workoutName } from '../data/plans';
@@ -168,6 +169,8 @@ function Training({ userId, opened, account, history }: Props) {
   const next = nextExercise(draft, current);
   const anyDone = exercises.some((e) => doneSets(e) > 0);
   const missing = openSets(draft);
+  // Not over a timed round, whose button starts the time first.
+  const tour = useTour('workout', { isNew: history?.length === 0, ready: history !== null && !waiting && !anyDone && asking === null });
 
   const leave = (to: string, state?: object) => {
     closed.current = true;
@@ -299,6 +302,7 @@ function Training({ userId, opened, account, history }: Props) {
         </div>
       </div>
 
+      {tour.open && <Tour name="workout" onClose={tour.close} />}
       {asking === 'about' && (
         <Sheet title={exerciseName(exercise.id, exercise.name)} className="sheet--workout" onClose={() => setAsking(null)}>
           <StopSigns />
