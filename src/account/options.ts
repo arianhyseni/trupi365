@@ -1,6 +1,7 @@
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
 import type { SplitId } from '../data/splits';
+import type { PushStart } from '../data/startTest';
 import { SHOW_SWIMMING } from '../data/swimming';
 import { t } from '../i18n';
 
@@ -109,6 +110,8 @@ export interface Profile {
   /** How the workouts are split over the week, from data/splits.ts. Empty while the member keeps the suggested one. Only for Fitnes. */
   split: SplitId | null;
   minutes: Minutes;
+  /** The kind of push-up the program starts with, from the optional test. Empty for members who did not do it. */
+  push_start: PushStart | null;
 }
 
 /** What the member fills in. The database adds the rest. */

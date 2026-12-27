@@ -1,5 +1,8 @@
 import type { Segment } from './aerobics';
 
+/** What a piece of time needs to have sounds. */
+export type Sounding = Pick<Segment, 'seconds' | 'speed' | 'countdown'>;
+
 /** Beats are given to the sound card this many seconds early, so they stay exact. */
 const AHEAD = 0.4;
 /** Browsers run timers in hidden tabs only once a second. */
@@ -41,7 +44,7 @@ export class Beat {
   }
 
   /** Plans the sounds up to a little after `elapsed`. Call it often. */
-  plan(segments: Segment[], elapsed: number) {
+  plan(segments: Sounding[], elapsed: number) {
     if (!this.context || !this.output) return;
     const until = elapsed + (document.hidden ? AHEAD_HIDDEN : AHEAD);
     for (const { at, accent } of soundsBetween(segments, Math.max(this.planned, elapsed), until)) {
@@ -76,7 +79,7 @@ const tones: Record<Accent, [number, number, number, number]> = {
 };
 
 /** The sounds from one moment of the class up to another. */
-export function soundsBetween(segments: Segment[], from: number, until: number): { at: number; accent: Accent }[] {
+export function soundsBetween(segments: Sounding[], from: number, until: number): { at: number; accent: Accent }[] {
   const sounds: { at: number; accent: Accent }[] = [];
   let start = 0;
   for (const { seconds, speed, countdown } of segments) {

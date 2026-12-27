@@ -77,6 +77,12 @@ Sleep notes (`sleep_notes`) need a row in `sleep_consent`, and deleting that row
 
 The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
 
+### Starting test
+
+The page `/testi` holds a test that members can do alone at home. It is never required, and "Java ime" offers it to those who may do it, again after four weeks. The numbers are in `src/data/startTest.ts`, the instructions in `src/data/testSteps.ts` and the rules in `src/lib/startTest.ts`: who may do which part, the level, and the push-up to start with. The approved draft is https://claude.ai/artifact/4VBoLNo9YhZiVL8NyaVF8f, so keep it the same as the code.
+
+Saving a test writes `fitness_tests` (one row a day at most) and, when they change, `profiles.level` and `profiles.push_start`. The level only goes down by itself. With `push_start`, the program gives no harder push-up than the test showed, until the workouts move the member up. A HIIT class has no wall push-up, so it gives knee push-ups instead. No admin function reads the tests, and the privacy page says so: change both together.
+
 ### Knowledge
 
 On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:

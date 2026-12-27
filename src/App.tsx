@@ -29,6 +29,7 @@ const OwnProgramPage = lazy(() => import('./pages/OwnProgramPage').then((page) =
 const TravelPage = lazy(() => import('./pages/TravelPage').then((page) => ({ default: page.TravelPage })));
 const HiitPage = lazy(() => import('./pages/HiitPage').then((page) => ({ default: page.HiitPage })));
 const AerobicsPage = lazy(() => import('./pages/AerobicsPage').then((page) => ({ default: page.AerobicsPage })));
+const TestPage = lazy(() => import('./pages/TestPage').then((page) => ({ default: page.TestPage })));
 const TrainingPage = lazy(() => import('./pages/TrainingPage').then((page) => ({ default: page.TrainingPage })));
 
 /** Scrolls to the #section in the address, or to the top on a new page. */
@@ -77,6 +78,7 @@ export function App() {
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
             <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
             <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />
+            <Route path="/testi" element={<MembersOnly><TestPage /></MembersOnly>} />
             <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
             <Route path="/privatesia" element={<PrivacyPage />} />
             <Route path="/kushtet" element={<TermsPage />} />

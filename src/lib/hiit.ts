@@ -61,13 +61,14 @@ function strengthFor(profile: Member, health: Health | null, training: Training,
 
 const beginnersPushUp: MoveId = 'kneePushUp';
 
-function suits(id: MoveId, { level, sore, senior, afterBirth }: Pick<Stage, 'level' | 'sore' | 'senior' | 'afterBirth'>): boolean {
+function suits(id: MoveId, { level, sore, senior, afterBirth, push_start }: Pick<Stage, 'level' | 'sore' | 'senior' | 'afterBirth' | 'push_start'>): boolean {
   const { avoid, notForSeniors, notAfterBirth }: Move = moves[id];
   if ((avoid as SoreArea[]).some((area) => sore.includes(area))) return false;
   if ((senior && notForSeniors) || (afterBirth && notAfterBirth)) return false;
   // Everyone gets one kind of push-up, and one kind of opposite arm and leg.
-  if (id === 'pushUp') return level !== 'beginner' && !senior;
-  if (id === beginnersPushUp) return level === 'beginner' || senior;
+  const full = !senior && (push_start ? push_start === 'full' : level !== 'beginner');
+  if (id === 'pushUp') return full;
+  if (id === beginnersPushUp) return !full;
   if (id === 'upDownPlank') return level !== 'beginner';
   if (id === 'deadBug') return !suits('birdDog', { level, sore, senior, afterBirth });
   return true;

@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 import { readOwnDays, type OwnDay, type OwnProgram } from '../lib/ownProgram';
 import { withAllowedDays } from '../lib/trainingDays';
 
-const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, target_weight_kg, level, trained_lately, program_from, place, equipment, days_per_week, training_days, split, minutes';
+const PROFILE_COLUMNS = 'member_number, first_name, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, target_weight_kg, level, trained_lately, program_from, place, equipment, days_per_week, training_days, split, minutes, push_start';
 const HEALTH_COLUMNS =
   'heart_condition, chest_pain, dizziness, joint_problem, heart_medicine, pregnancy, recent_birth, other_reason, questions_version, sore_areas, needs_doctor, doctor_agreed, doctor_agreed_on';
 
@@ -13,19 +13,23 @@ export interface Account {
   health: SavedHealth | null;
   /** The program the member made. */
   own: OwnProgram | null;
+  /** The day of the last test, yyyy-mm-dd. */
+  lastTest: string | null;
 }
 
 export async function loadAccount(): Promise<Account> {
-  const [profile, health, own] = await Promise.all([
+  const [profile, health, own, test] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).maybeSingle().overrideTypes<Profile, { merge: false }>(),
     supabase.from('health_answers').select(HEALTH_COLUMNS).maybeSingle().overrideTypes<SavedHealth, { merge: false }>(),
     supabase.from('own_programs').select('days, in_use').maybeSingle().overrideTypes<OwnProgram, { merge: false }>(),
+    supabase.from('fitness_tests').select('taken_on').order('taken_on', { ascending: false }).limit(1).maybeSingle(),
     loadProgramChanges(),
   ]);
   if (profile.error) throw profile.error;
   if (health.error) throw health.error;
   if (own.error) throw own.error;
-  return { profile: profile.data && withAllowedDays(profile.data), health: health.data, own: own.data && { ...own.data, days: readOwnDays(own.data.days) } };
+  if (test.error) throw test.error;
+  return { profile: profile.data && withAllowedDays(profile.data), health: health.data, own: own.data && { ...own.data, days: readOwnDays(own.data.days) }, lastTest: test.data?.taken_on ?? null };
 }
 
 // The database fills in whose row it is, so user_id is never sent.

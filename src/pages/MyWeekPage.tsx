@@ -7,6 +7,7 @@ import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, type Profile, ty
 import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { StartButton } from '../components/StartButton';
+import { TestOffer } from '../components/TestOffer';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
 import { ChangeDays } from '../components/ChangeDays';
@@ -47,7 +48,7 @@ export function MyWeekPage() {
   if (error) return <FormPage title={t('Java ime')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
-  const { profile, health, own } = account;
+  const { profile, health, own, lastTest } = account;
   if (!profile) return <Navigate to="/fillimi" replace state={state} />;
 
   // Someone who has to ask a doctor first sees that, not a program of their own.
@@ -71,7 +72,7 @@ export function MyWeekPage() {
       <PadLink label={t('Sporti')} icon={padIcons.dial} to="/profili" aria-label={t('Ndrysho sportin ose qëllimin')} />
     </>
   );
-  const week = { profile, health, own, reload, settings };
+  const week = { profile, health, own, lastTest, reload, settings };
 
   return (
     <>
@@ -143,7 +144,7 @@ interface OwnWeek extends Account {
   settings: ReactNode;
 }
 
-function AerobicsWeek({ profile, health, reload, settings }: OwnWeek) {
+function AerobicsWeek({ profile, health, lastTest, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   const [type, setType] = useState<'low' | 'hi-lo'>('low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
@@ -166,7 +167,7 @@ function AerobicsWeek({ profile, health, reload, settings }: OwnWeek) {
           ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: lesson.minutes })}</p>
           : <ClassPlan lesson={lesson} floor={workout.exercises.filter((e) => e.sets > 0)} />)}
         summary={<WeekSummary minutes={weeklyMinutes(lesson, days)} advice={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)} />}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
@@ -179,7 +180,7 @@ function AerobicsWeek({ profile, health, reload, settings }: OwnWeek) {
   );
 }
 
-function HiitWeek({ profile, health, reload, settings }: OwnWeek) {
+function HiitWeek({ profile, health, lastTest, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   const [type, setType] = useState<'low' | 'plus'>('low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
@@ -198,7 +199,7 @@ function HiitWeek({ profile, health, reload, settings }: OwnWeek) {
           ? <div className="start"><Link className="button button--accent button--big" to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`}>{t('Fillo orën')}</Link></div>
           : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
         notes={<>
           {strength.length > 0 && stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
           {base && <p>{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
@@ -211,7 +212,7 @@ function HiitWeek({ profile, health, reload, settings }: OwnWeek) {
   );
 }
 
-function FunctionalWeek({ profile, health, reload, settings }: OwnWeek) {
+function FunctionalWeek({ profile, health, lastTest, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   const [type, setType] = useState<'low' | 'plus'>('low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
@@ -227,7 +228,7 @@ function FunctionalWeek({ profile, health, reload, settings }: OwnWeek) {
         advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
         details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : <FunctionalPlan workout={workout} />)}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
@@ -285,7 +286,7 @@ const WithoutProgram = ({ profile, settings, ...props }: Pick<OwnWeek, 'profile'
   <PlainWeek profile={profile} settings={settings}><NoProgram {...props} /></PlainWeek>
 );
 
-function FitnessWeek({ profile, health, reload, settings }: OwnWeek) {
+function FitnessWeek({ profile, health, lastTest, reload, settings }: OwnWeek) {
   const history = useWorkouts();
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -300,7 +301,7 @@ function FitnessWeek({ profile, health, reload, settings }: OwnWeek) {
       <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={fitnessWeek(program.workouts, profile.days_per_week)} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
         cardio={cardioAdvice(stage, profile)} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />}
         settings={<><ChangeDays profile={profile} reload={reload} /><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} />{settings}</>}
         notes={<>
           <p><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>

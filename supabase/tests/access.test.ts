@@ -596,3 +596,36 @@ it('keeps weight notes private, and the newest one in the profile', async () => 
   await as(ANA, 'select public.delete_my_account()');
   expect((await db.query('select * from public.weight_notes')).rows).toEqual([]);
 });
+
+it('keeps the test at home private, and holds one result a day', async () => {
+  const all = 'select taken_on::text, push_kind, push_count, chair_count, plank_seconds, waist_cm::float, pulse from public.fitness_tests order by taken_on';
+  const save = (names: string, values: string) => `insert into public.fitness_tests (taken_on, ${names}) values ('2026-12-27', ${values}) on conflict (user_id, taken_on) do update set ${names.split(', ').map((n) => `${n} = excluded.${n}`).join(', ')}`;
+  await as(ANA, save('push_kind, push_count, chair_count', `'knee', 16, 24`));
+  // A second test on the same day adds to the first.
+  await as(ANA, save('waist_cm', '78.5'));
+  const saved = [{ taken_on: '2026-12-27', push_kind: 'knee', push_count: 16, chair_count: 24, plank_seconds: null, waist_cm: 78.5, pulse: null }];
+  expect((await as(ANA, all)).rows).toEqual(saved);
+
+  // An empty test, a number without its kind of push-up and impossible numbers are refused.
+  for (const [names, values] of [['waist_cm', 'null'], ['push_count', '10'], ['push_kind, push_count', `'one arm', 3`], ['plank_seconds', '121'], ['pulse', '10']]) {
+    await expect(as(BESA, `insert into public.fitness_tests (${names}) values (${values})`)).rejects.toThrow(/check/);
+  }
+
+  // Others and visitors, and admins too, see and change nothing.
+  await db.exec(`insert into public.admins (user_id, role) values ('${BESA}', 'super')`);
+  await as(BESA, 'update public.fitness_tests set pulse = 90');
+  await as(BESA, 'delete from public.fitness_tests');
+  expect((await as(BESA, all)).rows).toEqual([]);
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(BESA, `insert into public.fitness_tests (user_id, pulse) values ('${ANA}', 90)`)).rejects.toThrow(/permission denied/);
+
+  // The profile keeps only a known push-up to start with.
+  await as(ANA, `update public.profiles set push_start = 'knee'`);
+  await expect(as(ANA, `update public.profiles set push_start = 'one arm'`)).rejects.toThrow(/check/);
+
+  // Starting the questions again keeps the test. The account takes it along.
+  await as(ANA, 'select public.reset_my_answers()');
+  expect((await as(ANA, all)).rows).toEqual(saved);
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select * from public.fitness_tests')).rows).toEqual([]);
+});
