@@ -1,17 +1,20 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { Muscle, Sex } from '../data/muscles';
+import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { weekdays } from '../data/plans';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
 import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
+import { isWeekComplete, litMuscles, nextWorkout, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
 import { Bar } from './Bar';
+import { Choice } from './Choice';
 import { ExerciseName } from './ExerciseName';
 import { More } from './More';
 import { StopSigns } from './StopSigns';
 import { MuscleMap } from './MuscleMap';
 import { MuscleSets } from './MuscleSets';
+import { Rich } from './Rich';
 import { t } from '../i18n';
 
 // This holds the exercise pictures, so it loads only when someone taps a muscle.
@@ -20,6 +23,9 @@ const MuscleSheet = lazy(() => import('./MuscleSheet').then((sheet) => ({ defaul
 /** Sets that give a muscle its full color, for one week and for one day. */
 const FULL_WEEK = 12;
 const FULL_DAY = 6;
+
+const bodyViews = [{ value: 'plan', label: t('Plani') }, { value: 'done', label: t('E bëra') }] as const;
+const ALL_MUSCLES = Object.keys(trackedMuscles).length;
 
 interface Props {
   sex: Sex;
@@ -79,6 +85,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days, done));
   const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [view, setView] = useState<'plan' | 'done'>('plan');
   // New training days show the next workout again.
   const [shownDays, setShownDays] = useState(days);
   if (days.join() !== shownDays.join()) {
@@ -91,6 +98,14 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   const allExercises = workouts.flatMap((w) => w.exercises);
   const shown = day === null ? allExercises : selected?.exercises ?? [];
   const levels = muscleLevels(shown, day === null ? FULL_WEEK : FULL_DAY);
+
+  const today = todayIso();
+  const worked = savedThisWeek(trained, today).flatMap((w) => w.exercises).flatMap(workedSets);
+  const workedLevels = muscleLevels(worked, FULL_WEEK);
+  const lit = litMuscles(workedLevels);
+  const showsDone = view === 'done';
+  const complete = isWeekComplete(workouts, trained, today);
+  const next = complete ? null : nextWorkout(days, workouts, trained, today, lit);
 
   const ownDetails = selected && details?.(selected);
 
@@ -116,7 +131,14 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
             <div className="pads">{pads}</div>
             {offer}
           </div>
-          <MuscleMap sex={sex} levels={levels} picked={muscle} onPick={setMuscle} />
+          <div className="my-week__body">
+            <Choice label={t('Çfarë tregon trupi')} hideLabel options={bodyViews} value={view} onChange={setView} />
+            <MuscleMap
+              sex={sex} levels={showsDone ? workedLevels : levels} picked={muscle} onPick={setMuscle} lit={showsDone && complete}
+              note={showsDone && <p><Rich text="<b>{lit}</b> nga {all} muskuj" values={{ lit: lit.length, all: ALL_MUSCLES }} /></p>}
+            />
+            {showsDone && <div className="my-week__next" aria-live="polite">{complete ? <WholeWeek lit={lit.length} /> : next && <Next {...next} />}</div>}
+          </div>
           <div className="my-week__more">
             {(day === null || selected) && (
               <div className="card">
@@ -141,9 +163,9 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
           <Suspense>
             <MuscleSheet
               muscle={muscle}
-              period={day === null ? t('Gjithë java') : weekdays[day]}
-              sets={setsPerMuscle(shown)[muscle] ?? 0}
-              withoutSets={workingWithoutSets(shown, muscle)}
+              period={showsDone ? t('Këtë javë') : day === null ? t('Gjithë java') : weekdays[day]}
+              sets={setsPerMuscle(showsDone ? worked : shown)[muscle] ?? 0}
+              withoutSets={!showsDone ? workingWithoutSets(shown, muscle) : workedLevels[muscle] ? t('punoi gjatë orës') : undefined}
               weekLinks={new Set(allExercises.map((e) => e.link))}
               onClose={() => setMuscle(null)}
             />
@@ -153,6 +175,27 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
     </section>
   );
 }
+
+const namesOf = (muscles: NextWorkout['lights']) => muscles.map((m) => trackedMuscles[m].toLowerCase()).join(', ');
+
+/** Which muscles the next workout lights. */
+const Next = ({ day, workout, lights, main }: NextWorkout) => (
+  <>
+    <p>{t('Stërvitja tjetër')}</p>
+    <h2>{t('{day}: {name}', { day: weekdays[day], name: workout.name })}</h2>
+    <p>
+      {lights.length === ALL_MUSCLES ? t('Ndez të {all} muskujt.', { all: ALL_MUSCLES })
+        : lights.length ? t('Ndez: {muscles}.', { muscles: namesOf(lights) }) : t('Punon përsëri: {muscles}.', { muscles: namesOf(main) })}
+    </p>
+  </>
+);
+
+const WholeWeek = ({ lit }: { lit: number }) => (
+  <>
+    <h2>{t('Java e plotë')}</h2>
+    <p>{lit === ALL_MUSCLES ? t('Të {all} muskujt punuan këtë javë. Tani pusho.', { all: ALL_MUSCLES }) : t('{lit} nga {all} muskuj punuan këtë javë. Tani pusho.', { lit, all: ALL_MUSCLES })}</p>
+  </>
+);
 
 /** The exercises of a workout, each one a link to its page. */
 export const DayRows = ({ exercises }: Pick<WeekWorkout, 'exercises'>) => (

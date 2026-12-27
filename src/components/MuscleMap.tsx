@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { muscleNames, type Muscle, type MuscleLevels, type Sex } from '../data/muscles';
 import type { Body3d } from '../lib/body3d';
 import { BodyMap } from './BodyMap';
@@ -9,6 +9,10 @@ interface Props {
   levels: MuscleLevels;
   picked: Muscle | null;
   onPick: (muscle: Muscle) => void;
+  /** Beside the head, on the left. */
+  note?: ReactNode;
+  /** A calm light behind the body. */
+  lit?: boolean;
 }
 
 /** A finger that moves less than this is a tap. */
@@ -38,7 +42,7 @@ const BEST_ANGLE: Partial<Record<Muscle, number>> = {
 };
 
 /** One large 3D body that turns all the way round. Every muscle can be tapped. */
-export function MuscleMap({ sex, levels, picked, onPick }: Props) {
+export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const body = useRef<Body3d | null>(null);
   const angle = useRef(0);
@@ -197,7 +201,8 @@ export function MuscleMap({ sex, levels, picked, onPick }: Props) {
   };
 
   return (
-    <div className="muscle-map">
+    <div className="muscle-map" data-lit={lit}>
+      {note && <div className="muscle-map__note">{note}</div>}
       <div ref={stage} className="muscle-map__stage" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClick={onClick}>
         {state === 'flat' && <BodyMap sex={sex} side={back ? 'back' : 'front'} levels={levels} onPick={onPick} picked={picked} />}
       </div>

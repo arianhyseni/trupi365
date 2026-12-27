@@ -81,6 +81,14 @@ Members choose one of 40 drawn people on "Profili im". `profiles.avatar` keeps w
 
 The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
 
+### The year
+
+The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. From December members can share a picture of it, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
+
+### Muscles worked this week
+
+"E bëra" on "Java ime" colors the body from this week's saved workouts, with the set counting of the plan. The rules are in `src/lib/weekDone.ts`. A class has only its time as a result, so its exercises are saved next to it as `moves` in `workouts.exercises`. A class without them, such as one from before 28 December 2026, gets the usual muscles of its kind.
+
 ### Starting test
 
 The page `/testi` holds a test that members can do alone at home. It is never required, and "Java ime" offers it to those who may do it, again after four weeks. The numbers are in `src/data/startTest.ts`, the instructions in `src/data/testSteps.ts` and the rules in `src/lib/startTest.ts`: who may do which part, the level, and the push-up to start with. The approved draft is https://claude.ai/artifact/4VBoLNo9YhZiVL8NyaVF8f, so keep it the same as the code.

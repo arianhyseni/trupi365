@@ -143,15 +143,15 @@ export function functionalWeek(program: FunctionalWorkout[], days: DaysPerWeek):
   return week;
 }
 
-const clockPlan = (id: keyof typeof classLog, minutes: number): ExercisePlan =>
-  ({ id, name: t(classLog[id]), kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 });
+const clockPlan = (id: keyof typeof classLog, minutes: number, moves?: string[]): ExercisePlan =>
+  ({ id, ...(moves && { moves }), name: t(classLog[id]), kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 });
 
 /** What is written down for a class: the time of the aerobics and of the floor part. */
 export const classPlans = ({ parts, floor }: AerobicsClass): ExercisePlan[] =>
-  [clockPlan('aerobics', parts.warmUp + parts.aerobics), ...(floor.length ? [clockPlan('aerobics-floor', parts.floor)] : [])];
+  [clockPlan('aerobics', parts.warmUp + parts.aerobics), ...(floor.length ? [clockPlan('aerobics-floor', parts.floor, floor.map((e) => e.id))] : [])];
 
-export const hiitPlans = ({ parts, floor }: HiitClass): ExercisePlan[] =>
-  [clockPlan('hiit', parts.warmUp + intervalMinutes(parts.rounds)), ...(floor.length ? [clockPlan('hiit-floor', parts.floor)] : [])];
+export const hiitPlans = ({ parts, rounds, floor }: HiitClass): ExercisePlan[] =>
+  [clockPlan('hiit', parts.warmUp + intervalMinutes(parts.rounds), [...new Set(rounds.flat())]), ...(floor.length ? [clockPlan('hiit-floor', parts.floor, floor.map((e) => e.id))] : [])];
 
 export const hiitName = ({ jumps }: Pick<HiitClass, 'jumps'>) => (jumps ? t('Orë HIIT me kërcime') : t('Orë HIIT'));
 

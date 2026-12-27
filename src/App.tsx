@@ -18,6 +18,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SleepPage } from './pages/SleepPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
+import { YearPage } from './pages/YearPage';
 import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 import { t } from './i18n';
 
@@ -79,6 +80,7 @@ export function App() {
             <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
             <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
             <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
+            <Route path="/viti" element={<MembersOnly><YearPage /></MembersOnly>} />
             <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />
             <Route path="/testi" element={<MembersOnly><TestPage /></MembersOnly>} />
             <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
