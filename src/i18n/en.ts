@@ -849,7 +849,7 @@ const legal = {
   'Trupi365 është ende në ndërtim, prandaj përmbajtja mund të ndryshojë. Kur ndryshojnë këto kushte, të njoftojmë më parë. Nëse nuk pajtohesh, mund ta fshish llogarinë.': 'Trupi365 is still being built, so the content may change. When these terms change, we tell you beforehand. If you don\'t agree, you can delete your account.',
   'Përditësuar më {date}': 'Updated on {date}',
   'Kush përgjigjet': 'Who is responsible',
-  '{name}, {address}, numri i regjistrimit {number}, përgjigjet për Trupi365 dhe për të dhënat e tua.': '{name}, {address}, registration number {number}, is responsible for Trupi365 and for your data.',
+  'Trupi365 përgjigjet për këtë faqe dhe për të dhënat e tua.': 'Trupi365 is responsible for this site and for your data.',
   'Na shkruaj te {email}.': 'Write to us at {email}.',
 };
 

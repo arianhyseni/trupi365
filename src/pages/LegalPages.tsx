@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
-import { company } from '../data/company';
 import { contactEmail } from '../data/contact';
 
 // Drafts until a lawyer has read them. When the site starts to keep, show or send something new, change these texts too.
@@ -22,13 +21,12 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
 
 const Email = () => <a href={`mailto:${contactEmail}`}>{contactEmail}</a>;
 
-/** Who answers for the site. Each line shows once its details are filled in. */
+/** Who answers for the site. The owner wants the business name here, never a person's name. */
 function Responsible() {
-  if (!company && !contactEmail) return null;
   return (
     <>
       <h2>{t('Kush përgjigjet')}</h2>
-      {company && <p>{t('{name}, {address}, numri i regjistrimit {number}, përgjigjet për Trupi365 dhe për të dhënat e tua.', { name: company.name, address: company.address, number: company.registrationNumber })}</p>}
+      <p>{t('Trupi365 përgjigjet për këtë faqe dhe për të dhënat e tua.')}</p>
       {contactEmail && <p><Rich text="Na shkruaj te {email}." values={{ email: <Email /> }} /></p>}
     </>
   );
