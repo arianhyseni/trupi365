@@ -117,6 +117,7 @@ function Actions({ member, isSuper, reload }: { member: MemberDetail; isSuper: b
         </ConfirmBox>
       ) : (
         <div className="form__buttons">
+          <Link className="button button--quiet" to={`/admin/mesazhet/${member.id}`}>{t('Shkruaji')}</Link>
           {actions.map((a) => <button key={a} type="button" className="button button--quiet" onClick={() => { setDone(null); setAsked(a); }}>{texts[a].button}</button>)}
         </div>
       )}

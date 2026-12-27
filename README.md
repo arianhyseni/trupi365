@@ -83,6 +83,10 @@ The page `/testi` holds a test that members can do alone at home. It is never re
 
 Saving a test writes `fitness_tests` (one row a day at most) and, when they change, `profiles.level` and `profiles.push_start`. The level only goes down by itself. With `push_start`, the program gives no harder push-up than the test showed, until the workouts move the member up. A HIIT class has no wall push-up, so it gives knee push-ups instead. No admin function reads the tests, and the privacy page says so: change both together.
 
+### Messages
+
+Members write to the team at `/mesazhet`, and any admin answers at `/admin/mesazhet`. Each member has one conversation, in the table `messages`. Members read and delete only their own, and never see which admin answered; new messages only come in through `send_message` (at most 20 in 24 hours for each member) and `admin_answer`. Opening a conversation marks it as read, and `new_messages` counts what waits for the dots in the menu and on "Java ime". Nothing is sent by email.
+
 ### Knowledge
 
 On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There are two ways to read them, and both end in the `proposals` table:

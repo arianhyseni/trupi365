@@ -183,6 +183,8 @@ img { max-width: none; }
 .site-header nav a { flex-direction: column; justify-content: center; gap: 1px; min-width: 70px; min-height: 50px; padding-inline: 5px; border-radius: 15px; color: var(--soft); font-size: var(--t-small); line-height: 1.2; }
 .site-header nav a:hover { color: var(--ink); }
 .site-header nav a[aria-current] { background: color-mix(in oklab, var(--ink) 14%, transparent); color: var(--ink); font-weight: 550; }
+.site-header nav a[data-waiting='true'] { position: relative; }
+.site-header nav a[data-waiting='true']::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
 .site-header nav svg { flex: none; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: var(--t-head); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
 .brand svg { flex: none; width: 26px; height: auto; fill: currentColor; }
@@ -1132,6 +1134,20 @@ html:has(.sheet[open]) { overflow: hidden; }
 .announcement { padding: 16px 20px; border-radius: 22px; background: var(--glow); white-space: pre-line; }
 .field textarea { display: block; width: 100%; padding: 14px 18px; border: 1px solid var(--box); border-radius: 18px; background: var(--card); color: inherit; font: inherit; resize: vertical; }
 .field textarea:focus-visible { border-color: var(--main); outline-offset: 0; outline-width: 2px; }
+.chat { margin-top: 20px; }
+.chat__list { display: grid; gap: 14px; margin-bottom: 26px; }
+.chat__list li { justify-self: start; max-width: 86%; }
+.chat__list p { padding: 12px 16px; border-radius: 20px 20px 20px 6px; background: var(--card); white-space: pre-line; overflow-wrap: anywhere; }
+.chat__list small { display: block; margin: 5px 6px 0; font-size: var(--t-small); color: var(--soft); }
+.chat__list .is-mine { justify-self: end; }
+.chat__list .is-mine p { border-radius: 20px 20px 6px; background: var(--main); color: var(--on-main); }
+.chat__list .is-mine small { text-align: right; }
+.chat__form { display: grid; gap: 14px; }
+.chat__form > [role='alert']:empty { display: none; }
+.form-page > .chat__delete { margin-top: 28px; }
+.admin .chat { max-width: 720px; margin-bottom: 14px; }
+.admin__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.admin__new { display: grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--orange); color: #fff; font-size: var(--t-small); }
 .admin { padding-block: 6px 40px; }
 .admin__tabs { display: flex; gap: 6px; margin: 0 calc(-1 * clamp(20px, 5vw, 56px)) 26px; padding: 4px clamp(20px, 5vw, 56px); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .admin__tabs::-webkit-scrollbar { display: none; }

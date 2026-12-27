@@ -7,6 +7,7 @@ import { CalendarPage } from './pages/CalendarPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
+import { MessagesPage } from './pages/MessagesPage';
 import { MyWeekPage } from './pages/MyWeekPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -69,6 +70,7 @@ export function App() {
             <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
             <Route path="/gjumi" element={<MembersOnly><SleepPage /></MembersOnly>} />
             <Route path="/ushqimi" element={<MembersOnly><NutritionPage /></MembersOnly>} />
+            <Route path="/mesazhet" element={<MembersOnly><MessagesPage /></MembersOnly>} />
             <Route path="/profili" element={<MembersOnly><ProfilePage /></MembersOnly>} />
             <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
             <Route path="/udhetim" element={<MembersOnly><TravelPage /></MembersOnly>} />

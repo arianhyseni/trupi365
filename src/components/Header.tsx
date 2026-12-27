@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
+import { useNewMessages } from '../account/chat';
 import { useAdminRole } from '../account/useAdminRole';
 import { Brand } from './Brand';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -23,6 +24,7 @@ export function Header() {
   const { pathname } = useLocation();
   const { status } = useAuth();
   const adminRole = useAdminRole();
+  const { members } = useNewMessages();
   const current = ({ to, also }: MenuItem) => (pathname === to ? 'page' : pathname.startsWith(`${to}/`) || also?.includes(pathname) ? 'true' : undefined);
   return (
     <header className="site-header gutter">
@@ -31,7 +33,7 @@ export function Header() {
         {status === 'in' ? (
           <nav aria-label={t('Menyja')}>
             {[week, calendar, ...(adminRole ? [admin] : []), profile].map((item) => (
-              <Link key={item.to} to={item.to} aria-current={current(item)}>
+              <Link key={item.to} to={item.to} aria-current={current(item)} aria-label={item === admin && members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={item === admin && members > 0}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
                 <span>{item.name}</span>
               </Link>

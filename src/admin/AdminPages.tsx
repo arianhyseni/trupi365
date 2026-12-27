@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router';
+import { useNewMessages } from '../account/chat';
 import { useAdminRole } from '../account/useAdminRole';
 import { FormError } from '../components/FormParts';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -10,6 +11,7 @@ import { KnowledgePage } from './KnowledgePage';
 import { LogPage } from './LogPage';
 import { MemberPage } from './MemberPage';
 import { MembersPage } from './MembersPage';
+import { ConversationPage, ConversationsPage } from './MessagesPages';
 import { OverviewPage } from './OverviewPage';
 import { TextsPage } from './TextsPage';
 import { WorkoutsPage } from './WorkoutsPage';
@@ -17,6 +19,7 @@ import { t } from '../i18n';
 
 const tabs = [
   { to: '/admin', label: t('Përmbledhja') },
+  { to: '/admin/mesazhet', label: t('Mesazhet') },
   { to: '/admin/njohurite', label: t('Njohuritë') },
   { to: '/admin/anetaret', label: t('Anëtarët') },
   { to: '/admin/stervitjet', label: t('Stërvitjet') },
@@ -30,6 +33,7 @@ const tabs = [
 /** The admin panel. For everyone else the address does not exist. The database checks the role again on every call. */
 export function AdminPages() {
   const role = useAdminRole();
+  const { members } = useNewMessages();
   const { pathname } = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   // On a phone the tabs slide sideways, so the open one is brought into view.
@@ -45,10 +49,12 @@ export function AdminPages() {
     <div className="admin gutter">
       <div className="container">
         <nav ref={tabsRef} className="admin__tabs" aria-label={t('Paneli i administrimit')}>
-          {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}</NavLink>)}
+          {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}{tab.to === '/admin/mesazhet' && members > 0 && <b className="admin__new">{members}</b>}</NavLink>)}
         </nav>
         <Routes>
           <Route index element={<OverviewPage />} />
+          <Route path="mesazhet" element={<ConversationsPage />} />
+          <Route path="mesazhet/:id" element={<ConversationPage />} />
           <Route path="njohurite" element={<KnowledgePage isSuper={isSuper} />} />
           <Route path="anetaret" element={<MembersPage />} />
           <Route path="anetaret/:id" element={<MemberPage isSuper={isSuper} />} />

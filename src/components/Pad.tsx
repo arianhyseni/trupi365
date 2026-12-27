@@ -35,5 +35,6 @@ export const padIcons = {
   flag: 'M13 42V7M13 9c9-5 14 5 24 0v18c-10 5-15-5-24 0',
   plus: 'M24 9v30M9 24h30',
   undo: 'M16 9l-8 8 8 8M8 17h20a11 11 0 0 1 0 22H16',
+  message: 'M10 9h28a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-10 7v-7h-2a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4ZM15 18h18M15 26h11',
   switch: 'M8 16h30M30 8l8 8-8 8M40 33H10M18 25l-8 8 8 8',
 };

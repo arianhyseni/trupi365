@@ -24,6 +24,7 @@ const actions: Record<LogAction, string> = {
   decline_proposal: t('Nuk pranoi një propozim'),
   comment_proposal: t('Kërkoi ndryshim te një propozim'),
   reopen_proposal: t('Ktheu prapa një vendim'),
+  answer: t('I shkroi një anëtari'),
   texts: t('Ndryshoi fjalët e faqes'),
 };
 
