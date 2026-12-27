@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import type { Account } from '../account/data';
 import { goals, labelOf, type Profile } from '../account/options';
+import { useTests } from '../account/tests';
 import { useAccount } from '../account/useAccount';
 import { useWeights } from '../account/weights';
 import { useWorkouts } from '../account/workouts';
@@ -11,11 +12,13 @@ import { FormError, FormPage } from '../components/FormParts';
 import { More } from '../components/More';
 import { GoalSheet, WeightSheet } from '../components/ProgressSheets';
 import { Rich } from '../components/Rich';
+import { TestCard } from '../components/TestCard';
 import { isExtra } from '../data/plans';
 import { formatDate, todayIso } from '../lib/date';
 import { daysBetween, liftsOf, recentWeights, targetOf, targetRule, trainedWeeks, type Lift, type WeightNote } from '../lib/goal';
 import { daysToTrain } from '../lib/ownProgram';
 import { formatNumber } from '../lib/text';
+import type { TestResult } from '../lib/startTest';
 import type { SavedWorkout } from '../lib/training';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
@@ -25,14 +28,15 @@ export function ProgressPage() {
   const { account, error, reload } = useAccount();
   const history = useWorkouts();
   const weights = useWeights();
+  const tests = useTests();
   useSportColor(account?.profile?.sport);
-  const problem = error ?? history.error ?? weights.error;
+  const problem = error ?? history.error ?? weights.error ?? tests.error;
   if (problem) return <FormPage title={t('Progresi')}><FormError message={problem} /></FormPage>;
-  if (!account || !history.workouts || !weights.notes) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  if (!account || !history.workouts || !weights.notes || !tests.tests) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
   // A new weight also changes the profile.
   const reloadWeights = async () => { await Promise.all([weights.reload(), reload()]); };
-  return <Progress account={account} profile={account.profile} workouts={history.workouts} notes={weights.notes} {...{ reload, reloadWeights }} />;
+  return <Progress account={account} profile={account.profile} workouts={history.workouts} notes={weights.notes} tests={tests.tests} {...{ reload, reloadWeights }} reloadTests={tests.reload} />;
 }
 
 interface Props {
@@ -40,11 +44,13 @@ interface Props {
   profile: Profile;
   workouts: SavedWorkout[];
   notes: WeightNote[];
+  tests: TestResult[];
   reload: () => Promise<void>;
+  reloadTests: () => Promise<void>;
   reloadWeights: () => Promise<void>;
 }
 
-function Progress({ account, profile, workouts, notes, reload, reloadWeights }: Props) {
+function Progress({ account, profile, workouts, notes, tests, reload, reloadWeights, reloadTests }: Props) {
   const { health, own } = account;
   const today = todayIso();
   const target = targetOf(profile, health);
@@ -62,7 +68,7 @@ function Progress({ account, profile, workouts, notes, reload, reloadWeights }: 
         <h1 className="visually-hidden">{t('Progresi')}</h1>
         <CalendarTabs />
         <GoalCard {...{ profile, health, target, today, reload }} />
-        <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}</div>
+        <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}<TestCard tests={tests} reload={reloadTests} /></div>
       </div>
     </section>
   );

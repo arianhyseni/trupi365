@@ -1,4 +1,4 @@
-import type { Level, Profile, SavedHealth } from '../account/options';
+import type { Profile, SavedHealth } from '../account/options';
 import {
   CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MAX_EXERCISES, MIN_EXERCISES, MUSCLE_MOST_SETS, ONLY_BIG_MINUTES, SENIOR_AGE, SHORT_REST, SMALL_WEEKLY_SETS,
   added, afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, firstWeightDoses, gentleReps, harderVersion, holdSeconds, lightReps,
@@ -7,6 +7,7 @@ import {
 } from '../data/fitnessProgram';
 import { roundReps, roundRests } from '../data/functionalProgram';
 import type { Muscle } from '../data/muscles';
+import { levelOrder, type PushStart } from '../data/startTest';
 import { isSplit, splitOf, splits, strengthDays, suggestions, type SplitId, type WorkoutPlan } from '../data/splits';
 import { partsOf } from './date';
 import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTired, isTooHard, programWeekNumber, type Training } from './progress';
@@ -16,7 +17,6 @@ import { t } from '../i18n';
 /** Loaded repetitions are slower. */
 const SECONDS_PER_LOADED_REP = 4;
 const SECONDS_PER_REP = 3;
-const levelOrder: Level[] = ['beginner', 'middle', 'advanced'];
 
 export interface ProgramItem {
   id: ProgramExerciseId;
@@ -49,7 +49,7 @@ export type Program =
   | { status: 'pain' };
 
 type Picked = Pick<ProgramItem, 'id' | 'slot'>;
-type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & { /** The split the member chose. Without it, or when it does not suit them, the site chooses. */ split?: string | null; /** Away from home and gym, so without any equipment. */ travel?: true; /** In a round of functional training, which has its own repetitions and rest. */ round?: true };
+type Answers = Pick<Profile, 'member_number' | 'goal' | 'level' | 'place' | 'equipment' | 'days_per_week' | 'minutes' | 'birth_year' | 'trained_lately' | 'program_from'> & Partial<Pick<Profile, 'push_start'>> & { /** The split the member chose. Without it, or when it does not suit them, the site chooses. */ split?: string | null; /** Away from home and gym, so without any equipment. */ travel?: true; /** In a round of functional training, which has its own repetitions and rest. */ round?: true };
 type Health = Pick<SavedHealth, 'needs_doctor' | 'doctor_agreed' | 'doctor_agreed_on' | 'pregnancy' | 'recent_birth' | 'sore_areas'>;
 
 /** Where the member stands: their answers together with their age, health and training so far. */
@@ -86,11 +86,14 @@ export function stageOf(profile: Answers, health: Health | null, training: Train
   const age = birth_year === null ? 0 : partsOf(training.today).year - birth_year;
   // Members who needed a doctor's yes stay beginners, whatever level they chose.
   const level = health?.needs_doctor || easy ? 'beginner' : profile.level;
+  // The same members don't start with full push-ups because of an earlier test.
+  const push_start = profile.push_start === 'full' && (health?.needs_doctor || easy) ? 'knee' : profile.push_start;
   const gentle = starting && age >= GENTLE_AGE;
   const senior = age >= SENIOR_AGE;
   const easierWeek = level !== 'beginner' && isEasierWeek(training);
   return {
-    ...profile, level, sore: health?.sore_areas ?? [], week, easy, training,
+    ...profile, level, push_start,
+    sore: health?.sore_areas ?? [], week, easy, training,
     afterBirth: starting && birth,
     gentle, senior, easierWeek,
     tired: !easierWeek && isTired(training),
@@ -275,8 +278,27 @@ export function isSafe(id: ProgramExerciseId, { sore, afterBirth, senior }: Pick
 export function suits(id: ProgramExerciseId, stage: Stage, anyLevel = false): boolean {
   const exercise: ProgramExercise = programExercises[id];
   if (!isSafe(id, stage) || (exercise.barbell && isCircuit(stage))) return false;
-  if (!anyLevel && exercise.from && levelOrder.indexOf(stage.level) < levelOrder.indexOf(exercise.from)) return false;
+  if (!anyLevel && !fitsLevel(id, stage)) return false;
   return needsMet(id, stage);
+}
+
+/** Push-ups from the easiest to the hardest. */
+const pushUpOrder: Record<PushStart, ProgramExerciseId[]> = {
+  wall: ['wallPushUp'],
+  knee: ['kneePushUp', 'inclinePushUp'],
+  full: ['pushUp', 'wideGripPushUp', 'declinePushUp'],
+};
+const pushStarts = Object.keys(pushUpOrder) as PushStart[];
+
+/** The level decides, but for push-ups the test counts more. */
+function fitsLevel(id: ProgramExerciseId, { level, push_start }: Stage): boolean {
+  const kind = push_start && pushStarts.findIndex((start) => pushUpOrder[start].includes(id));
+  if (push_start && kind! >= 0) {
+    if (kind! > pushStarts.indexOf(push_start)) return false;
+    if (id === 'pushUp') return true;
+  }
+  const { from }: ProgramExercise = programExercises[id];
+  return !from || levelOrder.indexOf(level) >= levelOrder.indexOf(from);
 }
 
 /** Whether the member has what the exercise needs. */

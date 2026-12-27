@@ -46,6 +46,8 @@ interface Props {
   notes?: ReactNode;
   /** Ways to other pages, under the start button. */
   pads: ReactNode;
+  /** Something the member can do besides the week, under the pads. */
+  offer?: ReactNode;
   /** What the member can change about the week. */
   settings: ReactNode;
   /** A choice that changes the workouts. */
@@ -72,7 +74,7 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained = [], notes, pads, settings, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained = [], notes, pads, offer, settings, children }: Props) {
   const done = trainedDays(trained);
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(() => nextTrainingDay(days, done));
@@ -112,6 +114,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
             {selected && start?.(selected)}
             {day !== null && !selected && <p>{cardio ?? t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>}
             <div className="pads">{pads}</div>
+            {offer}
           </div>
           <MuscleMap sex={sex} levels={levels} picked={muscle} onPick={setMuscle} />
           <div className="my-week__more">

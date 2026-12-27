@@ -9,6 +9,7 @@ import type { Segment } from '../lib/aerobics';
 import { Beat } from '../lib/beat';
 import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
+import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
 import { ExerciseFigure } from './ExerciseFigure';
@@ -20,21 +21,6 @@ import { t } from '../i18n';
 const SOUND = 'trupi365:rrahjet';
 function readSound(): boolean {
   try { return localStorage.getItem(SOUND) !== 'off'; } catch { return true; }
-}
-
-/** Keeps the screen on while a class runs. Not every browser can. */
-function useScreenOn(on: boolean) {
-  useEffect(() => {
-    if (!on || !('wakeLock' in navigator)) return;
-    let lock: WakeLockSentinel | undefined;
-    let ended = false;
-    const ask = () => navigator.wakeLock.request('screen').then((l) => { if (ended) void l.release(); else lock = l; }, () => {});
-    // The browser lets go of it whenever the page is hidden.
-    const again = () => { if (document.visibilityState === 'visible') void ask(); };
-    void ask();
-    document.addEventListener('visibilitychange', again);
-    return () => { ended = true; document.removeEventListener('visibilitychange', again); void lock?.release(); };
-  }, [on]);
 }
 
 /** Beats a minute for the figure of a step without a beat of its own. */

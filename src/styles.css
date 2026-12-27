@@ -838,6 +838,24 @@ html:has(.sheet[open]) { overflow: hidden; }
 .lesson__line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; color: var(--soft); }
 .lesson__bar { height: 8px; margin-top: 10px; border-radius: 4px; background: var(--tint); overflow: hidden; }
 .lesson__bar i { display: block; height: 100%; background: var(--main); transform-origin: left; }
+.test .choice { margin-top: 16px; }
+.test__title { margin-top: 14px; font-size: var(--t-title); }
+.test__steps { display: grid; gap: 10px; margin-top: 16px; counter-reset: step; }
+.test__steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; line-height: 1.4; counter-increment: step; }
+.test__steps li::before { content: counter(step); font-weight: 550; color: var(--main); }
+.test__label { margin-top: 22px; font-size: var(--t-head); text-align: center; }
+.training.test .test__label + .tape:nth-child(n) { margin-block: 14px 8px; }
+.test__clock { margin-block: 24px; text-align: center; }
+.test__clock > p:first-child { font-size: var(--t-head); }
+.test__time { font-size: 88px; font-weight: 550; line-height: 1.15; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.lesson__beats.test__beats { grid-template-columns: repeat(4, 1fr); margin-top: 10px; }
+.test__results { margin-block: 14px; }
+.test__level { margin-top: 18px; }
+.test__end { display: grid; gap: 10px; margin-top: 22px; }
+.test__level .button { margin-top: 14px; }
+.test-offer { max-width: 460px; margin: 22px auto 0; }
+.test-offer .form__buttons { justify-content: center; margin-top: 14px; }
+.my-week__day .test-offer h2 { font-size: var(--t-head); letter-spacing: normal; }
 /* The text keeps its height, so the buttons stay in place when the step changes. */
 .lesson__now { min-height: 118px; margin-top: 14px; padding-bottom: 12px; }
 .lesson__now h1 { font-size: var(--t-title); }

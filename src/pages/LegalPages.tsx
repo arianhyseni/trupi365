@@ -44,6 +44,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh." /></li>
         <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
+        <li><Rich text="<b>Testin:</b> nëse e bën, datën, sa pompa, ulje dhe sekonda bëre, masën e belit dhe pulsin. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
         <li><Rich text="<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi." /></li>
@@ -53,19 +54,20 @@ export function PrivacyPage() {
         <li><Rich text="<b>Për programin tënd:</b> gjinia, mosha, qëllimi dhe përgjigjet për stërvitjen i zgjedhin ushtrimet, përsëritjet dhe pushimet. Stërvitjet e bëra i përdorim për peshën dhe ushtrimet e radhës, për kalendarin dhe për progresin." /></li>
         <li><Rich text="<b>Për këshillat:</b> gjatësinë dhe peshën i përdorim për ecjen, ushqimin dhe progresin. Për ushqimin dhe gjumin shikojmë edhe moshën, qëllimin, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin." /></li>
         <li><Rich text="<b>Për sigurinë tënde:</b> përgjigjet për shëndetin na tregojnë kur duhet të flasësh me mjekun, cili nivel të përshtatet dhe cilat ushtrime duhen hequr." /></li>
+        <li><Rich text="<b>Rezultatet e testit:</b> na tregojnë cili nivel dhe cilat pompa të përshtaten, dhe si po shkon progresi yt." /></li>
       </ul>
       <p>{t('Programin dhe këshillat i zgjedh kompjuteri me rregulla të caktuara. Ato janë vetëm sugjerime dhe mund t\'i ndryshosh.')}</p>
       <p>{t('Nuk i shesim të dhënat dhe nuk i përdorim për reklama.')}</p>
       <h2>{t('Mbi çfarë baze ligjore')}</h2>
       <ul>
         <li><Rich text="<b>Kushtet që pranon:</b> llogarinë, përgjigjet dhe stërvitjet i përdorim që të ta japim shërbimin. Pa to nuk mund ta bëjmë programin tënd." /></li>
-        <li><Rich text="<b>Pajtimi yt:</b> të dhënat për shëndetin dhe gjumin. Faqja punon edhe pa to, dhe pajtimin mund ta tërheqësh kur të duash. Kjo nuk e ndryshon atë që është bërë më parë." /></li>
+        <li><Rich text="<b>Pajtimi yt:</b> të dhënat për shëndetin, gjumin dhe testin. Faqja punon edhe pa to, dhe pajtimin mund ta tërheqësh kur të duash. Kjo nuk e ndryshon atë që është bërë më parë." /></li>
         <li><Rich text="<b>Interesi ynë i ligjshëm:</b> të dhënat teknike, për ta mbajtur faqen të sigurt." /></li>
       </ul>
       <p>{t('Gjatësinë dhe peshën i shkruan vetëm nëse do, dhe mund t\'i fshish.')}</p>
       <h2>{t('Kush i sheh')}</h2>
       <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar.')}</p>
-      <p>{t('Shëndeti, gjumi, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
+      <p>{t('Shëndeti, gjumi, testi, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
       <h2>{t('Cilat kompani na ndihmojnë')}</h2>
       <ul>
         <li><Rich text="<b>Supabase</b> e mban bazën e të dhënave dhe llogaritë, në Frankfurt të Gjermanisë." /></li>
@@ -76,7 +78,7 @@ export function PrivacyPage() {
       </ul>
       <p>{t('Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.')}</p>
       <h2>{t('Çfarë ruan shfletuesi yt')}</h2>
-      <p>{t('Hyrjen në llogari, gjuhën, fjalët e faqes, stërvitjen e hapur, ndryshimet e paruajtura të programit tënd, zërin e orës dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
+      <p>{t('Hyrjen në llogari, gjuhën, fjalët e faqes, stërvitjen e hapur, testin e pambaruar derisa ta mbyllësh faqen, a e ke lënë testin për më vonë, ndryshimet e paruajtura të programit tënd, zërin e orës dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
       <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
       <h2>{t('Sa gjatë i ruajmë')}</h2>
       <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>
@@ -85,6 +87,7 @@ export function PrivacyPage() {
       <ul>
         <li><Rich text={'Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë.'} /></li>
         <li><Rich text={'Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje, dhe te "Progresi" çdo shënim për peshën.'} /></li>
+        <li><Rich text={'Te "Progresi" mund ta fshish edhe çdo test. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
         <li><Rich text={'Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
         <li><Rich text="Mund të kërkosh edhe një kopje të të dhënave të tua, t'i marrësh me vete te një shërbim tjetër, ta kufizosh përdorimin e tyre ose ta kundërshtosh." /></li>
       </ul>
