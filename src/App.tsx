@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { PageProblem } from './components/PageProblem';
 import { lazyPart } from './lib/lazyPart';
 import { CalendarPage } from './pages/CalendarPage';
+import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
@@ -92,6 +93,7 @@ export function App() {
               <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
               <Route path="/privatesia" element={<PrivacyPage />} />
               <Route path="/kushtet" element={<TermsPage />} />
+              <Route path="/fshi-llogarine" element={<DeleteAccountPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

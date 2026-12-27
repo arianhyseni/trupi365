@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
@@ -34,7 +35,7 @@ function Responsible() {
 
 export function PrivacyPage() {
   return (
-    <LegalPage title={t('Privatësia')}>
+    <LegalPage title={t('Politika e privatësisë')}>
       <Responsible />
       <h2>{t('Çfarë ruajmë')}</h2>
       <ul>
@@ -70,6 +71,8 @@ export function PrivacyPage() {
       <h2>{t('Kush i sheh')}</h2>
       <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar.')}</p>
       <p>{t('Shëndeti, gjumi, testi, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
+      <h2>{t('Si i mbrojmë')}</h2>
+      <p>{t('Lidhja me faqen dhe me bazën e të dhënave është e koduar (HTTPS). Baza e kontrollon çdo kërkesë, dhe çdo anëtar arrin vetëm te të dhënat e veta.')}</p>
       <h2>{t('Cilat kompani na ndihmojnë')}</h2>
       <ul>
         <li><Rich text="<b>Supabase</b> e mban bazën e të dhënave dhe llogaritë, në Frankfurt të Gjermanisë." /></li>
@@ -85,6 +88,7 @@ export function PrivacyPage() {
       <h2>{t('Sa gjatë i ruajmë')}</h2>
       <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>
       <p>{t('Email-et që na shkruan i fshijmë kur na e kërkon.')}</p>
+      <p><Rich text="Hapat, dhe çfarë fshihet, i gjen te <a>Fshi llogarinë</a>. Aty shkruan edhe si ta kërkosh fshirjen kur nuk mund të hysh." tags={{ a: <Link to="/fshi-llogarine" /> }} /></p>
       <h2>{t('Të drejtat e tua')}</h2>
       <ul>
         <li><Rich text={'Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë.'} /></li>
@@ -113,9 +117,10 @@ export function TermsPage() {
       <p>{t('Tani për tani është falas. Nëse më vonë ka pako me pagesë, të tregojmë çmimin më parë dhe nuk paguan asgjë pa e zgjedhur vetë.')}</p>
       <h2>{t('Nuk zëvendëson mjekun')}</h2>
       <p>{t('Programet dhe këshillat janë informata të përgjithshme për stërvitjen, jo këshillë mjekësore. Nëse ke dhimbje, sëmundje ose je shtatzënë, pyet mjekun para se të fillosh. Ndalo menjëherë nëse ndien dhimbje të mprehtë, dhimbje në gjoks ose marramendje.')}</p>
+      <p>{t('Trupi365 nuk është pajisje mjekësore. Nuk diagnostikon, nuk trajton, nuk shëron dhe nuk parandalon asnjë sëmundje.')}</p>
       <p>{t('Përgjigju saktë te pyetjet, sepse programi mbështetet në to. Zgjidh një peshë që e mban mirë dhe stërvitu në një vend të sigurt.')}</p>
       <h2>{t('Llogaria jote')}</h2>
-      <p>{t('Jep një email që e përdor vetë dhe mos ia trego askujt fjalëkalimin. Mund ta fshish llogarinë kur të duash.')}</p>
+      <p>{t('Jep një email që e përdor vetë dhe mos ia trego askujt fjalëkalimin. Mund ta fshish llogarinë kur të duash.')} <Link to="/fshi-llogarine">{t('Fshi llogarinë')}</Link></p>
       <p>{t('Mos u përpiq të hysh në llogari të tjera, ta dëmtosh faqen ose ta kopjosh me program. Kush e bën këtë, mund të bllokohet ose t\'i fshihet llogaria.')}</p>
       <h2>{t('Përmbajtja')}</h2>
       <p>{t('Programet, tekstet dhe figurat janë për përdorimin tënd personal. Mos i shit dhe mos i publiko diku tjetër pa lejen tonë. Shënimet e tua mbeten të tuat.')}</p>

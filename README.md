@@ -53,6 +53,10 @@ Swimming is hidden, but its exercises, sample week, pictures and texts are still
 
 The database still accepts swimming as a sport, a goal and a place.
 
+## Pages for the app stores
+
+Google Play asks for two public addresses: the privacy policy (`/en/privacy`) and a page where people can delete their account without the app (`/en/delete-account`, in `src/pages/DeleteAccountPage.tsx`). Its `#part` covers deleting only some data. When a feature keeps new data, add it to both pages.
+
 ## Database
 
 Supabase holds the accounts. `supabase/migrations` has the tables and access rules, and `supabase/tests` checks that members can only reach their own rows. Run new migrations in the SQL Editor of the trupi365 project before pushing code that needs them.
