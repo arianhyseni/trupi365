@@ -32,7 +32,7 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 
 - Write every text in Albanian inside `t('...')`, or `<Rich text="..." />` when it has bold words or links. Add its English text to `src/i18n/en.ts`. The type check fails when it is missing, and `npm test` finds Albanian texts outside `t`.
 - Links and routes use the Albanian address. A new page or `?name` gets its English word in `src/i18n/address.ts`.
-- Admins can word any Albanian text differently on "Fjalët" (`/admin/fjalet`). The changes are in the table `text_edits`, by the text in the code, and `src/i18n/wording.ts` puts them on top before the first page shows. So when a text changes in the code, its change in the table no longer counts: look there first, and put the trainer's wording in the code. A new part of `src/i18n/en.ts` also needs a name in `src/admin/TextsPage.tsx`.
+- Admins can word any Albanian text differently on "Fjalët" (`/admin/fjalet`). The changes are in the table `text_edits`, by the text in the code, and `src/i18n/wording.ts` puts them on top before the first page shows. "Ndrysho një fjalë kudo" there changes a word in every text at once, each of its forms on its own (`formsOf` in `src/lib/wording.ts`). So when a text changes in the code, its change in the table no longer counts: look there first, and put the trainer's wording in the code. A new part of `src/i18n/en.ts` also needs a name in `src/admin/TextsPage.tsx`.
 - Exercises have `name` and `english` next to each other. In English, `name` already is the English one, and the address of the page comes from it.
 
 ## Sounds

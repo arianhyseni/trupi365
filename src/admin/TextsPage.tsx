@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type ReactNode } from 'react';
+import { Fragment, useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useSubmit } from '../account/useSubmit';
 import { Rich } from '../components/Rich';
@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { parts } from '../i18n/en';
 import type { Wording } from '../i18n/wording';
 import { plain } from '../lib/text';
-import { hasWord, keepsMarks, marksToKeep, replaceWord } from '../lib/wording';
+import { formsOf, keepsMarks, marksToKeep, replaceWords } from '../lib/wording';
 import { AdminPage } from './AdminPages';
 import { loadWording, saveTexts, type TextChange } from './data';
 import { textCount } from './format';
@@ -75,6 +75,8 @@ const texts: SiteText[] = (() => {
 })();
 
 const CHANGED = 'ndryshuara';
+/** The form that changes a word everywhere. */
+const EVERYWHERE = 'kudo';
 /** Long lists open a piece at a time. */
 const PIECE = 40;
 
@@ -95,9 +97,19 @@ export function TextsPage() {
     setSaved({ count, before });
   };
 
-  const wanted = query.trim();
   const chosen = params.get('pjesa');
   const part = (Object.keys(partNames) as Part[]).find((p) => p === chosen);
+  if (chosen === EVERYWHERE) {
+    const close = () => change('pjesa', '');
+    return (
+      <AdminPage title={t('Ndrysho një fjalë kudo')} error={error}>
+        <p className="lead"><Link to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
+        <ReplaceForm first={query} wording={wording} onSave={async (changes) => { await save(changes); setQuery(''); close(); }} onClose={close} />
+      </AdminPage>
+    );
+  }
+
+  const wanted = query.trim();
   const isChanged = ({ original }: SiteText) => original in wording;
   const shownPart = wanted ? null : chosen === CHANGED ? t('Të ndryshuarat') : part && partNames[part];
   const found = wanted
@@ -111,6 +123,7 @@ export function TextsPage() {
         : <p className="lead">{t('Ndrysho çdo fjalë shqipe që shohin anëtarët. Kërko një fjalë, ose hap një pjesë të faqes.')}</p>}
       <div className="admin__search"><Field label={t('Kërko një fjalë ose fjali')} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSaved(null); }} /></div>
       <SavedMessage saved={saved} onUndo={save} />
+      {!shownPart && <button type="button" className="button button--accent texts__replace" onClick={() => { setSaved(null); change('pjesa', EVERYWHERE); }}>{wanted ? t('Ndrysho “{word}” kudo', { word: wanted }) : t('Ndrysho një fjalë kudo')}</button>}
       {wanted || shownPart
         ? <Found key={wanted || chosen} texts={found} wording={wording} word={wanted} onSave={save} />
         : (
@@ -155,21 +168,11 @@ interface FoundProps {
 function Found({ texts: found, wording, word, onSave }: FoundProps) {
   const [limit, setLimit] = useState(PIECE);
   const [open, setOpen] = useState<string | null>(null);
-  const [replacing, setReplacing] = useState(false);
   const now = ({ original }: SiteText) => wording[original] ?? original;
-  const withWord = word ? found.filter((text) => hasWord(now(text), word)) : [];
-
-  if (replacing) return <ReplaceForm word={word} texts={withWord.map((text) => ({ ...text, now: now(text) }))} onClose={() => setReplacing(false)} onSave={onSave} />;
   return (
     <>
-      {withWord.length > 1 && (
-        <button type="button" className="button button--accent texts__replace" onClick={() => setReplacing(true)}>
-          {t('Ndrysho “{word}” kudo ({count})', { word, count: withWord.length })}
-        </button>
-      )}
       <p className="muted texts__count" role="status">
         {found.length ? textCount(found.length) : t('Nuk u gjet asgjë. Provo vetëm një pjesë të fjalës.')}
-        {word && found.length > 1 && withWord.length === 0 && `. ${t('Për ta ndryshuar një fjalë kudo, shkruaje të plotë, me ë dhe ç.')}`}
       </p>
       <ul className="texts">
         {found.slice(0, limit).map((text) => (
@@ -179,7 +182,7 @@ function Found({ texts: found, wording, word, onSave }: FoundProps) {
               : (
                 <button type="button" className="texts__text" onClick={() => setOpen(text.original)}>
                   <span>
-                    <span>{marked(now(text), word)}</span>
+                    <span>{marked(now(text), [word])}</span>
                     {word && <small>{partNames[text.part]}</small>}
                     {text.original in wording && <small>{t('Ishte: {text}', { text: text.original })}</small>}
                   </span>
@@ -194,10 +197,11 @@ function Found({ texts: found, wording, word, onSave }: FoundProps) {
   );
 }
 
-/** Shows where a word stands in a text. */
-function marked(text: string, word: string): ReactNode {
-  const at = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
-  return at < 0 ? text : <>{text.slice(0, at)}<mark>{text.slice(at, at + word.length)}</mark>{text.slice(at + word.length)}</>;
+/** Shows where the words stand in a text, also inside longer words. */
+function marked(text: string, words: string[]): ReactNode {
+  const any = words.filter(Boolean).sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  if (!any) return text;
+  return text.split(new RegExp(`(${any})`, 'giu')).map((piece, i) => (i % 2 ? <mark key={i}>{piece}</mark> : piece));
 }
 
 function TextForm({ original, now, onClose, onSave }: { original: string; now: string; onClose: () => void; onSave: FoundProps['onSave'] }) {
@@ -232,33 +236,101 @@ function TextForm({ original, now, onClose, onSave }: { original: string; now: s
   );
 }
 
-/** Changes one word in many texts. Each new text is shown first, and can be left out. */
-function ReplaceForm({ word, texts: found, onClose, onSave }: { word: string; texts: (SiteText & { now: string })[]; onClose: () => void; onSave: FoundProps['onSave'] }) {
-  const [next, setNext] = useState('');
+interface ReplaceProps {
+  /** What was already searched. */
+  first: string;
+  wording: Wording;
+  onSave: FoundProps['onSave'];
+  onClose: () => void;
+}
+
+/** Changes a word in every text, each of its forms on its own. The new texts are shown first, and can be left out or corrected. */
+function ReplaceForm({ first, wording, onSave, onClose }: ReplaceProps) {
+  const [word, setWord] = useState(first);
+  const [next, setNext] = useState<Record<string, string>>({});
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
-  const ready = next.trim() !== '' && !/[<>{}]/.test(next);
-  const changes = found.filter((text) => !left.has(text.original)).map(({ original, now }) => ({ original, albanian: replaceWord(now, word, next.trim()) }));
-  const { busy, error, submit } = useSubmit(async () => { await onSave(changes); onClose(); });
+  const [corrected, setCorrected] = useState<Record<string, string>>({});
+  const [limit, setLimit] = useState(PIECE);
+  const searched = useDeferredValue(word.trim());
+  const forms = useMemo(() => formsOf(texts.map(({ original }) => wording[original] ?? original), searched), [wording, searched]);
+
+  const filled = forms.filter(({ form }) => next[form]?.trim());
+  const wrong = filled.some(({ form }) => /[<>{}]/.test(next[form]));
+  const words = new Map(filled.map(({ form }) => [form, next[form]]));
+  const found = wrong ? [] : texts.flatMap((text) => {
+    const now = wording[text.original] ?? text.original;
+    const changed = replaceWords(now, words);
+    return changed === now ? [] : [{ ...text, now, next: corrected[text.original] ?? changed }];
+  });
+  const changes = found.filter((text) => !left.has(text.original)).map(({ original, next: albanian }) => ({ original, albanian }));
+  const broken = changes.some(({ original, albanian }) => !albanian.trim() || !keepsMarks(original, albanian));
+  const { busy, error, submit } = useSubmit(() => onSave(changes));
+  const start = (value: string) => { setWord(value); setNext({}); setLeft(new Set()); setCorrected({}); setLimit(PIECE); };
   const toggle = (original: string) => setLeft(new Set(left.has(original) ? [...left].filter((other) => other !== original) : [...left, original]));
+
   return (
     <form className="texts__replacing" onSubmit={submit}>
-      <Field label={t('Në vend të “{word}” shkruaj', { word })} required maxLength={120} autoFocus autoComplete="off" value={next} onChange={(e) => setNext(e.target.value)} />
-      <p className="muted">{t('Kështu do të duken tekstet. Hiqe shenjën te ato që duhet të mbeten si janë. Trajtat e tjera të fjalës kërkoji veç.')}</p>
-      <ul className="texts">
-        {found.map(({ original, now, part }) => (
-          <li key={original}>
-            <Checkbox checked={!left.has(original)} onChange={() => toggle(original)}>
-              {ready && !left.has(original) ? marked(replaceWord(now, word, next.trim()), next.trim()) : marked(now, word)}
-              <small>{partNames[part]}</small>
-            </Checkbox>
-          </li>
-        ))}
-      </ul>
+      <Field label={t('Cilën fjalë do të ndryshosh?')} type="search" autoFocus={!first} autoComplete="off" maxLength={120} value={word} onChange={(e) => start(e.target.value)} />
+      {searched && forms.length === 0 && <p className="muted" role="status">{t('Kjo fjalë nuk është në faqe.')}</p>}
+      {forms.length > 0 && (
+        <>
+          <p className="muted">{t('Këto janë trajtat e fjalës në faqe. Shkruaj të renë vetëm te ato që do t\'i ndryshosh. Të tjerat mbeten si janë.')}</p>
+          <ul className="texts__forms">
+            {forms.map(({ form, count }) => (
+              <li key={form}>
+                <Field label={`${form} (${count})`} placeholder={t('Mbetet si është')} autoComplete="off" autoCapitalize="none" maxLength={120} value={next[form] ?? ''} onChange={(e) => { setNext({ ...next, [form]: e.target.value }); setCorrected({}); }} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {found.length > 0 && (
+        <>
+          <p className="muted">{t('Kështu do të duken tekstet. Hiqe shenjën te ato që duhet të mbeten si janë, ose rregulloje fjalinë.')}</p>
+          <ul className="texts">
+            {found.slice(0, limit).map(({ original, now, next: text, part }) => (
+              <li key={original}>
+                <Preview
+                  original={original} text={text} now={now} part={partNames[part]} words={[...words.values()].map((w) => w.trim())} used={!left.has(original)}
+                  onToggle={() => toggle(original)} onCorrect={(value) => setCorrected({ ...corrected, [original]: value })}
+                />
+              </li>
+            ))}
+          </ul>
+          {found.length > limit && <button type="button" className="button button--quiet texts__more" onClick={() => setLimit(limit + PIECE)}>{t('Shfaq edhe {texts}', { texts: textCount(Math.min(PIECE, found.length - limit)) })}</button>}
+        </>
+      )}
       <div className="admin__bar">
         <button type="button" className="button button--quiet" onClick={onClose}>{t('Anulo')}</button>
-        <button className="button button--accent" disabled={busy || !ready || changes.length === 0}>{busy ? t('Po ruhet…') : t('Ndrysho në {texts}', { texts: textCount(changes.length) })}</button>
-        <FormError message={error} />
+        <button className="button button--accent" disabled={busy || broken || changes.length === 0}>{busy ? t('Po ruhet…') : changes.length ? t('Ndrysho në {texts}', { texts: textCount(changes.length) }) : t('Ndrysho')}</button>
+        <FormError message={wrong ? t('Hiqi kllapat nga fjala e re.') : broken ? t('Një nga pjesët që duhet të mbeten mungon ose ka ndryshuar. Shkruaje siç ishte.') : error} />
       </div>
     </form>
+  );
+}
+
+interface PreviewProps {
+  original: string;
+  text: string;
+  now: string;
+  part: string;
+  words: string[];
+  used: boolean;
+  onToggle: () => void;
+  onCorrect: (text: string) => void;
+}
+
+function Preview({ original, text, now, part, words, used, onToggle, onCorrect }: PreviewProps) {
+  const [open, setOpen] = useState(false);
+  const wrong = !text.trim() || !keepsMarks(original, text);
+  return (
+    <div className="texts__preview">
+      <Checkbox checked={used} onChange={onToggle}>
+        {used ? marked(text, words) : now}
+        <small>{part}</small>
+      </Checkbox>
+      {used && !open && <button type="button" className="texts__change" onClick={() => setOpen(true)}>{t('Rregulloje')}</button>}
+      {used && open && <div className="field"><textarea aria-label={t('Teksti i ri')} aria-invalid={wrong} autoFocus maxLength={2000} rows={Math.min(8, Math.ceil(text.length / 34) + 1)} value={text} onChange={(e) => onCorrect(e.target.value)} /></div>}
+    </div>
   );
 }
