@@ -291,12 +291,6 @@ img { max-width: none; }
 .bar button[data-loaded='false']:active img + img { scale: 0.46; }
 .bar span { position: absolute; inset: auto -6px 0; font-size: var(--t-small); line-height: 32px; color: var(--soft); transition: color 0.2s; }
 .bar button[aria-pressed='true'] span { color: var(--ink); font-weight: 600; }
-.bar span svg { width: 12px; margin-left: 3px; fill: none; stroke: var(--main); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* Where one day is chosen, only its plate has color. */
-.bar[data-single='true'] button[aria-pressed='false'] img { filter: var(--turn) grayscale(0.8) brightness(0.62); }
-.bar[data-single='true'] button[aria-pressed='true'] img { filter: var(--turn) brightness(1.12); }
-.bar[data-single='true'] button[data-loaded='false'][aria-pressed='true'] img { scale: 1.25; }
-.bar[data-single='true'] button[aria-pressed='true'] span::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 20px; height: 3px; border-radius: 2px; background: var(--main); translate: -50% 0; }
 .day-bar { text-align: center; }
 .day-bar .bar { margin: 14px 0 6px; }
 .day-bar > p { color: var(--soft); }
@@ -535,7 +529,25 @@ img { max-width: none; }
 .my-week__top .button { flex: none; min-height: 44px; padding-inline: 14px; border-radius: 14px; font-size: var(--t-small); }
 .my-week__top .button[aria-pressed='true'] { border-color: var(--main); background: var(--glow); }
 .my-week__parts { display: grid; gap: 28px; }
-.my-week__parts .bar { margin-bottom: -14px; }
+/* The week as seven columns: tall for training, low for rest. The chosen day is the tallest and the lightest. */
+.day-columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; width: 100%; max-width: 560px; height: 190px; margin: 6px auto -8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.day-columns button { --top: oklch(0.31 0.035 var(--h)); --bottom: oklch(0.26 0.035 var(--h)); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 112px; margin-inline: 3px; padding: 11px 0 10px; border-radius: 22px; background: linear-gradient(var(--top), var(--bottom)); color: var(--soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 4px 10px rgb(0 0 0 / 0.3); transition: height 0.35s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.day-columns button[data-training='true'] { --top: oklch(0.5 0.14 var(--h)); --bottom: oklch(0.39 0.12 var(--h)); height: 156px; color: #fff; }
+.day-columns button[aria-pressed='true'], .day-columns[data-all='true'] button[data-training='true'] { --top: oklch(0.88 0.08 var(--h)); --bottom: oklch(0.74 0.13 var(--h)); color: var(--on-main); }
+.day-columns button[aria-pressed='true'] { height: 134px; }
+.day-columns button[data-training='true'][aria-pressed='true'] { height: 182px; }
+.day-columns button:active { filter: brightness(1.12); }
+.day-columns b, .day-columns small { display: block; font-size: var(--t-small); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.day-columns b { font-weight: 600; }
+.day-columns svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.day-columns [data-state='rest'] { width: 24px; margin-bottom: 3px; }
+.day-columns [data-state='done'] circle { fill: currentColor; }
+.day-columns [data-state='done'] path { stroke: var(--bottom); stroke-width: 3.4; }
+.day-columns .day-columns__go { fill: none; stroke: none; }
+.day-columns [aria-pressed='true'] [data-state='planned'] circle { fill: currentColor; }
+.day-columns [aria-pressed='true'] .day-columns__go { fill: var(--bottom); }
+/* A dot under today. */
+.day-columns [aria-current]::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); translate: -50% 0; }
 .my-week__day { text-align: center; }
 .my-week__day h2 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.025em; }
 .my-week__day h2 + p { margin-top: 4px; }

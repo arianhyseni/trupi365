@@ -8,8 +8,8 @@ import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { isWeekComplete, litMuscles, nextWorkout, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
-import { Bar } from './Bar';
 import { Choice } from './Choice';
+import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
 import { More } from './More';
 import { StopSigns } from './StopSigns';
@@ -68,10 +68,10 @@ function trainedDays(trained: SavedWorkout[]): Set<number> {
   return new Set(trained.filter((w) => w.performed_on >= monday && w.performed_on <= today).map((w) => weekdayOf(w.performed_on)));
 }
 
-/** Today's workout when it is still to do, or the next one. */
+/** Today's workout when it is still to do, or the next one of this week. After the last one, a workout that was missed, or else today. */
 function nextTrainingDay(days: number[], done: Set<number>): number {
   const today = weekdayOf(todayIso());
-  return days.find((d) => d > today || (d === today && !done.has(d))) ?? days[0];
+  return days.find((d) => d > today || (d === today && !done.has(d))) ?? days.find((d) => !done.has(d)) ?? today;
 }
 
 /** Says how a muscle works in swimming or aerobics, which have no sets. */
@@ -118,10 +118,9 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
           <button type="button" className="button button--quiet" aria-pressed={day === null} onClick={() => pick(day === null ? nextTrainingDay(days, done) : null)}>{t('Gjithë java')}</button>
         </div>
         <div className="my-week__parts">
-          <Bar
-            label={t('Zgjidh ditën')} loaded={days} done={done} single={day !== null} slide
-            pressed={(i) => day === i} onPress={pick}
-            nameOf={(i) => [weekdays[i], workoutOn(i)?.name ?? t('Pushim'), done.has(i) && t('e kryer')].filter(Boolean).join(', ')}
+          <DayColumns
+            label={t('Zgjidh ditën')} today={today} days={days} done={done} chosen={day} onPick={pick}
+            nameOf={(i) => workoutOn(i)?.name ?? t('Pushim')}
           />
           <div className="my-week__day" aria-live="polite">
             <h2>{day === null ? t('Gjithë java') : selected?.name ?? t('Pushim')}</h2>
