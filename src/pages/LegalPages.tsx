@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
+import { contactEmail } from '../data/contact';
 
-// Draft texts. A lawyer should check them before launch, and they still need the owner's name and a contact address.
-const UPDATED = '26/12/2026';
+// Drafts until a lawyer has read them. When the site starts to keep, show or send something new, change these texts too.
+const UPDATED = '27/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -18,35 +19,79 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
+const Email = () => <a href={`mailto:${contactEmail}`}>{contactEmail}</a>;
+
+/** Who answers for the site. The owner wants the business name here, never a person's name. */
+function Responsible() {
+  return (
+    <>
+      <h2>{t('Kush përgjigjet')}</h2>
+      <p>{t('Trupi365 përgjigjet për këtë faqe dhe për të dhënat e tua.')}</p>
+      {contactEmail && <p><Rich text="Na shkruaj te {email}." values={{ email: <Email /> }} /></p>}
+    </>
+  );
+}
+
 export function PrivacyPage() {
   return (
     <LegalPage title={t('Privatësia')}>
+      <Responsible />
       <h2>{t('Çfarë ruajmë')}</h2>
       <ul>
-        <li><Rich text="<b>Llogarinë:</b> email-in dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /></li>
+        <li><Rich text="<b>Llogarinë:</b> email-in, gjuhën dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /></li>
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
         <li><Rich text="<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh." /></li>
         <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
-        <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
+        <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
+        <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
+        <li><Rich text="<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi." /></li>
       </ul>
-      <h2>{t('Pse i ruajmë')}</h2>
-      <p>{t('Për ta krijuar programin tënd dhe për të ta treguar në çdo pajisje. Gjininë e përdorim për ta vizatuar trupin. Vitin e lindjes e përdorim për përsëritjet, pushimet dhe ushtrimet që i përshtaten moshës, kurse gjatësinë dhe peshën për këshillën e ecjes. Çdo anëtar merr edhe një numër, që programi të mos jetë i njëjtë me të të tjerëve. Rezultatet e stërvitjeve i përdorim për të të treguar çfarë bëre herën e kaluar, për të të sugjeruar peshën dhe ushtrimet e radhës, kalendarin dhe javët radhazi. Përgjigjet për shëndetin i përdorim për të të paralajmëruar kur duhet të flasësh me mjekun, për ta zgjedhur nivelin e programit dhe për t\'i hequr ushtrimet që ngarkojnë pjesët ku ke dhimbje. Nuk i shesim të dhënat dhe nuk i përdorim për reklama.')}</p>
-      <p>{t('Shënimet për gjumin i përdorim vetëm për të të treguar javën tënde dhe një këshillë për gjumin. Për këshillën shikojmë edhe moshën, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin.')}</p>
-      <p>{t('Për këshillën te "Ushqimi" shikojmë qëllimin, vitin e lindjes, gjininë, gjatësinë e peshën nëse i ke shkruar dhe, nëse i ke dhënë, përgjigjet për shëndetin. Për të nuk ruajmë asgjë tjetër.')}</p>
-      <p>{t('Shënimet për peshën i përdorim për të ta treguar progresin te "Progresi". Shënimi i fundit është pesha jote te "Profili im".')}</p>
+      <h2>{t('Pse i përdorim')}</h2>
+      <ul>
+        <li><Rich text="<b>Për programin tënd:</b> gjinia, mosha, qëllimi dhe përgjigjet për stërvitjen i zgjedhin ushtrimet, përsëritjet dhe pushimet. Stërvitjet e bëra i përdorim për peshën dhe ushtrimet e radhës, për kalendarin dhe për progresin." /></li>
+        <li><Rich text="<b>Për këshillat:</b> gjatësinë dhe peshën i përdorim për ecjen, ushqimin dhe progresin. Për ushqimin dhe gjumin shikojmë edhe moshën, qëllimin, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin." /></li>
+        <li><Rich text="<b>Për sigurinë tënde:</b> përgjigjet për shëndetin na tregojnë kur duhet të flasësh me mjekun, cili nivel të përshtatet dhe cilat ushtrime duhen hequr." /></li>
+      </ul>
+      <p>{t('Programin dhe këshillat i zgjedh kompjuteri me rregulla të caktuara. Ato janë vetëm sugjerime dhe mund t\'i ndryshosh.')}</p>
+      <p>{t('Nuk i shesim të dhënat dhe nuk i përdorim për reklama.')}</p>
+      <h2>{t('Mbi çfarë baze ligjore')}</h2>
+      <ul>
+        <li><Rich text="<b>Kushtet që pranon:</b> llogarinë, përgjigjet dhe stërvitjet i përdorim që të ta japim shërbimin. Pa to nuk mund ta bëjmë programin tënd." /></li>
+        <li><Rich text="<b>Pajtimi yt:</b> të dhënat për shëndetin dhe gjumin. Faqja punon edhe pa to, dhe pajtimin mund ta tërheqësh kur të duash. Kjo nuk e ndryshon atë që është bërë më parë." /></li>
+        <li><Rich text="<b>Interesi ynë i ligjshëm:</b> të dhënat teknike, për ta mbajtur faqen të sigurt." /></li>
+      </ul>
+      <p>{t('Gjatësinë dhe peshën i shkruan vetëm nëse do, dhe mund t\'i fshish.')}</p>
       <h2>{t('Kush i sheh')}</h2>
-      <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar. Përgjigjet për shëndetin nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
-      <p>{t('As pesha dhe shënimet për gjumin nuk shfaqen në panelin e administratorëve.')}</p>
-      <h2>{t('Ku ruhen')}</h2>
-      <p>{t('Baza e të dhënave është te Supabase, në Frankfurt të Gjermanisë. Faqja shpërndahet nga Cloudflare. Butoni për hyrje me Google te "Hyr" dhe "Regjistrohu" ngarkohet nga Google. Shfletuesi yt ruan hyrjen në llogari, që të mos hysh çdo herë nga e para, dhe stërvitjen e hapur, derisa ta mbarosh ose ta hedhësh. Ruan edhe nëse e ke kthyer trupin me rrëshqitje, që këshilla të mos dalë më.')}</p>
-      <p>{t('Shfletuesi yt ruan edhe gjuhën që zgjedh. Kur ke llogari, e ruajmë edhe aty, që email-et tona të vijnë në atë gjuhë.')}</p>
+      <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar.')}</p>
+      <p>{t('Shëndeti, gjumi, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
+      <h2>{t('Cilat kompani na ndihmojnë')}</h2>
+      <ul>
+        <li><Rich text="<b>Supabase</b> e mban bazën e të dhënave dhe llogaritë, në Frankfurt të Gjermanisë." /></li>
+        <li><Rich text="<b>Cloudflare</b> e shpërndan faqen, nga serveri më i afërt me ty." /></li>
+        <li><Rich text="<b>Resend</b> i dërgon email-et për llogarinë. Adresa jote dhe email-i ruhen në SHBA për 30 ditë." /></li>
+        <li><Rich text={'<b>Google</b> e ngarkon butonin e vet te "Hyr" dhe "Regjistrohu", dhe e di kur hyn me të.'} /></li>
+        <li><Rich text="Email-et që na shkruan i pranon Cloudflare dhe na i dërgon te Gmail, që është i Google." /></li>
+      </ul>
+      <p>{t('Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.')}</p>
+      <h2>{t('Çfarë ruan shfletuesi yt')}</h2>
+      <p>{t('Hyrjen në llogari, gjuhën, fjalët e faqes, stërvitjen e hapur, ndryshimet e paruajtura të programit tënd, zërin e orës dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
       <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
+      <h2>{t('Sa gjatë i ruajmë')}</h2>
+      <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>
+      <p>{t('Email-et që na shkruan i fshijmë kur na e kërkon.')}</p>
       <h2>{t('Të drejtat e tua')}</h2>
-      <p>{t('Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë. Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje. Fshirja nga baza bëhet menjëherë.')}</p>
-      <p>{t('Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.')}</p>
-      <p>{t('Te "Progresi" mund ta ndryshosh ose ta fshish çdo shënim për peshën.')}</p>
+      <ul>
+        <li><Rich text={'Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë.'} /></li>
+        <li><Rich text={'Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje, dhe te "Progresi" çdo shënim për peshën.'} /></li>
+        <li><Rich text={'Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
+        <li><Rich text="Mund të kërkosh edhe një kopje të të dhënave të tua, t'i marrësh me vete te një shërbim tjetër, ta kufizosh përdorimin e tyre ose ta kundërshtosh." /></li>
+      </ul>
+      {contactEmail && <p><Rich text="Për këto na shkruaj te {email}. Përgjigjemi brenda 30 ditësh." values={{ email: <Email /> }} /></p>}
+      <p>{t('Nëse mendon se nuk i kemi trajtuar mirë të dhënat, mund të ankohesh te autoriteti i vendit tënd: në Kosovë te Agjencia për Informim dhe Privatësi, në Shqipëri te Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale, në vendet e tjera te autoriteti për mbrojtjen e të dhënave.')}</p>
+      <h2>{t('Ndryshimet')}</h2>
+      <p>{t('Kur ndryshon diçka e rëndësishme, e përditësojmë këtë faqe dhe të njoftojmë para se të vlejë. Nëse na duhet pajtimi yt, ta kërkojmë përsëri.')}</p>
     </LegalPage>
   );
 }
@@ -54,14 +99,25 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <LegalPage title={t('Kushtet')}>
+      <Responsible />
       <h2>{t('Për kë është')}</h2>
-      <p>{t('Trupi365 është për persona 18 vjeç ose më shumë. Tani për tani është falas.')}</p>
+      <p>{t('Trupi365 është për persona 18 vjeç ose më shumë. Këto kushte vlejnë kur krijon llogari.')}</p>
+      <h2>{t('Çfarë merr')}</h2>
+      <p>{t('Një program stërvitjeje sipas përgjigjeve të tua, ushtrime me figura, kalendarin dhe këshilla për ushqimin e gjumin. Nuk mund të të premtojmë një rezultat të caktuar, sepse ai varet edhe nga ti.')}</p>
+      <p>{t('Tani për tani është falas. Nëse më vonë ka pako me pagesë, të tregojmë çmimin më parë dhe nuk paguan asgjë pa e zgjedhur vetë.')}</p>
       <h2>{t('Nuk zëvendëson mjekun')}</h2>
       <p>{t('Programet dhe këshillat janë informata të përgjithshme për stërvitjen, jo këshillë mjekësore. Nëse ke dhimbje, sëmundje ose je shtatzënë, pyet mjekun para se të fillosh. Ndalo menjëherë nëse ndien dhimbje të mprehtë, dhimbje në gjoks ose marramendje.')}</p>
+      <p>{t('Përgjigju saktë te pyetjet, sepse programi mbështetet në to. Zgjidh një peshë që e mban mirë dhe stërvitu në një vend të sigurt.')}</p>
       <h2>{t('Llogaria jote')}</h2>
       <p>{t('Jep një email që e përdor vetë dhe mos ia trego askujt fjalëkalimin. Mund ta fshish llogarinë kur të duash.')}</p>
+      <p>{t('Mos u përpiq të hysh në llogari të tjera, ta dëmtosh faqen ose ta kopjosh me program. Kush e bën këtë, mund të bllokohet ose t\'i fshihet llogaria.')}</p>
+      <h2>{t('Përmbajtja')}</h2>
+      <p>{t('Programet, tekstet dhe figurat janë për përdorimin tënd personal. Mos i shit dhe mos i publiko diku tjetër pa lejen tonë. Shënimet e tua mbeten të tuat.')}</p>
+      <h2>{t('Përgjegjësia jonë')}</h2>
+      <p>{t('Përpiqemi që faqja të jetë e saktë dhe të punojë gjithmonë, por mund të ketë gabime ose ndërprerje. Nuk përgjigjemi për dëmin që vjen kur nuk ndiqen këto kushte ose këshillat e sigurisë.')}</p>
+      <p>{t('Kjo nuk e kufizon përgjegjësinë që kemi sipas ligjit, për shembull për dëm të shkaktuar me qëllim ose nga pakujdesia e rëndë, dhe as të drejtat që ke si konsumator në vendin tënd.')}</p>
       <h2>{t('Ndryshimet')}</h2>
-      <p>{t('Trupi365 është ende në ndërtim, prandaj përmbajtja dhe këto kushte mund të ndryshojnë.')}</p>
+      <p>{t('Trupi365 është ende në ndërtim, prandaj përmbajtja mund të ndryshojë. Kur ndryshojnë këto kushte, të njoftojmë më parë. Nëse nuk pajtohesh, mund ta fshish llogarinë.')}</p>
     </LegalPage>
   );
 }
