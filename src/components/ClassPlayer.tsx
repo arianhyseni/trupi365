@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Profile } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
@@ -6,10 +6,10 @@ import { saveWorkout } from '../account/workouts';
 import { STEP_BEATS } from '../data/aerobicsProgram';
 import { figures } from '../data/figures';
 import type { Segment } from '../lib/aerobics';
-import { Beat } from '../lib/beat';
 import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
-import { keepKit, keepSoundOn, loadKit, readKit, readSoundOn, type Kit } from '../lib/sounds';
+import { segmentAt, useClassClock } from '../lib/useClassClock';
+import { useSoundChoice } from '../lib/useSoundChoice';
 import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
@@ -22,65 +22,6 @@ import { t } from '../i18n';
 
 /** Beats a minute for the figure of a step without a beat of its own. */
 const STEP_SPEED = 140;
-
-const LONGEST_TICK = 5;
-
-/** Runs through the class in real time. */
-function useClassClock(segments: Segment[], sound: boolean, kit: Kit) {
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const beat = useRef<Beat>(null);
-  const total = useMemo(() => segments.reduce((sum, s) => sum + s.seconds, 0), [segments]);
-  /** Seconds really done in each part. Skipping adds nothing. */
-  const done = useRef<Partial<Record<Segment['part'], number>>>({});
-  /** The same for each exercise, without the warm-up. */
-  const moved = useRef(new Map<string, number>());
-  const position = useRef(0);
-
-  useEffect(() => {
-    if (!running) return;
-    const player = (beat.current ??= new Beat());
-    if (sound) void player.start(position.current, kit);
-    let last = performance.now();
-    const tick = () => {
-      const now = performance.now();
-      const seconds = (now - last) / 1000;
-      last = now;
-      // The device slept, so the member was not training.
-      if (seconds > LONGEST_TICK) return setRunning(false);
-      const { part, id } = segmentAt(segments, position.current).segment;
-      done.current[part] = (done.current[part] ?? 0) + seconds;
-      if (id && part !== 'warmUp') moved.current.set(id, (moved.current.get(id) ?? 0) + seconds);
-      position.current = Math.min(total, position.current + seconds);
-      setElapsed(position.current);
-      if (position.current >= total) setRunning(false);
-      else if (sound) player.plan(segments, position.current);
-    };
-    const timer = setInterval(tick, 40);
-    return () => { clearInterval(timer); player.stop(); };
-  }, [running, sound, kit, segments, total]);
-
-  // Ready before the member starts, so the first beat is not missed.
-  useEffect(() => { if (sound) loadKit(kit).catch(() => {}); }, [sound, kit]);
-  useEffect(() => () => { beat.current?.close(); beat.current = null; }, []);
-
-  const jump = useCallback((to: number) => {
-    position.current = to;
-    setElapsed(to);
-    if (sound && running) void beat.current?.start(to, kit);
-  }, [sound, kit, running]);
-  return { elapsed, running, setRunning, jump, done, moved, finished: elapsed >= total, total };
-}
-
-function segmentAt(segments: Segment[], elapsed: number): { index: number; start: number; segment: Segment } {
-  let start = 0;
-  for (let index = 0; index < segments.length; index++) {
-    const segment = segments[index];
-    if (elapsed < start + segment.seconds || index === segments.length - 1) return { index, start, segment };
-    start += segment.seconds;
-  }
-  throw new Error('A class without segments');
-}
 
 /** Less than this is not worth writing down. */
 const LEAST_SECONDS = 60;
@@ -105,13 +46,12 @@ interface Props {
 /** Leads the member through a class: what to do now, for how long, and what comes next. */
 export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }: Props) {
   const navigate = useNavigate();
-  const [sound, setSound] = useState(readSoundOn);
-  const [kit, setKit] = useState(readKit);
+  const [sound, changeSound] = useSoundChoice();
   /** While the sounds are open the class waits, and goes on after if it was running. */
   const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
   const [ended, setEnded] = useState(false);
-  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound, kit);
+  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound);
   // Kept from the start, so saving again after a lost connection does not add the class twice.
   const [id] = useState(() => crypto.randomUUID());
   useScreenOn(running);
@@ -170,13 +110,6 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
     setChoosing({ wasRunning: running });
     setRunning(false);
   };
-  const changeSound = (value: Kit | null) => {
-    setSound(value !== null);
-    keepSoundOn(value !== null);
-    if (!value) return;
-    setKit(value);
-    keepKit(value);
-  };
 
   const shown = segment.kind === 'rest' ? next : segment;
   const moves = hasStepFigure(shown?.id);
@@ -231,7 +164,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
           <StopSigns />
         </div>
       </div>
-      {choosing && <SoundSheet value={sound ? kit : null} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
+      {choosing && <SoundSheet value={sound} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
     </section>
   );
 }
