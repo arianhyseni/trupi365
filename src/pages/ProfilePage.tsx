@@ -1,16 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { deleteAccount, deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
+import { deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
 import { goals, healthQuestions, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
 import { useSubmit } from '../account/useSubmit';
-import { keepOpenWorkout } from '../account/workouts';
 import plate from '../assets/bar/plate.webp';
 import { Choice, sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
+import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EditForm } from '../components/EditForm';
 import { FormError, FormPage } from '../components/FormParts';
 import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
@@ -439,18 +439,11 @@ function AccountActions() {
     if (error) throw error;
     setSent(true);
   });
-  const remove = useSubmit(async () => {
-    await deleteAccount();
-    if (user) keepOpenWorkout(user.id, null);
-    navigate('/', { replace: true });
-  });
 
   return (
     <>
-      {deleting ? (
-        <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-          <Rich text="<b>Ta fshijmë llogarinë dhe të gjitha të dhënat e tua?</b> Kjo nuk kthehet mbrapa." />
-        </ConfirmBox>
+      {deleting && user ? (
+        <ConfirmDelete userId={user.id} onNo={() => setDeleting(false)} onDeleted={() => navigate('/', { replace: true })} />
       ) : (
         <>
           <Facts rows={[['Email', user?.email]]} />
@@ -461,7 +454,7 @@ function AccountActions() {
           <p className="profile__sent" role="status">{sent && <><Rich text={'Të dërguam një lidhje te <b>{email}</b>. Hape për ta zgjedhur fjalëkalimin e ri. Kërko edhe te "Spam".'} values={{ email: user?.email }} /></>}</p>
         </>
       )}
-      <FormError message={remove.error ?? password.error} />
+      <FormError message={password.error} />
     </>
   );
 }
