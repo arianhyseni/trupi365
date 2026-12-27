@@ -302,6 +302,9 @@ img { max-width: none; }
 .day-bar > p { color: var(--soft); }
 .reasons { text-align: center; }
 .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: min(8px, 1.4vw); }
+.sheet--sounds .pads { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 10px; padding-block: 10px; }
+.sheet--sounds .pad { width: 92px; }
+.sheet--sounds .pad svg { width: 50px; height: 50px; }
 .reasons .pads { margin: 24px 0 16px; }
 .pad { display: grid; justify-items: center; gap: 9px; font-size: var(--t-small); line-height: 1.2; align-content: start; text-align: center; text-decoration: none; color: var(--soft); touch-action: manipulation; }
 .pad:hover { color: var(--ink); }

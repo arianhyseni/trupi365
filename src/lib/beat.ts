@@ -1,4 +1,5 @@
 import type { Segment } from './aerobics';
+import { loadKit, readKit, type Accent, type Kit, type KitSounds } from './sounds';
 
 /** What a piece of time needs to have sounds. */
 export type Sounding = Pick<Segment, 'seconds' | 'speed' | 'countdown'>;
@@ -7,34 +8,57 @@ export type Sounding = Pick<Segment, 'seconds' | 'speed' | 'countdown'>;
 const AHEAD = 0.4;
 /** Browsers run timers in hidden tabs only once a second. */
 const AHEAD_HIDDEN = 2.5;
+/** A sound that is late by less than this is still played, at once. */
+const LATE = 0.15;
 
-/** Plays a simple beat made by the browser. It is not a recording, so it needs no licence. */
+/** What a member hears when trying a kind of sound: four beats, then the start signal. */
+const SAMPLE: [number, Accent][] = [[0, 'first'], [0.5, 'beat'], [1, 'beat'], [1.5, 'beat'], [2, 'signal']];
+
+/** Plays the beat, countdown and signals in the kind of sound the member chose. */
 export class Beat {
   private context: AudioContext | null = null;
   private output: GainNode | null = null;
   /** Seconds of the class that already have their sounds. */
   private planned = 0;
+  /** Missing until the files are here. The class goes on without sound until then. */
+  private sounds: KitSounds | null = null;
 
   /** Call from a button, because browsers allow sound only after a tap. */
-  start(elapsed: number) {
+  start(elapsed: number, kit: Kit = readKit()): Promise<void> {
     this.stop();
+    this.sounds = null;
     try {
       this.context ??= new AudioContext();
       void this.context.resume();
       this.output = this.context.createGain();
-      this.output.gain.value = 0.7;
+      this.output.gain.value = 0.9;
       this.output.connect(this.context.destination);
       this.planned = elapsed;
     } catch {
       // Without sound the class still works.
       this.context = this.output = null;
     }
+    const { output } = this;
+    return loadKit(kit).then(
+      // Another start or a stop can have come in between.
+      (sounds) => { if (output && output === this.output) this.sounds = sounds; },
+      () => { /* No connection. The class still works. */ },
+    );
+  }
+
+  /** Lets the member hear a kind of sound. Call from a button. */
+  async sample(kit: Kit) {
+    await this.start(0, kit);
+    if (!this.context || !this.sounds) return;
+    const from = this.context.currentTime + 0.05;
+    for (const [at, accent] of SAMPLE) this.play(from + at, accent);
   }
 
   /** Silences what was already planned. */
   stop() {
     this.output?.disconnect();
     this.output = null;
+    this.sounds = null;
   }
 
   close() {
@@ -45,38 +69,23 @@ export class Beat {
 
   /** Plans the sounds up to a little after `elapsed`. Call it often. */
   plan(segments: Sounding[], elapsed: number) {
-    if (!this.context || !this.output) return;
+    if (!this.context || !this.output || !this.sounds) return;
     const until = elapsed + (document.hidden ? AHEAD_HIDDEN : AHEAD);
-    for (const { at, accent } of soundsBetween(segments, Math.max(this.planned, elapsed), until)) {
-      this.play(this.context.currentTime + at - elapsed, accent);
+    // The clock has already moved a little at the first call, and the sound right at the start still counts.
+    const from = elapsed - this.planned < LATE ? this.planned : elapsed;
+    for (const { at, accent } of soundsBetween(segments, from, until)) {
+      this.play(Math.max(0, this.context.currentTime + at - elapsed), accent);
     }
     this.planned = Math.max(this.planned, until);
   }
 
   private play(at: number, accent: Accent) {
-    const sound = this.context!.createOscillator();
-    const volume = this.context!.createGain();
-    const [from, to, loud, length] = tones[accent];
-    sound.type = accent === 'signal' || accent === 'countdown' ? 'sine' : 'triangle';
-    sound.frequency.setValueAtTime(from, at);
-    sound.frequency.exponentialRampToValueAtTime(to, at + length);
-    volume.gain.setValueAtTime(loud, at);
-    volume.gain.exponentialRampToValueAtTime(0.001, at + length);
-    sound.connect(volume).connect(this.output!);
+    const sound = this.context!.createBufferSource();
+    sound.buffer = this.sounds![accent];
+    sound.connect(this.output!);
     sound.start(at);
-    sound.stop(at + length);
   }
 }
-
-/** first: the first of 8 beats. signal: something new starts in a part without a beat. countdown: the last three seconds of a rest. */
-type Accent = 'first' | 'beat' | 'signal' | 'countdown';
-/** Pitch at the start and end, loudness and seconds. */
-const tones: Record<Accent, [number, number, number, number]> = {
-  first: [330, 90, 1, 0.16],
-  beat: [190, 60, 0.75, 0.13],
-  signal: [660, 660, 0.4, 0.35],
-  countdown: [440, 440, 0.3, 0.12],
-};
 
 /** The sounds from one moment of the class up to another. */
 export function soundsBetween(segments: Sounding[], from: number, until: number): { at: number; accent: Accent }[] {
