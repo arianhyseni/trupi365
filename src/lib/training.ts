@@ -180,6 +180,10 @@ export function readSet({ kind, optionalWeight }: Pick<DraftExercise, 'kind' | '
   return { set };
 }
 
+/** Ticks a set with the numbers on the screen, also when the member changed none of them. */
+export const tickSet = (exercise: DraftExercise, index: number, shown: Partial<Record<Field, string>>): DraftExercise =>
+  ({ ...exercise, sets: exercise.sets.map((set, i) => (i === index ? { ...shown, done: true } : set)) });
+
 /** Only ticked sets are saved, and only exercises that have one. */
 export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
   const exercises = draft.exercises.map((exercise): LoggedExercise => ({

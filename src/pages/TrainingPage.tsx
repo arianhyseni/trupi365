@@ -27,7 +27,7 @@ import { comparable, travelling } from '../lib/travel';
 import { formatNumber } from '../lib/text';
 import { changedWeight } from '../lib/weights';
 import {
-  doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, toSaved, typeClock,
+  doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, tickSet, toSaved, typeClock,
   type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
 } from '../lib/training';
 import { tapeScale, withGoal } from '../lib/tape';
@@ -151,7 +151,7 @@ function Training({ userId, opened, account, history }: Props) {
     const read = readSet(exercise, shown);
     if ('missing' in read) return setMissingField(read.missing);
     settle();
-    const ticked = { ...draft, exercises: exercises.map((e, i) => (i === current ? { ...e, sets: sets.map((s, n) => (n === row ? { ...s, done: true } : s)) } : e)) };
+    const ticked = { ...draft, exercises: exercises.map((e, i) => (i === current ? tickSet(e, row, shown) : e)) };
     const after = clockLeft > 0 ? withNextRound(ticked) : ticked;
     // Nothing to rest for after the last set.
     const seconds = openSets(after) > 0 ? restAfter(after, exercise) : 0;

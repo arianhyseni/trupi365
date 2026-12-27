@@ -6,7 +6,7 @@ import { library } from '../data/library';
 import { libraryId, musclesOf, programIdOf } from '../data/logging';
 import { trainedDays, weekStreak } from './streak';
 import {
-  draftExercise, draftOf, lastTime, newDraft, nextExercise, parseField, readSet, setText, shownSet, toSaved, typeClock,
+  draftExercise, draftOf, lastTime, newDraft, nextExercise, parseField, readSet, setText, shownSet, tickSet, toSaved, typeClock,
   type ExercisePlan, type SavedWorkout,
 } from './training';
 import { samplePlan } from './week';
@@ -67,6 +67,13 @@ describe('fields of a set', () => {
 });
 
 describe('workouts', () => {
+  it('saves the numbers on the screen for sets that nobody changed', () => {
+    const draft = newDraft({ name: 'A', circuit: false, plans: [plan()] }, '2026-12-24');
+    let [exercise] = draft.exercises;
+    exercise = tickSet(exercise, 0, { kg: '40', reps: '8' });
+    for (const row of [1, 2]) exercise = tickSet(exercise, row, shownSet(exercise, row));
+    expect(toSaved({ ...draft, exercises: [exercise] }, 30).exercises[0].sets).toEqual(Array(3).fill({ kg: 40, reps: 8 }));
+  });
   it('saves only ticked sets, and opens again the same', () => {
     const draft = newDraft({ name: 'A', circuit: false, plans: [plan(), plan({ id: 'plank', kind: 'time' })] }, '2026-12-24');
     draft.exercises[0].sets[1] = { kg: '12,5', reps: '10', done: true };
