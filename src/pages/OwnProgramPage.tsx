@@ -16,9 +16,10 @@ import { DoseSheet, NameSheet } from '../components/OwnSheets';
 import { Mark, ProgramReview, Seal, verdictTitle } from '../components/ProgramReview';
 import { Rich } from '../components/Rich';
 import { figures } from '../data/figures';
+import { isCardio } from '../data/ownExtras';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { todayIso } from '../lib/date';
-import { isPerSide, mayAdd, moveDay, ownAmount, ownLibrary, ownLimits, ownMinutes, ownName, suggestedDose, type OwnDay, type OwnExercise } from '../lib/ownProgram';
+import { isPerSide, mayAdd, minutesOf, moveDay, muscleWork, ownDose, ownLibrary, ownLimits, ownMinutes, ownName, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from '../lib/ownProgram';
 import { stageOf, type Stage } from '../lib/program';
 import { checks, missingMuscles, reviewOwn } from '../lib/review';
 import { useSportColor } from '../lib/useSportColor';
@@ -102,7 +103,7 @@ function Builder({ profile, health, saved, stage }: Props) {
   const dosed = typeof open === 'object' && open ? exercises.find((e) => e.id === open.dose) : undefined;
   const remarks = useMemo(() => (days.length ? reviewOwn(days, stage, health, profile.split) : null), [days, stage, health, profile.split]);
   const serious = remarks?.some((r) => r.severity === 'high') ?? false;
-  const week = days.flatMap((d) => d.exercises).map((e) => ({ sets: e.sets, main: byId.get(e.id)!.main, helping: byId.get(e.id)!.helping }));
+  const week = days.flatMap((d) => d.exercises).map(muscleWork);
 
   return (
     <section className="my-week own gutter">
@@ -131,7 +132,10 @@ function Builder({ profile, health, saved, stage }: Props) {
               {exercises.map((e) => {
                 const remark = remarks?.find((r) => r.exercises?.includes(e.id) && (r.day === undefined || r.day === day));
                 const name = byId.get(e.id)!.name;
-                const setSets = (sets: number) => setExercises(exercises.map((x) => (x === e ? { ...e, sets } : x)));
+                const cardio = isCardio(e.id);
+                const count = cardio ? minutesOf(e) : e.sets;
+                const [least, most] = cardio ? ownLimits.minutes : ownLimits.sets;
+                const setCount = (n: number) => setExercises(exercises.map((x) => (x === e ? (cardio ? withMinutes(e, n) : { ...e, sets: n }) : x)));
                 return (
                   <li key={e.id}>
                     {figures[e.id] ? <img src={figures[e.id]!.still} alt="" width="440" height="550" /> : <span />}
@@ -140,13 +144,13 @@ function Builder({ profile, health, saved, stage }: Props) {
                       {remark && <span className={`own__flag is-${remark.severity}`}><Mark kind={remark.severity} />{mayAdd(e.id, stage, health) ? checks[remark.check] : t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</span>}
                     </span>
                     <span className="own__sets">
-                      <button type="button" aria-label={t('{name}, një seri më pak', { name })} disabled={e.sets <= ownLimits.sets[0]} onClick={() => setSets(e.sets - 1)}>−</button>
+                      <button type="button" aria-label={cardio ? t('{name}, një minutë më pak', { name }) : t('{name}, një seri më pak', { name })} disabled={count <= least} onClick={() => setCount(count - 1)}>−</button>
                       <button type="button" className="own__dose" aria-haspopup="dialog" onClick={() => setOpen({ dose: e.id })}>
-                        {e.sets} × {ownAmount(e)}
-                        <small>{t(isPerSide(e.id) ? 'për çdo anë, pushim {rest} s' : 'pushim {rest} s', { rest: e.rest })}</small>
+                        {ownDose(e)}
+                        <small>{cardio ? t('pa ndalesë') : t(isPerSide(e.id) ? 'për çdo anë, pushim {rest} s' : 'pushim {rest} s', { rest: e.rest })}</small>
                         <span className="visually-hidden">{t('Ndrysho')}: {name}</span>
                       </button>
-                      <button type="button" aria-label={t('{name}, një seri më shumë', { name })} disabled={e.sets >= ownLimits.sets[1]} onClick={() => setSets(e.sets + 1)}>+</button>
+                      <button type="button" aria-label={cardio ? t('{name}, një minutë më shumë', { name }) : t('{name}, një seri më shumë', { name })} disabled={count >= most} onClick={() => setCount(count + 1)}>+</button>
                     </span>
                   </li>
                 );

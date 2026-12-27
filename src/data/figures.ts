@@ -42,14 +42,14 @@ export function figure(file: string, tempo: Tempo, phases: [string, string]): Fi
 const lower = seconds(2.4, 0.4, 1.3, 0.6);
 const lift = seconds(1.3, 0.6, 2.2, 0.5);
 
-const withMotion = (file: string, { tempo, phases }: (typeof motions)[keyof typeof motions]) => figure(file, tempo, phases);
+const withMotion = (file: string, { tempo, phases, ...rest }: (typeof motions)[keyof typeof motions]): Figure => ({ ...figure(file, tempo, phases), ...rest });
 
 const fromLibrary = Object.fromEntries(Object.entries<MoreExercise>(moreExercises).map(([id, { english, motion }]) => {
   return [id, withMotion(slugOf(english), motions[motion])];
 }));
 
 // The trainer approved the technique of the program figures in December 2026.
-// The ones from moreExercises.ts still need that check.
+// Of the ones from moreExercises.ts, only the last 31 have had that check.
 /** Moving figures by exercise. Exercises without one show the working muscles instead. */
 export const figures: Partial<Record<string, Figure>> = {
   ...fromLibrary,

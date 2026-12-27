@@ -1,10 +1,11 @@
 import type { Level, SavedHealth } from '../account/options';
 import { bigMuscles, type Load } from '../data/fitnessProgram';
+import { cardioMinutes, isCardio } from '../data/ownExtras';
 import { trackedMuscles, type Muscle, type TrackedMuscle } from '../data/muscles';
 import { weekdays } from '../data/plans';
 import type { SplitId } from '../data/splits';
 import { lang, t } from '../i18n';
-import { MOST_OWN_EXERCISES, isFast, loadOf, mayAdd, meantFor, missingEquipment, ownAmount, ownLibrary, ownMinutes, suggestedDose, type OwnDay, type OwnExercise } from './ownProgram';
+import { MOST_OWN_EXERCISES, isFast, loadOf, mayAdd, meantFor, minutesOf, missingEquipment, muscleWork, ownAmount, ownLibrary, ownMinutes, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
 import type { Stage } from './program';
 import { formatNumber } from './text';
 import { LOW_SETS, setsPerMuscle } from './volume';
@@ -72,9 +73,11 @@ function bothNames(id: string): string {
 }
 const levelOrder: Level[] = ['beginner', 'middle', 'advanced'];
 
-const setsOf = (exercises: OwnExercise[]) => setsPerMuscle(exercises.map((e) => ({ sets: e.sets, main: infoOf(e.id).main, helping: infoOf(e.id).helping })));
+const setsOf = (exercises: OwnExercise[]) => setsPerMuscle(exercises.map(muscleWork));
+/** Cardio works muscles too, but never counts as sets. */
+const worksMainly = ({ id }: OwnExercise, muscle: Muscle) => !isCardio(id) && infoOf(id).main.includes(muscle);
 const setsIn = (exercises: OwnExercise[], muscle: Muscle) => setsOf(exercises)[muscle] ?? 0;
-const mainSets = (exercises: OwnExercise[], muscle: Muscle) => exercises.reduce((sum, e) => sum + (infoOf(e.id).main.includes(muscle) ? e.sets : 0), 0);
+const mainSets = (exercises: OwnExercise[], muscle: Muscle) => exercises.reduce((sum, e) => sum + (worksMainly(e, muscle) ? e.sets : 0), 0);
 const allOf = (days: OwnDay[]) => days.flatMap((d) => d.exercises);
 const nameOf = (muscle: TrackedMuscle) => trackedMuscles[muscle];
 /** A weekday in the middle of a sentence: only English keeps the capital. */
@@ -91,7 +94,7 @@ const change = (days: OwnDay[], day: number, exercises: OwnExercise[]) =>
 function choicesFor(muscle: Muscle, stage: Stage, health: SavedHealth | null): string[] {
   const order: Load[] = ['weight', 'body', 'light', 'hold'];
   return ownLibrary
-    .filter((e) => e.main.includes(muscle) && !isFast(e.id) && mayAdd(e.id, stage, health) && !missingEquipment(e.id, stage) && !meantFor(e.id, stage))
+    .filter((e) => e.main.includes(muscle) && !isFast(e.id) && !isCardio(e.id) && mayAdd(e.id, stage, health) && !missingEquipment(e.id, stage) && !meantFor(e.id, stage))
     .sort((a, b) => Number(b.main[0] === muscle) - Number(a.main[0] === muscle) || order.indexOf(loadOf(a.id)) - order.indexOf(loadOf(b.id)))
     .map((e) => e.id);
 }
@@ -115,9 +118,9 @@ function addFor(days: OwnDay[], muscle: TrackedMuscle, stage: Stage, health: Sav
 
 const mostMinutes = ({ minutes }: Stage) => minutes * OVER_TIME;
 
-/** Fast lifts, then heavy ones, then small muscles and holds. Exercises of one kind keep their order. */
+/** Fast lifts, then heavy ones, then small muscles and holds, then cardio unless it is the warm-up. Exercises of one kind keep their order. */
 function inOrder(exercises: OwnExercise[]): OwnExercise[] {
-  const rank = (id: string) => (isFast(id) ? 0 : { weight: 1, body: 1, light: 2, hold: 3 }[loadOf(id)]);
+  const rank = (id: string) => (isCardio(id) ? (id === exercises[0].id ? -1 : 4) : isFast(id) ? 0 : { weight: 1, body: 1, light: 2, hold: 3 }[loadOf(id)]);
   return [...exercises].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
@@ -125,25 +128,30 @@ function inOrder(exercises: OwnExercise[]): OwnExercise[] {
 function trim(exercises: OwnExercise[], muscle: Muscle, most: number): OwnExercise[] {
   let next = exercises;
   while (setsIn(next, muscle) > most) {
-    const works = next.filter((e) => infoOf(e.id).main.includes(muscle));
-    const from = works.length ? works : next.filter((e) => infoOf(e.id).helping.includes(muscle));
+    const works = next.filter((e) => worksMainly(e, muscle));
+    const from = works.length ? works : next.filter((e) => !isCardio(e.id) && infoOf(e.id).helping.includes(muscle));
     const longest = from.reduce((a, b) => (b.sets >= a.sets ? b : a));
     next = longest.sets > 1 ? next.map((e) => (e === longest ? { ...e, sets: e.sets - 1 } : e)) : next.filter((e) => e !== longest);
   }
   return next;
 }
 
-/** Fewer sets, then fewer exercises, but a big muscle never loses its only one. */
+/** Fewer minutes of cardio, then fewer sets, then fewer exercises, but a big muscle never loses its only one. */
 function shorten(days: OwnDay[], day: OwnDay, most: number): OwnDay[] | null {
   let next = day.exercises;
   while (ownMinutes(next) > most) {
+    const cardio = next.find((e) => isCardio(e.id) && minutesOf(e) > cardioMinutes.suggested);
+    if (cardio) {
+      next = next.map((e) => (e === cardio ? withMinutes(e, minutesOf(e) - 1) : e));
+      continue;
+    }
     const longest = next.reduce((a, b) => (b.sets >= a.sets ? b : a));
     if (longest.sets > 2) {
       next = next.map((e) => (e === longest ? { ...e, sets: e.sets - 1 } : e));
       continue;
     }
     const others = allOf(days.filter((d) => d !== day));
-    const spare = [...next].reverse().find((e) => next.length > 1 && infoOf(e.id).main.every((m) => !bigMuscles.includes(m) || [...others, ...next].some((o) => o !== e && infoOf(o.id).main.includes(m))));
+    const spare = [...next].reverse().find((e) => next.length > 1 && (isCardio(e.id) || infoOf(e.id).main.every((m) => !bigMuscles.includes(m) || [...others, ...next].some((o) => o !== e && worksMainly(o, m)))));
     if (!spare) return null;
     next = next.filter((e) => e !== spare);
   }
@@ -203,8 +211,11 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
     const from = meantFor(e.id, stage);
     if (allowed && !from) continue;
     const used = new Set(exercises.map((x) => x.id));
-    const other = main.flatMap((m) => choicesFor(m, stage, health)).find((id) => !used.has(id));
-    const next = other ? exercises.map((x) => (x === e ? { ...suggestedDose(other, stage), sets: x.sets } : x)) : exercises.filter((x) => x !== e);
+    const choices = isCardio(e.id)
+      ? ownLibrary.map((x) => x.id).filter((id) => isCardio(id) && mayAdd(id, stage, health) && !missingEquipment(id, stage) && !meantFor(id, stage))
+      : main.flatMap((m) => choicesFor(m, stage, health));
+    const other = choices.find((id) => !used.has(id));
+    const next = other ? exercises.map((x) => (x === e ? { ...suggestedDose(other, stage), sets: x.sets, ...(isCardio(other) && { amount: x.amount }) } : x)) : exercises.filter((x) => x !== e);
     const instead = other ? t('Në vend të tij: {exercise}.', { exercise: bothNames(other) }) : '';
     const far = from !== null && levelOrder.indexOf(from) - levelOrder.indexOf(stage.level) > 1;
     say({
@@ -226,7 +237,7 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
     if (sets <= most) continue;
     crowded.add(m);
     say({
-      id: `day-${day}-${m}`, check: 'sets', day, exercises: exercises.filter((e) => infoOf(e.id).main.includes(m)).map((e) => e.id), severity: sets > limitOf(m, DAY_SETS.high) ? 'high' : 'middle',
+      id: `day-${day}-${m}`, check: 'sets', day, exercises: exercises.filter((e) => worksMainly(e, m)).map((e) => e.id), severity: sets > limitOf(m, DAY_SETS.high) ? 'high' : 'middle',
       title: t('{muscle}: {sets} seri në një ditë', { muscle: nameOf(m), sets: formatNumber(sets) }),
       why: t('{day}. Mbi {most} seri në një stërvitje shtojnë pak dhe lodhin shumë.', { day: weekdays[day], most: formatNumber(most) }),
       fix: { label: t('Hiq disa seri'), days: change(days, day, trim(exercises, m, most)) },
@@ -358,7 +369,7 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
         fix: { label: t('Shkurtoje'), days: shorter },
       });
     }
-    const late = d.exercises.filter((e, i) => isFast(e.id) && d.exercises.slice(0, i).some((x) => !isFast(x.id)));
+    const late = d.exercises.filter((e, i) => isFast(e.id) && d.exercises.slice(0, i).some((x) => !isFast(x.id) && !isCardio(x.id)));
     // A small exercise before the first heavy one for the same muscle. For the glutes that is a good warm-up.
     const early = d.exercises.filter((e, i) => {
       if (loadOf(e.id) !== 'light' || infoOf(e.id).main.includes('gluteal')) return false;

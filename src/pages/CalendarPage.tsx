@@ -102,14 +102,14 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
         {inMonth.length > 0 ? (
           <ul className="day-list">
             {inMonth.map((w) => {
-              const sets = w.exercises.reduce((sum, e) => sum + e.sets.length, 0);
+              const sets = w.exercises.reduce((sum, e) => sum + (e.kind === 'clock' ? 0 : e.sets.length), 0);
               const timeOnly = isClass(w);
               return (
                 <li key={w.id}>
                   <span>
                     <b>{workoutName(w.name)}</b>
                     <small>{weekdays[weekdayOf(w.performed_on)]}, {formatDate(w.performed_on)}</small>
-                    <small>{[isExtra(w.name) && t('Shtesë'), !timeOnly && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), !timeOnly && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
+                    <small>{[isExtra(w.name) && t('Shtesë'), !timeOnly && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), sets > 0 && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
                   </span>
                   <Link className="history__open" to={`/kalendari/${w.id}`} aria-label={t('Ndrysho {name}, {performed_on}', { name: workoutName(w.name), performed_on: formatDate(w.performed_on) })}>{t('Ndrysho')}</Link>
                 </li>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { isCardio } from '../data/ownExtras';
 import { nameToSave, shortWeekdays, weekdays } from '../data/plans';
-import { LONGEST_NAME, isHeld, isTakenName, ownAmount, ownLibrary, ownLimits, ownName, type OwnDay, type OwnExercise } from '../lib/ownProgram';
+import { LONGEST_NAME, isHeld, isTakenName, minutesOf, ownAmount, ownLibrary, ownLimits, ownName, withMinutes, type OwnDay, type OwnExercise } from '../lib/ownProgram';
 import { exerciseName } from './ExerciseName';
 import { Field, FormError } from './FormParts';
 import { Sheet } from './Sheet';
@@ -36,19 +37,21 @@ interface DoseProps {
 export function DoseSheet({ exercise, suggested, at, count, onChange, onMove, onRemove, onClose }: DoseProps) {
   const { id, sets, amount, rest } = exercise;
   const [low, high = low] = amount;
+  const cardio = isCardio(id);
   const change = (part: Partial<OwnExercise>) => onChange({ ...exercise, ...part });
   return (
     <Sheet title={exerciseName(id, ownLibrary.find((e) => e.id === id)!.name)} onClose={onClose}>
-      <p className="muted">{t('E sugjeruar për ty: {sets} × {amount}, pushim {rest} s', { sets: suggested.sets, amount: ownAmount(suggested), rest: suggested.rest })}</p>
+      <p className="muted">{cardio ? t('E sugjeruar për ty: {minutes} minuta', { minutes: minutesOf(suggested) }) : t('E sugjeruar për ty: {sets} × {amount}, pushim {rest} s', { sets: suggested.sets, amount: ownAmount(suggested), rest: suggested.rest })}</p>
       <div className="steppers">
-        <Stepper name={t('Seri')} value={sets} limits={ownLimits.sets} onChange={(n) => change({ sets: n })} />
-        {isHeld(id) ? <Stepper name={t('Sekonda')} value={low} limits={ownLimits.seconds} onChange={(n) => change({ amount: [n] })} /> : (
+        {cardio && <Stepper name={t('Minuta')} value={minutesOf(exercise)} limits={ownLimits.minutes} onChange={(n) => onChange(withMinutes(exercise, n))} />}
+        {!cardio && <Stepper name={t('Seri')} value={sets} limits={ownLimits.sets} onChange={(n) => change({ sets: n })} />}
+        {!cardio && (isHeld(id) ? <Stepper name={t('Sekonda')} value={low} limits={ownLimits.seconds} onChange={(n) => change({ amount: [n] })} /> : (
           <>
             <Stepper name={t('Përsëritje, nga')} value={low} limits={ownLimits.reps} onChange={(n) => change({ amount: [n, Math.max(n, high)] })} />
             <Stepper name={t('deri në')} value={high} limits={ownLimits.reps} onChange={(n) => change({ amount: [Math.min(n, low), n] })} />
           </>
-        )}
-        <Stepper name={t('Pushim, sekonda')} value={rest} limits={ownLimits.rest} onChange={(n) => change({ rest: n })} />
+        ))}
+        {!cardio && <Stepper name={t('Pushim, sekonda')} value={rest} limits={ownLimits.rest} onChange={(n) => change({ rest: n })} />}
       </div>
       <div className="own__moves">
         <button type="button" className="button button--quiet" disabled={at === 0} onClick={() => onMove(-1)}>{t('Më lart')}</button>

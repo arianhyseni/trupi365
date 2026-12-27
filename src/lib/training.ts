@@ -1,5 +1,6 @@
 import type { Range, Slot } from '../data/fitnessProgram';
 import type { LogKind } from '../data/logging';
+import { isCardio } from '../data/ownExtras';
 import { nameToSave } from '../data/plans';
 import { t } from '../i18n';
 import { formatNumber } from './text';
@@ -206,7 +207,7 @@ export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
 }
 
 /** A class is saved only as the time of its parts. */
-export const isClass = ({ exercises }: Pick<SavedWorkout, 'exercises'>) => exercises.every((e) => e.kind === 'clock');
+export const isClass = ({ exercises }: Pick<SavedWorkout, 'exercises'>) => exercises.every((e) => e.kind === 'clock' && !isCardio(e.id));
 
 /** One set in words, such as "12,5 kg × 10". */
 export function setText(kind: LogKind, set: LoggedSet): string {

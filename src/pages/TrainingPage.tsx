@@ -19,6 +19,7 @@ import { Tape } from '../components/Tape';
 import { Tour, useTour } from '../components/Tour';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
+import { isCardio } from '../data/ownExtras';
 import { isTravel, workoutName } from '../data/plans';
 import { doseOf } from '../data/splits';
 import { sportLooks } from '../data/sportLooks';
@@ -134,7 +135,9 @@ function Training({ userId, opened, account, history }: Props) {
 
   const last = history ? lastTime(results, draft, exercise.id) : undefined;
   // With another weight, last time's repetitions say little.
-  const start = suggested ? last?.map(() => ({ kg: suggested })) : last;
+  // Cardio starts at the minutes of the plan, not at last time's.
+  const cardio = isCardio(exercise.id);
+  const start = suggested ? last?.map(() => ({ kg: suggested })) : cardio ? undefined : last;
   const { kind, sets } = exercise;
   const firstOpen = sets.findIndex((s) => !s.done);
   const allDone = firstOpen < 0;
@@ -206,7 +209,7 @@ function Training({ userId, opened, account, history }: Props) {
     );
   }
 
-  const setName = (i: number) => `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
+  const setName = (i: number) => cardio ? t('Koha') : `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
   const lineOf = () => {
     if (missingField) return missingField === 'kg' ? t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
     if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
@@ -214,7 +217,7 @@ function Training({ userId, opened, account, history }: Props) {
     if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: row + 1, time: formatClock(clockLeft) });
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
-    const place = circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
+    const place = cardio ? `${exercise.target}.` : circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
     if (!anyDone && workout.intro.length) return `${place} ${t('Ngrohu më parë.')}`;
     if (suggested) return `${place} ${t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}`;
     if (last?.[row]) return `${place} ${t('Herën e kaluar:')} ${setText(kind, last[row])}`;
@@ -277,6 +280,7 @@ function Training({ userId, opened, account, history }: Props) {
           <div className="workout__act">
             {resting ? <button type="button" className="workout__seconds" aria-label={t('Hiq 15 sekonda')} onClick={() => addRest(-15)}>−15</button>
               : picked !== null && onRing.done ? <Pad label={t('Hiqe')} icon={padIcons.undo} onClick={() => { replaceSet({ ...onRing, done: false }); settle(); }} />
+              : allDone && cardio ? <span />
               : allDone ? <Pad label={circuit ? t('Shto raund') : t('Shto seri')} icon={padIcons.plus} onClick={() => replaceExercise({ ...exercise, sets: [...sets, { done: false }] })} />
               : swaps.length > 0 ? <Pad label={t('Ndërro')} icon={padIcons.switch} aria-haspopup="dialog" onClick={() => setAsking('swap')} /> : <span />}
             <SetRing
@@ -307,7 +311,7 @@ function Training({ userId, opened, account, history }: Props) {
         <Sheet title={exerciseName(exercise.id, exercise.name)} className="sheet--workout" onClose={() => setAsking(null)}>
           <StopSigns />
           <dl>
-            <div><dt>{workoutName(draft.name)}</dt><dd>{sets.length} × {exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}</dd></div>
+            <div><dt>{workoutName(draft.name)}</dt><dd>{!cardio && `${sets.length} × `}{exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}</dd></div>
             {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
