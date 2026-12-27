@@ -362,7 +362,7 @@ function Done({ result, profile, outcome, start, last }: { result: TestResult; p
           : t('Niveli mbetet siç e zgjodhe.')}</p>
         {outcome.offer && !raised && <button type="button" className="button button--accent" disabled={up.busy} onClick={() => up.submit()}>{t('Kalo në nivelin {level}', { level: labelOf(levels, outcome.offer) })}</button>}
         <FormError message={up.error} />
-        {outcome.level !== profile.level && !raised && <p><Link to="/profili#sporti">{t('Hap "Profili im"')}</Link></p>}
+        {outcome.level !== profile.level && !raised && <p><Link to="/profili#pervoja">{t('Hap "Profili im"')}</Link></p>}
       </div>
       <Results result={result} profile={profile} age={ageOf(profile.birth_year!, result.taken_on)} />
       {start && <p>{startTexts[start]}</p>}

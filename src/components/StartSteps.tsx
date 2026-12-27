@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { equipmentOptions, goals, healthQuestions, levels, type Goal, type ProfileAnswers, type Sport } from '../account/options';
+import { equipmentOptions, goals, healthQuestions, levels, type Goal, type Profile, type ProfileAnswers, type Sport } from '../account/options';
 import plate from '../assets/bar/plate.webp';
 import bands from '../assets/places/bands.webp';
 import chair from '../assets/places/chair.webp';
@@ -19,12 +19,12 @@ import { DateField } from './DateField';
 import { Field } from './FormParts';
 import { HeightTape, Nudge } from './HeightTape';
 import { MinutesDial } from './MinutesDial';
-import { HealthFields, SportLine, TrainedLately, chosenDays, questionsFor, toggleDay, type HealthDraft } from './ProfileFields';
+import { HealthFields, TrainedLately, chosenDays, questionsFor, toggleDay, type HealthDraft } from './ProfileFields';
 import { Tape } from './Tape';
 
 /*
  * The questions for a new member, one topic at a time. Each topic has one large thing to touch.
- * "Profili im" asks the same in short forms, from ProfileFields.
+ * "Profili im" opens the same ones to change an answer.
  */
 
 interface Props<T> {
@@ -32,7 +32,7 @@ interface Props<T> {
   onChange: (changes: Partial<T>) => void;
 }
 
-type You = Pick<ProfileAnswers, 'first_name' | 'sport'> & { sex: ProfileAnswers['sex'] | null };
+type You = Pick<ProfileAnswers, 'first_name'> & { sex: ProfileAnswers['sex'] | null };
 
 /** The age from the first page, and the two years it can mean. */
 export interface AgeGuess {
@@ -61,7 +61,6 @@ export function YouStep({ value, onChange, birthYear, onBirthYear, guess }: Prop
           </div>
         )
         : <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} autoFocus={guess !== null && !birthYear} value={birthYear} onChange={(e) => onBirthYear(e.target.value)} />}
-      <SportLine value={value} onChange={onChange} />
     </>
   );
 }
@@ -88,7 +87,7 @@ export function BodyStep({ text, onText }: { text: BodyText; onText: (text: Body
 }
 
 /** The way from today to the goal, on a field of 390 by 170, and the same small, on 34 by 26. */
-const goalLines: Record<Goal, { way: string; end: number; small: string }> = {
+export const goalLines: Record<Goal, { way: string; end: number; small: string }> = {
   fitness: { way: 'M20 92C60 92 62 64 92 64S124 100 154 96 190 62 220 66 262 92 290 80 340 66 356 66', end: 66, small: 'M3 14c4-9 7-9 11-1s7 8 11-1 5-4 6-3' },
   weight: { way: 'M20 40C90 44 110 74 180 84S290 112 356 116', end: 116, small: 'M3 5c9 1 12 9 28 16' },
   strength: { way: 'M20 122H76V104H132V86H188V68H244V50H300V32H356', end: 32, small: 'M3 22h7v-6h7v-6h7V4h7' },
@@ -133,7 +132,7 @@ export function ExperienceStep({ value, onChange }: Props<Pick<ProfileAnswers, '
   );
 }
 
-const placePictures: Partial<Record<ProfileAnswers['place'], string>> = { home, gym };
+export const placePictures: Partial<Record<ProfileAnswers['place'], string>> = { home, gym };
 const equipmentPictures = { chair, bands, dumbbells: sportLooks.fitness.alone };
 
 const Tick = () => <i className="check-dot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" /></svg></i>;
@@ -169,7 +168,7 @@ export function PlaceStep({ value, onChange }: Props<Pick<ProfileAnswers, 'place
   );
 }
 
-export function WeekStep({ sport, value, onChange }: Props<Pick<ProfileAnswers, 'days_per_week' | 'training_days' | 'minutes'>> & { sport: Sport | null }) {
+export function WeekStep({ sport, split, value, onChange }: Props<Pick<ProfileAnswers, 'days_per_week' | 'training_days' | 'minutes'>> & { sport: Sport | null; split?: Profile['split'] }) {
   const [refused, setRefused] = useState(false);
   const days = chosenDays(value);
   const press = (day: number) => {
@@ -183,7 +182,7 @@ export function WeekStep({ sport, value, onChange }: Props<Pick<ProfileAnswers, 
       <Bar label={t('Cilat ditë ke?')} loaded={days} pressed={(day) => days.includes(day)} onPress={press} />
       {/* A message takes the place of the count, so nothing below moves. */}
       <p className="week-says" role="status">
-        {(refused ? daysProblem(sport, []) : daysProblem(sport, days)) ?? daysAdvice(sport, days) ?? t('{days} ditë stërvitje, {rest} pushim', { days: days.length, rest: 7 - days.length })}
+        {(refused ? daysProblem(sport, []) : daysProblem(sport, days)) ?? daysAdvice(sport, days, split) ?? t('{days} ditë stërvitje, {rest} pushim', { days: days.length, rest: 7 - days.length })}
       </p>
       <MinutesDial value={value.minutes} onChange={(minutes) => onChange({ minutes })} />
     </>

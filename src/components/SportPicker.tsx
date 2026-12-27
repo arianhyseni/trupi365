@@ -1,15 +1,13 @@
-import { useId, useState, type CSSProperties, type PointerEvent } from 'react';
-import { Link } from 'react-router';
-import { choicesQuery, sports, type Sport } from '../account/options';
+import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { sports, type Sport } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
-import { Rich } from './Rich';
 
 interface Props {
   sport: Sport;
-  /** The age from the first page goes along to sign-up. */
-  age: number | null;
   onChange: (sport: Sport) => void;
+  /** What to do with the chosen sport. */
+  children: ReactNode;
 }
 
 /** Each sport's part of the wheel, in degrees. The first one is at the top. */
@@ -30,7 +28,7 @@ function arc(from: number, to: number, radius: number): string {
 const nameLine = (middle: number) => (middle > 90 && middle < 270 ? arc(middle + HALF, middle - HALF, RING + 6) : arc(middle - HALF, middle + HALF, RING - 6));
 
 /** Inside the window that slides up: a wheel with the sports, and the equipment of the chosen one in the middle. */
-export function SportPicker({ sport, age, onChange }: Props) {
+export function SportPicker({ sport, onChange, children }: Props) {
   const id = useId();
   const index = sports.findIndex((s) => s.value === sport);
   const [turn, setTurn] = useState(index * PART);
@@ -85,10 +83,7 @@ export function SportPicker({ sport, age, onChange }: Props) {
       <div className="picker__texts" aria-live="polite">
         {sports.map((s) => <p key={s.value} data-shown={s.value === sport}>{sportLooks[s.value].text}</p>)}
       </div>
-      <div className="picker__go">
-        <Link className="button button--big button--glass" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Vazhdo me {withName}', { withName: sportLooks[sport].withName })}</Link>
-        <p><Rich text="Ke llogari? <a>Hyr</a>" tags={{ a: <Link to="/hyr" /> }} /></p>
-      </div>
+      <div className="picker__go">{children}</div>
     </div>
   );
 }

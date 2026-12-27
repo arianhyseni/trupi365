@@ -7,7 +7,7 @@ import { toSport, type Person, type Profile, type ProfileAnswers } from '../acco
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { AgreeToTerms, FormError, FormPage } from '../components/FormParts';
-import { goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { SportLine, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { BodyStep, ExperienceStep, GoalStep, HealthStep, PlaceStep, WeekStep, YouStep, type AgeGuess } from '../components/StartSteps';
 import { BIRTH_YEAR_PROBLEM, birthYearsFor, bodyText, readBirthYear, readBody } from '../lib/body';
 import { toAge } from '../data/ageLooks';
@@ -156,6 +156,7 @@ function Questions({ saved }: { saved: Account }) {
         <p className="visually-hidden" ref={headingRef} tabIndex={-1}>{t('Hapi {n} nga {count}', { n: step + 1, count: steps.length })}</p>
         <div className={`questions__body questions__body--${room}`} key={room}>
           {room === 'you' && <YouStep value={profile} onChange={change} birthYear={birthYear} onBirthYear={setBirthYear} guess={ageGuess} />}
+          {room === 'you' && <SportLine value={profile} onChange={change} />}
           {room === 'you' && mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           {room === 'body' && <BodyStep text={body} onText={setBody} />}
           {room === 'goal' && <GoalStep value={profile} onChange={change} />}
