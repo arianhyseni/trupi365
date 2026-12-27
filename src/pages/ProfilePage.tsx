@@ -6,6 +6,7 @@ import { goals, healthQuestions, labelOf, levels, soreAreas, sports, type Person
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
+import { useSignOut } from '../account/useSignOut';
 import { useSubmit } from '../account/useSubmit';
 import plate from '../assets/bar/plate.webp';
 import { Choice, sexOptions } from '../components/Choice';
@@ -14,10 +15,11 @@ import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EditForm } from '../components/EditForm';
 import { FormError, FormPage } from '../components/FormParts';
 import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { Face } from '../components/Face';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
-import { avatarAgeOf, avatarAges, avatarPicture, avatarsFor } from '../data/avatars';
+import { avatarAgeOf, avatarAges, avatarsFor } from '../data/avatars';
 import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
@@ -118,20 +120,11 @@ export function ProfilePage() {
   );
 }
 
-/** The chosen picture, or the first letter of the name. */
-function Face({ avatar, name }: { avatar: string | null; name: string }) {
-  const picture = avatarPicture(avatar);
-  return <span className="face" aria-hidden="true">{picture ? <img src={picture} alt="" width="320" height="320" /> : Array.from(name.trim())[0]?.toUpperCase()}</span>;
-}
-
 function SignOutButton() {
-  const { busy, error, submit } = useSubmit(async () => {
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-  });
+  const { busy, error, signOut } = useSignOut();
   return (
     <>
-      <button type="button" className="button button--quiet" disabled={busy} onClick={() => submit()}>
+      <button type="button" className="button button--quiet" disabled={busy} onClick={() => signOut()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M15 8l4 4-4 4M19 12H9" /></svg>
         {t('Dil')}
       </button>

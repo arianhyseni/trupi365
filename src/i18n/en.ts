@@ -38,6 +38,12 @@ const header = {
   'Ushtrimet': 'Exercises',
   'Kushtet': 'Terms',
   'Privatësia': 'Privacy',
+  'Faqet': 'Pages',
+  '{count} ditë': '{count} {count:day|days}',
+  'E pashënuar': 'Not noted',
+  'Ndrysho programin': 'Change the program',
+  'Stërvitje në shqip': 'Your training week',
+  'Ke një pyetje?': 'Do you have a question?',
 };
 
 // Messages when something fails

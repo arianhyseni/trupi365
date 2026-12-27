@@ -1,9 +1,10 @@
 import { useNewMessages } from '../account/chat';
+import chat from '../assets/objects/chat.webp';
 import { t } from '../i18n';
-import { PadLink, padIcons } from './Pad';
+import { PicLink } from './Pic';
 
-/** Only on "Java ime" while an answer from Trupi365 waits. The way to write is in "Profili im" and at the end of every page. */
+/** Only on "Java ime" while an answer from Trupi365 waits. The way to write is in "Më shumë" and at the end of every page. */
 export function MessagesPad() {
   if (useNewMessages().answers === 0) return null;
-  return <PadLink label={t('Përgjigje')} icon={padIcons.message} waiting aria-label={t('Ke një përgjigje të re')} to="/mesazhet" />;
+  return <PicLink colors="chat" image={chat} size={240} waiting label="Trupi365" title={t('Ke një përgjigje të re')} to="/mesazhet" />;
 }

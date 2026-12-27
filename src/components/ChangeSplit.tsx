@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { sportLooks } from '../data/sportLooks';
 import { updateProfile } from '../account/data';
 import type { Profile } from '../account/options';
 import { useUserId } from '../account/useUserId';
 import { splitOf, type SplitId } from '../data/splits';
 import { t } from '../i18n';
 import { EditForm } from './EditForm';
-import { Pad, padIcons } from './Pad';
+import { Pic } from './Pic';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -24,7 +25,7 @@ export function ChangeSplit(props: Props) {
   if (props.choices.length < 2) return null;
   return (
     <>
-      <Pad label={t('Ndarja')} icon={padIcons.split} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Pic colors="own" image={sportLooks.crossfit.alone} size={180} label={t('Ndarja')} title={splitOf(props.current).name} aria-haspopup="dialog" onClick={() => setOpen(true)} />
       {open && <Sheet title={t('Ndarja e stërvitjeve')} className="sheet--splits" keepOpen onClose={close}><SplitForm {...props} close={close} /></Sheet>}
     </>
   );

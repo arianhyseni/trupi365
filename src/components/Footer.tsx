@@ -1,18 +1,49 @@
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { Brand } from './Brand';
-import { LanguageSwitch } from './LanguageSwitch';
+import { useMember } from '../account/member';
+import chat from '../assets/objects/chat.webp';
 import { contactEmail } from '../data/contact';
+import { pages, type PageLink } from '../data/pages';
+import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
+import { Brand } from './Brand';
+import { Icon } from './Icon';
+import { LanguageSwitch } from './LanguageSwitch';
+
+const memberPages: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.exercises, pages.own, pages.year, pages.timer, pages.travel, pages.test, pages.food, pages.sleep, pages.profile];
+const visitorPages: PageLink[] = [pages.exercises, pages.signIn, pages.join];
+const equipment = [sportLooks.fitness, sportLooks.aerobics, sportLooks.hiit, sportLooks.crossfit, sportLooks.other];
 
 export function Footer() {
-  const { status } = useAuth();
+  const isMember = useAuth().status === 'in';
+  const sport = useMember()?.sport;
+  const shown = isMember ? memberPages.filter((link) => link !== pages.timer || sport === 'hiit') : visitorPages;
   return (
-    <footer className="site-footer gutter">
+    <footer className="site-footer">
       <div className="site-footer__row">
-        <Brand />
-        <p>{t('Këshillat nuk zëvendësojnë mjekun. Nëse ke dhimbje, sëmundje ose je shtatzënë, pyet mjekun para se të fillosh.')}</p>
-        <nav aria-label={t('Më shumë')}><Link to="/ushtrimet">{t('Ushtrimet')}</Link><Link to="/kushtet">{t('Kushtet')}</Link><Link to="/privatesia">{t('Privatësia')}</Link>{status === 'in' ? <Link to="/mesazhet">{t('Na shkruaj')}</Link> : contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}<LanguageSwitch /></nav>
+        <div className="site-footer__about">
+          <Brand />
+          <p className="site-footer__say">{t('Stërvitje në shqip')}</p>
+          <p><Icon name="heart" /><span>{t('Këshillat nuk zëvendësojnë mjekun. Nëse ke dhimbje, sëmundje ose je shtatzënë, pyet mjekun para se të fillosh.')}</span></p>
+        </div>
+        <div>
+          <nav className="site-footer__pages" aria-label={t('Faqet')}>
+            {shown.map(({ page, name, to, icon }) => <Link key={to} to={to} data-colors={page}><i><Icon name={icon} /></i>{name}</Link>)}
+          </nav>
+          {!isMember && <div className="site-footer__shelf">{equipment.map((look) => <img key={look.withName} src={look.alone} alt="" width="560" height="560" loading="lazy" />)}</div>}
+        </div>
+        <div className="site-footer__chat" data-colors="chat">
+          <img src={chat} alt="" loading="lazy" />
+          <h2>{t('Ke një pyetje?')}</h2>
+          {isMember ? <Link className="button" to="/mesazhet"><Icon name="chat" />{t('Na shkruaj')}</Link> : contactEmail && <a className="button" href={`mailto:${contactEmail}`}><Icon name="mail" />{t('Na shkruaj')}</a>}
+          {contactEmail && <small>{contactEmail}</small>}
+        </div>
+      </div>
+      <div className="site-footer__end">
+        <span>Trupi365, {new Date().getFullYear()}</span>
+        <Link className="button button--quiet" to="/kushtet"><Icon name="page" />{t('Kushtet')}</Link>
+        <Link className="button button--quiet" to="/privatesia"><Icon name="lock" />{t('Privatësia')}</Link>
+        <LanguageSwitch />
       </div>
     </footer>
   );

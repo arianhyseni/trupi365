@@ -79,6 +79,7 @@ export function Tour({ name, onClose }: { name: TourName; onClose: () => void })
     const target = step && document.querySelector(step.at);
     if (!target) return;
     const still = calm();
+    const stays = target.closest('.site-header, .dock') !== null;
     let frame = 0;
     let before = performance.now();
     let measured = '';
@@ -92,9 +93,17 @@ export function Tour({ name, onClose }: { name: TourName; onClose: () => void })
       const measure = [...sides.map((side) => Math.round(goal[side])), bubble.height, innerWidth, innerHeight].join();
       if (measure !== measured) {
         measured = measure;
-        spot = placeBalloon(goal, bubble, { width: document.documentElement.clientWidth, height: innerHeight }, document.documentElement.scrollHeight);
+        const screen = { width: document.documentElement.clientWidth, height: innerHeight };
+        if (stays) {
+          // The menu moves along with the screen, so there is nothing to scroll to.
+          const top = scrollY;
+          const onScreen = placeBalloon({ ...goal, y: goal.y - top }, bubble, screen, innerHeight);
+          spot = { ...onScreen, y: onScreen.y + top, scroll: top };
+        } else {
+          spot = placeBalloon(goal, bubble, screen, document.documentElement.scrollHeight);
+          window.scrollTo({ top: spot.scroll, behavior: still ? 'instant' : 'smooth' });
+        }
         setPlace({ side: spot.side, tail: spot.tail });
-        window.scrollTo({ top: spot.scroll, behavior: still ? 'instant' : 'smooth' });
       }
 
       // The first light closes in from the whole screen.
