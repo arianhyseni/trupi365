@@ -1,0 +1,16 @@
+import { Link } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
+import { readOpenClass } from '../account/openClass';
+import { t } from '../i18n';
+
+/** Starts a guided class, or goes back to the one that is still open. */
+export function ClassLink({ to }: { to: string }) {
+  const userId = useAuth().user?.id;
+  const open = userId ? readOpenClass(userId) : null;
+  return (
+    <div className="start">
+      <Link className="button button--accent button--big" to={open?.path ?? to}>{open ? t('Vazhdo orën') : t('Fillo orën')}</Link>
+      {open && <p className="muted">{t('Ora pret aty ku e le.')}</p>}
+    </div>
+  );
+}

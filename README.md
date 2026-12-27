@@ -22,7 +22,7 @@ npm run dev
 
 Sign in with Google uses Google's own button (`src/account/google.ts`) and hands its answer to Supabase. The client ID is public and lives in that file. The same ID must be listed under Authentication, Sign In / Providers, Google in Supabase, and Google only accepts it from the addresses listed for it in Google Cloud.
 
-A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. Moving figures are listed in `src/data/figures.ts`. Exercises that are only in the library are in `src/data/moreExercises.ts`, and each names one of the movement speeds in `src/data/motions.ts`. Cardio such as the treadmill has minutes instead of sets (`isCardio` in `src/data/ownExtras.ts`): it colors the body but never counts as sets.
+A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. A guided class is kept the same way for six hours (`src/account/openClass.ts`). Moving figures are listed in `src/data/figures.ts`. Exercises that are only in the library are in `src/data/moreExercises.ts`, and each names one of the movement speeds in `src/data/motions.ts`. Cardio such as the treadmill has minutes instead of sets (`isCardio` in `src/data/ownExtras.ts`): it colors the body but never counts as sets.
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
@@ -102,6 +102,10 @@ The page `/viti` draws the year as the number 365, one square for each day, from
 Members choose from the whole library. Exercises that the site's own programs don't use have their type, level, painful areas and who should not see them in `src/data/ownExtras.ts`, which the trainer approved. A new exercise in the library needs a row there, or `ownProgram.test.ts` fails.
 
 While a member builds "Programi im", `src/lib/review.ts` checks it in the browser against fixed rules, without AI: sets, balance, recovery, level and health, reps and rest, time and order. Every limit is a named number at the top of that file. A remark is high, middle or low and always has a button that fixes it, and `review.test.ts` checks that those buttons lead from any program to the A. The site's own programs must never get a high remark, so run that test after changing a rule or a program. Saving is always possible; a high remark only asks once more. Nothing of the review is stored.
+
+### The order of the week
+
+"Java ime" follows the order of the workouts, not only the weekday (`planWeek` in `src/lib/weekDone.ts`). A finished workout stands on the day it was done, and the others take the training days that are left, so a missed one comes first. HIIT keeps a day between two classes. A travel workout takes the place of the next one, and ready workouts never count.
 
 ### Muscles worked this week
 

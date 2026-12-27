@@ -6,7 +6,7 @@ import { buildHiitProgram } from './hiit';
 import { draftOf, newDraft, tickSet, toSaved, type LoggedExercise, type SavedWorkout } from './training';
 import { muscleLevels, setsPerMuscle, type WorkoutSets } from './volume';
 import { classPlans, hiitPlans, type WeekWorkout } from './week';
-import { isWeekComplete, litMuscles, nextWorkout, savedThisWeek, workedSets } from './weekDone';
+import { isWeekComplete, litMuscles, nextWorkout, planWeek, savedThisWeek, workedSets } from './weekDone';
 
 const logged = (id: string, sets = 3, change: Partial<LoggedExercise> = {}): LoggedExercise =>
   ({ id, name: id, kind: 'weight', perSide: false, sets: Array.from({ length: sets }, () => ({ reps: 10 })), ...change });
@@ -87,8 +87,9 @@ describe('a full week', () => {
 describe('the next workout', () => {
   const next = (days: number[], week: WeekWorkout[], saved: SavedWorkout[] = [], already: (keyof typeof trackedMuscles)[] = []) => nextWorkout(days, week, saved, today, already);
   it('is today until it is done, then the next planned day', () => {
-    expect(next([0, 3, 4], [legs, chest, back])).toMatchObject({ day: 3, lights: ['chest', 'triceps'] });
-    expect(next([0, 3, 4], [legs, chest, back], [done(today)])).toMatchObject({ day: 4, workout: back });
+    const monday = done('2026-12-21', [], 'Legs');
+    expect(next([0, 3, 4], [legs, chest, back], [monday])).toMatchObject({ day: 3, lights: ['chest', 'triceps'] });
+    expect(next([0, 3, 4], [legs, chest, back], [monday, done(today, [], 'Chest')])).toMatchObject({ day: 4, workout: back });
   });
   it('names only counted muscles that are still dark', () => {
     expect(next([4], [legs], [], ['quadriceps'])).toMatchObject({ lights: ['gluteal', 'calves'], main: ['gluteal', 'quadriceps'] });
@@ -97,7 +98,51 @@ describe('the next workout', () => {
     expect(next([3, 5], [walk, back])?.day).toBe(5);
     expect(next([3], [walk])).toBeNull();
   });
-  it('starts again with a dark body when no day of this week is left', () => {
-    expect(next([0, 1], [legs, chest], [], ['gluteal', 'quadriceps', 'calves'])).toMatchObject({ day: 0, lights: ['gluteal', 'quadriceps', 'calves'] });
+  it('starts again with a dark body when nothing of this week is left', () => {
+    expect(next([0, 1], [legs, chest], [done('2026-12-21', [], 'Legs'), done('2026-12-22', [], 'Chest')], ['gluteal', 'quadriceps', 'calves'])).toMatchObject({ day: 0, lights: ['gluteal', 'quadriceps', 'calves'] });
+  });
+});
+
+describe('the week as it really goes', () => {
+  const [mon, tue, wed, thu, fri, sat, sun] = ['21', '22', '23', '24', '25', '26', '27'].map((day) => `2026-12-${day}`);
+  const show = (date: string, saved: [string, string][], days = [0, 2, 4], week = [legs, chest, back]) => {
+    const plan = planWeek(days, week, saved.map(([on, name]) => done(on, [], name)), date);
+    return { week: plan.days.map((day, i) => `${day} ${plan.workouts[i].name}`).join(', '), next: plan.next, complete: plan.complete };
+  };
+  it('is the plan as long as nothing was missed', () => {
+    expect(show(mon, [])).toEqual({ week: '0 Legs, 2 Chest, 4 Back', next: 0, complete: false });
+    expect(show(tue, [[mon, 'Legs']])).toEqual({ week: '0 Legs, 2 Chest, 4 Back', next: 2, complete: false });
+  });
+  it('gives a missed workout first', () => {
+    expect(show(tue, [])).toMatchObject({ week: '0 Back, 2 Legs, 4 Chest', next: 2 });
+    expect(show(sat, [[wed, 'Legs'], [fri, 'Chest']])).toMatchObject({ week: '2 Legs, 4 Chest, 5 Back', next: 5 });
+  });
+  it('does not offer again what was done on another day', () => {
+    expect(show(tue, [[tue, 'Legs']])).toMatchObject({ week: '1 Legs, 2 Chest, 4 Back', next: 2 });
+    expect(show(fri, [[tue, 'Legs'], [thu, 'Chest']])).toMatchObject({ week: '1 Legs, 3 Chest, 4 Back', next: 4 });
+    expect(show(sat, [[tue, 'Legs'], [thu, 'Chest'], [sat, 'Back']])).toEqual({ week: '1 Legs, 3 Chest, 5 Back', next: null, complete: true });
+  });
+  it('keeps the order of the plan when a later workout was done first', () => {
+    expect(show(tue, [[mon, 'Back']])).toMatchObject({ week: '0 Back, 2 Legs, 4 Chest', next: 2 });
+  });
+  it('is done when two workouts were done on one day', () => {
+    expect(show(wed, [[mon, 'Legs'], [mon, 'Chest'], [wed, 'Back']])).toMatchObject({ next: null, complete: true });
+  });
+  it('lets a workout for traveling take the place of the next one, but not a ready one', () => {
+    expect(show(tue, [[mon, 'Stërvitje udhëtimi']])).toMatchObject({ next: 2, week: '0 Legs, 2 Chest, 4 Back' });
+    expect(show(mon, [[mon, readyNames[0]]])).toMatchObject({ next: 0 });
+  });
+  it('still offers a workout when another one was done twice', () => {
+    expect(show(thu, [[mon, 'Legs'], [wed, 'Legs']])).toMatchObject({ week: '0 Legs, 2 Legs, 4 Chest', next: 4 });
+  });
+  it('keeps walking days, and is complete without them', () => {
+    expect(show(wed, [[mon, 'Legs']], [0, 1, 3], [legs, walk, back])).toMatchObject({ week: '0 Legs, 1 Walk, 3 Back', next: 3 });
+    expect(show(thu, [[mon, 'Legs'], [thu, 'Back']], [0, 1, 3], [legs, walk, back])).toMatchObject({ next: null, complete: true });
+  });
+  it('keeps a day of rest between two HIIT classes', () => {
+    const hiit = planned('Orë HIIT');
+    const real = { ...hiit, exercises: legs.exercises } as WeekWorkout;
+    expect(show(wed, [[wed, 'Orë HIIT me kërcime']], [0, 3], [real, real])).toMatchObject({ next: 4 });
+    expect(show(sun, [[sat, 'Orë HIIT']], [0, 3], [real, real])).toMatchObject({ next: null, complete: false });
   });
 });

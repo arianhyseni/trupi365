@@ -5,17 +5,24 @@ import { loadKit, type Kit } from './sounds';
 
 const LONGEST_TICK = 5;
 
-/** Runs through the class in real time. With `atOnce` it starts by itself, so open it with a tap or the browser stays silent. */
-export function useClassClock(segments: Segment[], sound: Kit | null, atOnce = false) {
-  const [elapsed, setElapsed] = useState(0);
+/** How far a class went. */
+interface ClassState {
+  elapsed: number;
+  done: Partial<Record<Segment['part'], number>>;
+  moved: [string, number][];
+}
+
+/** Runs through the class in real time. With `atOnce` it starts by itself, so open it with a tap or the browser stays silent. `from` is where an open class was left. */
+export function useClassClock(segments: Segment[], sound: Kit | null, { atOnce = false, from }: { atOnce?: boolean; from?: ClassState | null } = {}) {
+  const [elapsed, setElapsed] = useState(from?.elapsed ?? 0);
   const [running, setRunning] = useState(atOnce);
   const beat = useRef<Beat>(null);
   const total = useMemo(() => segments.reduce((sum, s) => sum + s.seconds, 0), [segments]);
   /** Seconds really done in each part. Skipping adds nothing. */
-  const done = useRef<Partial<Record<Segment['part'], number>>>({});
+  const done = useRef<Partial<Record<Segment['part'], number>>>({ ...from?.done });
   /** The same for each exercise, without the warm-up. */
-  const moved = useRef(new Map<string, number>());
-  const position = useRef(0);
+  const moved = useRef(new Map<string, number>(from?.moved));
+  const position = useRef(from?.elapsed ?? 0);
 
   useEffect(() => {
     if (!running) return;
