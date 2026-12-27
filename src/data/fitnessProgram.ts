@@ -54,7 +54,7 @@ const more = ({ name, english, albanian, original, slug, otherSlug, main, helpin
 export const programExercises = localized({
   barbellSquat: { ...known(exercises.squat), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['knees', 'hips', 'ankles', 'back', 'neck', 'shoulders', 'wrists'], barbell: true },
   gobletSquat: { ...known(exercises.goblet), load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['knees', 'hips', 'ankles', 'back', 'wrists'] },
-  legPress: { name: 'Shtytje me këmbë në aparat (leg press)', english: 'Leg press', main: ['quadriceps', 'gluteal'], helping: ['adductors'], load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back'] },
+  legPress: { name: 'Shtytje me këmbë në pajisje (leg press)', english: 'Leg press', main: ['quadriceps', 'gluteal'], helping: ['adductors'], load: 'weight', needs: ['gym'], avoid: ['knees', 'hips', 'ankles', 'back'] },
   pauseSquat: { name: 'Ulje pa peshë, me ndalesë', english: 'Pause squat', main: ['quadriceps', 'gluteal'], helping: ['abs'], load: 'body', from: 'middle', avoid: ['knees', 'hips', 'ankles'] },
   chairSquat: { name: 'Ulje deri te karrigia', english: 'Chair squat', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', needs: ['chair'], avoid: ['knees', 'hips'] },
   bodySquat: { name: 'Ulje pa peshë', english: 'Bodyweight squat', main: ['quadriceps', 'gluteal'], helping: [], load: 'body', avoid: ['knees', 'hips', 'ankles'] },
@@ -68,7 +68,7 @@ export const programExercises = localized({
   sideLeg: { name: 'Ngritje anash e këmbës, shtrirë', english: 'Side-lying leg raise', main: ['gluteal'], helping: [], load: 'light', avoid: ['hips'], perSide: true },
   calfRaise: { ...known(exercises.calf), load: 'light', avoid: ['ankles'] },
   bench: { ...known(exercises.bench), load: 'weight', needs: ['gym'], from: 'middle', avoid: ['shoulders', 'wrists', 'neck'], barbell: true },
-  chestMachine: { name: 'Shtytje gjoksi në aparat', english: 'Chest press machine', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym'], avoid: ['shoulders'] },
+  chestMachine: { name: 'Shtytje gjoksi në pajisje', english: 'Chest press machine', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym'], avoid: ['shoulders'] },
   floorPress: { name: 'Shtytje me pesha dore, shtrirë në dysheme', english: 'Dumbbell floor press', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'weight', needs: ['gym', 'dumbbells'], avoid: ['shoulders', 'neck'] },
   pushUp: { ...known(exercises.push), load: 'body', from: 'middle', avoid: ['shoulders', 'wrists', 'neck', 'back'] },
   kneePushUp: { name: 'Pompa në gjunjë', english: 'Knee push-up', main: ['chest'], helping: ['triceps', 'deltoids'], load: 'body', avoid: ['shoulders', 'wrists', 'neck', 'knees'] },
