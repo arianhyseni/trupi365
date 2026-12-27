@@ -50,7 +50,6 @@
 a, .texts__change { text-decoration: none; }
 :is(p, dd, .dots li, .legal li, .checkbox span) > a:not([class]) { padding: 1px 9px 2px; border-radius: 9px; background: color-mix(in oklab, var(--ink) 14%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; color: var(--ink); font-weight: 550; }
 :is(p, dd, .dots li, .legal li, .checkbox span) > a:not([class]):hover { background: color-mix(in oklab, var(--ink) 24%, transparent); }
-.exercise-rows a:hover { text-decoration: none; }
 .icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .button { gap: 10px; }
 .button .icon { width: 22px; height: 22px; }
@@ -94,7 +93,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .more-veil[data-open='true'] { opacity: 1; visibility: visible; }
 .more { --ink: #f3f5f7; --tint: #151a22; --glow: #0b0e13; --edge: transparent; position: fixed; z-index: 39; inset: auto 0 calc(76px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)); padding: 16px 12px 12px; border-radius: 26px 26px 0 0; background: #262d39; box-shadow: 0 0 80px rgb(0 0 0 / 0.6); color: #f3f5f7; overflow-y: auto; scrollbar-width: none; opacity: 0; visibility: hidden; translate: 0 40px; transition: opacity 0.28s, visibility 0.28s, translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .more[data-open='true'] { opacity: 1; visibility: visible; translate: 0 0; }
-.more__tiles { display: grid; grid-template: 'sleep sleep sleep year year year' 132px 'food food food food trip trip' 108px 'own own own own own own' 108px 'test test test chat chat chat' 96px / repeat(6, minmax(0, 1fr)); gap: 8px; }
+.more__tiles { display: grid; grid-template: 'sleep sleep sleep year year year' 132px 'food food food food trip trip' 108px 'own own own own own own' 108px 'test test test chat chat chat' 96px / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .more[data-timer='true'] .more__tiles { grid-template-areas: 'sleep sleep sleep year year year' 'food food food food timer timer' 'trip trip own own own own' 'test test test chat chat chat'; }
 .more__tile { position: relative; display: flex; align-items: flex-end; padding: 13px 14px; border-radius: 18px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; overflow: hidden; transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s; }
 .more__tile:hover { color: #fff; filter: brightness(1.12); }
@@ -284,7 +283,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .exercise-rows li:has(.still) { align-items: center; }
 .exercise-rows a:has(.still) { display: flex; align-items: center; gap: 12px; }
 .still { flex: none; display: block; width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(150deg, var(--pc), var(--pd)); overflow: hidden; }
-.still img { width: 100%; height: 100%; object-fit: contain; scale: 1.15; }
+.still img { filter: brightness(1.35); width: 100%; height: 100%; object-fit: contain; scale: 1.15; }
 .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pic { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; min-height: 176px; padding: 16px; border-radius: 22px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; text-align: left; overflow: hidden; transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s; --ink: #fff; --soft: #ffffffd9; }
 :is(a, button).pic:hover { color: #fff; filter: brightness(1.12); }
@@ -412,7 +411,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 @media (min-width: 900px) {
   .cal { display: grid; grid-template-columns: minmax(340px, 35%) minmax(0, 1fr); min-height: min(824px, calc(100svh - var(--header))); }
   .poster--page.cal__poster { justify-content: flex-start; padding-right: 28px; }
-  .poster--page.cal__poster > img { top: auto; right: auto; left: -170px; bottom: -150px; translate: 0 0; max-width: none; }
+  .poster--page.cal__poster > img { top: auto; right: auto; left: -170px; bottom: -230px; translate: 0 0; max-width: none; }
   .cal__poster .poster__hero { font-size: 200px; line-height: 0.8; margin: 22px 0 18px -12px; }
   .cal__poster > .streak { font-size: var(--t-body); }
   .poster .cal__year { position: absolute; right: 24px; top: 36px; display: block; width: 122px; padding: 12px 8px; border-radius: 20px; background: rgb(30 0 80 / 0.42); color: #fff; font-weight: 600; text-align: center; }
@@ -656,7 +655,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .food__poster > :not(img) { max-width: 54%; }
   .food__plate { width: min(100%, 380px); }
   .year__poster { padding-block: 36px 48px; min-height: calc(100svh - var(--header)); }
-  .year__poster > img { top: auto; right: auto; left: -190px; bottom: -230px; width: 620px; }
+  .year__poster > img { top: auto; right: auto; left: -150px; bottom: -270px; width: 520px; }
   .year__columns { grid-template-columns: 6fr 5fr; gap: 36px 5vw; }
 }
 @media (min-width: 1200px) { .library__areas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -664,3 +663,29 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 /* The Tabata timer, in the red of its stopwatch */
 :root[data-page='timer'] { --bg: #1a040b; --card: #4a0c1f; --tint: rgb(255 255 255 / 0.12); --glow: rgb(255 255 255 / 0.22); --line: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.3); --soft: #ffd3dd; }
 :root[data-page='timer'] main { background: radial-gradient(900px 700px at 25% 30%, #c92650, #8a1233 55%, #4a0c1f); }
+
+/* On a small computer the objects keep away from the words. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .poster--page.progress__poster > img { right: -190px; }
+  .poster--page.progress__poster > p { max-width: 250px; }
+  .poster--page > .progress__goal { z-index: 2; }
+  .progress__part { padding-inline: 22px; }
+  .progress__part .lifts .line { display: none; }
+  .food__poster .poster__hero { font-size: 54px; }
+  .poster--page.food__poster > img { right: -110px; }
+  .food__poster > :not(img) { max-width: 46%; }
+  .year__poster > img { left: -230px; bottom: -330px; }
+}
+
+/* On a short phone, all of "Më shumë" still fits above the bar. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .more__tiles { grid-template-rows: 104px 88px 88px 80px; }
+  .more__row .button { min-height: 42px; }
+}
+
+/* On a low screen the objects make room for the numbers. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .year__poster > img { display: none; }
+  .poster--page.cal__poster > img { bottom: -420px; }
+  .cal__poster .poster__hero { font-size: 150px; }
+}
