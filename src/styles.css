@@ -278,21 +278,8 @@ img { max-width: none; }
 
 /* Home: days, reasons, joining */
 .day-bar h2, .reasons h2, .join h2 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.025em; }
-/* The week as a loaded bar. Everything is measured in --u, one unit of the drawn bar. The parts were drawn by the same camera without perspective, so they fit wherever they stand. */
-.bar { container-type: inline-size; }
-.bar__stage { --u: min(18.6cqw, 13svh, 104px); position: relative; height: calc(2.4 * var(--u) + 40px); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.bar img { --turn: hue-rotate(calc((var(--h) - 240) * 1deg)); position: absolute; left: 50%; top: calc(1.2 * var(--u)); translate: -50% -50%; filter: var(--turn); pointer-events: none; }
-.bar__bar { width: calc(5.4 * var(--u)); height: auto; }
-.bar button { --step: calc(0.658 * var(--u)); position: absolute; z-index: calc(7 - var(--i)); left: calc(50% + (var(--i) - 3.5) * var(--step)); top: calc((3 - var(--i)) * 0.04 * var(--u)); bottom: 0; width: var(--step); touch-action: pan-y; }
-.bar button img { width: calc(1.9 * var(--u)); height: auto; transition: scale 0.55s cubic-bezier(0.34, 1.7, 0.5, 1), opacity 0.16s, filter 0.3s; }
-.bar button img + img { scale: 0.4; opacity: 0; }
-.bar[data-seen='true'] button[data-loaded='true'] img { scale: 1; opacity: 1; transition-delay: var(--wait); }
-.bar button:active img { scale: 0.93; }
-.bar button[data-loaded='false']:active img + img { scale: 0.46; }
-.bar span { position: absolute; inset: auto -6px 0; font-size: var(--t-small); line-height: 32px; color: var(--soft); transition: color 0.2s; }
-.bar button[aria-pressed='true'] span { color: var(--ink); font-weight: 600; }
 .day-bar { text-align: center; }
-.day-bar .bar { margin: 14px 0 6px; }
+.day-bar .day-columns { margin-block: 18px 12px; }
 .day-bar > p { color: var(--soft); }
 .reasons { text-align: center; }
 .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: min(8px, 1.4vw); }
@@ -549,6 +536,11 @@ img { max-width: none; }
 .day-columns .day-columns__go { fill: none; stroke: none; }
 .day-columns [aria-pressed='true'] [data-state='planned'] circle { fill: currentColor; }
 .day-columns [aria-pressed='true'] .day-columns__go { fill: var(--bottom); }
+/* Choosing the days: each chosen one is tall and light. */
+.day-columns--choice { height: 158px; margin-block: 0; }
+.day-columns--choice button, .day-columns--choice button[aria-pressed='true'] { height: 104px; }
+.day-columns--choice button[data-training='false'] { --top: var(--tint); --bottom: var(--card); }
+.day-columns--choice button[data-training='true'][aria-pressed='true'] { height: 154px; }
 /* A dot under today. */
 .day-columns [aria-current]::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); translate: -50% 0; }
 .my-week__day { text-align: center; }
@@ -1503,7 +1495,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .part .weigh { align-self: end; margin-left: 0; border-radius: 22px 0 0 22px; }
   .part .goal-line { width: 100%; height: 100%; margin: 0; }
   .part .places { flex-direction: row; }
-  .part .bar { align-self: end; }
+  .part .day-columns { align-self: end; }
   .part .week-says { align-content: start; min-height: 96px; }
   /* The answers stand beside the question. A floated legend takes part in the grid. */
   .sheet .yes-no { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; align-items: center; }
