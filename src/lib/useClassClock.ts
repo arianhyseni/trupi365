@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Segment } from './aerobics';
 import { Beat } from './beat';
+import { loadKit, type Kit } from './sounds';
 
 const LONGEST_TICK = 5;
 
 /** Runs through the class in real time. With `atOnce` it starts by itself, so open it with a tap or the browser stays silent. */
-export function useClassClock(segments: Segment[], sound: boolean, atOnce = false) {
+export function useClassClock(segments: Segment[], sound: Kit | null, atOnce = false) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(atOnce);
   const beat = useRef<Beat>(null);
@@ -19,7 +20,7 @@ export function useClassClock(segments: Segment[], sound: boolean, atOnce = fals
   useEffect(() => {
     if (!running) return;
     const player = (beat.current ??= new Beat());
-    if (sound) player.start(position.current);
+    if (sound) void player.start(position.current, sound);
     let last = performance.now();
     const tick = () => {
       const now = performance.now();
@@ -39,12 +40,14 @@ export function useClassClock(segments: Segment[], sound: boolean, atOnce = fals
     return () => { clearInterval(timer); player.stop(); };
   }, [running, sound, segments, total]);
 
+  // Ready before the member starts, so the first beat is not missed.
+  useEffect(() => { if (sound) loadKit(sound).catch(() => {}); }, [sound]);
   useEffect(() => () => { beat.current?.close(); beat.current = null; }, []);
 
   const jump = useCallback((to: number) => {
     position.current = to;
     setElapsed(to);
-    if (sound && running) beat.current?.start(to);
+    if (sound && running) void beat.current?.start(to, sound);
   }, [sound, running]);
   return { elapsed, running, setRunning, jump, done, moved, finished: elapsed >= total, total };
 }

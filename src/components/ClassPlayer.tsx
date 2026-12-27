@@ -8,14 +8,15 @@ import { figures } from '../data/figures';
 import type { Segment } from '../lib/aerobics';
 import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
-import { readSound, writeSound } from '../lib/soundChoice';
 import { segmentAt, useClassClock } from '../lib/useClassClock';
+import { useSoundChoice } from '../lib/useSoundChoice';
 import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
 import { ExerciseFigure } from './ExerciseFigure';
 import { Feelings } from './Feelings';
 import { FormError, FormPage } from './FormParts';
+import { SoundSheet } from './SoundSheet';
 import { StopSigns } from './StopSigns';
 import { t } from '../i18n';
 
@@ -45,7 +46,9 @@ interface Props {
 /** Leads the member through a class: what to do now, for how long, and what comes next. */
 export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }: Props) {
   const navigate = useNavigate();
-  const [sound, setSound] = useState(readSound);
+  const [sound, changeSound] = useSoundChoice();
+  /** While the sounds are open the class waits, and goes on after if it was running. */
+  const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
   const [ended, setEnded] = useState(false);
   const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound);
@@ -103,9 +106,9 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
     if (played() < LEAST_SECONDS) navigate('/java-ime');
     else setAsking(true);
   };
-  const changeSound = () => {
-    setSound(!sound);
-    writeSound(!sound);
+  const openSounds = () => {
+    setChoosing({ wasRunning: running });
+    setRunning(false);
   };
 
   const shown = segment.kind === 'rest' ? next : segment;
@@ -153,7 +156,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
               <div className="form__buttons">
                 {started && <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>}
                 {started && <button type="button" className="button button--quiet" onClick={skip}>{t('Kalo')}</button>}
-                <button type="button" className="button button--quiet" aria-pressed={sound} onClick={changeSound}>{sound ? t('Ndale zërin') : t('Lësho zërin')}</button>
+                <button type="button" className="button button--quiet" onClick={openSounds}>{t('Zëri')}</button>
                 {started && <button type="button" className="button button--quiet" onClick={stop}>{t('Mbaro tani')}</button>}
               </div>
             </div>
@@ -161,6 +164,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
           <StopSigns />
         </div>
       </div>
+      {choosing && <SoundSheet value={sound} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
     </section>
   );
 }

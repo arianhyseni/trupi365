@@ -12,6 +12,7 @@ import { ExerciseFigure } from '../components/ExerciseFigure';
 import { exerciseName } from '../components/ExerciseName';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
+import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
 import { Tape } from '../components/Tape';
 import { SENIOR_AGE } from '../data/fitnessProgram';
@@ -21,6 +22,7 @@ import { sportLooks } from '../data/sportLooks';
 import { Beat, type Sounding } from '../lib/beat';
 import { todayIso } from '../lib/date';
 import { stageOf } from '../lib/program';
+import { keepKit, loadKit, readKit, type Kit } from '../lib/sounds';
 import { ageOf, levelParts, levelsOf, outcomeOf, pushStartOf, testChoice, waistOf, type TestChoice, type TestPart, type TestResult, type WaistRisk } from '../lib/startTest';
 import { keepTestDraft, readTestDraft } from '../lib/testDraft';
 import { formatNumber } from '../lib/text';
@@ -166,7 +168,7 @@ const clocks: Partial<Record<TestPart, Phase[]>> = {
 const LONGEST_TICK = 5;
 
 /** Runs through the phases with their sounds. `elapsed` is null while it stands. */
-function useTestClock(phases: Phase[], onEnd: (elapsed: number) => void) {
+function useTestClock(phases: Phase[], kit: Kit, onEnd: (elapsed: number) => void) {
   const [elapsed, setElapsed] = useState<number | null>(null);
   const beat = useRef<Beat>(null);
   const ended = useRef(onEnd);
@@ -176,7 +178,7 @@ function useTestClock(phases: Phase[], onEnd: (elapsed: number) => void) {
   useEffect(() => {
     if (!running) return;
     const player = (beat.current ??= new Beat());
-    player.start(0);
+    void player.start(0, kit);
     const began = performance.now();
     let last = began;
     const timer = setInterval(() => {
@@ -193,7 +195,9 @@ function useTestClock(phases: Phase[], onEnd: (elapsed: number) => void) {
       ended.current(total);
     }, 40);
     return () => { clearInterval(timer); player.stop(); };
-  }, [running, phases, total]);
+  }, [running, phases, total, kit]);
+  // Ready before the member starts, so the first sound is not missed.
+  useEffect(() => { if (phases.length) loadKit(kit).catch(() => {}); }, [phases, kit]);
   useEffect(() => () => { beat.current?.close(); beat.current = null; }, []);
   useScreenOn(running);
   const start = useCallback(() => setElapsed(0), []);
@@ -239,7 +243,9 @@ function Step({ part, number, count, profile, senior, saved, onDone, onBack }: S
     setWrong(false);
     if (part === 'plank') setText(String(Math.min(PLANK_SECONDS, Math.max(0, Math.floor(seconds - READY)))));
   };
-  const clock = useTestClock(phases, end);
+  const [sound, setSound] = useState(readKit);
+  const [choosing, setChoosing] = useState(false);
+  const clock = useTestClock(phases, sound, end);
 
   const typed = (part === 'waist' ? /^\d+([.,]\d)?$/ : /^\d+$/).test(text.trim()) ? Number(text.replace(',', '.')) : NaN;
   const value = typed >= scale.min && typed <= scale.max ? typed : null;
@@ -300,12 +306,14 @@ function Step({ part, number, count, profile, senior, saved, onDone, onBack }: S
                 <button type="button" className="button button--quiet" onClick={onBack}>{t('Prapa')}</button>
                 {timed && phases.length > 0 && <button type="button" className="button button--quiet" onClick={clock.start}>{t('Edhe një herë')}</button>}
                 <button type="button" className="button button--quiet" onClick={skip}>{t('Kaloje')}</button>
+                {phases.length > 0 && <button type="button" className="button button--quiet" onClick={() => setChoosing(true)}>{t('Zëri')}</button>}
               </div>
             )}
           </div>
           {part !== 'waist' && <StopSigns />}
         </div>
       </div>
+      {choosing && <SoundSheet value={sound} onChange={(kit) => { setSound(kit); keepKit(kit); }} onClose={() => setChoosing(false)} />}
     </section>
   );
 }

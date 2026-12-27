@@ -24,7 +24,7 @@ export const limits: Record<keyof Tabata, { min: number; max: number; step: numb
 
 const READY_SECONDS = 10;
 /** The last signal needs a moment to sound before the clock stops. */
-const END_SECONDS = 1;
+const END_SECONDS = 2;
 
 /** The whole timer, one piece after another. The last one only holds the final signal. */
 export function tabataTimeline({ work, rest, rounds, sets, setRest }: Tabata): Segment[] {

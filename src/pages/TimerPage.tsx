@@ -1,13 +1,15 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { FormError, FormPage } from '../components/FormParts';
+import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
 import { CLASSIC, limits, readTabata, tabataSeconds, tabataTimeline, type Tabata } from '../lib/tabata';
-import { readSound, writeSound } from '../lib/soundChoice';
 import { formatClock } from '../lib/training';
 import { segmentAt, useClassClock } from '../lib/useClassClock';
 import { useRoom } from '../lib/useRoom';
+import { loadKit, readKit, readSoundOn } from '../lib/sounds';
+import { useSoundChoice } from '../lib/useSoundChoice';
 import { useScreenOn } from '../lib/useScreenOn';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
@@ -27,6 +29,8 @@ export function TimerPage() {
   const [open, setOpen] = useState(false);
   // The dial is at the top, and the button that opens it may be far below.
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [open]);
+  // Ready before the member starts, so the first signal is not missed.
+  useEffect(() => { if (readSoundOn()) loadKit(readKit()).catch(() => {}); }, []);
   if (error) return <FormPage title={t('Kohëmatësi Tabata')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   // My week says why someone should not train yet.
@@ -94,7 +98,9 @@ function Setup({ choice, onChange, onStart }: { choice: Tabata; onChange: (choic
 }
 
 function Running({ choice, onClose }: { choice: Tabata; onClose: () => void }) {
-  const [sound, setSound] = useState(readSound);
+  const [sound, changeSound] = useSoundChoice();
+  /** While the sounds are open the timer waits, and goes on after if it was running. */
+  const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const segments = useMemo(() => tabataTimeline(choice), [choice]);
   // The tap that opened this also lets the browser make sounds.
   const { elapsed, running, setRunning, jump, total } = useClassClock(segments, sound, true);
@@ -129,7 +135,7 @@ function Running({ choice, onClose }: { choice: Tabata; onClose: () => void }) {
   const done = fresh ? 0 : at + (inside + (working ? 0 : choice.work)) / (choice.work + choice.rest);
   const last = segments.at(-1)!.seconds;
   const back = () => jump(inside > 3 || index === 0 ? start : start - segments[index - 1].seconds);
-  const changeSound = () => { setSound(!sound); writeSound(!sound); };
+  const openSounds = () => { setChoosing({ wasRunning: running }); setRunning(false); };
   return (
     <div className="timer__columns" data-phase={working ? 'work' : 'rest'}>
       <div className="timer__dial">
@@ -149,11 +155,12 @@ function Running({ choice, onClose }: { choice: Tabata; onClose: () => void }) {
         <div className="timer__more">
           <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>
           <button type="button" className="button button--quiet" onClick={() => jump(start + segment.seconds)}>{t('Kalo')}</button>
-          <button type="button" className="button button--quiet" aria-pressed={sound} onClick={changeSound}>{sound ? t('Ndale zërin') : t('Lësho zërin')}</button>
+          <button type="button" className="button button--quiet" onClick={openSounds}>{t('Zëri')}</button>
           <button type="button" className="button button--quiet" onClick={onClose}>{t('Ndrysho kohën')}</button>
         </div>
         <StopSigns />
       </div>
+      {choosing && <SoundSheet value={sound} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
     </div>
   );
 }
