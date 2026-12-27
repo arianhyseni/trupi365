@@ -1309,6 +1309,20 @@ const aerobics = {
 
 // HIIT
 const hiit = {
+  'Tabata': 'Tabata',
+  'Kohëmatësi Tabata': 'Tabata timer',
+  'Punë': 'Work',
+  'Raunde': 'Rounds',
+  'Pushimi mes serive, sekonda': 'Rest between sets, seconds',
+  'Punë, sekonda': 'Work, seconds',
+  'gjithsej': 'in total',
+  'Kthe te Tabata 20/10': 'Back to Tabata 20/10',
+  'Ngrohu së paku 5 minuta para se të fillosh.': 'Warm up for at least 5 minutes before you start.',
+  'Raundi {number} nga {rounds}': 'Round {number} of {rounds}',
+  'Seria {number} nga {sets}': 'Set {number} of {sets}',
+  'Bravo, e mbarove': 'Well done, you finished',
+  'Tani ec ngadalë 3 minuta, derisa të qetësohet frymëmarrja.': 'Now walk slowly for 3 minutes, until your breathing calms down.',
+  'Ndrysho kohën': 'Change the times',
   'Orë HIIT': 'HIIT class',
   'Orë HIIT me kërcime': 'HIIT class with jumps',
   'Intervale': 'Intervals',

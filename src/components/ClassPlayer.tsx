@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Profile } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
@@ -6,9 +6,10 @@ import { saveWorkout } from '../account/workouts';
 import { STEP_BEATS } from '../data/aerobicsProgram';
 import { figures } from '../data/figures';
 import type { Segment } from '../lib/aerobics';
-import { Beat } from '../lib/beat';
 import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
+import { readSound, writeSound } from '../lib/soundChoice';
+import { segmentAt, useClassClock } from '../lib/useClassClock';
 import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
@@ -18,70 +19,8 @@ import { FormError, FormPage } from './FormParts';
 import { StopSigns } from './StopSigns';
 import { t } from '../i18n';
 
-const SOUND = 'trupi365:rrahjet';
-function readSound(): boolean {
-  try { return localStorage.getItem(SOUND) !== 'off'; } catch { return true; }
-}
-
 /** Beats a minute for the figure of a step without a beat of its own. */
 const STEP_SPEED = 140;
-
-const LONGEST_TICK = 5;
-
-/** Runs through the class in real time. */
-function useClassClock(segments: Segment[], sound: boolean) {
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const beat = useRef<Beat>(null);
-  const total = useMemo(() => segments.reduce((sum, s) => sum + s.seconds, 0), [segments]);
-  /** Seconds really done in each part. Skipping adds nothing. */
-  const done = useRef<Partial<Record<Segment['part'], number>>>({});
-  /** The same for each exercise, without the warm-up. */
-  const moved = useRef(new Map<string, number>());
-  const position = useRef(0);
-
-  useEffect(() => {
-    if (!running) return;
-    const player = (beat.current ??= new Beat());
-    if (sound) player.start(position.current);
-    let last = performance.now();
-    const tick = () => {
-      const now = performance.now();
-      const seconds = (now - last) / 1000;
-      last = now;
-      // The device slept, so the member was not training.
-      if (seconds > LONGEST_TICK) return setRunning(false);
-      const { part, id } = segmentAt(segments, position.current).segment;
-      done.current[part] = (done.current[part] ?? 0) + seconds;
-      if (id && part !== 'warmUp') moved.current.set(id, (moved.current.get(id) ?? 0) + seconds);
-      position.current = Math.min(total, position.current + seconds);
-      setElapsed(position.current);
-      if (position.current >= total) setRunning(false);
-      else if (sound) player.plan(segments, position.current);
-    };
-    const timer = setInterval(tick, 40);
-    return () => { clearInterval(timer); player.stop(); };
-  }, [running, sound, segments, total]);
-
-  useEffect(() => () => { beat.current?.close(); beat.current = null; }, []);
-
-  const jump = useCallback((to: number) => {
-    position.current = to;
-    setElapsed(to);
-    if (sound && running) beat.current?.start(to);
-  }, [sound, running]);
-  return { elapsed, running, setRunning, jump, done, moved, finished: elapsed >= total, total };
-}
-
-function segmentAt(segments: Segment[], elapsed: number): { index: number; start: number; segment: Segment } {
-  let start = 0;
-  for (let index = 0; index < segments.length; index++) {
-    const segment = segments[index];
-    if (elapsed < start + segment.seconds || index === segments.length - 1) return { index, start, segment };
-    start += segment.seconds;
-  }
-  throw new Error('A class without segments');
-}
 
 /** Less than this is not worth writing down. */
 const LEAST_SECONDS = 60;
@@ -166,7 +105,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   };
   const changeSound = () => {
     setSound(!sound);
-    try { localStorage.setItem(SOUND, sound ? 'off' : 'on'); } catch { /* The choice then lasts for this class. */ }
+    writeSound(!sound);
   };
 
   const shown = segment.kind === 'rest' ? next : segment;
