@@ -20,6 +20,7 @@ import { daysToTrain } from '../lib/ownProgram';
 import { formatNumber } from '../lib/text';
 import type { TestResult } from '../lib/startTest';
 import type { SavedWorkout } from '../lib/training';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
@@ -30,6 +31,7 @@ export function ProgressPage() {
   const weights = useWeights();
   const tests = useTests();
   useSportColor(account?.profile?.sport);
+  useRoom('progress');
   const problem = error ?? history.error ?? weights.error ?? tests.error;
   if (problem) return <FormPage title={t('Progresi')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts || !weights.notes || !tests.tests) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -58,7 +60,7 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
   const weightFirst = profile.goal === 'weight' && targetRule(profile, health) !== 'no';
   const wantsStrength = profile.goal === 'strength' || profile.goal === 'muscle';
   const lifts = liftsOf(workouts, today);
-  const weight = <Weight key="weight" {...{ notes, target, today }} reload={reloadWeights} />;
+  const weight = <Weight key="weight" {...{ notes, target, today }} date={profile.target_date} reload={reloadWeights} />;
   const strength = (lifts.length > 0 || wantsStrength) && <Strength key="strength" lifts={lifts} />;
   const trained = <Trained key="trained" dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} planned={daysToTrain(own, profile, health, { today, workouts })} today={today} />;
   return (
@@ -91,9 +93,8 @@ function GoalCard({ profile, health, target, today, reload }: Pick<Props, 'profi
   const [open, setOpen] = useState(false);
   const reached = target !== null && profile.weight_kg !== null && profile.weight_kg <= target;
   return (
-    <div className="tip progress__goal">
+    <div className="progress__goal">
       <div>
-        <small>{t('Qëllimi yt')}</small>
         <h2>{goalName(profile)}</h2>
         {target !== null && <p>{reached ? t('E arrite peshën që synove, {kg} kg.', { kg: formatNumber(target) }) : t('Deri te {kg} kg.', { kg: formatNumber(target) })}</p>}
         <p>{dateText(profile.target_date, today)}</p>
@@ -104,32 +105,55 @@ function GoalCard({ profile, health, target, today, reload }: Pick<Props, 'profi
   );
 }
 
-/** A line through all values, from left to right. With `at` they stand where their day is, and with `target` it shows as a dashed line. */
-function Line({ values, at, target, width, height, label, dots }: { values: number[]; at?: number[]; target?: number | null; width: number; height: number; label?: string; dots?: boolean }) {
+/** A small line through all values, from left to right. */
+function Line({ values, width, height }: { values: number[]; width: number; height: number }) {
   const pad = 7;
-  const right = target == null ? pad : 58;
-  const all = target == null ? values : [...values, target];
-  const [low, high] = [Math.min(...all), Math.max(...all)];
-  const from = at?.[0] ?? 0;
-  const length = (at ? at[at.length - 1] - from : values.length - 1) || 1;
-  const x = (i: number) => pad + (((at?.[i] ?? i) - from) / length) * (width - pad - right);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const last = values.length - 1;
+  const x = (i: number) => pad + (i / (last || 1)) * (width - 2 * pad);
   // The same value all the time is a line in the middle.
   const y = (value: number) => (high === low ? height / 2 : pad + ((high - value) / (high - low)) * (height - 2 * pad));
-  const last = values.length - 1;
   return (
-    <svg className="line" viewBox={`0 0 ${width} ${height}`} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-      {target != null && <><path className="line__target" d={`M${pad} ${y(target)}H${width - right}`} /><text x={width - right + 8} y={y(target) + 5}>{formatNumber(target)} kg</text></>}
+    <svg className="line" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <path className="line__values" d={values.map((value, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join('')} />
-      {dots && values.slice(0, last).map((value, i) => <circle key={i} cx={x(i)} cy={y(value)} r="3" />)}
       <circle className="line__now" cx={x(last)} cy={y(values[last])} r="5" />
     </svg>
   );
 }
 
-/** More notes than this are only a line. */
-const MOST_DOTS = 16;
+/** The weights from the first note until now, and the way that is left to the target. */
+function Way({ values, at, target, left, label, from, to }: { values: number[]; at: number[]; target: number | null; left: number; label: string; from: string; to: string }) {
+  const [width, height, top, bottom] = [390, 232, 38, 188];
+  const days = at[at.length - 1] || 1;
+  // Without a day to reach it, the target stands at the end. The past keeps enough room to be read.
+  const now = target === null ? width - 24 : (width - 44) * Math.min(0.78, Math.max(0.4, left > 0 ? days / (days + left) : 0.62));
+  const all = target === null ? values : [...values, target];
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const x = (day: number) => (day / days) * now;
+  const y = (value: number) => (high === low ? (top + bottom) / 2 : top + ((high - value) / (high - low)) * (bottom - top));
+  const line = values.map((value, i) => `${i ? 'L' : 'M'}${x(at[i]).toFixed(1)} ${y(value).toFixed(1)}`).join('');
+  const last = y(values[values.length - 1]);
+  const end = width - 44;
+  return (
+    <svg className="way" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+      <path className="way__area" d={`${line}V${height}H0Z`} />
+      <path className="way__line" d={line} />
+      {target !== null && (
+        <>
+          <path className="way__left" d={`M${now} ${last}L${end} ${y(target)}`} />
+          <path className="way__end" d={`M${end} ${y(target)}V${height}`} />
+          <circle className="way__target" cx={end} cy={y(target)} r="6" />
+          <text className="way__kg" x={end + 6} y={y(target) - 16} textAnchor="middle">{formatNumber(target)} kg</text>
+        </>
+      )}
+      <circle className="way__now" cx={now} cy={last} r="9" />
+      <text x="20" y={height - 12}>{from}</text>
+      <text x={now - 10} y={height - 12} textAnchor="end">{to}</text>
+    </svg>
+  );
+}
 
-function Weight({ notes, target, today, reload }: { notes: WeightNote[]; target: number | null; today: string; reload: () => Promise<void> }) {
+function Weight({ notes, target, date, today, reload }: { notes: WeightNote[]; target: number | null; date: string | null; today: string; reload: () => Promise<void> }) {
   const [open, setOpen] = useState<WeightNote | 'new' | null>(null);
   const shown = recentWeights(notes, today);
   const [first] = shown;
@@ -138,7 +162,7 @@ function Weight({ notes, target, today, reload }: { notes: WeightNote[]; target:
   const kg = formatNumber(Math.abs(change));
   const add = <button type="button" className="button button--accent" aria-haspopup="dialog" onClick={() => setOpen('new')}>{t('+ Shëno peshën')}</button>;
   return (
-    <div className="card progress__part">
+    <div className="progress__part progress__part--weight">
       <div className="panel-title"><h2>{t('Pesha')}</h2>{shown.length > 1 && <span>{t('që nga {date}', { date: formatDate(first.noted_on) })}</span>}</div>
       {last ? (
         <p className="progress__number">
@@ -148,11 +172,11 @@ function Weight({ notes, target, today, reload }: { notes: WeightNote[]; target:
       ) : <p>{t('Mund ta shënosh peshën, por nuk është e detyrueshme. Anëtarët e tjerë dhe administratorët nuk e shohin në panel.')}</p>}
       {shown.length > 1 && (
         <div>
-          <Line
-            values={shown.map((n) => n.kg)} at={shown.map((n) => daysBetween(first.noted_on, n.noted_on))} target={target} width={310} height={150} dots={shown.length <= MOST_DOTS}
+          <Way
+            values={shown.map((n) => n.kg)} at={shown.map((n) => daysBetween(first.noted_on, n.noted_on))} target={target !== null && last.kg > target ? target : null} left={date ? daysBetween(last.noted_on, date) : 0}
             label={t('Pesha nga {from} deri më {to}: nga {first} kg në {last} kg.', { from: formatDate(first.noted_on), to: formatDate(last.noted_on), first: formatNumber(first.kg), last: formatNumber(last.kg) })}
+            from={formatDate(first.noted_on).slice(0, 5)} to={formatDate(last.noted_on).slice(0, 5)}
           />
-          <p className={`progress__ends${target === null ? '' : ' has-target'}`} aria-hidden="true"><span>{formatDate(first.noted_on).slice(0, 5)}</span><span>{formatDate(last.noted_on).slice(0, 5)}</span></p>
         </div>
       )}
       {add}
@@ -189,7 +213,7 @@ function Strength({ lifts }: { lifts: Lift[] }) {
   const shown = all ? lifts : lifts.slice(0, FEW);
   const from = shown.map((l) => l.from).sort()[0];
   return (
-    <div className="card progress__part">
+    <div className="progress__part">
       <div className="panel-title"><h2>{t('Forca')}</h2>{from && <span>{t('që nga {date}', { date: formatDate(from) })}</span>}</div>
       {lifts.length === 0 ? <p>{t('Kur ta bësh të njëjtin ushtrim në dy javë të ndryshme, këtu shihet sa je forcuar.')}</p> : (
         <>
@@ -212,7 +236,7 @@ function Strength({ lifts }: { lifts: Lift[] }) {
 function Trained({ dates, planned, today }: { dates: string[]; planned: number; today: string }) {
   const weeks = trainedWeeks(dates, planned, today);
   return (
-    <div className="card progress__part">
+    <div className="progress__part">
       <div className="panel-title"><h2>{t('Stërvitjet e bëra')}</h2>{weeks.length > 0 && <span>{weeks.length < 8 ? t('që nga {date}', { date: formatDate(weeks[0].monday) }) : t('8 javët e fundit')}</span>}</div>
       {weeks.length === 0 ? <p><Rich text="Mbaroje stërvitjen e parë dhe këtu shihet çdo javë. <a>Hap javën time</a>" tags={{ a: <Link to="/java-ime" /> }} /></p> : (
         <>

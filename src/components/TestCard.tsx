@@ -41,7 +41,7 @@ export function TestCard({ tests, reload }: { tests: TestResult[]; reload: () =>
     setAsking(null);
   });
   return (
-    <div className="card progress__part">
+    <div className="progress__part">
       <div className="panel-title"><h2>{t('Testi')}</h2>{tests.length > 0 && <span>{formatDate(tests[0].taken_on)}</span>}</div>
       {tests.length === 0 ? <p>{t('Nëse do, testo nivelin tënd në shtëpi. Këtu shihet pastaj sa je forcuar.')}</p> : (
         <ul className="day-list">

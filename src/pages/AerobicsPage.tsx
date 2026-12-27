@@ -10,6 +10,7 @@ import { sportLooks } from '../data/sportLooks';
 import { buildAerobicsProgram, timeline, type AerobicsClass } from '../lib/aerobics';
 import { todayIso } from '../lib/date';
 import { TRAVEL_CLASS } from '../lib/travel';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { className, classPlans } from '../lib/week';
 import { t } from '../i18n';
@@ -19,6 +20,7 @@ export function AerobicsPage() {
   const history = useWorkouts();
   const [params] = useSearchParams();
   useSportColor(account?.profile?.sport);
+  useRoom('training');
   const problem = error ?? history.error;
   if (problem) return <FormPage title={t('Orë aerobie')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;

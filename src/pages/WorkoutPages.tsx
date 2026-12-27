@@ -12,6 +12,7 @@ import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
 import { comparable } from '../lib/travel';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { ownWeekInUse } from '../lib/ownProgram';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
@@ -26,6 +27,7 @@ export function EditWorkoutPage() {
   const { account } = useAccount();
   const { workouts, error } = useWorkouts();
   useSportColor(account?.profile?.sport);
+  useRoom('calendar');
   if (error) return <FormPage title={t('Stërvitja')}><FormError message={error} /></FormPage>;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
@@ -39,6 +41,7 @@ export function AddWorkoutPage() {
   const [picked, setPicked] = useState<number | null>(null);
   const [params] = useSearchParams();
   useSportColor(account?.profile?.sport);
+  useRoom('calendar');
   const title = t('Shto stërvitje të kaluar');
   const problem = error ?? history.error;
   if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;

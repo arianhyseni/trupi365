@@ -26,6 +26,7 @@ import { keepTestDraft, readTestDraft } from '../lib/testDraft';
 import { formatNumber } from '../lib/text';
 import { formatClock } from '../lib/training';
 import { useScreenOn } from '../lib/useScreenOn';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
@@ -38,6 +39,7 @@ export function TestPage() {
   const history = useWorkouts();
   const earlier = useTests();
   useSportColor(account?.profile?.sport);
+  useRoom('training');
   const problem = error ?? history.error ?? earlier.error;
   if (problem) return <FormPage title={t('Testo nivelin tënd')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts || !earlier.tests) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
