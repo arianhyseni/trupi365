@@ -1,12 +1,13 @@
 import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
-import { programExercises, type ProgramExercise, type ProgramExerciseId } from '../data/fitnessProgram';
+import { programExercises, type Load, type ProgramExercise, type ProgramExerciseId } from '../data/fitnessProgram';
+import { ownExtra, powerDose, type OwnExtra } from '../data/ownExtras';
 import { library, type LibraryExercise } from '../data/library';
 import { programLogging } from '../data/logging';
 import { isExtra, isTravel, nameToSave, workoutName } from '../data/plans';
 import { readyExtra, readyMinutes } from '../data/readyWorkouts';
 import { t } from '../i18n';
-import { amountText, buildFitnessProgram, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
+import { amountText, buildFitnessProgram, doseOf, hasEquipment, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
 import { buildFunctionalProgram } from './functional';
 import { buildHiitProgram } from './hiit';
 import type { Training } from './progress';
@@ -46,28 +47,43 @@ const byId = new Map(library.map((e) => [e.id, e]));
 const inProgram = (id: string): id is ProgramExerciseId => id in programExercises;
 
 /** Exercises with an approved dose. Only these can be in an own program. */
-export const ownLibrary: LibraryExercise[] = library.filter((e) => inProgram(e.id) || readyExtra(e.id));
+export const ownLibrary: LibraryExercise[] = library.filter((e) => inProgram(e.id) || readyExtra(e.id) || ownExtra(e.id));
 const known = new Set(ownLibrary.map((e) => e.id));
 
 /** The same rules for pain, age and the weeks after a birth as in the program of the site. The level is the member's own choice. */
 export function mayAdd(id: string, stage: Stage, health: SavedHealth | null): boolean {
   if (inProgram(id)) return isSafe(id, stage);
+  const extra = ownExtra(id);
+  if (extra) return suitsHealth(extra, stage);
   // For these, it is not written down which painful areas they load.
   return known.has(id) && mayUseReady(health);
 }
 
+const suitsHealth = ({ avoid, notAfterBirth, notForSeniors }: OwnExtra, { sore, afterBirth, senior }: Stage) =>
+  !(afterBirth && notAfterBirth) && !(senior && notForSeniors) && !avoid.some((area) => sore.includes(area));
+
+const hasAllFor = (id: string, stage: Stage): boolean => {
+  if (inProgram(id)) return needsMet(id, stage);
+  const extra = ownExtra(id);
+  return extra ? hasEquipment(extra, stage) : stage.place !== 'home' || readyExtra(id)?.kind === 'reps' || readyExtra(id)?.load === 'hold';
+};
+
 /** What the member does not have at home, or null. */
-export const missingEquipment = (id: string, stage: Stage): string | null =>
-  ((inProgram(id) ? needsMet(id, stage) : stage.place !== 'home' || readyExtra(id)?.kind === 'reps' || readyExtra(id)?.load === 'hold') ? null : byId.get(id)!.equipment);
+export const missingEquipment = (id: string, stage: Stage): string | null => (hasAllFor(id, stage) ? null : byId.get(id)!.equipment);
 
 /** The level an exercise is meant for, when it is above the member's own. */
 export function meantFor(id: string, { level }: Stage) {
-  const from = inProgram(id) ? (programExercises[id] as ProgramExercise).from : undefined;
+  const from = inProgram(id) ? (programExercises[id] as ProgramExercise).from : ownExtra(id)?.from;
   return from && level !== 'advanced' && from !== level ? from : null;
 }
 
+const kindOf = (id: string): Pick<ProgramExercise, 'load' | 'perSide'> => (inProgram(id) ? programExercises[id] : ownExtra(id) ?? readyExtra(id)!);
+export const loadOf = (id: string): Load => kindOf(id).load;
+/** Jumps and Olympic lifts, which need fresh muscles. */
+export const isFast = (id: string) => id === 'boxJump' || ownExtra(id)?.power === true;
+
 const traitsOf = (id: string) => {
-  const { load, perSide = false }: Pick<ProgramExercise, 'load' | 'perSide'> = inProgram(id) ? programExercises[id] : readyExtra(id)!;
+  const { load, perSide = false } = kindOf(id);
   return { perSide, loaded: load === 'weight', unit: load === 'hold' ? 'seconds' as const : 'reps' as const };
 };
 
@@ -75,7 +91,16 @@ const traitsOf = (id: string) => {
 export function suggestedDose(id: string, stage: Stage): OwnExercise {
   const sets = setsFor(stage);
   // With this many minutes there are no circuits, which have a shorter rest.
-  const { amount, rest } = inProgram(id) ? withDose({ id, slot: 'hold' }, sets, { ...stage, minutes: 45 }) : readyDose(id as 'pecDeck', stage);
+  const unhurried = { ...stage, minutes: 45 } as const;
+  const extra = ownExtra(id);
+  if (extra?.power) return { id, sets, amount: powerDose.reps, rest: powerDose.rest };
+  if (extra) {
+    const { amount, rest } = doseOf(extra, sets, unhurried);
+    // A heavy set of a few repetitions needs the longest rest, whatever the goal.
+    const heavy = extra.load === 'weight' && extra.reps !== undefined && extra.reps[1] <= powerDose.reps[1];
+    return { id, sets, amount, rest: heavy ? powerDose.rest : rest };
+  }
+  const { amount, rest } = inProgram(id) ? withDose({ id, slot: 'hold' }, sets, unhurried) : readyDose(id as 'pecDeck', stage);
   return { id, sets, amount, rest };
 }
 
@@ -110,7 +135,7 @@ export const isTakenName = (name: string) => isExtra(name) || isTravel(name);
 
 function ownPlan(exercise: OwnExercise): ExercisePlan {
   const { id, sets, amount, rest } = exercise;
-  const extra = inProgram(id) ? null : readyExtra(id)!;
+  const extra = inProgram(id) ? null : ownExtra(id) ?? readyExtra(id)!;
   return {
     id, sets, rest, name: byId.get(id)!.name, own: true, perSide: isPerSide(id),
     ...(extra ? { kind: extra.kind, optionalWeight: false } : programLogging(id as ProgramExerciseId)),
