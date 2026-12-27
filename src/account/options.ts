@@ -16,6 +16,9 @@ const allSports = [
 ] as const;
 export const sports = allSports.filter((s) => SHOW_SWIMMING || s.value !== 'swimming');
 
+/** Members with another sport get the Fitnes program too. The trainer approved it in December 2026. */
+export const hasFitnessProgram = (sport: Sport | null) => sport === 'fitness' || sport === 'other';
+
 const allGoals = [
   { value: 'fitness', label: t('Të jem në formë') },
   { value: 'weight', label: t('Të bie në peshë') },

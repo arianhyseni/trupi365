@@ -1,4 +1,4 @@
-import type { Profile, SavedHealth } from '../account/options';
+import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from '../data/fitnessProgram';
 import { library, type LibraryExercise } from '../data/library';
@@ -164,7 +164,7 @@ export function copyOfWeek(profile: Profile, health: SavedHealth | null, trainin
   const stage = stageOf(profile, health, training);
   let week: WeekWorkout[] = [];
   let approved = true;
-  if (profile.sport === 'fitness') {
+  if (hasFitnessProgram(profile.sport)) {
     const program = buildFitnessProgram(profile, health, training);
     if (program.status === 'ready') week = fitnessWeek(program.workouts, profile.days_per_week);
   } else if (profile.sport === 'hiit') {

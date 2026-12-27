@@ -1,4 +1,4 @@
-import type { Profile, Sport } from '../account/options';
+import { hasFitnessProgram, type Profile, type Sport } from '../account/options';
 import { trainingDays, type DaysPerWeek, type FewDays } from '../data/plans';
 import { splitOf, suggestions, type SplitId } from '../data/splits';
 import { t } from '../i18n';
@@ -9,9 +9,9 @@ export const isDaysPerWeek = (count: number): count is DaysPerWeek => count in t
 
 const MOST_DAYS: FewDays = 4;
 const MOST_FITNESS_DAYS: DaysPerWeek = 6;
-export const mostDays = (sport: Sport | null): DaysPerWeek => (sport === 'fitness' ? MOST_FITNESS_DAYS : MOST_DAYS);
+export const mostDays = (sport: Sport | null): DaysPerWeek => (hasFitnessProgram(sport) ? MOST_FITNESS_DAYS : MOST_DAYS);
 
-/** Someone who had 5 or 6 days in Fitnes gets 4 in another sport. Their own days come back with Fitnes. */
+/** Someone who had 5 or 6 days in Fitnes gets 4 in a sport with fewer days. Their own days come back with Fitnes. */
 export const withAllowedDays = <T extends Answers>(profile: T): T =>
   (profile.days_per_week > mostDays(profile.sport) ? { ...profile, days_per_week: MOST_DAYS, training_days: null } : profile);
 
@@ -29,7 +29,7 @@ export function trainingDaysOf({ sport, days_per_week, training_days }: Answers)
 
 /** What stops these days from being saved. */
 export function daysProblem(sport: Sport | null, days: number[]): string | null {
-  if (!isDaysPerWeek(days.length) || days.length > mostDays(sport)) return sport === 'fitness' ? t('Zgjidh 2 deri në 6 ditë.') : t('Zgjidh 2, 3 ose 4 ditë.');
+  if (!isDaysPerWeek(days.length) || days.length > mostDays(sport)) return hasFitnessProgram(sport) ? t('Zgjidh 2 deri në 6 ditë.') : t('Zgjidh 2, 3 ose 4 ditë.');
   if (tooCloseForHiit(sport, days)) return t('Mes dy orëve HIIT duhen së paku 48 orë. Zgjidh dy ditë që nuk janë njëra pas tjetrës.');
   return null;
 }
@@ -40,7 +40,7 @@ export function daysAdvice(sport: Sport | null, days: number[], split: SplitId |
   if (!isDaysPerWeek(length) || !inARow(days)) return null;
   // With four functional days, one of them is for walking.
   if (sport === 'crossfit' && length < 4) return t('Çdo stërvitje e jotja punon gjithë trupin. Më mirë lër së paku një ditë pushim mes tyre.');
-  if (sport !== 'fitness') return null;
+  if (!hasFitnessProgram(sport)) return null;
   const own = split && splitOf(split);
   if (!(own?.weeks[length] ? own : splitOf(suggestions[length][0])).wholeBody) return null;
   return t('Çdo stërvitje e jotja punon gjithë trupin. Më mirë lër së paku një ditë pushim mes tyre.');

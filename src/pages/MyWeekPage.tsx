@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { confirmDoctorAgreed, switchProgram, type Account } from '../account/data';
 import { errorMessage } from '../account/messages';
-import { HEALTH_VERSION, labelOf, soreAreas, type Profile, type SavedHealth } from '../account/options';
+import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, type Profile, type SavedHealth } from '../account/options';
 import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { StartButton } from '../components/StartButton';
@@ -79,7 +79,7 @@ export function MyWeekPage() {
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
       <div className="gutter"><div className="container"><FormError message={switchError} /></div></div>
-      {chosen === 'own' ? <MadeWeek {...week} /> : profile.sport === 'fitness' ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : profile.sport === 'crossfit' ? <FunctionalWeek {...week} /> : <SampleWeek {...week} />}
+      {chosen === 'own' ? <MadeWeek {...week} /> : hasFitnessProgram(profile.sport) ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : profile.sport === 'crossfit' ? <FunctionalWeek {...week} /> : <SampleWeek {...week} />}
     </>
   );
 }
