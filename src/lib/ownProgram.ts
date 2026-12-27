@@ -1,7 +1,7 @@
 import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
 import { programExercises, type Load, type ProgramExercise, type ProgramExerciseId } from '../data/fitnessProgram';
-import { ownExtra, powerDose, type OwnExtra } from '../data/ownExtras';
+import { cardioMinutes, isCardio, ownExtra, powerDose, type OwnExtra } from '../data/ownExtras';
 import { library, type LibraryExercise } from '../data/library';
 import { programLogging } from '../data/logging';
 import { isExtra, isTravel, nameToSave, workoutName } from '../data/plans';
@@ -19,6 +19,7 @@ import { fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, plannedDays, s
 /** One exercise as the member planned it. */
 export interface OwnExercise {
   id: string;
+  /** Always 1 for cardio, which has only minutes. */
   sets: number;
   /** One number for seconds, two for a range of repetitions. */
   amount: readonly [number] | readonly [number, number];
@@ -41,7 +42,7 @@ export interface OwnProgram {
 
 export const MOST_OWN_EXERCISES = 10;
 export const LONGEST_NAME = 40;
-export const ownLimits = { sets: [1, 10, 1], reps: [1, 50, 1], seconds: [5, 300, 5], rest: [0, 300, 15] } as const;
+export const ownLimits = { sets: [1, 10, 1], reps: [1, 50, 1], seconds: [5, 300, 5], rest: [0, 300, 15], minutes: [cardioMinutes.least, cardioMinutes.most, 1] } as const;
 
 const byId = new Map(library.map((e) => [e.id, e]));
 const inProgram = (id: string): id is ProgramExerciseId => id in programExercises;
@@ -89,6 +90,7 @@ const traitsOf = (id: string) => {
 
 /** The approved sets, repetitions and rest for this member. They can change them. */
 export function suggestedDose(id: string, stage: Stage): OwnExercise {
+  if (isCardio(id)) return { id, sets: 1, amount: [cardioMinutes.suggested * 60], rest: 0 };
   const sets = setsFor(stage);
   // With this many minutes there are no circuits, which have a shorter rest.
   const unhurried = { ...stage, minutes: 45 } as const;
@@ -108,11 +110,21 @@ const asItem = (exercise: OwnExercise): ProgramItem => ({ slot: 'hold', ...exerc
 export const isPerSide = (id: string) => traitsOf(id).perSide;
 export const isHeld = (id: string) => traitsOf(id).unit === 'seconds';
 
-/** "8–10", "10" or "30 s". */
+export const minutesOf = ({ amount }: OwnExercise) => Math.round(amount[0] / 60);
+export const withMinutes = (exercise: OwnExercise, minutes: number): OwnExercise => ({ ...exercise, amount: [minutes * 60] });
+
+/** For the sets per muscle. The minutes of cardio are not sets, they only color the body. */
+export const muscleWork = ({ id, sets }: OwnExercise) => ({ sets: isCardio(id) ? 0 : sets, main: byId.get(id)!.main, helping: byId.get(id)!.helping });
+
+/** "8–10", "10", "30 s" or "10 min". */
 export function ownAmount(exercise: OwnExercise): string {
+  if (isCardio(exercise.id)) return `${minutesOf(exercise)}\u00a0min`;
   const [low, high] = exercise.amount;
   return amountText({ ...asItem(exercise), amount: low === high ? [low] : exercise.amount });
 }
+
+/** "3 × 8–10". Cardio has only its minutes. */
+export const ownDose = (exercise: OwnExercise) => (isCardio(exercise.id) ? ownAmount(exercise) : `${exercise.sets} × ${ownAmount(exercise)}`);
 
 /** The whole workout in minutes, with warm-up and cool-down. */
 export const ownMinutes = (exercises: OwnExercise[]) =>
@@ -123,8 +135,9 @@ const FULL_BODY = 5;
 
 export function ownName({ name, exercises }: Pick<OwnDay, 'name' | 'exercises'>): string {
   if (name) return workoutName(name);
-  const setsOf = (muscles: string[]) => exercises.reduce((sum, e) => sum + (byId.get(e.id)?.main.some((m) => muscles.includes(m)) ? e.sets : 0), 0);
+  const setsOf = (muscles: string[]) => exercises.filter((e) => !isCardio(e.id)).reduce((sum, e) => sum + (byId.get(e.id)?.main.some((m) => muscles.includes(m)) ? e.sets : 0), 0);
   const areas = bodyAreas.map((area) => ({ name: area.name, sets: setsOf(area.muscles) })).filter((a) => a.sets > 0).sort((a, b) => b.sets - a.sets);
+  if (exercises.length && exercises.every((e) => isCardio(e.id))) return t('Kardio');
   if (!areas.length) return t('Stërvitja ime');
   if (areas.length >= FULL_BODY) return t('Trup i plotë');
   return areas.length === 1 ? areas[0].name : t('{first} dhe {second}', { first: areas[0].name, second: areas[1].name.toLowerCase() });
@@ -164,9 +177,9 @@ export function ownWeek({ days }: Pick<OwnProgram, 'days'>, stage: Stage, health
       exercises: d.exercises.map((e) => {
         const { name, slug, main, helping } = byId.get(e.id)!;
         return {
-          name, main, helping, link: `/ushtrimet/${slug}`, sets: e.sets, plan: ownPlan(e),
-          dose: `${e.sets} × ${ownAmount(e)}`,
-          detail: [isPerSide(e.id) && t('Për çdo anë'), t('Pushim {rest} s', { rest: e.rest })].filter(Boolean).join('. '),
+          name, main, helping, link: `/ushtrimet/${slug}`, sets: isCardio(e.id) ? 0 : e.sets, plan: ownPlan(e),
+          dose: ownDose(e),
+          detail: [isPerSide(e.id) && t('Për çdo anë'), !isCardio(e.id) && t('Pushim {rest} s', { rest: e.rest })].filter(Boolean).join('. '),
         };
       }),
     })),

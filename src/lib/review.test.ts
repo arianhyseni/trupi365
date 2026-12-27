@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, type Profile, type SavedHealth } from '../account/options';
 import { dayOptions, placeOptions } from '../data/plans';
-import { copyOfWeek, ownLibrary, suggestedDose, type OwnDay, type OwnExercise } from './ownProgram';
+import { copyOfWeek, ownLibrary, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
 import { splitChoices, stageOf } from './program';
 import { missingMuscles, reviewOwn, severityOf, verdictOf } from './review';
 
@@ -136,6 +136,19 @@ describe('review of an own program', () => {
       }
     }
   }, 120_000);
+
+  it('does not count cardio as sets, lets it be the warm-up, and shortens it first', () => {
+    const cardio = (id: string, minutes: number) => withMinutes(add(id, { sets: 1 }), minutes);
+    const day = (exercises: OwnExercise[]): OwnDay[] => [{ day: 0, name: '', exercises }];
+    const now = stage({ level: 'advanced' });
+    const sets = (exercises: OwnExercise[]) => reviewOwn(day(exercises), now, null).filter((r) => r.check === 'sets');
+    expect(sets([add('machineRow', { sets: 11 }), cardio('rowingMachine', 10)])).toEqual([]);
+    const order = reviewOwn(day([cardio('bike', 5), add('jumpSquat'), add('barbellSquat')]), now, null).filter((r) => r.id.startsWith('order'));
+    expect(order).toEqual([]);
+    const long = reviewOwn(day([add('barbellSquat'), cardio('treadmillWalk', 60), cardio('bike', 60)]), now, null).find((r) => r.id === 'long-0')!;
+    expect(long.fix.days[0].exercises.map((e) => e.id)).toEqual(['barbellSquat', 'treadmillWalk', 'bike']);
+    expect(long.fix.days[0].exercises[0].sets).toBe(3);
+  });
 
   it('leads from any program to an A, without emptying it', () => {
     let seed = 1;

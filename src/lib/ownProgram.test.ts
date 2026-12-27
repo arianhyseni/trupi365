@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth, SoreArea } from '../account/options';
 import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { library } from '../data/library';
-import { ownExtras } from '../data/ownExtras';
+import { isCardio, ownExtras } from '../data/ownExtras';
 import { readyExtras } from '../data/readyWorkouts';
 import { weightChange } from './progress';
-import { copyOfWeek, isFast, isTakenName, mayAdd, meantFor, missingEquipment, moveDay, ownLibrary, ownName, ownWeek, ownWeekInUse, readOwnDays, suggestedDose, type OwnDay } from './ownProgram';
+import { copyOfWeek, isFast, isTakenName, mayAdd, meantFor, missingEquipment, moveDay, ownLibrary, ownMinutes, ownName, ownWeek, ownWeekInUse, readOwnDays, suggestedDose, withMinutes, type OwnDay } from './ownProgram';
+import { workedSets } from './weekDone';
 import { stageOf } from './program';
 import { reviewOwn } from './review';
-import { newDraft, toSaved, type SavedWorkout } from './training';
+import { isClass, newDraft, shownSet, tickSet, toSaved, type SavedWorkout } from './training';
 
 const training = { today: '2026-12-26', workouts: [] };
 const arta: Profile = {
@@ -29,8 +30,8 @@ describe('own program', () => {
     for (const { id } of ownLibrary) for (const level of ['beginner', 'middle', 'advanced'] as const) for (const birth_year of [1995, 1955]) {
       const dose = suggestedDose(id, stage({ ...arta, level, birth_year, minutes: 10 }));
       const [workout] = ownWeek({ days: [{ day: 0, name: '', exercises: [dose] }] }, stage(), health()).workouts;
-      expect(workout.exercises[0].dose, id).toMatch(/^\d+ × \d+(–\d+)?(\u00a0s)?$/);
-      expect(dose.rest, id).toBeGreaterThanOrEqual(45);
+      expect(workout.exercises[0].dose, id).toMatch(isCardio(id) ? /^10\u00a0min$/ : /^\d+ × \d+(–\d+)?(\u00a0s)?$/);
+      if (!isCardio(id)) expect(dose.rest, id).toBeGreaterThanOrEqual(45);
     }
   });
 
@@ -41,7 +42,23 @@ describe('own program', () => {
       expect(known, id).toContain(id);
       expect(id in programExercises || id in readyExtras, id).toBe(false);
     }
-    expect(Object.keys(ownExtras)).toHaveLength(104);
+    expect(Object.keys(ownExtras)).toHaveLength(104 + 31);
+  });
+
+  it('plans cardio in minutes, which color the body but are not sets', () => {
+    const walk = withMinutes(suggestedDose('treadmillWalk', stage()), 20);
+    const { workouts: [workout] } = ownWeek({ days: [{ day: 0, name: '', exercises: [walk] }] }, stage(), health());
+    expect(workout.name).toBe('Kardio');
+    expect(ownMinutes([walk]) - ownMinutes([])).toBe(20);
+    expect(workout.exercises[0]).toMatchObject({ dose: '20\u00a0min', detail: '', sets: 0, plan: { kind: 'clock', sets: 1, rest: 0, preset: { seconds: 1200 } } });
+    const draft = newDraft({ name: workout.name, circuit: false, plans: [workout.exercises[0].plan] }, '2026-12-28');
+    const done = { ...draft, exercises: draft.exercises.map((e) => tickSet(e, 0, shownSet(e, 0))) };
+    const saved = toSaved(done, 30);
+    expect(saved.exercises[0].sets).toEqual([{ seconds: 1200 }]);
+    // Not a class of the site, whose feelings change the next class.
+    expect(isClass(saved)).toBe(false);
+    expect(workedSets(saved.exercises[0])).toMatchObject([{ sets: 0, main: ['quadriceps', 'gluteal'] }]);
+    expect(allowed(health({ sore_areas: ['knees'] }))).not.toContain('stairClimber');
   });
 
   it('suggests doses for the exercises that only members choose, which the review agrees with', () => {

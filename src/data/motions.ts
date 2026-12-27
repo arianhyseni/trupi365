@@ -47,6 +47,11 @@ export const motions = {
   slow: { tempo: seconds(6, 0.8, 6, 0.8), phases: [t('Hap pas hapi'), t('Kthehu')] },
   leap: { tempo: loop(2.6), phases: [t('Kërce'), t('Kërce')] },
   walk: { tempo: loop(1.5), phases: [t('Ec'), t('Ec')] },
+  pedal: { tempo: loop(1.2), phases: [t('Pedalo'), t('Pedalo')] },
+  rowing: { tempo: loop(2.6), phases: [t('Vozit'), t('Vozit')] },
+  climb: { tempo: loop(1.6), phases: [t('Ngjitu'), t('Ngjitu')] },
+  skip: { tempo: loop(0.6), phases: [t('Kërce'), t('Kërce')] },
+  ropes: { tempo: loop(0.8), phases: [t('Lëkund'), t('Lëkund')] },
   walk4: { tempo: loop(3.6), phases: [t('Ec'), t('Ec')] },
 } satisfies Record<string, { tempo: Tempo; phases: [string, string] }>;
 

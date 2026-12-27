@@ -1,3 +1,4 @@
+import { SHOW_SWIMMING } from '../data/swimming';
 import { formatNumber } from '../lib/text';
 import { LOW_SETS, weeklyOverview, type WorkoutSets } from '../lib/volume';
 import { t } from '../i18n';
@@ -40,7 +41,7 @@ export function MuscleSets({ exercises, pointOut }: Props) {
       </ul>
       {pointOut && <p>
         {forgotten.length ? t('Pak punë këtë javë: {forgotten}.', { forgotten: forgotten.join(', ') }) : t('Asnjë muskul i harruar këtë javë.')}
-        {exercises.some((e) => e.sets === 0) && <> {t('Noti ngjyros trupin, por nuk numërohet si seri.')}</>}
+        {exercises.some((e) => e.sets === 0) && <> {SHOW_SWIMMING ? t('Noti ngjyros trupin, por nuk numërohet si seri.') : t('Kardioja ngjyros trupin, por nuk numërohet si seri.')}</>}
       </p>}
     </>
   );

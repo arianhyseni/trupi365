@@ -2,6 +2,7 @@ import { Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
+import { isCardio } from '../data/ownExtras';
 import { weekdays } from '../data/plans';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
 import { askTours } from '../lib/help';
@@ -77,10 +78,10 @@ function nextTrainingDay(days: number[], done: Set<number>): number {
   return days.find((d) => d > today || (d === today && !done.has(d))) ?? days.find((d) => !done.has(d)) ?? today;
 }
 
-/** Says how a muscle works in swimming or aerobics, which have no sets. */
+/** Says how a muscle works in swimming, aerobics or cardio, which have no sets. */
 function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle): string | undefined {
   const exercise = exercises.find((e) => e.sets === 0 && [...e.main, ...e.helping].includes(muscle));
-  return exercise && (exercise.plan.id === 'aerobics' ? t('punon gjatë aerobisë') : exercise.plan.kind === 'distance' ? t('punon gjatë notit') : t('punon gjatë intervaleve'));
+  return exercise && (exercise.plan.id === 'aerobics' ? t('punon gjatë aerobisë') : exercise.plan.kind === 'distance' ? t('punon gjatë notit') : isCardio(exercise.plan.id) ? t('punon gjatë kardios') : t('punon gjatë intervaleve'));
 }
 
 /** A training week drawn on the body, with one button per day. */

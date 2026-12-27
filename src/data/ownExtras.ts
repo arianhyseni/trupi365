@@ -2,7 +2,8 @@ import type { Load, ProgramExercise, Range } from './fitnessProgram';
 import type { LogKind } from './logging';
 
 // The trainer approved this table on 27 December 2026. Ask before changing it.
-// The readable version is https://claude.ai/artifact/NnQoQrHryUjHbBug7s2g6v, and it has to say the same.
+// The readable version is https://claude.ai/artifact/NnQoQrHryUjHbBug7s2g6v, and https://claude.ai/artifact/A4xDMDKX1Tf686x22Sa4b4
+// for the 31 exercises at the end. They have to say the same.
 
 /** Exercises of the library that only members choose themselves. The programs of the site never pick them. */
 export interface OwnExtra extends Pick<ProgramExercise, 'load' | 'avoid' | 'from' | 'needs' | 'perSide' | 'reps'> {
@@ -17,6 +18,9 @@ export interface OwnExtra extends Pick<ProgramExercise, 'load' | 'avoid' | 'from
   /** Hidden from 65. */
   notForSeniors: boolean;
 }
+
+/** Cardio is one block of time. */
+export const cardioMinutes = { suggested: 10, least: 1, most: 60 };
 
 export const powerDose: { reps: Range; rest: number } = { reps: [3, 5], rest: 120 };
 
@@ -35,6 +39,9 @@ const weight = (tool: Tool, avoid: string, hidden: Hidden, rest: Rest = {}) => e
 const light = (tool: Tool, avoid: string, hidden: Hidden, rest: Rest = {}) => extra('light', 'weight', avoid, hidden, { needs: ['gym'], ...rest }, tool);
 const body = (avoid: string, hidden: Hidden, rest: Rest = {}) => extra('body', 'reps', avoid, hidden, rest);
 const hold = (avoid: string, hidden: Hidden, rest: Rest = {}) => extra('hold', 'time', avoid, hidden, rest);
+/** Written down in minutes. */
+const cardio = (avoid: string, hidden: Hidden, rest: Rest = {}) => extra('hold', 'clock', avoid, hidden, { ...gym, ...rest });
+const band = (avoid: string, rest: Rest = {}) => extra('light', 'reps', avoid, null, { needs: ['gym', 'bands'], ...rest });
 const jump = (avoid: string, rest: Rest) => body(avoid, 'both', { power: true, ...rest });
 const olympic = () => weight('barbell', everything, 'both', { power: true, ...advanced });
 
@@ -172,7 +179,43 @@ const table = {
   buttKicks: hold('knees ankles', 'both'),
   crabWalk: hold('shoulders wrists knees', 'both', middle),
   inchworm: body('shoulders wrists back', 'both', few),
+
+  // The 31 exercises that the library did not have
+  smithMachineSquat: weight('barbell', everything.replace(' wrists', ''), 'birth', middle),
+  trapBarDeadlift: weight('barbell', 'back hips knees neck wrists', 'birth', middle),
+  kettlebellDeadlift: weight('dumbbell', 'back hips knees wrists', null),
+  dumbbellSumoSquat: weight('dumbbell', `${legs} wrists`, null, dumbbells),
+  hipThrustMachine: weight('machine', 'back hips', null),
+  legPressCalfRaise: weight('machine', 'ankles knees', null),
+  backExtension: body('back hips', 'birth', gym),
+  frogPump: extra('light', 'reps', 'hips neck', null, {}),
+  bandSideWalk: band('hips knees', perSide),
+  bandSquat: band(legs),
+  inclineChestPressMachine: weight('machine', 'shoulders', null),
+  // Like the assisted pull-up: the weight of the machine is help.
+  assistedDip: extra('weight', 'reps', press, null, gym),
+  bandChestPress: band('shoulders wrists'),
+  pushPress: weight('barbell', 'shoulders neck back knees wrists', 'both', advanced),
+  oneArmCableRow: weight('machine', '', null, perSide),
+  bandPulldown: band('shoulders neck'),
+  cableRearDeltFly: light('machine', 'shoulders neck', null),
+  reverseCurl: light('machine', 'wrists', null),
+  bandCurl: band('wrists'),
+  bandTricepsPushdown: band('wrists'),
+  cableExternalRotation: light('machine', 'shoulders', null, perSide),
+  abWheel: body('back shoulders wrists knees', 'both', { ...advanced, ...gym }),
+  pallofPress: light('machine', 'shoulders', null, perSide),
+  suitcaseCarry: hold('back wrists neck', 'both', { ...perSide, ...dumbbells }),
+  copenhagenPlank: hold('shoulders knees hips back', 'both', { ...advanced, ...perSide, needs: ['gym', 'chair'] }),
+  treadmillWalk: cardio('', null),
+  bike: cardio('', null),
+  rowingMachine: cardio('back wrists', null),
+  stairClimber: cardio('knees ankles', null),
+  jumpRope: cardio('knees ankles hips back', 'both', middle),
+  battleRopes: cardio('shoulders wrists back', 'both', middle),
 } satisfies Record<string, OwnExtra>;
 
 export const ownExtras: Record<string, OwnExtra> = table;
+/** Done for minutes, without sets. */
+export const isCardio = (id: string) => ownExtras[id]?.kind === 'clock';
 export const ownExtra = (id: string): OwnExtra | undefined => ownExtras[id];

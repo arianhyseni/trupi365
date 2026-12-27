@@ -8,6 +8,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { FormError, FormPage } from '../components/FormParts';
 import { SetTable } from '../components/SetTable';
+import { isCardio } from '../data/ownExtras';
 import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
@@ -115,7 +116,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
         {draft.exercises.map((exercise, i) => (
           <section key={exercise.id} className="card logged">
             <h2><ExerciseName id={exercise.id} name={exercise.name} /></h2>
-            <p className="muted">{[exercise.target && `${start.exercises[i].sets.length} × ${exercise.target}`, exercise.perSide && t('Për çdo anë')].filter(Boolean).join('. ')}</p>
+            <p className="muted">{[exercise.target && (isCardio(exercise.id) ? exercise.target : `${start.exercises[i].sets.length} × ${exercise.target}`), exercise.perSide && t('Për çdo anë')].filter(Boolean).join('. ')}</p>
             <SetTable
               exercise={exercise}
               last={lastTime(comparable(history, draft.name), { id: draft.id, date: date ?? draft.date }, exercise.id)}

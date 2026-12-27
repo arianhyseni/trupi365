@@ -18,10 +18,10 @@ const usualMoves: Record<string, readonly string[]> = {
   'aerobics-floor': floorExercises,
 };
 
-/** The muscles that a saved exercise worked. Classes have no sets, so their exercises count as 0 sets, like swimming. */
+/** The muscles that a saved exercise worked. Classes and cardio have no sets, so they count as 0 sets, like swimming. */
 export function workedSets({ id, kind, sets, moves: done }: LoggedExercise): WorkoutSets[] {
   if (id === 'aerobics') return [{ sets: 0, ...aerobicsMuscles }];
-  const ids = kind === 'clock' ? done ?? usualMoves[id] ?? [] : [id];
+  const ids = kind === 'clock' ? done ?? usualMoves[id] ?? [id] : [id];
   return ids.flatMap((move) => {
     const muscles = (moves as Record<string, Move>)[move] ?? musclesOf(move);
     return muscles ? [{ sets: kind === 'clock' || kind === 'distance' ? 0 : sets.length, main: muscles.main, helping: muscles.helping }] : [];
