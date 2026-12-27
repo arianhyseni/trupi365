@@ -618,7 +618,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 /* The year */
 .year { padding: 0; --trained: #fff; --short: #ffb3f1; --rest: rgb(60 0 52 / 0.55); --ahead: rgb(255 255 255 / 0.13); }
 .year__poster { padding: 20px var(--side) 32px; background: linear-gradient(165deg, #b81fa2, #6a0d5d); }
-.year__poster > img { position: absolute; z-index: -1; top: -60px; right: -80px; width: 250px; animation: object-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.year__poster > img { position: absolute; z-index: -1; top: -80px; right: -90px; width: 230px; animation: object-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .year__count { align-items: flex-end; margin: 14px 0 18px; }
 .year__count b { font-size: var(--hero); font-weight: 800; line-height: 0.8; }
 .year__count p { font-weight: 600; line-height: 1.2; }
