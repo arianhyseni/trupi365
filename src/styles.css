@@ -1223,22 +1223,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Workout calendar */
 .history { padding-block: 14px 24px; }
 .history__saved { margin-bottom: 18px; padding: 14px 18px; border-radius: 18px; background: var(--glow); }
-.streak { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.streak > b { font-size: var(--t-number); line-height: 0.9; letter-spacing: -0.05em; }
-.streak p { font-size: var(--t-head); line-height: 1.25; }
-.streak span { display: block; margin-top: 4px; font-size: var(--t-body); color: var(--soft); }
-.history__columns { display: grid; gap: 34px; }
-.month > .calendar__top { margin-inline: -4px; }
-.month svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.month__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 0; }
-.month__days li > * { display: grid; place-items: center; width: 46px; max-width: 100%; aspect-ratio: 1; margin-inline: auto; border-radius: 50%; color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
-.month__days li > span { color: var(--box); }
-.month__days a:hover { background: var(--glow); }
-.month__days a[aria-current] { box-shadow: inset 0 0 0 2px var(--ink); }
 /* A finished day is a plate, as on the bar of "Java ime". */
-.month__days .is-done, .month__days .is-done:hover { background: radial-gradient(closest-side, var(--main) 64%, oklch(0.5 0.13 var(--h)) 65% 73%, oklch(0.68 0.15 var(--h)) 74%); color: var(--on-main); font-weight: 600; }
-.month__days .is-done[aria-current] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.month > p { margin-top: 12px; font-size: var(--t-small); text-align: center; color: var(--soft); }
 .history__open { display: inline-flex; flex: none; align-items: center; min-height: 46px; }
 
 /* Admin panel */
@@ -1429,7 +1414,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .timer__dial, .timer__columns[data-phase] .timer__dial { width: min(100%, 100svh - 160px, 460px); }
   .timer__side h1, .timer__side .lead, .timer__round b { margin-inline: 0; text-align: left; }
   .timer__more, .timer__round { justify-content: start; }
-  .history__columns { grid-template-columns: 5fr 6fr; gap: 6vw; align-items: start; }
   .my-week__parts { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 28px 48px; }
   .my-week__parts > .my-week__body { position: sticky; top: 24px; grid-area: 1 / 1 / 4 / 2; align-self: start; }
   /* On a low screen this one is taller than the window, so it has to scroll along. */
@@ -1532,17 +1516,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .year-card .form__buttons { margin: 0; }
 
 /* Goal and progress */
-.tabs { display: flex; gap: 24px; margin-bottom: 20px; font-size: var(--t-head); }
-.tabs a { display: grid; align-items: center; min-height: 48px; border-bottom: 3px solid transparent; color: var(--soft); text-decoration: none; }
-.tabs a:hover { color: var(--ink); }
-.tabs a[aria-current='page'] { border-color: var(--ink); color: var(--ink); font-weight: 550; }
-.progress { padding-block: 14px 32px; }
-.progress__goal { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.progress__goal > .button { flex: none; }
-.progress__goal p { margin-top: 5px; color: var(--soft); }
-.progress__parts { display: grid; margin-top: 4px; }
 .progress__part { display: grid; gap: 14px; align-content: start; padding-block: 22px; }
-.progress__part + .progress__part { border-top: 1px solid var(--line); }
 .progress__part > .button { min-height: 54px; }
 .progress__part > .folds:last-child { margin-bottom: -22px; }
 .progress__part > .folds:last-child details:last-child { border-bottom: 0; }
@@ -1599,9 +1573,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .trained .is-done { background: var(--main); }
 .trained small { height: 1.5em; font-size: var(--t-small); white-space: nowrap; color: var(--soft); }
 @media (min-width: 900px) {
-  .progress__goal { justify-content: flex-start; gap: 32px; }
-  .progress__parts { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px 56px; align-items: start; }
-  .progress__part + .progress__part { border-top: 0; }
   .way { width: 100%; margin-inline: 0; }
 }
 
@@ -1641,35 +1612,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Sleep */
 .moon { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--main); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sleep { padding-block: 18px 32px; }
-.sleep { --night: oklch(0.86 0.055 288); }
-.sleep__grid { display: grid; gap: 34px; margin-top: 10px; }
-.sleep__night { display: grid; gap: 20px; text-align: center; }
-.sleep__arc { position: relative; width: min(100%, 330px); margin-inline: auto; container-type: inline-size; }
-.sleep__arc svg { display: block; width: 100%; }
-.sleep__arc path { fill: none; stroke: color-mix(in oklab, var(--night) 18%, transparent); stroke-width: 22; stroke-linecap: round; }
-.sleep__arc .sleep__slept { stroke: var(--night); }
-.sleep__arc p { position: absolute; inset: auto 16% 18px; }
-.sleep__arc p b { display: block; font-size: min(var(--t-huge), 25cqi); font-weight: 250; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.sleep__arc small { display: block; font-size: var(--t-small); color: var(--soft); }
-.sleep__arc > div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
-.sleep__arc > div span { width: 42px; }
-.sleep__advice p { max-width: 46ch; margin: 6px auto 0; color: var(--soft); }
-.sleep__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.sleep__buttons .button { min-height: 54px; padding-inline: 8px; }
-.sleep__week > p { margin-top: 14px; font-size: var(--t-small); color: var(--soft); }
-.sleep__chart { --tall: 170px; position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 50px; }
-.sleep__chart button { position: relative; display: grid; justify-items: center; align-content: start; padding-bottom: 6px; border-radius: 12px; font-size: var(--t-small); line-height: 1.35; }
-.sleep__chart button:hover { background: var(--tint); }
-.sleep__chart small { font-size: var(--t-small); color: var(--soft); font-variant-numeric: tabular-nums; }
-.sleep__bars { position: relative; display: block; width: 14px; height: var(--tall); margin-bottom: 12px; }
-.sleep__bars i { position: absolute; inset: 0; border-radius: 7px; background: color-mix(in oklab, var(--night) 58%, var(--bg)); }
-.sleep__chart button:last-child i { background: var(--night); }
-.sleep__chart button:last-child > span { font-weight: 550; }
-.sleep__chart .sleep__bars .is-empty { border: 1.5px dashed var(--edge); background: none; }
-.sleep__clock { position: absolute; inset: 0 0 auto; height: var(--tall); border-block: 1px dashed var(--line); font-size: var(--t-small); line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
-.sleep__clock span { position: absolute; left: 0; top: 8px; }
-.sleep__clock span:last-child { top: auto; bottom: 8px; }
 .tip { padding: 18px 20px; border-radius: 24px; background: var(--glow); }
 .tip p { margin-top: 6px; }
 .folds details { border-bottom: 1px solid var(--line); }
@@ -1692,7 +1634,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .halves-choice .choice__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sleep-form .choice button { padding-inline: 6px; }
 
-@media (max-width: 359px) { .sleep__chart { padding-left: 42px; } .sleep__chart small { letter-spacing: -0.06em; } }
 @media (max-width: 899px) and (max-height: 700px) {
   .sleep-form { gap: 10px; }
   .sleep-form .stepper { padding-block: 6px; }
@@ -1779,9 +1720,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 
 @media (min-width: 900px) {
-  .sleep__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 64px; align-items: start; grid-template-rows: auto 1fr; }
-  .sleep__week { grid-area: 1 / 2 / span 2; }
-  .sleep__chart { --tall: 240px; }
   .choice--splits .choice__options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .begin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .own__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }

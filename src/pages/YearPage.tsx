@@ -2,7 +2,6 @@ import { memo, useMemo, useState, type PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
-import { CalendarTabs } from '../components/CalendarTabs';
 import { Choice } from '../components/Choice';
 import { FormError, FormPage } from '../components/FormParts';
 import { YearCard } from '../components/YearCard';
@@ -39,7 +38,6 @@ function Years({ workouts }: { workouts: SavedWorkout[] }) {
       <title>{t('Viti, Trupi365')}</title>
       <div className="container">
         <h1 className="visually-hidden">{t('Viti')}</h1>
-        <CalendarTabs />
         {years.length > 1 && (
           <Choice
             label={t('Zgjidh vitin')} hideLabel options={years.map((y) => ({ value: y, label: String(y) }))} value={year}

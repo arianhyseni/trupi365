@@ -3,17 +3,22 @@ import { Link, Navigate } from 'react-router';
 import type { Account } from '../account/data';
 import { goals, labelOf, type Profile } from '../account/options';
 import { useTests } from '../account/tests';
+import plates from '../assets/objects/progress.webp';
 import { useAccount } from '../account/useAccount';
 import { useWeights } from '../account/weights';
 import { useWorkouts } from '../account/workouts';
-import { CalendarTabs } from '../components/CalendarTabs';
 import { ExerciseName } from '../components/ExerciseName';
 import { FormError, FormPage } from '../components/FormParts';
+import { ExerciseStill } from '../components/ExerciseStill';
+import { Icon } from '../components/Icon';
 import { More } from '../components/More';
+import { Poster } from '../components/Poster';
 import { GoalSheet, WeightSheet } from '../components/ProgressSheets';
 import { Rich } from '../components/Rich';
+import { Tape } from '../components/Tape';
 import { TestCard } from '../components/TestCard';
 import { isExtra } from '../data/plans';
+import { parseWeight } from '../lib/body';
 import { formatDate, todayIso } from '../lib/date';
 import { daysBetween, liftsOf, recentWeights, targetOf, targetRule, trainedWeeks, type Lift, type WeightNote } from '../lib/goal';
 import { daysToTrain } from '../lib/ownProgram';
@@ -60,18 +65,20 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
   const weightFirst = profile.goal === 'weight' && targetRule(profile, health) !== 'no';
   const wantsStrength = profile.goal === 'strength' || profile.goal === 'muscle';
   const lifts = liftsOf(workouts, today);
-  const weight = <Weight key="weight" {...{ notes, target, today }} date={profile.target_date} reload={reloadWeights} />;
+  const weight = <Weight key="weight" {...{ notes, target, today }} date={profile.target_date} start={profile.weight_kg} reload={reloadWeights} />;
   const strength = (lifts.length > 0 || wantsStrength) && <Strength key="strength" lifts={lifts} />;
   const trained = <Trained key="trained" dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} planned={daysToTrain(own, profile, health, { today, workouts })} today={today} />;
+  /** The exercise that grew the most, in kilograms. */
+  const [top] = lifts.filter((l) => l.measure === 'kg').map((l) => ({ name: l.name, more: Math.round((l.points[l.points.length - 1] - l.points[0]) * 10) / 10 })).filter((l) => l.more > 0).sort((a, b) => b.more - a.more);
+  const count = workouts.filter((w) => !isExtra(w.name)).length;
   return (
-    <section className="progress gutter">
+    <section className="progress">
       <title>{t('Progresi, Trupi365')}</title>
-      <div className="container">
-        <h1 className="visually-hidden">{t('Progresi')}</h1>
-        <CalendarTabs />
+      <Poster title={t('Progresi')} image={plates} hero={top ? <>+{formatNumber(top.more)}<small>kg</small></> : count} className="progress__poster" size={[430, 900]} out={[70, 34]}>
+        <p>{top ? top.name : t('stërvitje')}</p>
         <GoalCard {...{ profile, health, target, today, reload }} />
-        <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}<TestCard tests={tests} reload={reloadTests} /></div>
-      </div>
+      </Poster>
+      <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}<TestCard tests={tests} reload={reloadTests} /></div>
     </section>
   );
 }
@@ -94,12 +101,13 @@ function GoalCard({ profile, health, target, today, reload }: Pick<Props, 'profi
   const reached = target !== null && profile.weight_kg !== null && profile.weight_kg <= target;
   return (
     <div className="progress__goal">
+      <Icon name="progress" />
       <div>
         <h2>{goalName(profile)}</h2>
         {target !== null && <p>{reached ? t('E arrite peshën që synove, {kg} kg.', { kg: formatNumber(target) }) : t('Deri te {kg} kg.', { kg: formatNumber(target) })}</p>}
         <p>{dateText(profile.target_date, today)}</p>
       </div>
-      <button type="button" className="button button--quiet" aria-haspopup="dialog" aria-label={t('Ndrysho qëllimin')} onClick={() => setOpen(true)}>{t('Ndrysho')}</button>
+      <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" aria-label={t('Ndrysho qëllimin')} onClick={() => setOpen(true)}><Icon name="edit" />{t('Ndrysho')}</button>
       {open && <GoalSheet {...{ profile, health, reload }} onClose={() => setOpen(false)} />}
     </div>
   );
@@ -153,14 +161,17 @@ function Way({ values, at, target, left, label, from, to }: { values: number[]; 
   );
 }
 
-function Weight({ notes, target, date, today, reload }: { notes: WeightNote[]; target: number | null; date: string | null; today: string; reload: () => Promise<void> }) {
+/** Half a kilogram per mark. Finer weights can be typed. */
+const KG = { step: 0.5, min: 30, max: 350, long: 4, start: 70 };
+
+function Weight({ notes, target, date, today, start, reload }: { notes: WeightNote[]; target: number | null; date: string | null; today: string; start: number | null; reload: () => Promise<void> }) {
   const [open, setOpen] = useState<WeightNote | 'new' | null>(null);
+  const [text, setText] = useState(() => formatNumber(notes[notes.length - 1]?.kg ?? start ?? 70));
   const shown = recentWeights(notes, today);
   const [first] = shown;
   const last = shown[shown.length - 1];
   const change = last ? Math.round((last.kg - first.kg) * 10) / 10 : 0;
   const kg = formatNumber(Math.abs(change));
-  const add = <button type="button" className="button button--accent" aria-haspopup="dialog" onClick={() => setOpen('new')}>{t('+ Shëno peshën')}</button>;
   return (
     <div className="progress__part progress__part--weight">
       <div className="panel-title"><h2>{t('Pesha')}</h2>{shown.length > 1 && <span>{t('që nga {date}', { date: formatDate(first.noted_on) })}</span>}</div>
@@ -179,7 +190,8 @@ function Weight({ notes, target, date, today, reload }: { notes: WeightNote[]; t
           />
         </div>
       )}
-      {add}
+      <Tape scale={KG} text={text} value={parseWeight(text)} unit="kg" label={t('Pesha (kg)')} format={formatNumber} inputMode="decimal" onChange={setText} />
+      <button type="button" className="button button--accent" aria-haspopup="dialog" onClick={() => setOpen('new')}><Icon name="plus" />{t('Shëno peshën')}</button>
       {notes.length > 0 && (
         <div className="folds">
           <More title={t('Shënimet e peshës')}>
@@ -194,7 +206,7 @@ function Weight({ notes, target, date, today, reload }: { notes: WeightNote[]; t
           </More>
         </div>
       )}
-      {open && <WeightSheet saved={open === 'new' ? null : open} last={notes[notes.length - 1] ?? null} onSaved={reload} onClose={() => setOpen(null)} />}
+      {open && <WeightSheet saved={open === 'new' ? null : open} first={text} onSaved={reload} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -220,6 +232,7 @@ function Strength({ lifts }: { lifts: Lift[] }) {
           <ul className="lifts">
             {shown.map(({ id, name, measure, points }) => (
               <li key={id}>
+                <ExerciseStill id={id} />
                 <p><ExerciseName id={id} name={name} /><span>{amounts[measure]({ from: formatNumber(points[0]), to: formatNumber(points[points.length - 1]) })}</span></p>
                 <Line values={points} width={96} height={44} />
               </li>

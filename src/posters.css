@@ -343,3 +343,185 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .my-week__settings > .pics .pic { min-height: 180px; }
 }
 .my-week__settings > .pics + * { margin-top: 14px; }
+
+/* Calendar: how many workouts on the left, and the month as keys */
+.cal__poster { background: linear-gradient(165deg, #8336f2, #5a14c4); }
+.cal__poster::before { display: none; }
+.poster--page.cal__poster > img { rotate: -11deg; top: 66%; }
+.cal__poster > p { max-width: 210px; }
+.streak { width: fit-content; padding: 8px 14px 9px; border-radius: 14px; background: rgb(30 0 80 / 0.6); font-size: var(--t-small); line-height: 1.35; }
+.streak b { display: block; font-size: var(--t-body); }
+.poster .cal__year { display: none; }
+.cal__month { display: flex; flex-direction: column; gap: 14px; padding: 18px var(--side) 32px; }
+.cal__top { display: flex; align-items: center; gap: 8px; }
+.cal__top h2 { margin-right: auto; }
+.cal__top button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--glow); }
+.cal__top button:disabled { opacity: 0.4; background: var(--card); cursor: default; }
+.cal__top > a { display: none; }
+.cal__names, .keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal__names { font-size: var(--t-small); font-weight: 600; text-align: center; text-transform: capitalize; color: var(--soft); }
+.key, li > a.key { position: relative; display: flex; align-items: flex-start; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 12px; background: var(--card); box-shadow: inset 0 -4px 0 #190c2e; color: #cdbdec; font-size: var(--t-small); font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; transition: translate 0.16s, filter 0.2s; }
+.key:is(a, button):hover { color: #fff; filter: brightness(1.25); }
+.key:is(a, button):active { translate: 0 3px; }
+.key:is(span) { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: #9f8dc2; }
+.key[aria-current], li > a.key[aria-current] { background: #fff; box-shadow: inset 0 -5px 0 #cdb9f3; color: #2a0c5c; }
+.key.is-done { background: linear-gradient(#8743ef, #6f25dc); box-shadow: inset 0 1px 0 #b78cff, inset 0 -4px 0 #4d12a6; color: #fff; }
+.key.is-done[aria-current] { box-shadow: inset 0 0 0 3px #fff, inset 0 -7px 0 #4d12a6; }
+.key[aria-pressed='true'] { outline: 3px solid #fff; outline-offset: 2px; }
+.key em { position: absolute; right: 8px; bottom: 9px; font-size: 20px; font-style: normal; font-weight: 800; line-height: 1; }
+.key em .icon { width: 20px; height: 20px; stroke-width: 3; }
+.key small { display: none; }
+.cal__day { display: grid; gap: 8px; animation: day-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes day-in { from { opacity: 0; translate: 0 8px; } }
+.cal__day li { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px; border-radius: 20px; background: var(--card); }
+.cal__day em { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #7a2ee8; font-size: 28px; font-style: normal; font-weight: 800; }
+.cal__day span { margin-right: auto; }
+.cal__day small { display: block; font-size: var(--t-small); color: var(--soft); }
+.cal__more { display: grid; grid-template-columns: auto 1fr; gap: 10px; order: 3; }
+.cal__day { order: 4; }
+.cal__more [data-colors] { background: var(--pc); color: #fff; }
+.history__saved { margin: 0; padding: 14px var(--side); border-radius: 0; background: #0a7a42; color: #fff; }
+
+/* Progress: the best lift, the goal, and three columns */
+.poster--page.progress__poster { min-height: 390px; justify-content: flex-start; padding-bottom: 96px; }
+.progress__poster::before { background: #0a9a50; clip-path: polygon(0 80%, 100% 26%, 100% 100%, 0 100%); }
+.poster--page.progress__poster > img { top: auto; bottom: 42px; translate: 0 0; }
+.progress__poster > p { max-width: 150px; font-weight: 600; }
+.poster--page > .progress__goal { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; max-width: none; min-height: 76px; padding: 10px var(--side); background: #04502a; }
+.progress__goal h2 { font-size: var(--t-body); }
+.progress__goal p { font-size: var(--t-small); color: #d3efdf; }
+.progress__goal .button { flex: none; margin-left: auto; background: #03301a; }
+.progress__parts { display: grid; padding: 0 var(--side) 32px; }
+.progress__part { padding-block: 26px; }
+.progress__part + .progress__part { border-top: 1px solid var(--line); }
+.progress__part > .button { width: 100%; }
+.progress .way { width: 100%; margin: 0; }
+.lifts li { justify-content: flex-start; }
+.lifts .still { width: 72px; height: 84px; border-radius: 16px; }
+.lifts .line { width: 64px; margin-left: auto; }
+.trained i { height: 26px; border-radius: 7px; background: #0c2617; }
+.trained .is-done { background: linear-gradient(#22c36c, #11994e); box-shadow: inset 0 1px 0 #7deab0, inset 0 -3px 0 #0a6b36; }
+.progress__part--test:nth-child(n) { position: relative; isolation: isolate; padding: 22px; border: 0; border-radius: 22px; background: linear-gradient(150deg, var(--pc), var(--pd)); overflow: hidden; --line: #ffffff38; --soft: #ffffffd9; }
+.progress__part--test > img { position: absolute; z-index: -1; right: -30px; top: 12px; width: 190px; rotate: 9deg; }
+.progress__part--test > p { max-width: 62%; }
+.progress__part--test > .button { width: fit-content; }
+.progress__part--test:has(.day-list) > img { opacity: 0.25; }
+/* The tape on a page is a real white one. */
+.progress .progress__part > .tape { height: 96px; margin: 0 !important; border-radius: 16px; background: linear-gradient(#fff, #e3e9e6); --ink: #0b1d13; --soft: #4b6155; box-shadow: inset 0 -5px 0 #b9c8c0; }
+.progress .tape::after { height: 34px; background: var(--orange); }
+
+@media (min-width: 900px) {
+  .cal { display: grid; grid-template-columns: minmax(340px, 35%) minmax(0, 1fr); min-height: min(824px, calc(100svh - var(--header))); }
+  .poster--page.cal__poster { justify-content: flex-start; padding-right: 28px; }
+  .poster--page.cal__poster > img { top: auto; right: auto; left: -170px; bottom: -150px; translate: 0 0; max-width: none; }
+  .cal__poster .poster__hero { font-size: 200px; line-height: 0.8; margin: 22px 0 18px -12px; }
+  .cal__poster > .streak { font-size: var(--t-body); }
+  .poster .cal__year { position: absolute; right: 24px; top: 36px; display: block; width: 122px; padding: 12px 8px; border-radius: 20px; background: rgb(30 0 80 / 0.42); color: #fff; font-weight: 600; text-align: center; }
+  .poster .cal__year:hover { background: rgb(30 0 80 / 0.7); }
+  .cal__year img { width: 80px; margin: 0 auto 8px; transition: rotate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .cal__year:hover img { rotate: 90deg; }
+  .cal__month { gap: 16px; padding: 30px var(--side) 32px 44px; background: radial-gradient(900px 600px at 100% 0, #2a1050, transparent); }
+  .cal__top > a { display: inline-flex; }
+  .cal__top h2 { font-size: 28px; }
+  .cal__names, .keys { gap: 10px; }
+  .keys { flex: 1; grid-auto-rows: 1fr; }
+  .keys li { display: grid; }
+  .key, li > a.key { min-height: 72px; padding: 10px 14px; border-radius: 16px; font-size: var(--t-body); }
+  .key em { right: 12px; bottom: 14px; font-size: 38px; line-height: 0.8; }
+  .key em .icon { width: 30px; height: 30px; }
+  .key small { position: absolute; left: 14px; bottom: 13px; display: block; font-size: var(--t-small); }
+  .cal__day { order: 0; }
+  .cal__day em { width: 60px; height: 60px; font-size: 38px; }
+  .cal__more { display: none; }
+  .poster--page.progress__poster { min-height: 424px; }
+  .progress__poster::before { clip-path: polygon(34% 100%, 100% 8%, 100% 100%); }
+  .poster--page.progress__poster > img { bottom: -56px; z-index: 1; }
+  .progress__poster .poster__hero { font-size: 150px; margin: 18px 0 14px -8px; }
+  .progress__poster > p { max-width: 380px; }
+  .poster--page > .progress__goal { min-height: 68px; }
+  .progress__goal > div { display: flex; gap: 6px 14px; align-items: baseline; }
+  .progress__goal p { margin: 0; }
+  .progress__goal .button { margin-left: 8px; z-index: 2; }
+  .progress__parts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 0; align-items: stretch; }
+  .progress__part { padding: 28px 32px 32px; }
+  .progress__part:first-child { padding-left: 0; }
+  .progress__part:nth-child(3) { padding-right: 0; }
+  .progress__part + .progress__part { border-top: 0; border-left: 1px solid var(--line); }
+  .progress__part--test:nth-child(n) { grid-column: 1 / -1; margin-top: 12px; padding: 28px; border-left: 0; }
+}
+
+/* Sleep: a night sky, the moon, and the night as a way over it */
+.sleep__poster { height: 690px; background: radial-gradient(1100px 640px at 50% 96%, #4a3fe0 0, #2a24a4 38%, #14115f 70%, #0c0a45 100%); }
+.sleep__poster::before { content: ''; position: absolute; z-index: -1; inset: 0; background-image: radial-gradient(1.4px 1.4px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #cfd, transparent), radial-gradient(1.6px 1.6px at 45% 80%, #ccf, transparent), radial-gradient(1px 1px at 88% 15%, #fff, transparent); background-size: 340px 260px, 290px 330px, 410px 370px, 230px 210px; opacity: 0.75; mask: linear-gradient(#000, transparent 70%); }
+.sleep__poster::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 80px; background: #0c0a45; }
+.sleep__say { position: absolute; z-index: 2; left: var(--side); top: 20px; width: 172px; pointer-events: none; }
+.sleep__say .poster__hero { margin: 12px 0 8px -5px; font-size: 104px; }
+.sleep__say .poster__hero[data-wide='true'] { font-size: 62px; }
+.sleep__say p:not(.poster__hero) { font-weight: 600; line-height: 1.3; }
+.sleep__nights { position: absolute; z-index: 2; top: 0; right: 8px; display: flex; height: 250px; }
+.sleep__nights button { display: flex; flex-direction: column; align-items: center; width: 27px; color: #fff; font-variant-numeric: tabular-nums; transform-origin: top; transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sleep__nights button:hover { translate: 0 8px; }
+.sleep__nights i { --hour: 15px; width: 11px; height: calc(var(--hours) * var(--hour)); margin-bottom: 10px; border-radius: 0 0 7px 7px; background: linear-gradient(#5e57dd, #dcdcff); transform-origin: top; animation: hang-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sleep__nights .is-empty { height: 56px; border: 2px dashed #a5a3ea; border-top: 0; background: none; }
+.sleep__nights b, .sleep__nights small { font-size: 14px; line-height: 1.35; }
+.sleep__nights small { color: #dedeff; letter-spacing: -0.05em; }
+@keyframes hang-in { from { transform: scaleY(0); } }
+.sleep-dial { position: absolute; left: 50%; bottom: 80px; width: 440px; margin-left: -220px; aspect-ratio: 1000 / 670; }
+.sleep-dial > img { position: absolute; left: 17%; top: 31%; width: 66%; height: auto; animation: moon-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes moon-in { from { transform: translateY(120px); } }
+.sleep-dial > svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sleep-dial > svg path { fill: none; stroke: #5a53d8; stroke-width: 16; stroke-linecap: round; }
+.sleep-dial > svg .sleep-dial__night { stroke: #fff; }
+.sleep-dial line { stroke: #c9c8ff; stroke-width: 3; }
+.sleep-dial__hand { position: absolute; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: #fff; box-shadow: 0 8px 24px rgb(5 3 50 / 0.55); color: #1b178a; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: box-shadow 0.2s; }
+.sleep-dial__hand:hover { box-shadow: 0 0 0 10px rgb(255 255 255 / 0.18); }
+.sleep-dial__hand:active { cursor: grabbing; }
+.sleep-dial__hand p { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; color: #fff; font-size: var(--t-small); font-weight: 500; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+.sleep-dial__hand p span { display: none; }
+.sleep-dial__hand p b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sleep__do { position: absolute; z-index: 3; inset: auto var(--side) 14px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+.sleep__do .button { min-height: 52px; padding-inline: 10px; font-size: 15px; gap: 6px; }
+.sleep__do .button--quiet { background: #2b27a0; }
+.sleep__help { display: grid; gap: 20px; padding: 24px var(--side) 40px; }
+.sleep__advice { display: flex; gap: 16px; padding: 20px; border-radius: 22px; background: var(--card); }
+.sleep__advice > .icon { width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: #4a45cf; }
+.sleep__advice p { margin-top: 5px; }
+.sleep__advice small { display: block; margin-top: 8px; font-size: var(--t-small); color: var(--soft); }
+.sleep__tips { display: grid; grid-template-columns: 1fr 1fr; border-radius: 24px; overflow: hidden; }
+.sleep__tips li { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 164px; padding: 16px; background: #4a45cf; color: #fff; font-weight: 500; }
+.sleep__tips li:nth-child(2) { background: #37329f; } .sleep__tips li:nth-child(3) { background: #28247c; } .sleep__tips li:nth-child(4) { background: #1b185a; }
+.sleep__tips .icon { width: 56px; height: 56px; stroke-width: 1.2; }
+/* Closed answers as cards, side by side on a computer */
+.folds--cards { display: grid; gap: 10px; }
+.folds.folds--cards details, .folds.folds--cards details:last-child { border: 0; border-radius: 18px; background: var(--card); }
+.folds--cards summary { padding: 6px 18px; font-weight: 600; min-height: 58px; }
+.folds--cards summary:hover { background: var(--tint); border-radius: 18px; }
+.folds--cards details > div { padding: 4px 18px 20px; }
+@media (min-width: 900px) {
+  .sleep__poster { height: min(824px, max(620px, calc(100svh - var(--header)))); }
+  .sleep__poster::after { display: none; }
+  .sleep__say { top: 40px; width: 330px; }
+  .sleep__say .poster__hero { margin: 18px 0 14px -8px; font-size: 150px; }
+  .sleep__say .poster__hero[data-wide='true'] { font-size: 110px; }
+  .sleep__say p:not(.poster__hero) { font-size: 20px; max-width: 220px; }
+  .sleep__nights { right: var(--side); height: 350px; }
+  .sleep__nights button { width: clamp(34px, 2.9vw, 42px); }
+  .sleep__nights i { --hour: 22px; width: 14px; }
+  .sleep__nights b { font-size: var(--t-body); }
+  .sleep__nights small { letter-spacing: 0; }
+  .sleep-dial { bottom: 0; width: min(1080px, 74vw, 128svh); margin-left: 0; translate: -50% 0; }
+  .sleep-dial__hand { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .sleep-dial__hand p { bottom: auto; top: 6px; left: calc(100% + 12px); translate: 0 0; }
+  .sleep-dial__hand[data-kind='asleep'] p { left: auto; right: calc(100% + 12px); text-align: right; }
+  .sleep-dial__hand p span { display: block; }
+  .sleep-dial__hand p b { font-size: 28px; }
+  .sleep__do { inset: auto auto 48px 50%; width: 290px; grid-template-columns: 1fr; translate: -50% 0; }
+  .sleep__do .button { font-size: var(--t-body); }
+  .sleep__do .button--quiet { background: rgb(12 10 69 / 0.86); }
+  .sleep__help { gap: 24px; padding-block: 36px 56px; }
+  .sleep__advice { align-items: center; }
+  .sleep__tips { grid-template-columns: repeat(4, 1fr); }
+  .sleep__tips li { min-height: 190px; padding: 22px 24px 26px; }
+  .sleep__tips .icon { width: 72px; height: 72px; }
+  .folds--cards { grid-template-columns: 1fr 1fr; align-items: start; }
+}

@@ -57,17 +57,16 @@ export function GoalSheet({ profile, health, reload, onClose }: { profile: Profi
 interface WeightProps {
   /** The note that is changed, or null for a new one. */
   saved: WeightNote | null;
-  /** The newest note, whose weight is a good first guess. */
-  last: WeightNote | null;
+  /** The weight that a new note starts with. */
+  first: string;
   onSaved: () => Promise<void>;
   onClose: () => void;
 }
 
-export function WeightSheet({ saved, last, onSaved, onClose }: WeightProps) {
+export function WeightSheet({ saved, first, onSaved, onClose }: WeightProps) {
   const today = todayIso();
   const [day, setDay] = useState(saved?.noted_on ?? today);
-  const guess = saved ?? last;
-  const [text, setText] = useState(guess ? formatNumber(guess.kg) : '');
+  const [text, setText] = useState(saved ? formatNumber(saved.kg) : first);
   const [deleting, setDeleting] = useState(false);
   const remove = useSubmit(async () => {
     await deleteWeightNote(saved!);
