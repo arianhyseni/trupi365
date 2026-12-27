@@ -9,7 +9,7 @@ const lower = seconds(2.4, 0.4, 1.3, 0.6);
 const lift = seconds(1.3, 0.6, 2.2, 0.5);
 const still = seconds(1.7, 0.15, 1.9, 0.15);
 
-/** How a figure moves: its speed, and the words shown on the way there and on the way back. */
+/** How a figure moves: its speed, and the words shown on the way there and on the way back. `sharp` is explained in figures.ts. */
 export const motions = {
   squat: { tempo: lower, phases: [t('Poshtë'), t('Lart')] },
   press: { tempo: lower, phases: [t('Poshtë'), t('Shtyj')] },
@@ -47,12 +47,15 @@ export const motions = {
   slow: { tempo: seconds(6, 0.8, 6, 0.8), phases: [t('Hap pas hapi'), t('Kthehu')] },
   leap: { tempo: loop(2.6), phases: [t('Kërce'), t('Kërce')] },
   walk: { tempo: loop(1.5), phases: [t('Ec'), t('Ec')] },
-  pedal: { tempo: loop(1.2), phases: [t('Pedalo'), t('Pedalo')] },
-  rowing: { tempo: loop(2.6), phases: [t('Vozit'), t('Vozit')] },
-  climb: { tempo: loop(1.6), phases: [t('Ngjitu'), t('Ngjitu')] },
-  skip: { tempo: loop(0.6), phases: [t('Kërce'), t('Kërce')] },
-  ropes: { tempo: loop(0.8), phases: [t('Lëkund'), t('Lëkund')] },
+  walkOn: { tempo: loop(1.5), phases: [t('Ec'), t('Ec')], sharp: true },
+  sideWalk: { tempo: loop(1.8), phases: [t('Ec'), t('Ec')], sharp: true },
+  treadmill: { tempo: loop(1.2), phases: [t('Ec'), t('Ec')], sharp: true },
+  pedal: { tempo: loop(1), phases: [t('Pedalo'), t('Pedalo')], sharp: true },
+  climb: { tempo: loop(1.7), phases: [t('Ngjitu'), t('Ngjitu')], sharp: true },
+  skip: { tempo: loop(0.62), phases: [t('Kërce'), t('Kërce')], sharp: true },
+  ropes: { tempo: loop(0.7), phases: [t('Lëkund'), t('Lëkund')], sharp: true },
+  rowing: { tempo: seconds(0.95, 0, 1.5, 0), phases: [t('Tërhiq'), t('Kthehu')] },
   walk4: { tempo: loop(3.6), phases: [t('Ec'), t('Ec')] },
-} satisfies Record<string, { tempo: Tempo; phases: [string, string] }>;
+} satisfies Record<string, { tempo: Tempo; phases: [string, string]; sharp?: boolean }>;
 
 export type Motion = keyof typeof motions;

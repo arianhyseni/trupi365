@@ -748,7 +748,6 @@ const figures = {
   'Hap pas hapi': 'Step by step',
   'Ec': 'Walk',
   'Pedalo': 'Pedal',
-  'Vozit': 'Row',
   'Ngjitu': 'Climb',
   'Lëkund': 'Swing',
   'Afrohu': 'Lean in',

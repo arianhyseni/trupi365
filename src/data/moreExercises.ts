@@ -182,7 +182,7 @@ export const moreExercises = localized({
   crossBodyMountainClimber: { name: 'Ngjitësi i malit i kryqëzuar', english: 'Cross-body mountain climber', equipment: 'Pa pajisje', main: ['obliques', 'abs'], helping: ['deltoids', 'quadriceps'], group: 'core', motion: 'quick' },
   starJump: { name: 'Kërcim yll', english: 'Star jump', equipment: 'Pa pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'deltoids'], group: 'core', motion: 'jump' },
 
-  // The 31 that the trainer approved on 27 December 2026, see ownExtras.ts.
+  // The trainer approved these 31 on 27 December 2026, with their figures. See ownExtras.ts.
   smithMachineSquat: { name: 'Ulje në pajisjen Smith', english: 'Smith machine squat', equipment: 'Pajisja Smith', main: ['quadriceps', 'gluteal'], helping: [], group: 'legs', motion: 'squat' },
   trapBarDeadlift: { name: 'Ngritje nga dyshemeja me shtangë gjashtëkëndëshe', english: 'Trap-bar deadlift', equipment: 'Shtangë gjashtëkëndëshe', main: ['gluteal', 'quadriceps', 'hamstring'], helping: ['trapezius', 'forearm'], group: 'legs', motion: 'lift' },
   kettlebellDeadlift: { name: 'Ngritje nga dyshemeja me kettlebell', english: 'Kettlebell deadlift', equipment: 'Kettlebell', main: ['gluteal', 'hamstring'], helping: ['lower-back', 'quadriceps'], group: 'legs', motion: 'lift' },
@@ -191,7 +191,7 @@ export const moreExercises = localized({
   legPressCalfRaise: { name: 'Ngritje në majë të gishtave në leg press', english: 'Calf raise on the leg press', equipment: 'Pajisje', main: ['calves'], helping: [], group: 'legs', motion: 'calf' },
   backExtension: { name: 'Ngritje e trupit në stolin e shpinës', english: 'Back extension', equipment: 'Stoli i shpinës', main: ['lower-back', 'gluteal', 'hamstring'], helping: [], group: 'legs', motion: 'up' },
   frogPump: { name: 'Ngritje e vitheve me shputa bashkë', english: 'Frog pump', equipment: 'Pa pajisje', main: ['gluteal'], helping: [], group: 'legs', motion: 'bridge' },
-  bandSideWalk: { name: 'Ecje anash me shirit', english: 'Side walk with band', equipment: 'Shirit', main: ['gluteal'], helping: [], group: 'legs', motion: 'walk' },
+  bandSideWalk: { name: 'Ecje anash me shirit', english: 'Side walk with band', equipment: 'Shirit', main: ['gluteal'], helping: [], group: 'legs', motion: 'sideWalk' },
   bandSquat: { name: 'Ulje me shirit', english: 'Band squat', equipment: 'Shirit', main: ['quadriceps', 'gluteal'], helping: [], group: 'legs', motion: 'squat' },
   inclineChestPressMachine: { name: 'Shtytje e pjerrët në pajisje', english: 'Incline chest press machine', equipment: 'Pajisje', main: ['chest'], helping: ['deltoids', 'triceps'], group: 'push', motion: 'push' },
   assistedDip: { name: 'Zbritje në paralele me ndihmën e pajisjes', english: 'Assisted dip', equipment: 'Pajisje', main: ['chest', 'triceps'], helping: ['deltoids'], group: 'push', motion: 'press' },
@@ -200,20 +200,20 @@ export const moreExercises = localized({
   oneArmCableRow: { name: 'Tërheqje me një dorë në kabllo', english: 'One-arm cable row', equipment: 'Kabllo', main: ['upper-back'], helping: ['biceps'], group: 'pull', motion: 'pull' },
   bandPulldown: { name: 'Tërheqje poshtë me shirit', english: 'Band pulldown', equipment: 'Shirit', main: ['upper-back'], helping: ['biceps'], group: 'pull', motion: 'pull' },
   cableRearDeltFly: { name: 'Hapje prapa në kabllo', english: 'Rear delt fly on cable', equipment: 'Kabllo', main: ['deltoids'], helping: ['trapezius', 'upper-back'], group: 'pull', motion: 'open' },
-  reverseCurl: { name: 'Biceps me pëllëmbët poshtë', english: 'Reverse curl', equipment: 'Shtangë e lakuar', main: ['biceps', 'forearm'], helping: [], group: 'pull', motion: 'up' },
+  reverseCurl: { name: 'Biceps me pëllëmbët poshtë', english: 'Reverse curl', equipment: 'Shtangë', main: ['biceps', 'forearm'], helping: [], group: 'pull', motion: 'up' },
   bandCurl: { name: 'Biceps me shirit', english: 'Band curl', equipment: 'Shirit', main: ['biceps'], helping: ['forearm'], group: 'pull', motion: 'up' },
   bandTricepsPushdown: { name: 'Triceps me shirit', english: 'Band triceps pushdown', equipment: 'Shirit', main: ['triceps'], helping: [], group: 'push', motion: 'pushdown' },
   cableExternalRotation: { name: 'Rrotullim i jashtëm i supit në kabllo', english: 'Shoulder external rotation on cable', equipment: 'Kabllo', main: ['deltoids'], helping: [], group: 'pull', motion: 'open' },
   abWheel: { name: 'Rrota e barkut', english: 'Ab wheel', equipment: 'Rrotë barku', main: ['abs'], helping: ['obliques', 'deltoids', 'upper-back'], group: 'core', motion: 'down' },
   pallofPress: { name: 'Shtytje përpara kundër rrotullimit (Pallof)', english: 'Pallof press', equipment: 'Kabllo', main: ['obliques', 'abs'], helping: ['deltoids'], group: 'core', motion: 'push' },
-  suitcaseCarry: { name: 'Ecje me peshë në njërën dorë', english: 'Suitcase carry', equipment: 'Peshë dore ose kettlebell', main: ['obliques', 'forearm'], helping: ['abs', 'trapezius'], group: 'core', motion: 'walk' },
+  suitcaseCarry: { name: 'Ecje me peshë në njërën dorë', english: 'Suitcase carry', equipment: 'Peshë dore ose kettlebell', main: ['obliques', 'forearm'], helping: ['abs', 'trapezius'], group: 'core', motion: 'walkOn' },
   copenhagenPlank: { name: 'Dërrasa Kopenhagen', english: 'Copenhagen plank', equipment: 'Stol', main: ['adductors', 'obliques'], helping: ['abs', 'deltoids'], group: 'core', motion: 'hold' },
-  treadmillWalk: { name: 'Ecje në shirit vrapimi', english: 'Treadmill walk', equipment: 'Shirit vrapimi', main: ['quadriceps', 'gluteal'], helping: ['calves', 'hamstring'], group: 'core', motion: 'walk' },
+  treadmillWalk: { name: 'Ecje në shirit vrapimi', english: 'Treadmill walk', equipment: 'Shirit vrapimi', main: ['quadriceps', 'gluteal'], helping: ['calves', 'hamstring'], group: 'core', motion: 'treadmill' },
   bike: { name: 'Biçikletë fitnesi', english: 'Bike', equipment: 'Biçikletë fitnesi', main: ['quadriceps'], helping: ['gluteal', 'hamstring', 'calves'], group: 'core', motion: 'pedal' },
   rowingMachine: { name: 'Vozitje në pajisje', english: 'Rowing machine', equipment: 'Pajisje', main: ['upper-back', 'quadriceps'], helping: ['gluteal', 'hamstring', 'biceps'], group: 'core', motion: 'rowing' },
   stairClimber: { name: 'Shkallë në pajisje', english: 'Stair climber', equipment: 'Pajisje', main: ['quadriceps', 'gluteal'], helping: ['calves', 'hamstring'], group: 'core', motion: 'climb' },
   jumpRope: { name: 'Kërcim me litar', english: 'Jump rope', equipment: 'Litar kërcimi', main: ['calves'], helping: ['quadriceps', 'forearm'], group: 'core', motion: 'skip' },
-  battleRopes: { name: 'Litarët e rëndë', english: 'Battle ropes', equipment: 'Litarë të rëndë', main: ['deltoids'], helping: ['forearm', 'abs', 'upper-back'], group: 'core', motion: 'ropes' },
+  battleRopes: { name: 'Litarët e rëndë', english: 'Battle ropes', equipment: 'Litarë të rëndë', main: ['deltoids'], helping: ['forearm', 'abs', 'upper-back', 'quadriceps'], group: 'core', motion: 'ropes' },
 } satisfies Record<string, MoreExercise>);
 
 /** Figures for exercises that other parts of the library already have: the picture file and the motion. */
