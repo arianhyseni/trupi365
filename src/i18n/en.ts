@@ -544,6 +544,36 @@ const calendar = {
   'Kthehu te kalendari': 'Back to the calendar',
 };
 
+// The year
+const year = {
+  'Kalendari, viti dhe progresi': 'Calendar, year and progress',
+  'Viti': 'Year',
+  'Viti, Trupi365': 'Year, Trupi365',
+  'në vitin {year}': 'in {year}',
+  '{count} stërvitje': '{count} {count:workout|workouts}',
+  '{count} orë': '{count} {count:hour|hours}',
+  '{count} minuta': '{count} {count:minute|minutes}',
+  'Viti {year} si numri 365, me një katror për çdo ditë': 'The year {year} as the number 365, with one square for each day',
+  'Rrëshqit nëpër vit': 'Slide through the year',
+  'Stërvitja e parë ndez katrorin e parë.': 'Your first workout lights the first square.',
+  'Hape stërvitjen: {name}, {date}': 'Open the workout: {name}, {date}',
+  '30 minuta e më shumë': '30 minutes or more',
+  'Më shkurt': 'Shorter',
+  'Ditët që vijnë': 'Days to come',
+  'Stërvitje sipas muajve': 'Workouts by month',
+  'Viti im': 'My year',
+  'Viti im {year}': 'My year {year}',
+  'Viti im si foto': 'My year as a picture',
+  'Foto me vitin tënd: {workouts}.': 'A picture of your year: {workouts}.',
+  'Në foto janë vetëm stërvitjet, koha dhe muaji më i fortë.': 'The picture shows only your workouts, time and strongest month.',
+  'muaji më i fortë': 'strongest month',
+  'Shpërndaje': 'Share',
+  'Ruaje foton': 'Save the picture',
+  'Fotoja nuk u bë. Provo përsëri.': 'The picture could not be made. Try again.',
+  'jan': 'Jan', 'shk': 'Feb', 'mars': 'Mar', 'pri': 'Apr', 'maj': 'May', 'qer': 'Jun',
+  'korr': 'Jul', 'gush': 'Aug', 'sht': 'Sep', 'tet': 'Oct', 'nën': 'Nov', 'dhj': 'Dec',
+};
+
 // Muscles
 const muscles = {
   'Vithet': 'Glutes',
@@ -601,6 +631,20 @@ const muscles = {
   'Ende nuk kemi ushtrime për këtë muskul.': 'We have no exercises for this muscle yet.',
   'Në javën tënde': 'In your week',
   'Shfaq të gjitha ({count})': 'Show all ({count})',
+  'Çfarë tregon trupi': 'What the body shows',
+  'Plani': 'Plan',
+  'E bëra': 'Done',
+  '<b>{lit}</b> nga {all} muskuj': '<b>{lit}</b> of {all} muscles',
+  'Stërvitja tjetër': 'Next workout',
+  '{day}: {name}': '{day}: {name}',
+  'Ndez të {all} muskujt.': 'Lights up all {all} muscles.',
+  'Ndez: {muscles}.': 'Lights up: {muscles}.',
+  'Punon përsëri: {muscles}.': 'Works again: {muscles}.',
+  'Java e plotë': 'Full week',
+  'Të {all} muskujt punuan këtë javë. Tani pusho.': 'All {all} muscles worked this week. Now rest.',
+  '{lit} nga {all} muskuj punuan këtë javë. Tani pusho.': '{lit} of {all} muscles worked this week. Now rest.',
+  'Këtë javë': 'This week',
+  'punoi gjatë orës': 'worked during the class',
 };
 
 // Exercise library
@@ -1615,7 +1659,6 @@ const texts = {
 const goalPage = {
   'Progresi': 'Progress',
   'Progresi, Trupi365': 'Progress, Trupi365',
-  'Kalendari dhe progresi': 'Calendar and progress',
   'Të bëhem më e fortë': 'Get stronger',
   'Të bëhem më i fortë': 'Get stronger',
   'Qëllimi yt': 'Your goal',
@@ -1808,7 +1851,7 @@ const swimming = {
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
-  myWeek, workoutNames, splits, training, calendar, muscles, library, figures, gobletSquat, equipment,
+  myWeek, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
   legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages,
 };
 
@@ -1827,6 +1870,7 @@ export const en = {
   ...splits,
   ...training,
   ...calendar,
+  ...year,
   ...muscles,
   ...library,
   ...figures,

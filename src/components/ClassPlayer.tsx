@@ -36,6 +36,8 @@ function useClassClock(segments: Segment[], sound: boolean) {
   const total = useMemo(() => segments.reduce((sum, s) => sum + s.seconds, 0), [segments]);
   /** Seconds really done in each part. Skipping adds nothing. */
   const done = useRef<Partial<Record<Segment['part'], number>>>({});
+  /** The same for each exercise, without the warm-up. */
+  const moved = useRef(new Map<string, number>());
   const position = useRef(0);
 
   useEffect(() => {
@@ -49,8 +51,9 @@ function useClassClock(segments: Segment[], sound: boolean) {
       last = now;
       // The device slept, so the member was not training.
       if (seconds > LONGEST_TICK) return setRunning(false);
-      const { part } = segmentAt(segments, position.current).segment;
+      const { part, id } = segmentAt(segments, position.current).segment;
       done.current[part] = (done.current[part] ?? 0) + seconds;
+      if (id && part !== 'warmUp') moved.current.set(id, (moved.current.get(id) ?? 0) + seconds);
       position.current = Math.min(total, position.current + seconds);
       setElapsed(position.current);
       if (position.current >= total) setRunning(false);
@@ -67,7 +70,7 @@ function useClassClock(segments: Segment[], sound: boolean) {
     setElapsed(to);
     if (sound && running) beat.current?.start(to);
   }, [sound, running]);
-  return { elapsed, running, setRunning, jump, done, finished: elapsed >= total, total };
+  return { elapsed, running, setRunning, jump, done, moved, finished: elapsed >= total, total };
 }
 
 function segmentAt(segments: Segment[], elapsed: number): { index: number; start: number; segment: Segment } {
@@ -82,6 +85,8 @@ function segmentAt(segments: Segment[], elapsed: number): { index: number; start
 
 /** Less than this is not worth writing down. */
 const LEAST_SECONDS = 60;
+/** An exercise that was skipped sooner than this did not work a muscle. */
+const LEAST_MOVE_SECONDS = 5;
 
 type Part = Segment['part'];
 
@@ -104,7 +109,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   const [sound, setSound] = useState(readSound);
   const [asking, setAsking] = useState(false);
   const [ended, setEnded] = useState(false);
-  const { elapsed, running, setRunning, jump, done, finished, total } = useClassClock(segments, sound);
+  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound);
   // Kept from the start, so saving again after a lost connection does not add the class twice.
   const [id] = useState(() => crypto.randomUUID());
   useScreenOn(running);
@@ -113,7 +118,11 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   const save = useSubmit(async () => {
     if (!feeling.current) return;
     const exercises = log
-      .map(({ plan: { id, name, kind, perSide }, parts }) => ({ id, name, kind, perSide, sets: [{ seconds: Math.round(parts.reduce((sum, part) => sum + (done.current[part] ?? 0), 0)) }] }))
+      .map(({ plan: { id, name, kind, perSide, moves }, parts }) => ({
+        id, name, kind, perSide,
+        ...(moves && { moves: moves.filter((move) => (moved.current.get(move) ?? 0) >= LEAST_MOVE_SECONDS) }),
+        sets: [{ seconds: Math.round(parts.reduce((sum, part) => sum + (done.current[part] ?? 0), 0)) }],
+      }))
       .filter((e) => e.sets[0].seconds > 0);
     await saveWorkout({ id, name, performed_on: todayIso(), minutes: Math.max(1, Math.round(played() / 60)), exercises, feeling: feeling.current });
     navigate('/kalendari', { replace: true, state: { saved: name } });

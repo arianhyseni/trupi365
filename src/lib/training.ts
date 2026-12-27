@@ -17,6 +17,8 @@ export interface LoggedExercise {
   kind: LogKind;
   perSide: boolean;
   sets: LoggedSet[];
+  /** The exercises of a class, which has only its time as a result. Classes saved before 28 December 2026 don't have them. */
+  moves?: string[];
 }
 
 export interface SavedWorkout {
@@ -47,6 +49,8 @@ export interface ExercisePlan {
   sets: number;
   /** Only exercises of a personal program can be swapped. */
   slot?: Slot;
+  /** The exercises in this part of a class. */
+  moves?: string[];
   /** Part of a program that the member made. */
   own?: true;
   /** In a round with others, with this many seconds of rest after the last one. The exercises before it are done to the end first. */
@@ -196,6 +200,7 @@ export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
       const read = readSet(exercise, text);
       return 'set' in read ? [read.set] : [];
     }),
+    ...(exercise.moves && { moves: exercise.moves }),
   }));
   return { id: draft.id, name: draft.name, performed_on: draft.date, minutes, exercises: exercises.filter((e) => e.sets.length > 0) };
 }
