@@ -12,6 +12,7 @@ import { problemOf } from '../lib/programChanges';
 import { AdminPage } from './AdminPages';
 import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type ReadingProblem, type Source } from './data';
 import { formatDay } from './format';
+import { Nothing } from './Parts';
 import { checkReadings, startReading } from './reading';
 import { useLoad } from './useLoad';
 import { t } from '../i18n';
@@ -107,47 +108,46 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   ].filter(({ list }) => list.length > 0);
 
   return (
-    <AdminPage title={t('Njohuritë')} error={error} loading={!data}>
-      <p className="lead">{automatic
-        ? t('Shto çfarë di. Claude e lexon vetë dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')
-        : t('Shto çfarë di. Claude e lexon kur t’i thuash te projekti dhe të propozon përmirësime. Asgjë nuk ndryshon pa miratimin e super adminit.')}</p>
+    <AdminPage title={t('Njohuritë')} more={automatic && data && t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })} error={error} loading={!data}>
       <p className="knowledge__message" role="status">{message}</p>
-
-      <section className="knowledge__part">
-        <h2>{isSuper ? t('Presin vendimin tënd: {count}', { count: open.length }) : t('Presin vendimin e super adminit: {count}', { count: open.length })}</h2>
-        {waiting.length === 0 && <p className="muted">{t('Asnjë propozim i ri. Shto një burim më poshtë.')}</p>}
-        {isSuper && <AcceptAdvice proposals={open} onDone={done} />}
-        {waiting.map(({ title, about, list }) => (
-          <div key={title} className="knowledge__group">
-            <h3>{title}</h3>
-            <p className="muted">{about}</p>
-            {list.map((p) => <ProposalCard key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}
-          </div>
-        ))}
-      </section>
-
-      {decided.length > 0 && (
-        <section className="knowledge__part">
-          <h2>{t('Të vendosura')}</h2>
-          {decided.map(({ title, about, list }) => (
-            <details key={list[0].id} className="knowledge__decided">
-              <summary>{title(list.length)}</summary>
-              {about && <p className="muted">{about}</p>}
-              <ul className="day-list">{list.map((p) => <Decided key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</ul>
-            </details>
-          ))}
+      <div className="adm-split adm-split--knowledge">
+        <div>
+          <section className="adm-panel">
+            <h2>{isSuper ? t('Presin vendimin tënd: {count}', { count: open.length }) : t('Presin vendimin e super adminit: {count}', { count: open.length })}</h2>
+            {waiting.length === 0 && <Nothing icon="idea">{t('Asnjë propozim i ri. Shto një burim.')}</Nothing>}
+            {isSuper && <AcceptAdvice proposals={open} onDone={done} />}
+            {waiting.map(({ title, about, list }) => (
+              <div key={title} className="knowledge__group">
+                <h3>{title}</h3>
+                <p className="muted">{about}</p>
+                {list.map((p) => <ProposalCard key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}
+              </div>
+            ))}
+          </section>
+          {decided.length > 0 && (
+            <section className="adm-panel">
+              <h2>{t('Të vendosura')}</h2>
+              {decided.map(({ title, about, list }) => (
+                <details key={list[0].id} className="knowledge__decided">
+                  <summary>{title(list.length)}</summary>
+                  {about && <p className="muted">{about}</p>}
+                  <ul className="day-list">{list.map((p) => <Decided key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</ul>
+                </details>
+              ))}
+            </section>
+          )}
+        </div>
+        <section className="adm-panel">
+          <h2>{t('Shto çfarë di')}</h2>
+          <p className="muted">{automatic ? t('Claude e lexon vetë dhe propozon. Vendos super admini.') : t('Claude e lexon kur t’i thuash te projekti. Vendos super admini.')}</p>
+          <AddSource onDone={added} />
+          <h2>{t('Burimet')}</h2>
+          {data?.sources.length === 0 && <p className="muted">{t('Ende asnjë burim.')}</p>}
+          <ul className="day-list">{data?.sources.map((s) => (
+            <SourceRow key={s.id} source={s} sending={sending.includes(s.id)} problem={failed[s.id] || (s.reading?.error ? problems[s.reading.error] : null)} onRead={automatic ? () => read([s]) : undefined} onDeleted={() => done('')} />
+          ))}</ul>
         </section>
-      )}
-
-      <section className="knowledge__part">
-        <h2>{t('Burimet')}</h2>
-        <AddSource onDone={added} />
-        {automatic && data && <p className="muted">{t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })}</p>}
-        {data?.sources.length === 0 && <p className="muted">{t('Ende asnjë burim.')}</p>}
-        <ul className="day-list">{data?.sources.map((s) => (
-          <SourceRow key={s.id} source={s} sending={sending.includes(s.id)} problem={failed[s.id] || (s.reading?.error ? problems[s.reading.error] : null)} onRead={automatic ? () => read([s]) : undefined} onDeleted={() => done('')} />
-        ))}</ul>
-      </section>
+      </div>
     </AdminPage>
   );
 }
@@ -330,7 +330,7 @@ function AcceptAdvice({ proposals, onDone }: { proposals: Proposal[]; onDone: (m
   ].filter(({ list }) => list.length > 0);
   if (!asking) return <button type="button" className="button button--quiet knowledge__all" onClick={() => setAsking(true)}>{t('Prano të gjitha këshillat ({count})', { count: advised.length })}</button>;
   return (
-    <div className="card knowledge__summary">
+    <div className="knowledge__summary">
       {parts.map(({ title, list }) => (
         <div key={title}>
           <h3>{title}</h3>

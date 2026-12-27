@@ -1,83 +1,152 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { NavLink, Route, Routes, useLocation } from 'react-router';
+import { useState, type ReactNode } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
 import { useNewMessages } from '../account/chat';
 import { useAdminRole } from '../account/useAdminRole';
+import { Brand } from '../components/Brand';
 import { FormError } from '../components/FormParts';
+import { LanguageSwitch } from '../components/LanguageSwitch';
+import { Sheet } from '../components/Sheet';
+import { library } from '../data/library';
+import { t } from '../i18n';
+import { todayIso } from '../lib/date';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import './admin.css';
+import { AdminIcon } from './AdminIcon';
 import { AdminsPage } from './AdminsPage';
 import { AnnouncementPage } from './AnnouncementPage';
-import { ExerciseEditPage, ExerciseListPage } from './ExercisePages';
+import { loadAnnouncement, loadOverview, type AdminRole } from './data';
+import { ExercisesPage } from './ExercisesPage';
+import { FactsContext, useFacts } from './facts';
+import { isShown } from './format';
 import { KnowledgePage } from './KnowledgePage';
 import { LogPage } from './LogPage';
-import { MemberPage } from './MemberPage';
 import { MembersPage } from './MembersPage';
-import { ConversationPage, ConversationsPage } from './MessagesPages';
+import { MessagesPage } from './MessagesPage';
 import { OverviewPage } from './OverviewPage';
+import { Initial, State, Tile } from './Parts';
+import { groups, sectionOf, sections, type SectionName } from './sections';
 import { TextsPage } from './TextsPage';
+import { useLoad } from './useLoad';
 import { WorkoutsPage } from './WorkoutsPage';
-import { t } from '../i18n';
-
-const tabs = [
-  { to: '/admin', label: t('Përmbledhja') },
-  { to: '/admin/mesazhet', label: t('Mesazhet') },
-  { to: '/admin/njohurite', label: t('Njohuritë') },
-  { to: '/admin/anetaret', label: t('Anëtarët') },
-  { to: '/admin/stervitjet', label: t('Stërvitjet') },
-  { to: '/admin/ushtrimet', label: t('Ushtrimet') },
-  { to: '/admin/fjalet', label: t('Fjalët') },
-  { to: '/admin/njoftimi', label: t('Njoftimi') },
-  { to: '/admin/administratoret', label: t('Administratorët') },
-  { to: '/admin/ditari', label: t('Ditari') },
-];
 
 /** The admin panel. For everyone else the address does not exist. The database checks the role again on every call. */
 export function AdminPages() {
   const role = useAdminRole();
-  const { members } = useNewMessages();
-  const { pathname } = useLocation();
-  const tabsRef = useRef<HTMLElement>(null);
-  // On a phone the tabs slide sideways, so the open one is brought into view.
-  useEffect(() => {
-    const row = tabsRef.current;
-    const open = row?.querySelector<HTMLElement>('[aria-current]');
-    if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
-  }, [pathname, role]);
   if (role === undefined) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (role === null) return <NotFoundPage />;
+  return <Panel role={role} />;
+}
+
+const loadFacts = async () => {
+  const [overview, announcement] = await Promise.all([loadOverview(), loadAnnouncement()]);
+  return { overview, announcement };
+};
+
+function Panel({ role }: { role: AdminRole }) {
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  // Read again in every section, so the numbers follow what was just done.
+  const { data, reload } = useLoad(loadFacts, sectionOf(pathname)?.to);
+  /** The address on which the other sections were opened. On another page they are closed again. */
+  const [moreAt, setMoreAt] = useState<string | null>(null);
   const isSuper = role === 'super';
+  const name: string | null = user?.user_metadata.first_name ?? null;
+  const dock: SectionName[] = ['overview', 'messages', 'members', 'exercises'];
+
   return (
-    <div className="admin gutter">
-      <div className="container">
-        <nav ref={tabsRef} className="admin__tabs" aria-label={t('Paneli i administrimit')}>
-          {tabs.map((tab) => <NavLink key={tab.to} to={tab.to} end={tab.to === '/admin'}>{tab.label}{tab.to === '/admin/mesazhet' && members > 0 && <b className="admin__new">{members}</b>}</NavLink>)}
+    <FactsContext value={{ overview: data?.overview ?? null, announcement: data?.announcement ?? null, refresh: reload }}>
+      <div className="admin">
+        <aside className="adm-side">
+          <div>
+            <Link className="adm-brand" to="/admin"><Brand /><b>Admin</b></Link>
+            <nav aria-label={t('Paneli i administrimit')}>
+              {groups.map((group) => (
+                <div key={group.name}>
+                  {group.name && <h2>{group.name}</h2>}
+                  {group.list.map((s) => <SectionLink key={s} name={s} />)}
+                </div>
+              ))}
+            </nav>
+            <div className="adm-side__foot">
+              <Link className="adm-link" to="/java-ime"><AdminIcon name="home" />{t('Kthehu te Java ime')}</Link>
+              <p><Initial name={name} email={user?.email ?? null} /><span><b>{name ?? 'Admin'}</b><small>{isSuper ? 'Super admin' : 'Admin'}</small></span><LanguageSwitch short /></p>
+            </div>
+          </div>
+        </aside>
+        <div className="adm-main">
+          <header className="adm-top">
+            <Link className="adm-brand" to="/admin"><Brand /><b>Admin</b></Link>
+            <Link className="button button--quiet button--small" to="/java-ime"><AdminIcon name="home" />{t('Java ime')}</Link>
+          </header>
+          <Routes>
+            <Route index element={<OverviewPage />} />
+            <Route path="mesazhet/:id?" element={<MessagesPage />} />
+            <Route path="njohurite" element={<KnowledgePage isSuper={isSuper} />} />
+            <Route path="anetaret/:id?" element={<MembersPage isSuper={isSuper} />} />
+            <Route path="stervitjet" element={<WorkoutsPage />} />
+            <Route path="ushtrimet/:id?" element={<ExercisesPage />} />
+            <Route path="fjalet" element={<TextsPage />} />
+            <Route path="njoftimi" element={<AnnouncementPage />} />
+            <Route path="administratoret" element={<AdminsPage isSuper={isSuper} />} />
+            <Route path="ditari" element={<LogPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </div>
+        <nav className="adm-dock" aria-label={t('Menyja')}>
+          {dock.map((s) => <SectionLink key={s} name={s} short />)}
+          <button type="button" aria-haspopup="dialog" data-current={!dock.some((s) => sections[s] === sectionOf(pathname))} onClick={() => setMoreAt(pathname)}><AdminIcon name="more" /><span>{t('Më shumë')}</span></button>
         </nav>
-        <Routes>
-          <Route index element={<OverviewPage />} />
-          <Route path="mesazhet" element={<ConversationsPage />} />
-          <Route path="mesazhet/:id" element={<ConversationPage />} />
-          <Route path="njohurite" element={<KnowledgePage isSuper={isSuper} />} />
-          <Route path="anetaret" element={<MembersPage />} />
-          <Route path="anetaret/:id" element={<MemberPage isSuper={isSuper} />} />
-          <Route path="stervitjet" element={<WorkoutsPage />} />
-          <Route path="ushtrimet" element={<ExerciseListPage />} />
-          <Route path="ushtrimet/:id" element={<ExerciseEditPage />} />
-          <Route path="fjalet" element={<TextsPage />} />
-          <Route path="njoftimi" element={<AnnouncementPage />} />
-          <Route path="administratoret" element={<AdminsPage isSuper={isSuper} />} />
-          <Route path="ditari" element={<LogPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        {moreAt === pathname && (
+          <Sheet title={t('Më shumë')} onClose={() => setMoreAt(null)}>
+            <div className="adm-more">
+              {groups.flatMap((g) => g.list).filter((s) => !dock.includes(s)).map((s) => <SectionLink key={s} name={s} />)}
+              <LanguageSwitch />
+            </div>
+          </Sheet>
+        )}
       </div>
-    </div>
+    </FactsContext>
   );
 }
 
+function SectionLink({ name: key, short }: { name: SectionName; short?: boolean }) {
+  const { to, name, icon, color } = sections[key];
+  const { pathname } = useLocation();
+  const current = sectionOf(pathname)?.to === to;
+  return <Link className="adm-link" to={to} aria-current={current ? (pathname === to ? 'page' : 'true') : undefined}><Tile icon={icon} color={color} /><span>{short && key === 'overview' ? t('Fillimi') : name}</span><Count of={key} /></Link>;
+}
+
+/** The number or the state beside the name of a section. */
+function Count({ of }: { of: SectionName }) {
+  const { overview, announcement } = useFacts();
+  const { members } = useNewMessages();
+  if (of === 'messages') return members > 0 ? <b className="adm-new">{members}<span className="visually-hidden"> {t('të reja')}</span></b> : null;
+  if (of === 'announcement') return isShown(announcement, todayIso()) ? <em><State tone="good">{t('ndezur')}</State></em> : null;
+  const count = { members: overview?.members, workouts: overview?.workouts, exercises: library.length }[of as string];
+  return count === undefined ? null : <em>{count}</em>;
+}
+
+interface PageProps {
+  title: string;
+  /** One fact or button at the end of the title's line. */
+  more?: ReactNode;
+  error?: string | null;
+  loading?: boolean;
+  children?: ReactNode;
+}
+
 /** The heading of an admin page, and its content once it has loaded. */
-export function AdminPage({ title, error, loading, children }: { title: string; error?: string | null; loading?: boolean; children?: ReactNode }) {
+export function AdminPage({ title, more, error, loading, children }: PageProps) {
+  const section = sectionOf(useLocation().pathname);
   return (
     <>
       <title>{`${title}, Admin, Trupi365`}</title>
-      <h1 className="title">{title}</h1>
+      <header className="adm-head">
+        {section && <Tile icon={section.icon} color={section.color} />}
+        <h1>{title}</h1>
+        {more && <div className="adm-head__more">{more}</div>}
+      </header>
       <FormError message={error ?? null} />
       {loading ? !error && <p className="page-status" role="status">{t('Po hapet…')}</p> : children}
     </>

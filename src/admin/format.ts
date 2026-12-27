@@ -1,5 +1,6 @@
-import { formatDate, todayIso, toIso } from '../lib/date';
+import { addDays, formatDate, todayIso, toIso } from '../lib/date';
 import { t } from '../i18n';
+import type { Announcement } from './data';
 
 /** The local day of a moment from the database, as yyyy-mm-dd. */
 export function dayOf(moment: string): string {
@@ -23,3 +24,12 @@ export function daysAgo(iso: string): string {
 
 export const exerciseCount = (n: number) => (n === 1 ? t('1 ushtrim') : t('{n} ushtrime', { n }));
 export const textCount = (n: number) => (n === 1 ? t('1 tekst') : t('{n} tekste', { n }));
+
+/** Whether a day is one of the last seven. */
+export const isRecent = (iso: string) => iso > addDays(todayIso(), -7);
+
+/** The hour for today, the day for everything before. */
+export const formatShort = (moment: string) => (dayOf(moment) === todayIso() ? formatMoment(moment).slice(-5) : formatDay(moment).slice(0, 5));
+
+/** Whether members see the announcement on this day. */
+export const isShown = (saved: Announcement | null, today: string): boolean => saved !== null && saved.active && saved.text.trim() !== '' && (saved.ends_on === null || saved.ends_on >= today);

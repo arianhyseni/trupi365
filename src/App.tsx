@@ -38,6 +38,9 @@ const AerobicsPage = lazyPart(() => import('./pages/AerobicsPage').then((page) =
 const TestPage = lazyPart(() => import('./pages/TestPage').then((page) => page.TestPage));
 const TrainingPage = lazyPart(() => import('./pages/TrainingPage').then((page) => page.TrainingPage));
 
+/** In the admin panel, a list keeps its place while something opens beside it. */
+const samePanel = (before: string, now: string) => now.startsWith('/admin/') && before !== now && /^\/admin\/[^/]+/.exec(before)?.[0] === /^\/admin\/[^/]+/.exec(now)?.[0] && matchMedia('(min-width: 900px)').matches;
+
 /** Scrolls to the #section in the address, or to the top on a new page. */
 function useScrollToSection() {
   const { pathname, hash, key } = useLocation();
@@ -45,9 +48,11 @@ function useScrollToSection() {
   const lastPage = useRef('');
   useEffect(() => {
     // Choosing a sport only replaces the ?query, so the reader stays where they are.
-    const samePage = lastPage.current === pathname;
+    const before = lastPage.current;
+    const samePage = before === pathname;
     lastPage.current = pathname;
     if (samePage && type === 'REPLACE') return;
+    if (samePanel(before, pathname)) return;
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash, key, type]);
