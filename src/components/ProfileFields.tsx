@@ -73,10 +73,14 @@ export function GoalFields({ value, onChange }: Props<Omit<GoalAnswers, 'sport'>
       <Choice label={t('Çfarë dëshiron më shumë?')} options={goals} value={value.goal} onChange={(goal) => onChange({ goal })} />
       <DateField label={t('Deri kur? (nëse ke një datë)')} min={todayIso()} value={value.target_date} onChange={(target_date) => onChange({ target_date })} />
       <Choice label={t('Sa përvojë ke?')} options={levels} value={value.level} onChange={(level) => onChange({ level })} />
-      <YesNo name="trained_lately" legend={t('A je stërvitur rregullisht në 3 muajt e fundit? (të paktën 30 minuta, 3 ditë në javë)')} value={value.trained_lately} onChange={(trained_lately) => onChange({ trained_lately })} />
+      <TrainedLately value={value} onChange={onChange} />
     </>
   );
 }
+
+export const TrainedLately = ({ value, onChange }: Props<Pick<GoalAnswers, 'trained_lately'>>) => (
+  <YesNo name="trained_lately" legend={t('A je stërvitur rregullisht në 3 muajt e fundit? (të paktën 30 minuta, 3 ditë në javë)')} value={value.trained_lately} onChange={(trained_lately) => onChange({ trained_lately })} />
+);
 
 export function goalProblem({ sport, trained_lately }: GoalAnswers): string | null {
   if (!sport) return t('Zgjidh një sport.');
@@ -84,7 +88,15 @@ export function goalProblem({ sport, trained_lately }: GoalAnswers): string | nu
   return null;
 }
 
-const chosenDays = ({ days_per_week, training_days }: DayAnswers) => training_days ?? trainingDays[days_per_week];
+export const chosenDays = ({ days_per_week, training_days }: DayAnswers) => training_days ?? trainingDays[days_per_week];
+
+/** The answers after pressing a day, or null when the sport has no room for one more. */
+export function toggleDay(value: DayAnswers, day: number, sport: Sport | null): Partial<DayAnswers> | null {
+  const days = chosenDays(value);
+  if (!days.includes(day) && days.length >= mostDays(sport)) return null;
+  const training_days = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort();
+  return { training_days, ...(isDaysPerWeek(training_days.length) && { days_per_week: training_days.length }) };
+}
 
 /** How many days, and which ones. The number suggests days, and the days set the number. */
 export function DayFields({ sport, split, value, onChange }: Props<DayAnswers> & { sport: Sport | null; split?: Profile['split'] }) {
@@ -93,8 +105,8 @@ export function DayFields({ sport, split, value, onChange }: Props<DayAnswers> &
   const full = days.length >= most;
   const advice = daysAdvice(sport, days, split);
   const toggle = (day: number) => {
-    const training_days = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort();
-    onChange({ training_days, ...(isDaysPerWeek(training_days.length) && { days_per_week: training_days.length }) });
+    const next = toggleDay(value, day, sport);
+    if (next) onChange(next);
   };
   return (
     <>
@@ -150,7 +162,7 @@ export function healthDraft(health: SavedHealth | null, savedSex: Profile['sex']
   return { answers, sore: health.sore_areas };
 }
 
-const questionsFor = (sex: Profile['sex'] | null) => healthQuestions.filter((q) => !('onlyWomen' in q) || sex === 'f');
+export const questionsFor = (sex: Profile['sex'] | null) => healthQuestions.filter((q) => !('onlyWomen' in q) || sex === 'f');
 
 export function healthProblem({ answers }: HealthDraft, sex: Profile['sex'] | null): string | null {
   return questionsFor(sex).some((q) => answers[q.key] === undefined) ? t('Përgjigju të gjitha pyetjeve me Po ose Jo.') : null;
