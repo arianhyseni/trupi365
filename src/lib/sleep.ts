@@ -108,6 +108,19 @@ export function sleepWeek(notes: SleepNote[], today: string): SleepDay[] {
   });
 }
 
+/** Where each night stands on a drawing of the week, in minutes after noon the day before, and the full hours around all of them. */
+export function nightHours(week: SleepDay[]): { from: number; to: number; at: ([number, number] | null)[] } {
+  const at = week.map(({ night, slept }): [number, number] | null => {
+    if (!night) return null;
+    const end = DAY / 2 + minuteOfDay(clockOf(night.ended_at));
+    return [end - slept, end];
+  });
+  const known = at.filter((night) => night !== null);
+  // Without notes, the usual night from 23:00 to 07:00.
+  if (!known.length) return { from: 11 * 60, to: 19 * 60, at };
+  return { from: Math.floor(Math.min(...known.map(([start]) => start)) / 60) * 60, to: Math.ceil(Math.max(...known.map(([, end]) => end)) / 60) * 60, at };
+}
+
 /** The average night in minutes, only over nights that were noted. */
 export function averageNight(week: SleepDay[]): number | null {
   const nights = week.filter((d) => d.night);

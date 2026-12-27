@@ -10,6 +10,7 @@ import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
 import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, weekdayOf } from '../lib/date';
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
 import { isClass, type SavedWorkout } from '../lib/training';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { daysToTrain } from '../lib/ownProgram';
 import { t } from '../i18n';
@@ -19,6 +20,7 @@ export function CalendarPage() {
   const { workouts, error } = useWorkouts();
   const { state } = useLocation() as { state: { saved?: string; month?: string } | null };
   useSportColor(account?.profile?.sport);
+  useRoom('calendar');
   if (error) return <FormPage title={t('Kalendari')}><FormError message={error} /></FormPage>;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
@@ -59,7 +61,7 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
 
   return (
     <div className="history__columns">
-      <div className="card month">
+      <div className="month">
         <div className="calendar__top">
           <button type="button" aria-label={t('Muaji i kaluar')} onClick={() => setFirst(addMonths(first, -1))}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
@@ -89,7 +91,7 @@ function History({ workouts, start }: { workouts: SavedWorkout[]; start: string 
             );
           })}
         </ul>
-        <p>{t('Prek një ditë për ta hapur stërvitjen ose për ta shtuar një që e ke harruar.')}</p>
+        <p>{t('Prek një ditë për ta hapur ose për ta shtuar.')}</p>
       </div>
 
       <div>

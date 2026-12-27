@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth } from '../account/options';
-import { averageNight, clockSpread, lengthText, minutesOf, moveClock, napTimes, nightTimes, readClock, sleepAdvice, sleepProblem, sleepRange, sleepWeek, trainsOn, type SleepNote } from './sleep';
+import { averageNight, clockSpread, lengthText, minutesOf, moveClock, napTimes, nightHours, nightTimes, readClock, sleepAdvice, sleepProblem, sleepRange, sleepWeek, trainsOn, type SleepNote } from './sleep';
 import { addDays } from './date';
 
 const TODAY = '2026-12-26';
@@ -62,6 +62,16 @@ describe('the week', () => {
     expect(trainsOn(TODAY, member, null, null)).toBe(true);
     expect(trainsOn(TODAY, member, null, { in_use: true, days: [{ day: 0, name: '', exercises: [] }] })).toBe(false);
     expect(trainsOn(TODAY, member, { needs_doctor: true, doctor_agreed: false } as SavedHealth, null)).toBe(false);
+  });
+
+  it('puts the nights between full hours, also for someone who sleeps by day', () => {
+    const hours = nightHours(sleepWeek([note(0, '23:10', '06:40'), note(1, '00:30', '07:00')], TODAY));
+    expect([hours.from, hours.to]).toEqual([11 * 60, 19 * 60]);
+    expect(hours.at[6]).toEqual([11 * 60 + 10, 18 * 60 + 40]);
+    expect(hours.at[5]).toEqual([12 * 60 + 30, 19 * 60]);
+    expect(hours.at[0]).toBeNull();
+    expect(nightHours(sleepWeek([note(0, '08:15', '15:30')], TODAY))).toMatchObject({ from: 20 * 60, to: 28 * 60 });
+    expect(nightHours(sleepWeek([], TODAY))).toMatchObject({ from: 11 * 60, to: 19 * 60 });
   });
 });
 

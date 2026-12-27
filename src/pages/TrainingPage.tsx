@@ -32,6 +32,7 @@ import {
 } from '../lib/training';
 import { tapeScale, withGoal } from '../lib/tape';
 import { useRest } from '../lib/useRest';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { programPlan } from '../lib/week';
 import { ExerciseName, exerciseName } from '../components/ExerciseName';
@@ -46,6 +47,7 @@ export function TrainingPage() {
   const history = useWorkouts();
   const [opened] = useState(() => (userId ? readOpenWorkout(userId) : null));
   useSportColor(account?.profile?.sport);
+  useRoom('training');
 
   if (!userId || !opened) {
     return (

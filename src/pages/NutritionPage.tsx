@@ -8,6 +8,7 @@ import { FoodIcon } from '../components/NutritionLine';
 import { alcohol, eatLess, eatOften, type FoodGroup } from '../data/foods';
 import { todayIso } from '../lib/date';
 import { foodAdvice, needsProteinLine, type FoodAdvice } from '../lib/nutrition';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
@@ -32,6 +33,7 @@ export function NutritionPage() {
   const { account, error } = useAccount();
   const [list, setList] = useState<'often' | 'less'>('often');
   useSportColor(account?.profile?.sport);
+  useRoom('food');
   if (error) return <FormPage title={t('Ushqimi')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
@@ -46,14 +48,14 @@ export function NutritionPage() {
         <h1 className="title">{t('Ushqimi')}</h1>
         <div className="food__grid">
           <div className="food__side">
-            <div className="tip">
+            <Plate />
+            <div className="food__advice">
               <small>{because[id] ?? (profile ? t('Qëllimi yt: {goal}', { goal: labelOf(goals, profile.goal) }) : t('Për çdo ditë'))}</small>
               <h2>{title}</h2>
               <p>{text}</p>
               {needsProteinLine(id, profile, todayIso()) && <p>{t('Pas moshës 65 vjeç, ha proteina në çdo vakt kryesor: mish pule, peshk, vezë, gjizë ose fasule.')}</p>}
               {!health && <p>{profile?.sex === 'm' ? t('Nëse ke ndonjë sëmundje, pyet mjekun më parë.') : t('Nëse je shtatzënë ose ke ndonjë sëmundje, pyet mjekun më parë.')}</p>}
             </div>
-            <Plate />
             <div className="folds">
               <More title={t('Para dhe pas stërvitjes')}>
                 <ul className="dots">
@@ -92,7 +94,7 @@ export function NutritionPage() {
 
 function Foods({ title, groups, off }: { title: string; groups: FoodGroup[]; off: boolean }) {
   return (
-    <div className={`card food__list${off ? ' is-off' : ''}`}>
+    <div className={`food__list${off ? ' is-off' : ''}`}>
       <h2>{title}</h2>
       <ul>
         {groups.map(({ icon, name, examples, hint }) => (
@@ -104,18 +106,14 @@ function Foods({ title, groups, off }: { title: string; groups: FoodGroup[]; off
 }
 
 const plate = [
-  { share: t('Gjysma'), food: t('perime dhe fruta'), shape: 'M64 12a54 54 0 0 0 0 108Z' },
-  { share: t('Një e katërta'), food: t('proteina: peshk, pulë, fasule'), shape: 'M68 12a54 54 0 0 1 52 52H68Z' },
-  { share: t('Një e katërta'), food: t('drithëra të plota ose patate'), shape: 'M68 120a54 54 0 0 0 52-52H68Z' },
+  { food: t('Perime dhe fruta'), share: t('Gjysma') },
+  { food: t('Proteina'), share: t('Një e katërta') },
+  { food: t('Drithëra të plota'), share: t('Një e katërta') },
 ];
 
+/** The plate from above, in the colors of the food. */
 const Plate = () => (
-  <div className="card food__plate">
-    <h2>{t('Pjata jote')}</h2>
-    <svg viewBox="0 0 132 132" aria-hidden="true">
-      <circle cx="66" cy="66" r="64" fill="none" stroke="var(--edge)" strokeWidth="2" />
-      {plate.map(({ food, shape }, i) => <path key={food} d={shape} fill={`var(--part-${i + 1})`} />)}
-    </svg>
-    <ul>{plate.map(({ share, food }, i) => <li key={food}><i style={{ background: `var(--part-${i + 1})` }} /><b>{share}</b><small>{food}</small></li>)}</ul>
-  </div>
+  <ul className="food__plate" aria-label={t('Pjata jote')}>
+    {plate.map(({ food, share }) => <li key={food}><b>{food}</b><small>{share}</small></li>)}
+  </ul>
 );

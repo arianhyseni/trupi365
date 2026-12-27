@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { agreeToSleepNotes, deleteSleep, useSleep } from '../account/sleep';
 import { useAccount } from '../account/useAccount';
@@ -8,11 +8,11 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { More } from '../components/More';
 import { Rich } from '../components/Rich';
-import { Moon } from '../components/SleepPad';
 import { NapSheet, NightSheet } from '../components/SleepSheets';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { formatDate, todayIso, weekdayOf } from '../lib/date';
-import { averageNight, clockOf, lengthText, minutesOf, nowLocal, sleepAdvice, sleepRange, sleepWeek, trainsOn, wokeOn, type AdviceId, type SleepDay, type SleepNote } from '../lib/sleep';
+import { averageNight, clockOf, lengthText, nightHours, minutesOf, nowLocal, sleepAdvice, sleepRange, sleepWeek, trainsOn, wokeOn, type AdviceId, type SleepDay, type SleepNote } from '../lib/sleep';
+import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
@@ -37,6 +37,7 @@ export function SleepPage() {
   const { account, error: accountError } = useAccount();
   const { sleep, error, reload } = useSleep();
   useSportColor(account?.profile?.sport);
+  useRoom('sleep');
   if (error ?? accountError) return <FormPage title={t('Gjumi')}><FormError message={error ?? accountError} /></FormPage>;
   if (!sleep || !account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!sleep.agreed) return <Consent reload={reload} />;
@@ -92,19 +93,14 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
       <div className="container">
         <h1 className="title">{t('Gjumi')}</h1>
         <div className="sleep__grid">
-          <div className="card sleep__night">
-            <div>
-              <Moon />
-              {night ? (
-                <p><b>{lengthText(minutesOf(night))}</b><small>{t('Mbrëmë, nga {from} deri {to}', { from: clockOf(night.started_at), to: clockOf(night.ended_at) })}</small></p>
-              ) : <p>{t('Nata e fundit nuk është shënuar ende.')}</p>}
-            </div>
+          <div className="sleep__night">
+            <NightArc night={night} enough={range[0] * 60} />
+            <div className="sleep__advice" role="status"><h2>{title}</h2><p>{text}</p></div>
             <div className="sleep__buttons">
               <button type="button" className={`button ${night ? 'button--quiet' : 'button--accent'}`} onClick={() => setOpen({ night: today })}>{night ? t('Ndrysho natën') : t('Shëno natën')}</button>
               <button type="button" className="button button--quiet" onClick={() => setOpen({ nap: null })}>{t('+ Gjumë dite')}</button>
             </div>
           </div>
-          <div className="tip" role="status"><h2>{title}</h2><p>{text}</p></div>
           <WeekChart week={week} range={range} onPick={(day) => setOpen({ night: day })} />
           <div className="folds">
             <More title={t('Çfarë e ndihmon gjumin')}>
@@ -136,20 +132,43 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
   );
 }
 
-/** The least height of the drawing, in minutes. */
-const TALLEST = 600;
+/** Minutes as 7:30. */
+const short = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 
+const ARC = 'M20 160A140 140 0 0 1 300 160';
+
+/** Last night as an arc from falling asleep to waking up. It is full when the night was long enough. */
+function NightArc({ night, enough }: { night: SleepNote | null; enough: number }) {
+  const slept = night ? minutesOf(night) : 0;
+  return (
+    <div className="sleep__arc">
+      <svg viewBox="0 0 320 172" aria-hidden="true">
+        <path d={ARC} />
+        {night && <path className="sleep__slept" d={ARC} pathLength="100" strokeDasharray={`${Math.min(1, slept / enough) * 100} 200`} />}
+      </svg>
+      {night ? (
+        <>
+          <p><b aria-hidden="true">{short(slept)}</b><span className="visually-hidden">{lengthText(slept)}. {t('Mbrëmë, nga {from} deri {to}', { from: clockOf(night.started_at), to: clockOf(night.ended_at) })}</span><small aria-hidden="true">{t('orë gjumë mbrëmë')}</small></p>
+          <div aria-hidden="true"><span>{clockOf(night.started_at)}</span><span>{clockOf(night.ended_at)}</span></div>
+        </>
+      ) : <p>{t('Nata e fundit nuk është shënuar ende.')}</p>}
+    </div>
+  );
+}
+
+/** The week as bars from falling asleep, at the top, to waking up. */
 function WeekChart({ week, range, onPick }: { week: SleepDay[]; range: readonly [number, number]; onPick: (day: string) => void }) {
   const mean = averageNight(week);
-  const top = Math.max(TALLEST, ...week.map((d) => d.slept + d.napped));
-  const part = (minutes: number) => `${(minutes / top) * 100}%`;
+  const { from: top, to: bottom, at } = nightHours(week);
+  const place = (minutes: number) => `${((minutes - top) / (bottom - top)) * 100}%`;
+  const clock = (minutes: number) => `${String((Math.floor(minutes / 60) + 12) % 24).padStart(2, '0')}:00`;
   const [from, to] = range;
   return (
-    <div className="card sleep__week">
+    <div className="sleep__week">
       <div className="panel-title"><h2>{t('7 netët e fundit')}</h2>{mean !== null && <span>{t('mesatarisht {length}', { length: lengthText(mean) })}</span>}</div>
-      <div className="sleep__chart" style={{ '--from': part(from * 60), '--to': part(to * 60) } as CSSProperties}>
-        <div className="sleep__range" aria-hidden="true"><span>{to} h</span><span>{from} h</span></div>
-        {week.map(({ date, night, slept, napped }) => {
+      <div className="sleep__chart">
+        <div className="sleep__clock" aria-hidden="true"><span>{clock(top)}</span><span>{clock(bottom)}</span></div>
+        {week.map(({ date, night, slept, napped }, i) => {
           const day = `${weekdays[weekdayOf(date)]}, ${formatDate(date)}`;
           const length = lengthText(slept);
           return (
@@ -158,17 +177,16 @@ function WeekChart({ week, range, onPick }: { week: SleepDay[]; range: readonly 
               aria-label={!night ? t('{day}: e pashënuar. Shëno natën', { day }) : napped ? t('{day}: {length}, gjumë dite {nap}. Ndrysho natën', { day, length, nap: lengthText(napped) }) : t('{day}: {length}. Ndrysho natën', { day, length })}
             >
               <span className="sleep__bars">
-                {napped > 0 && <i className="is-nap" style={{ height: part(napped) }} />}
-                <i className={night ? undefined : 'is-empty'} style={night ? { height: part(slept) } : undefined} />
+                <i className={night ? undefined : 'is-empty'} style={at[i] ? { top: place(at[i][0]), bottom: `calc(100% - ${place(at[i][1])})` } : undefined} />
               </span>
               <span>{shortWeekdays[weekdayOf(date)]}</span>
-              <small>{night ? `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, '0')}` : '–'}</small>
+              <small>{night ? short(slept) : '–'}</small>
+              {napped > 0 && <small>+{short(napped)}</small>}
             </button>
           );
         })}
       </div>
-      <ul className="sleep__key" aria-hidden="true"><li><i />{t('Natën')}</li><li><i className="is-nap" />{t('Ditën')}</li><li><i className="is-range" />{t('E mira për shumicën, {from}–{to} orë', { from, to })}</li></ul>
-      <p>{t('Dikujt i duhet pak më shumë ose pak më pak gjumë.')} {t('Prek një ditë për ta shënuar ose ndryshuar natën.')}</p>
+      <p>{week.some((d) => d.napped > 0) && <>{t('Me + është gjumi i ditës.')} </>}{t('E mira për shumicën, {from}–{to} orë', { from, to })}. {t('Prek një ditë për ta shënuar ose ndryshuar natën.')}</p>
     </div>
   );
 }
