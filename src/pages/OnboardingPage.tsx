@@ -30,7 +30,7 @@ const steps: { room: Room; title: string }[] = [
 type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileAnswers['sex'] | null };
 
 const emptyProfile: ProfileDraft = {
-  first_name: '', sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner', trained_lately: null,
+  first_name: '', avatar: null, sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner', trained_lately: null,
   place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20, push_start: null,
 };
 
@@ -59,7 +59,7 @@ function Questions({ saved }: { saved: Account }) {
   const { room, title } = steps[step];
   useRoom(room);
   const [profile, setProfile] = useState<ProfileDraft>(() => {
-    if (person) return { ...emptyProfile, first_name: person.first_name, sex: person.sex };
+    if (person) return { ...emptyProfile, first_name: person.first_name, avatar: person.avatar ?? null, sex: person.sex };
     const start = saved.profile ? answersOf(saved.profile) : { ...emptyProfile, first_name: googleFirstName(user) };
     // Members without a saved sport chose one on the first page, just now or before signing up.
     return { ...start, sport: start.sport ?? toSport(state?.sport) ?? toSport(user?.user_metadata.sport) };

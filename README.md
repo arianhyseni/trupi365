@@ -73,6 +73,10 @@ Every member has a `member_number` from the database. It picks among equally goo
 
 Sleep notes (`sleep_notes`) need a row in `sleep_consent`, and deleting that row deletes every note. No admin function reads them, and the privacy page says so: change both together. Times are the member's own clock, without a time zone. The advice rules are in `src/lib/sleep.ts`, and the page shows only the first one that fits.
 
+### Pictures of members
+
+Members choose one of 40 drawn people on "Profili im". `profiles.avatar` keeps which one, such as `f-25-3`: woman, 25 to 34, the third one. The pictures are in `src/assets/avatars` (320 px, made with Gemini), and `src/data/avatars.ts` finds them.
+
 ### Goal and progress
 
 The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
