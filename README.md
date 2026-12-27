@@ -35,6 +35,10 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 - Admins can word any Albanian text differently on "Fjalët" (`/admin/fjalet`). The changes are in the table `text_edits`, by the text in the code, and `src/i18n/wording.ts` puts them on top before the first page shows. So when a text changes in the code, its change in the table no longer counts: look there first, and put the trainer's wording in the code. A new part of `src/i18n/en.ts` also needs a name in `src/admin/TextsPage.tsx`.
 - Exercises have `name` and `english` next to each other. In English, `name` already is the English one, and the address of the page comes from it.
 
+## Sounds
+
+Classes and the starting test play the kind of sound the member chose under "Zëri" (`src/lib/sounds.ts`, kept on the device). Each kind has four short files in `src/assets/sounds`: `first` (the first of 8 beats), `beat`, `countdown` and `signal`. `src/lib/beat.ts` plays them at the speed of the class. They are our own, made with code, so they need no licence.
+
 ## Swimming
 
 Swimming is hidden, but its exercises, sample week, pictures and texts are still in the code. To bring it back:

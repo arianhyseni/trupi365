@@ -9,19 +9,16 @@ import type { Segment } from '../lib/aerobics';
 import { Beat } from '../lib/beat';
 import { todayIso } from '../lib/date';
 import { formatClock, type ExercisePlan, type Feeling } from '../lib/training';
+import { keepKit, keepSoundOn, loadKit, readKit, readSoundOn, type Kit } from '../lib/sounds';
 import { useScreenOn } from '../lib/useScreenOn';
 import { ClassFigure, hasStepFigure } from './ClassFigure';
 import { ConfirmBox } from './ConfirmBox';
 import { ExerciseFigure } from './ExerciseFigure';
 import { Feelings } from './Feelings';
 import { FormError, FormPage } from './FormParts';
+import { SoundSheet } from './SoundSheet';
 import { StopSigns } from './StopSigns';
 import { t } from '../i18n';
-
-const SOUND = 'trupi365:rrahjet';
-function readSound(): boolean {
-  try { return localStorage.getItem(SOUND) !== 'off'; } catch { return true; }
-}
 
 /** Beats a minute for the figure of a step without a beat of its own. */
 const STEP_SPEED = 140;
@@ -29,7 +26,7 @@ const STEP_SPEED = 140;
 const LONGEST_TICK = 5;
 
 /** Runs through the class in real time. */
-function useClassClock(segments: Segment[], sound: boolean) {
+function useClassClock(segments: Segment[], sound: boolean, kit: Kit) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const beat = useRef<Beat>(null);
@@ -43,7 +40,7 @@ function useClassClock(segments: Segment[], sound: boolean) {
   useEffect(() => {
     if (!running) return;
     const player = (beat.current ??= new Beat());
-    if (sound) player.start(position.current);
+    if (sound) void player.start(position.current, kit);
     let last = performance.now();
     const tick = () => {
       const now = performance.now();
@@ -61,15 +58,17 @@ function useClassClock(segments: Segment[], sound: boolean) {
     };
     const timer = setInterval(tick, 40);
     return () => { clearInterval(timer); player.stop(); };
-  }, [running, sound, segments, total]);
+  }, [running, sound, kit, segments, total]);
 
+  // Ready before the member starts, so the first beat is not missed.
+  useEffect(() => { if (sound) loadKit(kit).catch(() => {}); }, [sound, kit]);
   useEffect(() => () => { beat.current?.close(); beat.current = null; }, []);
 
   const jump = useCallback((to: number) => {
     position.current = to;
     setElapsed(to);
-    if (sound && running) beat.current?.start(to);
-  }, [sound, running]);
+    if (sound && running) void beat.current?.start(to, kit);
+  }, [sound, kit, running]);
   return { elapsed, running, setRunning, jump, done, moved, finished: elapsed >= total, total };
 }
 
@@ -106,10 +105,13 @@ interface Props {
 /** Leads the member through a class: what to do now, for how long, and what comes next. */
 export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }: Props) {
   const navigate = useNavigate();
-  const [sound, setSound] = useState(readSound);
+  const [sound, setSound] = useState(readSoundOn);
+  const [kit, setKit] = useState(readKit);
+  /** While the sounds are open the class waits, and goes on after if it was running. */
+  const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
   const [ended, setEnded] = useState(false);
-  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound);
+  const { elapsed, running, setRunning, jump, done, moved, finished, total } = useClassClock(segments, sound, kit);
   // Kept from the start, so saving again after a lost connection does not add the class twice.
   const [id] = useState(() => crypto.randomUUID());
   useScreenOn(running);
@@ -164,9 +166,16 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
     if (played() < LEAST_SECONDS) navigate('/java-ime');
     else setAsking(true);
   };
-  const changeSound = () => {
-    setSound(!sound);
-    try { localStorage.setItem(SOUND, sound ? 'off' : 'on'); } catch { /* The choice then lasts for this class. */ }
+  const openSounds = () => {
+    setChoosing({ wasRunning: running });
+    setRunning(false);
+  };
+  const changeSound = (value: Kit | null) => {
+    setSound(value !== null);
+    keepSoundOn(value !== null);
+    if (!value) return;
+    setKit(value);
+    keepKit(value);
   };
 
   const shown = segment.kind === 'rest' ? next : segment;
@@ -214,7 +223,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
               <div className="form__buttons">
                 {started && <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>}
                 {started && <button type="button" className="button button--quiet" onClick={skip}>{t('Kalo')}</button>}
-                <button type="button" className="button button--quiet" aria-pressed={sound} onClick={changeSound}>{sound ? t('Ndale zërin') : t('Lësho zërin')}</button>
+                <button type="button" className="button button--quiet" onClick={openSounds}>{t('Zëri')}</button>
                 {started && <button type="button" className="button button--quiet" onClick={stop}>{t('Mbaro tani')}</button>}
               </div>
             </div>
@@ -222,6 +231,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
           <StopSigns />
         </div>
       </div>
+      {choosing && <SoundSheet value={sound ? kit : null} canBeOff onChange={changeSound} onClose={() => { setChoosing(null); setRunning(choosing.wasRunning); }} />}
     </section>
   );
 }
