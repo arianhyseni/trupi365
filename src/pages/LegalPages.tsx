@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t } from '../i18n';
+import logo from '../assets/objects/logo.webp';
+import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
 
@@ -9,14 +11,11 @@ const UPDATED = '27/12/2026';
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="section gutter">
+    <>
       <title>{`${title}, Trupi365`}</title>
-      <div className="legal">
-        <h1 className="title">{title}</h1>
-        <p className="muted">{t('Përditësuar më {date}', { date: UPDATED })}</p>
-        {children}
-      </div>
-    </section>
+      <Poster title={title} image={logo} size={[220, 340]}><p>{t('Përditësuar më {date}', { date: UPDATED })}</p></Poster>
+      <section className="section gutter"><div className="legal form-page">{children}</div></section>
+    </>
   );
 }
 

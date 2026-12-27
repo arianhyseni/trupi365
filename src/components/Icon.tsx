@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 
 /** Lines on a 24 by 24 grid. */
 export const icons = {
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21',
   week: 'M8.5 12h7M5 6h3.5v12H5ZM19 6h-3.5v12H19ZM2 9.5v5M22 9.5v5',
   calendar: 'M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z',
   progress: 'M3 20.5h18M5 20v-5h3.5v5M10.3 20v-9h3.5v9M15.6 20V4.5h3.5V20',

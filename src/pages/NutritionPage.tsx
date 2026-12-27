@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { goals, labelOf } from '../account/options';
+import food from '../assets/objects/food.webp';
 import { useAccount } from '../account/useAccount';
 import { Choice } from '../components/Choice';
 import { FormError, FormPage } from '../components/FormParts';
 import { More } from '../components/More';
+import { Poster } from '../components/Poster';
 import { FoodIcon } from '../components/NutritionLine';
 import { alcohol, eatLess, eatOften, type FoodGroup } from '../data/foods';
 import { todayIso } from '../lib/date';
@@ -42,21 +44,21 @@ export function NutritionPage() {
   const [title, text] = advice[id];
   const wine = { ...alcohol, examples: id === 'pregnancy' ? t('Asnjë pikë gjatë shtatzënisë') : t('Sa më pak, aq më mirë') };
   return (
-    <section className="food gutter">
+    <section className="food">
       <title>{t('Ushqimi, Trupi365')}</title>
-      <div className="container">
-        <h1 className="title">{t('Ushqimi')}</h1>
+      <Poster title={t('Ushqimi')} image={food} hero={title} className="food__poster" size={[290, 760]} out={[150, -30]}>
+        <p>{because[id] ?? (profile ? t('Qëllimi yt: {goal}', { goal: labelOf(goals, profile.goal) }) : t('Për çdo ditë'))}</p>
+      </Poster>
+      <div className="week-part">
         <div className="food__grid">
           <div className="food__side">
             <Plate />
             <div className="food__advice">
-              <small>{because[id] ?? (profile ? t('Qëllimi yt: {goal}', { goal: labelOf(goals, profile.goal) }) : t('Për çdo ditë'))}</small>
-              <h2>{title}</h2>
               <p>{text}</p>
               {needsProteinLine(id, profile, todayIso()) && <p>{t('Pas moshës 65 vjeç, ha proteina në çdo vakt kryesor: mish pule, peshk, vezë, gjizë ose fasule.')}</p>}
               {!health && <p>{profile?.sex === 'm' ? t('Nëse ke ndonjë sëmundje, pyet mjekun më parë.') : t('Nëse je shtatzënë ose ke ndonjë sëmundje, pyet mjekun më parë.')}</p>}
             </div>
-            <div className="folds">
+            <div className="folds folds--cards">
               <More title={t('Para dhe pas stërvitjes')}>
                 <ul className="dots">
                   <li>{t('Vakt i madh: 3 deri 4 orë para.')}</li>

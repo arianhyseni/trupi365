@@ -48,9 +48,8 @@
 
 /* Links look like something to press, never like an underlined text. */
 a, .texts__change { text-decoration: none; }
-:is(p, li, dd, .checkbox span) > a:not([class]) { padding: 1px 9px 2px; border-radius: 9px; background: color-mix(in oklab, var(--ink) 14%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; color: var(--ink); font-weight: 550; }
-:is(p, li, dd, .checkbox span) > a:not([class]):hover { background: color-mix(in oklab, var(--ink) 24%, transparent); }
-.exercise-rows li > a:not([class]), .muscle-sheet li > a:not([class]), .admin li > a:not([class]), .profile__rows li > a:not([class]) { padding: revert-layer; background: none; }
+:is(p, dd, .dots li, .legal li, .checkbox span) > a:not([class]) { padding: 1px 9px 2px; border-radius: 9px; background: color-mix(in oklab, var(--ink) 14%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; color: var(--ink); font-weight: 550; }
+:is(p, dd, .dots li, .legal li, .checkbox span) > a:not([class]):hover { background: color-mix(in oklab, var(--ink) 24%, transparent); }
 .exercise-rows a:hover { text-decoration: none; }
 .icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .button { gap: 10px; }
@@ -557,3 +556,111 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .gate__door h1 { font-size: 40px; font-weight: 700; margin-bottom: 4px; }
 }
 .exercise-rows + p { margin-top: 12px; }
+
+/* The edges of all pages stand under the logo of the menu. */
+:root[data-page] .gutter { padding-inline: var(--side); }
+/* A page with one form: a card that reaches into the poster on a computer */
+.poster--page + .section { padding-bottom: 40px; }
+.form-page > :first-child { margin-top: 0; }
+.poster .button--quiet { background: rgb(6 9 14 / 0.5); border-color: transparent; color: #fff; }
+.poster .button--quiet:hover { background: rgb(6 9 14 / 0.75); }
+.poster--page > .button { width: fit-content; margin-top: 16px; }
+:root[data-page='chat'] .site-footer__chat { display: none; }
+.legal h2 { font-size: var(--t-head); }
+.dots li::marker { color: var(--pt); }
+
+/* Exercises */
+.library__search { position: relative; max-width: 440px; margin-top: 14px; }
+.library__search .icon { position: absolute; left: 16px; top: 16px; color: #dbe4ef; pointer-events: none; }
+.library__search input { height: 56px; padding-left: 52px; border: 0; border-radius: 16px; background: rgb(8 12 18 / 0.62); color: #fff; }
+.library__poster .library__search { max-width: none; }
+.library__areas { gap: 10px; margin: 16px 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.library__areas a.area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 176px; padding: 14px 16px; border-radius: 22px; background: linear-gradient(150deg, var(--glow), var(--card)); text-align: left; overflow: hidden; transition: background 0.2s, scale 0.25s; }
+.library__areas a.area:hover { background: linear-gradient(150deg, #0a6bd1, #06407f); }
+.library__areas a.area:active { scale: 0.97; }
+.library__areas a.area::after { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(transparent, var(--card) 85%); }
+.library__areas .area img { position: absolute; z-index: -2; top: -6px; right: -18px; width: 160px; max-width: none; margin: 0; border: 0; border-radius: 0; background: none; transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.library__areas .area:hover img { translate: 0 -5px; scale: 1; }
+.library__areas b { font-size: var(--t-head); font-weight: 650; }
+.library__areas small { color: #dbe4ef; }
+.library__list { gap: 10px; }
+.library__picture { margin: -8px -14px 12px; border-radius: 0 0 0 0; background: linear-gradient(160deg, #35506f, #1c2733); }
+.library__list a { overflow: hidden; }
+.library__list a:hover { background: var(--tint); }
+.library__list a:hover b { color: var(--ink); }
+.library__muscles { color: var(--soft); }
+.calculator { position: relative; isolation: isolate; border-radius: 26px; background: linear-gradient(150deg, #3d4552, #20252f); overflow: hidden; --tint: rgb(8 12 18 / 0.55); --main: #fff; }
+.calculator > img { position: absolute; z-index: -1; top: -40px; right: -110px; width: 300px; }
+.calculator > :is(h2, p) { max-width: 62%; }
+.calculator > p { margin-top: 8px; color: var(--soft); }
+
+/* One exercise */
+.exercise-hero { padding-block: 20px 36px; background: linear-gradient(165deg, var(--pc), var(--pd) 70%); --main: #2aa5ff; }
+.exercise-hero__top { justify-items: start; margin-top: 0; gap: 14px; }
+.exercise-hero__top h1 { line-height: 1.05; font-weight: 700; }
+.exercise-hero__top li { border: 0; border-radius: 12px; background: rgb(8 12 18 / 0.4); color: #fff; }
+.exercise-hero .button--quiet { background: rgb(6 9 14 / 0.5); border-color: transparent; }
+
+/* Food */
+.poster--page.food__poster { min-height: 250px; }
+.food__poster .poster__hero { max-width: 12em; margin: 8px 0 4px; font-size: 32px; line-height: 1; letter-spacing: -0.03em; }
+.food__poster > img { rotate: 8deg; }
+.food__advice { text-align: left; }
+.food__advice p { margin: 0 0 8px; }
+.food__plate { box-shadow: 0 18px 44px rgb(0 0 0 / 0.5); }
+.food__list ul { display: grid; gap: 8px; }
+.food__list li { grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; padding: 14px 16px 14px 14px; border-radius: 18px; background: var(--card); }
+.food__list li + li { border: 0; }
+.food__list .food__icon { grid-row: span 3; width: 52px; height: 52px; padding: 12px; border-radius: 15px; background: linear-gradient(150deg, var(--pc), var(--pd)); stroke: #fff; }
+.food__list + .food__list .food__icon { background: linear-gradient(150deg, #a53a45, #66202a); }
+.food__list h2 { margin-bottom: 14px; }
+.food .folds--cards { grid-template-columns: 1fr; }
+
+/* The year */
+.year { padding: 0; --trained: #fff; --short: #ffb3f1; --rest: rgb(60 0 52 / 0.55); --ahead: rgb(255 255 255 / 0.13); }
+.year__poster { padding: 20px var(--side) 32px; background: linear-gradient(165deg, #b81fa2, #6a0d5d); }
+.year__poster > img { position: absolute; z-index: -1; top: -60px; right: -80px; width: 250px; animation: object-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.year__count { align-items: flex-end; margin: 14px 0 18px; }
+.year__count b { font-size: var(--hero); font-weight: 800; line-height: 0.8; }
+.year__count p { font-weight: 600; line-height: 1.2; }
+.year__chosen { stroke: #ff9a52; stroke-width: 2.2; }
+.year { --main: #fff; }
+.year__months i { --ahead: rgb(255 255 255 / 0.16); }
+.year .button--accent { --main: var(--orange); }
+.year__poster .choice { max-width: 62%; }
+
+/* Own program */
+.own .week { margin-bottom: 16px; }
+.own__rows img { border-radius: 12px; background: linear-gradient(150deg, var(--glow), var(--tint)); }
+.own__save { bottom: var(--dock); }
+
+@media (min-width: 900px) {
+  .form-page { max-width: 760px; }
+  .poster--page + .section > .form-page { position: relative; margin-top: -116px; padding: 36px 44px 40px; border-radius: 28px; background: var(--card); box-shadow: 0 30px 60px rgb(0 0 0 / 0.35); }
+  .poster--page + .section { padding-bottom: 64px; }
+  .poster--page + .section > .legal.form-page { max-width: 900px; }
+  .library__poster .library__search { width: 440px; margin-top: 20px; }
+  .library__areas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .library__areas a.area { min-height: 236px; padding: 22px; }
+  .library__areas .area img { width: 250px; top: -14px; right: -6px; }
+  .library__areas b { font-size: 26px; letter-spacing: -0.02em; }
+  .library__list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .calculator { padding: 36px 40px; }
+  .calculator > img { top: -70px; right: -20px; width: 460px; }
+  .calculator__zones { position: relative; }
+  .exercise-hero { padding-block: 32px 48px; }
+  .exercise-hero__top h1 { font-size: 48px; }
+  .exercise-hero__columns { gap: 4vw; }
+  .poster--page.food__poster { min-height: 380px; }
+  .food__poster .poster__hero { font-size: 76px; margin: 16px 0 10px -3px; max-width: 8.5em; }
+  .food__poster > :not(img) { max-width: 54%; }
+  .food__plate { width: min(100%, 380px); }
+  .year__poster { padding-block: 36px 48px; min-height: calc(100svh - var(--header)); }
+  .year__poster > img { top: auto; right: auto; left: -190px; bottom: -230px; width: 620px; }
+  .year__columns { grid-template-columns: 6fr 5fr; gap: 36px 5vw; }
+}
+@media (min-width: 1200px) { .library__areas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* The Tabata timer, in the red of its stopwatch */
+:root[data-page='timer'] { --bg: #1a040b; --card: #4a0c1f; --tint: rgb(255 255 255 / 0.12); --glow: rgb(255 255 255 / 0.22); --line: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.3); --soft: #ffd3dd; }
+:root[data-page='timer'] main { background: radial-gradient(900px 700px at 25% 30%, #c92650, #8a1233 55%, #4a0c1f); }

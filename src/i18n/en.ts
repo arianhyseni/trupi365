@@ -39,6 +39,8 @@ const header = {
   'Kushtet': 'Terms',
   'Privatësia': 'Privacy',
   'Faqet': 'Pages',
+  'ushtrime': 'exercises',
+  'Zgjidh ditën dhe shto ushtrime': 'Choose the day and add exercises',
   'orë': 'hours',
   'mesatarisht në 7 netët e fundit': 'on average in the last 7 nights',
   'Shëno natën, {length}': 'Note the night, {length}',
