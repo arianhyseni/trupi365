@@ -47,12 +47,12 @@
   --soft: oklch(0.81 0.025 var(--r));
 }
 :root[data-room='account'] { --l: 0.205; --c: 0.008; --r: 240; }
-:root[data-room='you'] { --l: 0.262; --c: 0.05; --r: 25; --light: linear-gradient(100deg, oklch(0.33 0.06 28), transparent 62%); }
+:root[data-room='you'] { --l: 0.25; --c: 0.06; --r: 245; --light: linear-gradient(100deg, oklch(0.33 0.085 242), transparent 62%); }
 :root[data-room='body'] { --l: 0.265; --c: 0.012; --r: 250; }
 :root[data-room='goal'] { --l: 0.2; --c: 0.031; --r: 165; --light: linear-gradient(0deg, oklch(0.265 0.045 165), transparent 58%); }
 :root[data-room='experience'] { --l: 0.14; --c: 0.006; --r: 240; --light: radial-gradient(420px 36% at 50% 36%, oklch(0.28 0.05 var(--h)), transparent); }
 :root[data-room='place'] { --l: 0.15; --c: 0.004; --r: 60; }
-:root[data-room='week'] { --l: 0.245; --c: 0.036; --r: 70; }
+:root[data-room='week'] { --l: 0.25; --c: 0.055; --r: 305; --light: linear-gradient(180deg, oklch(0.31 0.08 305), transparent 60%); }
 :root[data-room='health'] { --l: 0.27; --c: 0.04; --r: 200; }
 :root[data-room] body { background: var(--bg); transition: background-color 0.32s; }
 
@@ -353,7 +353,7 @@ img { max-width: none; }
 /* The page passes under the buttons, so they stand on the background of the room. */
 .questions__foot::before { content: ''; position: absolute; z-index: -1; inset: -14px 0 0; background: linear-gradient(transparent, var(--foot, var(--bg)) 14px); }
 :root[data-room='goal'] { --foot: oklch(0.262 0.044 165); }
-:root[data-room='you'] { --foot: oklch(0.29 0.054 26); }
+:root[data-room='you'] { --foot: oklch(0.275 0.068 244); }
 .questions__foot .form-error { margin-bottom: 10px; }
 .questions__foot .form__buttons { flex-wrap: nowrap; }
 .questions .button--quiet { border-color: transparent; }
@@ -452,8 +452,8 @@ img { max-width: none; }
 @media (max-height: 640px) { .half-dial { max-width: 262px; } }
 .half-dial svg { display: block; width: 100%; height: auto; }
 .half-dial g { cursor: pointer; }
-.half-dial path { fill: none; stroke: oklch(0.36 0.035 70); stroke-width: 54; transition: stroke 0.25s; }
-.half-dial g:hover path { stroke: oklch(0.42 0.035 70); }
+.half-dial path { fill: none; stroke: oklch(calc(var(--l) + 0.115) var(--c) var(--r)); stroke-width: 54; transition: stroke 0.25s; }
+.half-dial g:hover path { stroke: oklch(calc(var(--l) + 0.175) var(--c) var(--r)); }
 .half-dial [data-on='true'] path { stroke: var(--main); }
 .half-dial text { fill: var(--ink); font-size: 20px; font-weight: 550; text-anchor: middle; dominant-baseline: central; }
 .half-dial [data-on='true'] text { fill: var(--on-main); }
