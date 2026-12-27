@@ -912,12 +912,14 @@ const legal = {
   'Na shkruaj te {email}.': 'Write to us at {email}.',
 };
 
-// Page not found
+// Page not found, or not opened
 const notFound = {
   'Faqja nuk u gjet, Trupi365': 'Page not found, Trupi365',
   'Kjo faqe nuk u gjet': 'This page was not found',
   'Ndoshta adresa ka një gabim, ose faqja nuk është gati ende.': 'Maybe there is a mistake in the address, or the page is not ready yet.',
   'Kthehu te fillimi': 'Back to the start',
+  'Faqja nuk u hap': 'The page did not open',
+  'Provo përsëri': 'Try again',
 };
 
 // Admin panel
