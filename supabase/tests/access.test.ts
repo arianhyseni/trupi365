@@ -256,6 +256,7 @@ const adminCalls = [
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
+  'admin_start_build(1)', `admin_save_build(1, 'live')`,
   'admin_conversations()', `admin_conversation('${BESA}')`, `admin_answer('${BESA}', gen_random_uuid(), 'X')`,
 ];
 
@@ -530,6 +531,48 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
   for (const user of [ANA, null])
     for (const sql of ['select * from public.knowledge_readings', `select public.finish_reading('${second}', 0, null, '[]')`]) await expect(as(user, sql)).rejects.toThrow(/permission denied/);
   await db.exec('delete from public.proposals; delete from public.knowledge_readings');
+});
+
+it('lets only the super admin have an accepted idea built, once at a time, until it is live', async () => {
+  await makeAdmin(ANA, 'super');
+  await makeAdmin(BESA, 'admin');
+  const id = await propose('option', null);
+  const rule = await propose('rule', { rule: 'rest.strength', value: 180 });
+  const start = (user = ANA, idea = id) => call(user, `admin_start_build(${idea})`);
+  const save = (values: string, user = ANA) => call(user, `admin_save_build(${id}, ${values})`);
+  const now = async () => (await call(ANA, 'admin_knowledge()')).proposals.find((p: { id: number }) => p.id === id);
+  const chat = 'https://claude.ai/code/session_1';
+
+  expect(await start()).toBeNull();
+  for (const proposal of [id, rule]) await call(ANA, `admin_decide_proposal(${proposal}, 'approved')`);
+  await expect(start(BESA)).rejects.toThrow(/Not allowed/);
+  await expect(save(`'live'`, BESA)).rejects.toThrow(/Not allowed/);
+  expect(await start(ANA, rule)).toBeNull();
+  // Nothing can be live that was never started.
+  await save(`'live', pr => 7`);
+  expect(await now()).toMatchObject({ built_at: null, build_pr: null });
+
+  expect(await start()).toMatchObject({ id, title: 'T', reason: 'R', audience: 'A' });
+  expect(await start()).toBeNull();
+  await expect(save(`'started', 'https://example.com'`)).rejects.toThrow(/check constraint/);
+  await save(`'started', '${chat}'`);
+  await call(ANA, `admin_decide_proposal(${id}, 'open')`);
+  expect(await now()).toMatchObject({ status: 'approved', build_url: chat });
+
+  await save(`'stopped'`);
+  expect(await now()).toMatchObject({ build_started_at: null, build_url: null });
+  expect(await start()).toMatchObject({ id });
+  await db.exec(`update public.proposals set build_started_at = now() - interval '7 hours' where id = ${id}`);
+  expect(await start()).toMatchObject({ id });
+  await save(`'ready', pr => 7`);
+  await db.exec(`update public.proposals set build_started_at = now() - interval '7 hours' where id = ${id}`);
+  expect(await start()).toBeNull();
+  expect(await now()).toMatchObject({ build_pr: 7, built_at: null });
+  await save(`'live', pr => 7`);
+  expect((await now()).built_at).not.toBeNull();
+  await save(`'stopped'`);
+  expect((await now()).built_at).not.toBeNull();
+  await db.exec('delete from public.proposals');
 });
 
 it('keeps several own programs private, with one in use at most, and resetting the answers only stops using it', async () => {

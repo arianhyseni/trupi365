@@ -2,6 +2,7 @@ import type { Goal, Level, Minutes, Sport } from '../account/options';
 import type { Message } from '../account/chat';
 import { supabase } from '../account/supabase';
 import type { DaysPerWeek, Place } from '../data/plans';
+import { Cancelled, sendFile } from './upload';
 import { applyWording, type Wording } from '../i18n/wording';
 import type { ExerciseChange, RuleChange } from '../lib/programChanges';
 
@@ -68,7 +69,7 @@ export interface AdminRow {
 }
 
 export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
-  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'texts' | 'answer';
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'build_idea' | 'texts' | 'answer';
 
 export interface LogRow {
   id: number;
@@ -176,7 +177,7 @@ export interface Source {
   read_at: string | null;
   proposals: number;
   /** The last time Claude read it by itself. */
-  reading: { finished: boolean; error: ReadingProblem | null } | null;
+  reading: { finished: boolean; started_at: string; error: ReadingProblem | null } | null;
 }
 
 /** Why Claude could not read a source by itself. "partial" means that some parts of it were read. */
@@ -200,6 +201,10 @@ export type Proposal = {
   advice_why: string | null;
   /** When an accepted idea went live. */
   built_at: string | null;
+  /** When the super admin pressed the button, where Claude builds it, and the pull request once there is one. */
+  build_started_at: string | null;
+  build_url: string | null;
+  build_pr: number | null;
 } & ({ kind: 'rule'; change: RuleChange } | { kind: 'exercise'; change: ExerciseChange } | { kind: 'option'; change: null });
 
 export const loadKnowledge = () => call<{ sources: Source[]; proposals: Proposal[]; spent: number; limit: number }>('admin_knowledge');
@@ -210,12 +215,12 @@ export const addNote = (title: string, body: string) => call<void>('admin_add_so
 export const MAX_FILE_MB = 50;
 export const files = supabase.storage.from('knowledge');
 
-export async function addFile(file: File) {
+export async function addFile(file: File, onProgress?: (sent: number) => void, signal?: AbortSignal) {
   const ending = /\.(\w{1,8})$/.exec(file.name)?.[1].toLowerCase() ?? 'bin';
   const path = `${crypto.randomUUID()}.${ending}`;
-  const { error } = await files.upload(path, file);
-  if (error) throw error;
+  await sendFile(path, file, { onProgress, signal });
   try {
+    if (signal?.aborted) throw new Cancelled();
     await call<void>('admin_add_source', { kind: 'file', title: file.name.slice(0, 200), file_path: path });
   } catch (e) {
     // A file that is not in the list could never be found again.
@@ -241,3 +246,5 @@ export async function deleteSource({ id, file_path }: Source) {
 
 export const decideProposal = (id: number, decision: ProposalStatus, more: { value?: number | number[]; comment?: string } = {}) =>
   call<void>('admin_decide_proposal', { proposal: id, decision, new_value: more.value ?? null, new_comment: more.comment ?? null });
+
+export const saveBuild = (id: number, step: 'ready' | 'live' | 'stopped', pr: number) => call<void>('admin_save_build', { proposal: id, step, pr });

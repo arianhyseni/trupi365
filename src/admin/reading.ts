@@ -4,8 +4,12 @@ import { programExercises } from '../data/fitnessProgram';
 import { moreExercises } from '../data/moreExercises';
 import { programRules } from '../data/programRules';
 import { files, type ReadingProblem, type Source } from './data';
+import { sendFile } from './upload';
 
 interface Part { path: string; from: number; to: number }
+
+/** How much of a long book is ready to be read. */
+export interface Pages { done: number; all: number }
 
 /** Claude takes about 200 full pages at once, so longer books are sent in parts. */
 const PAGES_AT_ONCE = 150;
@@ -20,11 +24,11 @@ async function ask(body: object): Promise<{ ready: boolean; error?: ReadingProbl
 export const checkReadings = () => ask({ action: 'check' }).then(({ ready }) => ready, () => null);
 
 /** Sends a source to Claude. Answers why it can't be read, or nothing when Claude is reading. */
-export async function startReading(source: Source): Promise<ReadingProblem | undefined> {
+export async function startReading(source: Source, onPages?: (pages: Pages) => void): Promise<ReadingProblem | undefined> {
   const isPdf = source.file_path?.endsWith('.pdf');
   let parts: Part[] = [];
   if (isPdf) {
-    const found = await partsOf(source.id, source.file_path!);
+    const found = await partsOf(source.id, source.file_path!, onPages);
     if (typeof found === 'string') return found;
     parts = found;
   }
@@ -38,7 +42,7 @@ export async function startReading(source: Source): Promise<ReadingProblem | und
   }
 }
 
-async function partsOf(id: string, path: string): Promise<Part[] | 'unreadable'> {
+async function partsOf(id: string, path: string, onPages?: (pages: Pages) => void): Promise<Part[] | 'unreadable'> {
   const { data, error } = await files.download(path);
   if (error) throw error;
   // Only admins who read a book need this, so it is not part of the page.
@@ -51,15 +55,18 @@ async function partsOf(id: string, path: string): Promise<Part[] | 'unreadable'>
 
   await removeParts(id);
   const parts: Part[] = [];
+  onPages?.({ done: 0, all: pages });
   for (let from = 1; from <= pages; from += PAGES_AT_ONCE) {
     const to = Math.min(from + PAGES_AT_ONCE - 1, pages);
     const part = await PDFDocument.create();
     for (const page of await part.copyPages(book, Array.from({ length: to - from + 1 }, (_, i) => from - 1 + i))) part.addPage(page);
     const name = `parts/${id}/${from}-${to}.pdf`;
-    const saved = await files.upload(name, new Blob([await part.save() as BlobPart], { type: 'application/pdf' }));
-    if (saved.error) {
+    const file = new Blob([await part.save() as BlobPart], { type: 'application/pdf' });
+    try {
+      await sendFile(name, file, { onProgress: (sent) => onPages?.({ done: from - 1 + Math.floor((sent / file.size) * (to - from + 1)), all: pages }) });
+    } catch (e) {
       await removeParts(id);
-      throw saved.error;
+      throw e;
     }
     parts.push({ path: name, from, to });
   }
