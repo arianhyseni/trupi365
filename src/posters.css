@@ -1,7 +1,7 @@
 /* Every page has a color of its own: its tab in the menu, its poster and the page below it. */
 
 /* Colors. --pc is the page, --pd its darker end and --pt a light one for its icon. Anything with data-colors borrows them from another page. */
-:is(:root[data-page='week'], [data-colors='week']) { --pc: #0a6bd1; --pd: #06407f; --pt: #8fd0ff; }
+:is(:root[data-page='week'], [data-colors='week']) { --pc: #2b3038; --pd: #15181d; --pt: #c6d3e4; }
 :is(:root[data-page='calendar'], [data-colors='calendar']) { --pc: #6f22e2; --pd: #3b0f86; --pt: #cbb0ff; }
 :is(:root[data-page='progress'], [data-colors='progress']) { --pc: #077a3e; --pd: #04502a; --pt: #6fe3a2; }
 :is(:root[data-page='exercises'], [data-colors='exercises']) { --pc: #4a5a70; --pd: #2b3645; --pt: #c6d3e4; }
@@ -32,7 +32,7 @@
 :root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) {
   --bg: oklch(0.155 0.032 var(--ph)); --card: oklch(0.225 0.05 var(--ph)); --tint: oklch(0.275 0.06 var(--ph)); --glow: oklch(0.33 0.085 var(--ph)); --line: oklch(0.31 0.05 var(--ph)); --edge: oklch(0.4 0.07 var(--ph));
 }
-:root[data-page='week'] { --ph: 253; }
+:root[data-page='week'] { --bg: #0b0d11; --card: #191d24; --tint: #242931; --glow: #30363f; --line: #2c313a; --edge: #434a55; }
 :root[data-page='calendar'] { --ph: 300; }
 :root[data-page='progress'] { --ph: 156; }
 :root[data-page='food'] { --ph: 200; }
@@ -225,7 +225,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .my-week { padding-block: 0; }
 .week-poster {
   /* The columns of the week: rest, training, and the chosen day. */
-  --rest: #063c7a; --rest-up: #0a60bc; --rest-ink: #cfe6ff; --train: #074f9f; --train-up: #0a5cb5; --train-top: #0f7de8; --lit: #9ed7ff; --lit-low: #1b84ea; --lit-high: #117ae2; --on-lit: #04264c; --glass: rgb(3 24 52 / 0.72);
+  --rest: #1b1f26; --rest-up: #252a32; --rest-ink: #c3cbd6; --train: #2f3641; --train-up: #323a46; --train-top: #434d5b; --lit: #dfe7f0; --lit-low: #4b5665; --lit-high: #465161; --on-lit: #14181f; --glass: rgb(8 10 14 / 0.74);
   /* The days stay in sight above the bar at the bottom. */
   height: clamp(540px, calc(100svh - var(--header) - var(--dock)), 700px); --strip: 92px; --do: 74px;
 }
@@ -238,7 +238,8 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster__do { width: 100%; margin-top: auto; text-align: left; }
 .week-poster__do > * { pointer-events: auto; }
 .week-poster__do .start { margin: 0; }
-.week-poster__do p { color: #fff; text-shadow: 0 1px 8px var(--pd); }
+/* It stands on its own ground, because the light column of the chosen day passes behind it. */
+.week-poster__do p { width: fit-content; padding: 6px 12px; border-radius: 12px; background: var(--glass); color: #fff; font-size: var(--t-small); line-height: 1.35; }
 .week-poster .my-week__body { position: absolute; z-index: 1; inset: 96px 0 calc(var(--strip) + 6px) 64px; display: block; }
 .week-poster .muscle-map { height: 100%; }
 .week-poster .muscle-map::before { inset: 0; }
@@ -248,7 +249,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster .muscle-map__hint { inset: auto 10px 46px auto; width: 104px; padding: 6px 10px; border-radius: 12px; background: var(--glass); color: #fff; }
 .week-poster .muscle-map__hint svg { width: 36px; margin-bottom: 2px; }
 .week-poster:has(.week-poster__do > *) .my-week__body { bottom: calc(var(--strip) + var(--do)); }
-.week-poster:has(.week-poster__do p) { --do: 122px; }
+.week-poster:has(.week-poster__do p) { --do: 136px; }
 .week-poster .muscle-map__hint svg { stroke: #fff; }
 .week-poster .muscle-map__note { top: 118px; left: -48px; color: #fff; }
 .week-poster .muscle-map__note ~ .muscle-map__hint { top: auto; }
