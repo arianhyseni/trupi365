@@ -10,7 +10,8 @@ export function mayReload(storage: Pick<Storage, 'getItem' | 'setItem'>, now: nu
   return true;
 }
 
-function reload(): boolean {
+/** Opens the page again, unless that happened just now. */
+export function reload(): boolean {
   try {
     if (!navigator.onLine || !mayReload(sessionStorage, Date.now())) return false;
   } catch {

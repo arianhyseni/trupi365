@@ -8,8 +8,8 @@ import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { AgreeToTerms, FormError, FormPage } from '../components/FormParts';
 import { SportLine, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, questionsIn, weekProblem, type HealthPart } from '../components/ProfileFields';
-import { BodyStep, ExperienceStep, GoalStep, HealthStep, PlaceStep, WeekStep, YouStep, type AgeGuess } from '../components/StartSteps';
-import { BIRTH_YEAR_PROBLEM, birthYearsFor, bodyText, readBirthYear, readBody } from '../lib/body';
+import { BodyStep, ExperienceStep, GoalStep, HealthStep, PlaceStep, WeekStep, YouStep } from '../components/StartSteps';
+import { BIRTH_YEAR_PROBLEM, likelyBirthYear, bodyText, readBirthYear, readBody } from '../lib/body';
 import { toAge } from '../data/ageLooks';
 import { useRoom, type Room } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
@@ -70,13 +70,8 @@ function Questions({ saved }: { saved: Account }) {
   useSportColor(profile.sport);
   const [body, setBody] = useState(() => bodyText(saved.profile ?? person ?? null));
   // New members chose an age on the first page, just now or before signing up. It is only a first guess at the year.
-  const [ageGuess] = useState<AgeGuess | null>(() => {
-    const age = saved.profile || person || !user ? null : toAge(state?.age) ?? toAge(user.user_metadata.age);
-    if (age === null) return null;
-    const [year, other] = birthYearsFor(age, new Date(user!.created_at));
-    return { age, year: String(year), other: String(other) };
-  });
-  const [birthYear, setBirthYear] = useState((saved.profile ?? person)?.birth_year?.toString() ?? ageGuess?.year ?? '');
+  const [age] = useState(() => (saved.profile || person || !user ? null : toAge(state?.age) ?? toAge(user.user_metadata.age)));
+  const [birthYear, setBirthYear] = useState(() => ((saved.profile ?? person)?.birth_year ?? (age === null ? '' : likelyBirthYear(age, new Date(user!.created_at)))).toString());
   // Members who signed up with Google never saw the sign-up form, so they agree to the terms here.
   const mustAgree = !saved.profile && !person && user?.app_metadata.provider === 'google';
   const [agreed, setAgreed] = useState(false);
@@ -158,7 +153,7 @@ function Questions({ saved }: { saved: Account }) {
         <div className="step-bars" aria-hidden="true">{steps.map((_, i) => <span key={i} className={i <= step ? 'is-done' : undefined} />)}</div>
         <p className="visually-hidden" ref={headingRef} tabIndex={-1}>{t('Hapi {n} nga {count}', { n: step + 1, count: steps.length })}</p>
         <div className={`questions__body questions__body--${room}`} key={step}>
-          {room === 'you' && <YouStep value={profile} onChange={change} birthYear={birthYear} onBirthYear={setBirthYear} guess={ageGuess} />}
+          {room === 'you' && <YouStep value={profile} onChange={change} birthYear={birthYear} onBirthYear={setBirthYear} age={age} />}
           {room === 'you' && <SportLine value={profile} onChange={change} />}
           {room === 'you' && mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
           {room === 'body' && <BodyStep text={body} onText={setBody} />}

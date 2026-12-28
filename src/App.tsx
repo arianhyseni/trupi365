@@ -5,6 +5,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PageProblem } from './components/PageProblem';
 import { lazyPart } from './lib/lazyPart';
+import { useNewVersion } from './lib/useNewVersion';
 import { CalendarPage } from './pages/CalendarPage';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
@@ -61,6 +62,7 @@ function useScrollToSection() {
 export function App() {
   useScrollToSection();
   const { pathname } = useLocation();
+  useNewVersion(pathname);
   return (
     <AuthProvider>
       <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>
