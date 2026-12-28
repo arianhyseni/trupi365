@@ -799,7 +799,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .knowledge__all { margin-top: 16px; }
 .knowledge__group { margin-top: 26px; }
 .knowledge__group h3, .knowledge__summary h3 { font-size: var(--t-body); font-weight: 550; }
-.knowledge__group > .muted, .knowledge__decided > .muted { font-size: var(--t-small); }
+.knowledge__group > .muted { font-size: var(--t-small); }
 .knowledge__number { flex: none; font-size: var(--t-small); color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .knowledge__card, .knowledge__decided { margin-top: 10px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); overflow-wrap: anywhere; }
 .knowledge__card { padding-inline: 18px; }
@@ -829,7 +829,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .knowledge__summary > :last-child { display: flex; flex-wrap: wrap; gap: 10px; }
 .knowledge__decided > summary { min-height: 52px; padding: 13px 44px 13px 18px; }
 .knowledge__decided > :not(summary) { margin-inline: 18px; }
-.knowledge__decided > .muted { margin-top: 8px; }
 .knowledge__decided b { font-weight: 550; }
 .knowledge__decided .button, .knowledge__source .button { min-height: 44px; padding-inline: 14px; font-size: var(--t-small); }
 .knowledge__decided .button { flex: none; }
@@ -837,7 +836,21 @@ html:has(.sheet[open]) { overflow: hidden; }
 .knowledge__source > :first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 .knowledge__source > [role='alert'] { flex-basis: 100%; }
 .knowledge__source > [role='alert']:empty { display: none; }
-.knowledge__row-buttons { display: flex; gap: 8px; }
+.knowledge__row-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.knowledge__uploads li { display: grid; gap: 10px; margin-bottom: 10px; padding: 14px 16px; border-radius: 14px; background: var(--tint); overflow-wrap: anywhere; }
+.knowledge__uploads b, .knowledge__progress b { font-weight: 550; }
+.knowledge__uploads small, .knowledge__progress small { font-size: var(--t-small); color: var(--soft); }
+.knowledge__uploads .button { min-height: 44px; padding-inline: 14px; font-size: var(--t-small); }
+.knowledge__progress { display: grid; flex: 1 0 100%; gap: 7px; }
+.knowledge__progress p { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.knowledge__progress [role='progressbar'] { overflow: hidden; height: 10px; border-radius: 5px; background: var(--glow); }
+.knowledge__progress i { display: block; width: 35%; height: 100%; border-radius: 5px; background: var(--main); transition: width 0.3s; }
+.knowledge__progress [role='progressbar']:not([aria-valuenow]) i { animation: knowledge-going 1.8s ease-in-out infinite alternate; }
+@keyframes knowledge-going { to { transform: translateX(186%); } }
+.knowledge__idea { flex-wrap: wrap; }
+.knowledge__idea > :first-child { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.knowledge__idea b { font-weight: 550; }
+.knowledge__idea .button { min-height: 44px; padding-inline: 14px; font-size: var(--t-small); }
 .texts { display: grid; gap: 8px; margin-top: 12px; }
 .texts li { overflow-wrap: anywhere; }
 .texts small { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--soft); }
