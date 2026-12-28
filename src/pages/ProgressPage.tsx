@@ -3,7 +3,11 @@ import { Link, Navigate } from 'react-router';
 import type { Account } from '../account/data';
 import { goals, labelOf, type Profile } from '../account/options';
 import { useTests } from '../account/tests';
+import calendar from '../assets/objects/calendar.webp';
+import legs from '../assets/objects/legs.webp';
+import medal from '../assets/objects/medal.webp';
 import plates from '../assets/objects/progress.webp';
+import tape from '../assets/objects/tape.webp';
 import { useAccount } from '../account/useAccount';
 import { useWeights } from '../account/weights';
 import { useWorkouts } from '../account/workouts';
@@ -12,6 +16,7 @@ import { FormError, FormPage } from '../components/FormParts';
 import { ExerciseStill } from '../components/ExerciseStill';
 import { Icon } from '../components/Icon';
 import { More } from '../components/More';
+import { PicLink } from '../components/Pic';
 import { Poster } from '../components/Poster';
 import { GoalSheet, WeightSheet } from '../components/ProgressSheets';
 import { Rich } from '../components/Rich';
@@ -78,6 +83,12 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
         <p>{top ? top.name : t('stërvitje')}</p>
         <GoalCard {...{ profile, health, target, today, reload }} />
       </Poster>
+      <div className="pics progress__pics">
+        <PicLink to="/progresi/rekordet" colors="progress" image={medal} size={180} title={t('Rekordet')} />
+        <PicLink to="/progresi/muskujt" colors="progress" image={legs} size={180} title={t('Muskujt')} />
+        <PicLink to="/progresi/muaji" colors="progress" image={calendar} size={210} title={t('Muaji')} />
+        <PicLink to="/progresi/masat" colors="progress" image={tape} size={190} title={t('Masat e trupit')} />
+      </div>
       <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}<TestCard tests={tests} reload={reloadTests} /></div>
     </section>
   );
@@ -232,8 +243,8 @@ function Strength({ lifts }: { lifts: Lift[] }) {
           <ul className="lifts">
             {shown.map(({ id, name, measure, points }) => (
               <li key={id}>
-                <ExerciseStill id={id} />
-                <p><ExerciseName id={id} name={name} /><span>{amounts[measure]({ from: formatNumber(points[0]), to: formatNumber(points[points.length - 1]) })}</span></p>
+                <Link to={`/progresi/ushtrimi/${id}`}><ExerciseStill id={id} /></Link>
+                <p><Link className="lifts__name" to={`/progresi/ushtrimi/${id}`}><ExerciseName id={id} name={name} /></Link><span>{amounts[measure]({ from: formatNumber(points[0]), to: formatNumber(points[points.length - 1]) })}</span></p>
                 <Line values={points} width={96} height={44} />
               </li>
             ))}

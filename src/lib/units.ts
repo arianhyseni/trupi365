@@ -33,5 +33,8 @@ export const toShown = (kg: number, to: Unit = unit) => (to === 'kg' ? kg : Math
 /** A number in the chosen unit as kilograms, with two decimals like everything that is saved. */
 export const toKg = (shown: number, from: Unit = unit) => (from === 'kg' ? shown : Math.round(shown * KG_PER_LB * 100) / 100);
 
+/** A sum of kilograms in the chosen unit, whole and with a space after the thousands: "12 450". */
+export const totalNumber = (kg: number) => String(Math.round(toShown(kg))).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+
 /** "40 kg", or "88 lb" for members who chose pounds. */
 export const weightText = (kg: number) => `${formatNumber(toShown(kg))}\u00a0${unit}`;

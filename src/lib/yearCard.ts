@@ -1,4 +1,6 @@
+import { exerciseName } from '../components/ExerciseName';
 import { t } from '../i18n';
+import { readUnit, totalNumber } from './units';
 import { GRID, spotsOf, type DayKind, type YearDay, type YearSummary } from './year';
 
 /** Big enough for a story or a post, 4 by 5. */
@@ -11,7 +13,7 @@ const HOUR = 60;
 /** The label of "{count} orë" without its number, so the number can be large. */
 export const labelOf = (text: string) => text.replace(/^\S+\s/, '');
 
-/** What the picture says. Nothing about weight, health or sleep, and no name. */
+/** What the picture says. Nothing about the weight of the member, health or sleep, and no name. */
 export function cardFacts({ workouts, minutes, strongest }: YearSummary): { value: string; label: string }[] {
   const hours = Math.round(minutes / HOUR);
   return [
@@ -22,6 +24,12 @@ export function cardFacts({ workouts, minutes, strongest }: YearSummary): { valu
     ...(strongest === null ? [] : [{ value: shortMonths[strongest], label: t('muaji më i fortë') }]),
   ];
 }
+
+/** The weight lifted and the exercises done most, in one line each. */
+export const cardLines = ({ kg, top }: YearSummary): string[] => [
+  ...(kg > 0 ? [t('{weight} të ngritura', { weight: `${totalNumber(kg)}\u00a0${readUnit()}` })] : []),
+  ...(top.length ? [top.slice(0, 2).map((e) => exerciseName(e.id, e.name).replace(/ \([^)]*\)$/, '')).join(', ')] : []),
+];
 
 const LOGO = {
   lit: 'M52.4 3.3L89.1 24.6L70.1 35.6L52.4 25.3Z',
@@ -61,7 +69,7 @@ export async function drawYearCard(canvas: HTMLCanvasElement, title: string, day
   const colors: Record<DayKind, string> = {
     trained: `oklch(0.84 0.115 ${hue})`, short: `oklch(0.6 0.13 ${hue})`, rest: `oklch(0.36 0.045 ${hue})`, ahead: `oklch(0.27 0.035 ${hue})`,
   };
-  const top = 410;
+  const top = 330;
   spotsOf(days.length).forEach(({ x, y }, i) => {
     c.fillStyle = colors[days[i].kind];
     c.beginPath();
@@ -75,11 +83,17 @@ export async function drawYearCard(canvas: HTMLCanvasElement, title: string, day
     c.fillStyle = '#fff';
     c.font = font(600, 108);
     c.letterSpacing = '-5px';
-    c.fillText(value, x, 1050);
+    c.fillText(value, x, 910);
     c.fillStyle = soft;
     c.font = font(400, 33);
     c.letterSpacing = '0px';
-    c.fillText(label, x, 1106);
+    c.fillText(label, x, 962);
+  });
+
+  cardLines(summary).forEach((line, i) => {
+    c.fillStyle = i ? soft : '#fff';
+    c.font = font(i ? 400 : 600, i ? 33 : 44);
+    c.fillText(line, EDGE, 1056 + i * 56, width - 2 * EDGE);
   });
 
   c.save();

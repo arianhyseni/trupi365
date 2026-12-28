@@ -25,6 +25,8 @@ const memberParts = {
   questions: () => import('./pages/OnboardingPage'),
   calendar: () => import('./pages/CalendarPage'),
   progress: () => import('./pages/ProgressPage'),
+  reports: () => import('./pages/ReportPages'),
+  measurements: () => import('./pages/MeasurementsPage'),
   profile: () => import('./pages/ProfilePage'),
   food: () => import('./pages/NutritionPage'),
   sleep: () => import('./pages/SleepPage'),
@@ -37,6 +39,11 @@ const OnboardingPage = lazyPart(() => memberParts.questions().then((page) => pag
 const YourProgramPage = lazyPart(() => memberParts.program().then((page) => page.YourProgramPage));
 const CalendarPage = lazyPart(() => memberParts.calendar().then((page) => page.CalendarPage));
 const ProgressPage = lazyPart(() => memberParts.progress().then((page) => page.ProgressPage));
+const RecordsPage = lazyPart(() => memberParts.reports().then((page) => page.RecordsPage));
+const ExerciseHistoryPage = lazyPart(() => memberParts.reports().then((page) => page.ExerciseHistoryPage));
+const MusclesPage = lazyPart(() => memberParts.reports().then((page) => page.MusclesPage));
+const MonthPage = lazyPart(() => memberParts.reports().then((page) => page.MonthPage));
+const MeasurementsPage = lazyPart(() => memberParts.measurements().then((page) => page.MeasurementsPage));
 const ProfilePage = lazyPart(() => memberParts.profile().then((page) => page.ProfilePage));
 const NutritionPage = lazyPart(() => memberParts.food().then((page) => page.NutritionPage));
 const SleepPage = lazyPart(() => memberParts.sleep().then((page) => page.SleepPage));
@@ -129,6 +136,11 @@ export function App() {
               <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
               <Route path="/viti" element={<MembersOnly><YearPage /></MembersOnly>} />
               <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />
+              <Route path="/progresi/rekordet" element={<MembersOnly><RecordsPage /></MembersOnly>} />
+              <Route path="/progresi/ushtrimi/:id" element={<MembersOnly><ExerciseHistoryPage /></MembersOnly>} />
+              <Route path="/progresi/muskujt" element={<MembersOnly><MusclesPage /></MembersOnly>} />
+              <Route path="/progresi/muaji" element={<MembersOnly><MonthPage /></MembersOnly>} />
+              <Route path="/progresi/masat" element={<MembersOnly><MeasurementsPage /></MembersOnly>} />
               <Route path="/testi" element={<MembersOnly><TestPage /></MembersOnly>} />
               <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
               <Route path="/privatesia" element={<PrivacyPage />} />

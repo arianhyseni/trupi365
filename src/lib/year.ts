@@ -1,5 +1,7 @@
 import { partsOf, toIso } from './date';
 import { isExtra } from '../data/plans';
+import { totalKg } from './records';
+import { topExercises, type TopExercise } from './reports';
 import type { SavedWorkout } from './training';
 
 /** From this many minutes a day has the full color. */
@@ -77,6 +79,9 @@ export function yearDays(workouts: SavedWorkout[], today: string, year = partsOf
   });
 }
 
+/** Exercises named in the review of a year. */
+const TOP = 3;
+
 export interface YearSummary {
   workouts: number;
   /** Only minutes that were written down. */
@@ -85,6 +90,10 @@ export interface YearSummary {
   months: number[];
   /** The month with the most workouts, then with the most minutes. Null without any workout. 0 is January. */
   strongest: number | null;
+  /** Kilograms lifted in all sets. */
+  kg: number;
+  /** The exercises done in most workouts. */
+  top: TopExercise[];
 }
 
 export function summaryOf(days: YearDay[]): YearSummary {
@@ -97,7 +106,8 @@ export function summaryOf(days: YearDay[]): YearSummary {
   }
   const best = months.reduce((top, n, m) => (n > months[top] || (n === months[top] && minutes[m] > minutes[top]) ? m : top), 0);
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
-  return { workouts: sum(months), minutes: sum(minutes), months, strongest: months[best] ? best : null };
+  const all = days.flatMap((d) => d.workouts);
+  return { workouts: sum(months), minutes: sum(minutes), months, strongest: months[best] ? best : null, kg: totalKg(all), top: topExercises(all, TOP) };
 }
 
 /** The picture of a year can be shared from its December on, once there is a workout to show. */
