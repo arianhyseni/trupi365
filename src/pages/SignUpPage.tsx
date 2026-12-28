@@ -41,7 +41,7 @@ export function SignUpPage() {
     setSent(true);
   });
 
-  if (status === 'in') return <Navigate to="/java-ime" replace state={{ sport, age }} />;
+  if (status === 'in' || status === 'code') return <Navigate to="/java-ime" replace state={{ sport, age }} />;
 
   if (sent) {
     return (

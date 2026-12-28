@@ -44,6 +44,8 @@ beforeAll(async () => {
     create schema auth;
     create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), email_confirmed_at timestamptz default now(), banned_until timestamptz);
     create table auth.sessions (user_id uuid references auth.users (id) on delete cascade);
+    create type auth.factor_status as enum ('unverified', 'verified');
+    create table auth.mfa_factors (user_id uuid references auth.users (id) on delete cascade, status auth.factor_status);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.jwt() returns jsonb language sql stable
@@ -255,7 +257,7 @@ const call = async (user: string, sql: string) => (await as(user, `select public
 const saveExercise = `admin_save_exercise('squat', ' Ulje ', '', '', ' Sit back ', true, false)`;
 
 const adminCalls = [
-  'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`,
+  'admin_overview()', 'admin_members()', `admin_member('${BESA}')`, `admin_set_blocked('${BESA}', true)`, `admin_delete_member('${BESA}')`, `admin_remove_second_step('${BESA}')`,
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
@@ -285,6 +287,47 @@ it('opens nothing for an admin who did not enter the code from the phone', async
   expect((await as(BESA, roles)).rows).toEqual([{ role: null, account: null }]);
   await expect(as(null, 'select public.my_admin_account()')).rejects.toThrow(/permission denied/);
   await expect(as(ANA, `insert into storage.objects (bucket_id, name) values ('knowledge', 'a.pdf')`, 'aal1')).rejects.toThrow(/row-level security/);
+});
+
+const connectPhone = (id: string, status = 'verified') => db.query(`insert into auth.mfa_factors (user_id, status) values ('${id}', '${status}')`);
+
+it('opens nothing without the code for a member who turned on the second step', async () => {
+  await connectPhone(ANA);
+  // Every table that members reach asks, also one that comes later. The changed exercises are public.
+  const { rows } = await db.query(`select distinct table_name from information_schema.role_column_grants g
+    where grantee = 'authenticated' and table_schema = 'public' and table_name <> 'exercise_edits' and not exists (
+      select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = g.table_name and p.permissive = 'RESTRICTIVE' and p.cmd = 'ALL' and p.qual ~ 'second_step_done')`);
+  expect(rows).toEqual([]);
+  await as(ANA, saveWorkout('A'));
+  for (const table of ['profiles', 'health_answers', 'workouts']) await expect(as(ANA, `select * from public.${table}`, 'aal1'), table).rejects.toThrow(/Code needed/);
+  await expect(as(ANA, saveProfile('X'), 'aal1')).rejects.toThrow(/Code needed/);
+  await expect(as(ANA, saveWorkout('X'), 'aal1')).rejects.toThrow(/Code needed/);
+  for (const sql of ['delete_my_account()', 'reset_my_answers()', `send_message(gen_random_uuid(), 'X')`, 'read_answers()', 'new_messages()'])
+    await expect(as(ANA, `select public.${sql}`, 'aal1'), sql).rejects.toThrow(/Code needed/);
+  await as(ANA, 'select public.text_changes(), public.program_changes(), public.current_announcement()', 'aal1');
+  expect((await as(ANA, 'select first_name from public.profiles')).rows).toEqual([{ first_name: 'Ana' }]);
+});
+
+it('asks nobody else for a code', async () => {
+  await connectPhone(ANA);
+  // Someone who started to connect a phone and gave up.
+  await connectPhone(BESA, 'unverified');
+  expect((await as(BESA, 'select first_name from public.profiles', 'aal1')).rows).toEqual([{ first_name: 'Besa' }]);
+  await as(BESA, saveWorkout('A'), 'aal1');
+  await as(BESA, 'select public.new_messages()', 'aal1');
+  await as(BESA, 'select public.delete_my_account()', 'aal1');
+});
+
+it('lets the super admin turn off the second step of a member who lost their phone', async () => {
+  await makeAdmin(ANA, 'admin');
+  await connectPhone(BESA);
+  expect((await call(ANA, `admin_member('${BESA}')`)).second_step).toBe(true);
+  await expect(as(ANA, `select public.admin_remove_second_step('${BESA}')`)).rejects.toThrow(/Not allowed/);
+  await db.exec(`update public.admins set role = 'super'`);
+  await as(ANA, `select public.admin_remove_second_step('${BESA}')`);
+  expect((await call(ANA, `admin_member('${BESA}')`)).second_step).toBe(false);
+  expect((await call(ANA, 'admin_list_log()'))[0]).toMatchObject({ action: 'remove_second_step', member_id: BESA });
+  await as(BESA, 'select * from public.profiles', 'aal1');
 });
 
 it('lets no admin function answer without a check', async () => {

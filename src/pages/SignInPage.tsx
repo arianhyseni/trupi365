@@ -20,7 +20,7 @@ export function SignInPage() {
     if (error) throw error;
   });
 
-  if (status === 'in') return <Navigate to={from} replace />;
+  if (status === 'in' || status === 'code') return <Navigate to={from} replace />;
 
   return (
     <GatePage title={t('Hyr')}>

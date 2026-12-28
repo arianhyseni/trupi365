@@ -20,6 +20,7 @@ const actions: Record<LogAction, { text: string; icon: AdminIconName; color: str
   block: { text: t('Bllokoi një llogari'), icon: 'lock', color: colors.bad, section: members },
   unblock: { text: t('Zhbllokoi një llogari'), icon: 'unlock', color: colors.good, section: members },
   delete: { text: t('Fshiu një llogari'), icon: 'bin', color: colors.bad, section: members },
+  remove_second_step: { text: t('Hoqi hapin e dytë të një anëtari'), icon: 'key', color: colors.quiet, section: members },
   make_admin: { text: t('Shtoi një admin'), icon: 'admin', color: admins.color, section: admins },
   remove_admin: { text: t('Hoqi një admin'), icon: 'personOff', color: colors.quiet, section: admins },
   exercise: { text: t('Ndryshoi një ushtrim'), icon: 'edit', color: exercises.color, section: exercises },
