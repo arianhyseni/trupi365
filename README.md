@@ -50,6 +50,10 @@ Classes and the starting test play the kind of sound the member chose under "Zë
 
 New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.
 
+## The first day at the gym
+
+`/dita-e-pare` tells beginners what to bring and where to start. "Java ime" offers it to beginners who train at the gym, until their first saved workout (`src/lib/firstDay.ts`). The warm-up minutes and the advice on the first weight come from the program, so they change with it.
+
 ## Swimming
 
 Swimming is hidden, but its exercises, sample week, pictures and texts are still in the code. To bring it back:

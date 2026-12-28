@@ -26,6 +26,7 @@
 [data-theme='light'] [data-colors='calendar'] { --pt: #6f22e2; }
 [data-theme='light'] [data-colors='progress'] { --pt: #077a3e; }
 [data-theme='light'] [data-colors='food'] { --pt: #00747c; }
+[data-theme='light'] [data-colors='firstDay'] { --pt: #44650a; }
 [data-theme='light'] [data-colors='sleep'] { --pt: #2a24a4; }
 :root[data-theme='light'][data-page='timer'] { --ph: 12; }
 :root[data-theme='light'][data-page] {
@@ -171,7 +172,7 @@
 
 /* Posters are pale too, and the color of the page is in the large number. */
 [data-theme='light'] { --pale: oklch(0.945 0.035 var(--ph, 250)); }
-[data-theme='light']:is([data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) .poster--page { background: linear-gradient(120deg, var(--pale) 45%, oklch(0.87 0.075 var(--ph))); --on-pc: #151b24; color: #151b24; }
+[data-theme='light']:is([data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='chat']) .poster--page { background: linear-gradient(120deg, var(--pale) 45%, oklch(0.87 0.075 var(--ph))); --on-pc: #151b24; color: #151b24; }
 [data-theme='light'] .poster--page::before { display: none; }
 [data-theme='light']:not([data-page='week'], [data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='legal'], [data-page='account'], [data-page='join']) :is(.poster__hero, .poster--page > h1:only-of-type:not(:has(~ .poster__hero))) { color: var(--pc); }
 [data-theme='light'] :is(.progress__goal, .streak) { background: #ffffffc4; color: #151b24; }
@@ -243,7 +244,7 @@
 [data-theme='light'] .activity .weigh { background: var(--card); }
 
 /* Pictures that lead to a page have a pale ground too. */
-[data-theme='light'] :is(.more__tile, .pic, .site-footer__chat):is([data-colors='calendar'], [data-colors='progress'], [data-colors='food'], [data-colors='sleep'], [data-colors='year'], [data-colors='timer'], [data-colors='travel'], [data-colors='chat']) { --on-pc: #151b24; --from: color-mix(in oklab, var(--pc) 15%, #fff); --to: color-mix(in oklab, var(--pc) 36%, #fff); background: linear-gradient(150deg, var(--from), var(--to)); color: var(--on-pc); }
+[data-theme='light'] :is(.more__tile, .pic, .site-footer__chat):is([data-colors='calendar'], [data-colors='progress'], [data-colors='food'], [data-colors='sleep'], [data-colors='year'], [data-colors='timer'], [data-colors='travel'], [data-colors='firstDay'], [data-colors='chat']) { --on-pc: #151b24; --from: color-mix(in oklab, var(--pc) 15%, #fff); --to: color-mix(in oklab, var(--pc) 36%, #fff); background: linear-gradient(150deg, var(--from), var(--to)); color: var(--on-pc); }
 [data-theme='light'] .pic[data-colors]::after { background: linear-gradient(transparent, color-mix(in oklab, var(--to, var(--pd)) 90%, transparent) 42%); }
 [data-theme='light'] .site-footer__chat { --ink: #151b24; }
 [data-theme='light'] .site-footer__chat .button { background: var(--pc); color: #fff; }

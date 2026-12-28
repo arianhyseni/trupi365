@@ -2460,11 +2460,45 @@ const restDay = {
   'Ora hapet në ditën e saj.': 'The class opens on its day.',
 };
 
+// What to expect on the first day at the gym
+const firstDay = {
+  'Dita e parë në palestër': 'Your first day at the gym',
+  'Dita e parë në palestër, Trupi365': 'Your first day at the gym, Trupi365',
+  'Çfarë të veshësh, çfarë të marrësh dhe ku ta nisësh.': 'What to wear, what to bring and where to start.',
+  'Shiko si shkon': 'See how it goes',
+  'Merr me vete': 'Bring with you',
+  'Rroba të rehatshme': 'Comfortable clothes',
+  'Nuk duhet të jenë të reja. Merr edhe atlete që nuk rrëshqasin.': 'They don\'t have to be new. Bring trainers that don\'t slip, too.',
+  'Ujë': 'Water',
+  'Pi pak mes ushtrimeve.': 'Drink a little between exercises.',
+  'Peshqir': 'Towel',
+  'Shtroje mbi stol dhe mbi pajisje.': 'Put it on the bench and on machines.',
+  'Dry': 'Padlock',
+  'Për dollapin me gjërat e tua.': 'For the locker with your things.',
+  'Ku ta nisësh': 'Where to start',
+  'Paraqitu te recepsioni': 'Go to the reception',
+  'Thuaj se është dita jote e parë. Kërko të të tregojnë dollapët, sallën dhe pajisjet.': 'Say it is your first day. Ask them to show you the lockers, the gym floor and the machines.',
+  'Ngrohu {minutes} minuta': 'Warm up for {minutes} minutes',
+  'Lëviz lehtë, për shembull ec ngadalë në shirit vrapimi.': 'Move gently, for example with a slow walk on the treadmill.',
+  'Hape stërvitjen në telefon': 'Open the workout on your phone',
+  'Te "Java ime" shtyp "Fillo stërvitjen". Faqja të tregon çdo ushtrim, një nga një.': 'In "My week", press "Start workout". The page shows you the exercises one by one.',
+  'Zgjidh peshën': 'Choose your weight',
+  'Mos u krahaso me të tjerët': 'Don\'t compare yourself with others',
+  'Edhe më të fortët në sallë kanë pasur një ditë të parë. Krahasohu vetëm me veten e javës së kaluar.': 'Even the strongest people there had a first day. Compare yourself only with who you were last week.',
+  'Nuk e di si punon një pajisje?': 'Not sure how a machine works?',
+  'Pyet stafin. Të gjithë pyesin në fillim, dhe për këtë janë aty.': 'Ask the staff. Everyone asks at first, and that is what they are there for.',
+  'Pajisja është e zënë?': 'Is the machine taken?',
+  'Pyet nëse mund ta përdorni me radhë, ose prit pak. Pushimi mes serive është i shkurtër.': 'Ask if you can take turns, or wait a little. The rest between sets is short.',
+  'Para se të largohesh': 'Before you leave',
+  'Fshije pajisjen me peshqir dhe ktheji peshat në vend.': 'Wipe the machine with your towel and put the weights back.',
+  'Shko te java ime': 'Go to my week',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, yourProgram, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay,
 };
 
 export const en = {
@@ -2498,6 +2532,7 @@ export const en = {
   ...hiit,
   ...afterWorkout,
   ...travel,
+  ...firstDay,
   ...ownProgram,
   ...programs,
   ...sleep,

@@ -56,7 +56,7 @@ export function Header() {
   const tab = ({ page: own, name, to, icon }: PageLink) => (
     <Link key={to} to={to} data-colors={own} aria-current={open ? undefined : pathname === to ? 'page' : isCurrent(own, page) ? 'true' : undefined}><Icon name={icon} /><span>{name}</span></Link>
   );
-  const inMore = !open && isMember && page !== undefined && page !== 'profile' && page !== 'admin';
+  const inMore = !open && isMember && page !== undefined && page !== 'profile' && page !== 'admin' && page !== 'firstDay';
   const more = (shown: PageLink[]) => (
     <button type="button" className="tab-more" aria-expanded={open} aria-controls={moreId} data-current={inMore && !shown.some((item) => isCurrent(item.page, page))} data-waiting={answers > 0} onClick={() => setMoreAt(open ? null : pathname)}>
       <Icon name={open ? 'close' : 'more'} /><span>{t('Më shumë')}</span>{answers > 0 && <span className="visually-hidden">{t('Ke një përgjigje të re')}</span>}
