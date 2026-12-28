@@ -10,6 +10,7 @@ import { Brand } from './Brand';
 import { Face } from './Face';
 import { Icon } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeSwitch } from './ThemeSwitch';
 import { MorePanel, moreId } from './MorePanel';
 
 const memberMenu: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.exercises, pages.food, pages.sleep];
@@ -76,6 +77,7 @@ export function Header() {
           {adminRole && (
             <Link className="site-header__admin" to="/admin" aria-current={page === 'admin' ? 'true' : undefined} aria-label={members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={members > 0}><Icon name="admin" /><span>Admin</span></Link>
           )}
+          <ThemeSwitch short />
           <LanguageSwitch short />
           {isMember && (
             <Link className="site-header__me" to="/profili" aria-label={t('Profili im')} aria-current={page === 'profile' ? 'page' : undefined}>

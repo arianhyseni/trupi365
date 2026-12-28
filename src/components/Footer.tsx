@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeSwitch } from './ThemeSwitch';
 
 const memberPages: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.exercises, pages.own, pages.year, pages.timer, pages.travel, pages.test, pages.food, pages.sleep, pages.profile];
 const visitorPages: PageLink[] = [pages.exercises, pages.signIn, pages.join];
@@ -43,6 +44,7 @@ export function Footer() {
         <span>Trupi365, {new Date().getFullYear()}</span>
         <Link className="button button--quiet" to="/kushtet"><Icon name="page" />{t('Kushtet')}</Link>
         <Link className="button button--quiet" to="/privatesia"><Icon name="lock" />{t('Privatësia')}</Link>
+        <ThemeSwitch />
         <LanguageSwitch />
       </div>
     </footer>

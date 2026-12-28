@@ -1,0 +1,254 @@
+/* The light version of the site. The dark one is in the other files, and this one only changes its colors.
+   public/theme.js sets data-theme on <html>. A new color that is not a variable needs its light one here too. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fff;
+  --glow: oklch(0.92 0.045 var(--h));
+  --tint: oklch(0.95 0.018 var(--h));
+  --card: oklch(0.968 0.01 var(--h));
+  --line: oklch(0.885 0.02 var(--h));
+  --edge: oklch(0.82 0.03 var(--h));
+  --box: oklch(0.6 0.04 var(--h));
+  --ink: oklch(0.22 0.025 var(--h));
+  --soft: oklch(0.45 0.03 var(--h));
+  --main: oklch(0.52 0.15 var(--h));
+  --link: oklch(0.44 0.14 var(--h));
+  --on-main: #fff;
+  --bar: #fff;
+}
+/* What stands on a strong color keeps the light letters of the dark version. */
+[data-theme='light'] :is(.poster, .pic, .year, .exercise-hero, .progress__part--test) { --main: oklch(0.86 0.1 var(--h)); --on-main: oklch(0.19 0.04 var(--h)); }
+
+/* Pages. The gray ones turn to light steel with dark letters, the others keep their color. */
+[data-theme='light']:is([data-page], [data-room]), [data-theme='light'] [data-colors] { --on-pc: #fff; }
+[data-theme='light']:is([data-page='week'], [data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='profile'], [data-page='account'], [data-page='join'], [data-page='legal']),
+[data-theme='light'] :is([data-colors='week'], [data-colors='exercises'], [data-colors='own'], [data-colors='test'], [data-colors='profile'], [data-colors='account'], [data-colors='join']) { --pc: #e4e9f0; --pd: #c3ccd9; --pt: #46566c; --on-pc: #151b24; }
+[data-theme='light'] [data-colors='calendar'] { --pt: #6f22e2; }
+[data-theme='light'] [data-colors='progress'] { --pt: #077a3e; }
+[data-theme='light'] [data-colors='food'] { --pt: #00747c; }
+[data-theme='light'] [data-colors='sleep'] { --pt: #2a24a4; }
+:root[data-theme='light'][data-page='timer'] { --ph: 12; }
+:root[data-theme='light'][data-page] {
+  --black: #fff; --foot: var(--bg);
+  --bg: #fff; --card: oklch(0.965 0.016 var(--ph, 250)); --tint: oklch(0.935 0.028 var(--ph, 250)); --glow: oklch(0.905 0.045 var(--ph, 250)); --line: oklch(0.89 0.025 var(--ph, 250)); --edge: oklch(0.82 0.04 var(--ph, 250));
+  --ink: oklch(0.21 0.03 var(--ph, 250)); --soft: oklch(0.45 0.035 var(--ph, 250));
+}
+
+/* Rooms: the questions and the windows of a topic */
+[data-theme='light'][data-room], [data-theme='light'] [data-room] {
+  --light: none;
+  --l: 0.95; --c: 0.02;
+  --bg: oklch(var(--l) var(--c) var(--r));
+  --glow: oklch(0.885 calc(var(--c) + 0.025) var(--r));
+  --tint: oklch(0.915 calc(var(--c) + 0.01) var(--r));
+  --card: oklch(0.995 0.004 var(--r));
+  --line: oklch(0.85 calc(var(--c) + 0.005) var(--r));
+  --edge: oklch(0.79 calc(var(--c) + 0.01) var(--r));
+  --box: oklch(0.58 0.04 var(--r));
+  --ink: oklch(0.22 0.03 var(--r));
+  --soft: oklch(0.44 0.035 var(--r));
+  --main: oklch(0.52 0.15 var(--h)); --on-main: #fff; --link: oklch(0.44 0.14 var(--h));
+  --foot: var(--bg);
+}
+[data-theme='light']:is([data-room='you'], [data-room='goal'], [data-room='progress'], [data-room='week'], [data-room='calendar'], [data-room='health'], [data-room='food'], [data-room='sleep']),
+[data-theme='light'] :is([data-room='you'], [data-room='goal'], [data-room='progress'], [data-room='week'], [data-room='calendar'], [data-room='health'], [data-room='food'], [data-room='sleep']) { --l: 0.935; --c: 0.04; }
+[data-theme='light']:is([data-room='experience'], [data-room='place'], [data-room='training'], [data-room='account']) { --l: 0.965; --c: 0.006; }
+[data-theme='light'][data-page='week'][data-room='training'] { --bg: #f3f5f8; --card: #fff; }
+[data-theme='light'] .half-dial path { stroke: var(--card); }
+
+/* Shared pieces */
+[data-theme='light'] .button--glass { background: oklch(0.52 0.15 var(--h)); border-color: transparent; color: #fff; }
+[data-theme='light'] .button--glass:hover { background: oklch(0.45 0.15 var(--h)); }
+[data-theme='light'] .button--white { background: #151b24; color: #fff; }
+[data-theme='light'] :is(.notice) { border-color: #e0a27f; background: #fff1e8; color: #5a2408; }
+[data-theme='light'] .form-error { border-color: #d9564a; background: #fdeceA; color: #7a150c; }
+[data-theme='light'] .calendar { box-shadow: 0 24px 60px rgb(30 40 60 / 0.22); }
+[data-theme='light'] .sheet::backdrop { background: rgb(30 38 52 / 0.45); }
+[data-theme='light'] .day-columns button { --top: oklch(0.94 0.018 var(--h)); --bottom: oklch(0.9 0.028 var(--h)); }
+[data-theme='light'] .day-columns button[data-training='true'] { --top: oklch(0.86 0.07 var(--h)); --bottom: oklch(0.79 0.1 var(--h)); color: var(--ink); }
+[data-theme='light'] .day-columns button[aria-pressed='true'], [data-theme='light'] .day-columns[data-all='true'] button[data-training='true'] { --top: oklch(0.6 0.16 var(--h)); --bottom: oklch(0.48 0.15 var(--h)); color: #fff; }
+[data-theme='light'] .body-map g { fill: oklch(0.8 0.02 var(--h)); stroke: oklch(0.68 0.03 var(--h)); }
+[data-theme='light'] .body-map .body-map__skin { fill: oklch(0.86 0.018 var(--h)); }
+[data-theme='light'] .body-map .body-map__hair { fill: oklch(0.6 0.02 var(--h)); }
+[data-theme='light'] .body-map .is-working { fill: color-mix(in oklab, oklch(0.58 0.17 var(--h)) var(--level), oklch(0.76 0.1 var(--h))); }
+
+/* Menu, more, footer */
+[data-theme='light'] .site-header { color: #151b24; box-shadow: 0 1px 0 #e3e8ef; }
+[data-theme='light'] .site-header__brand { --ink: #151b24; }
+[data-theme='light'] :is(.menu > *, .dock > *, .site-header__side > a, .site-header__side > button) { color: #37424f; }
+[data-theme='light'] :is(.menu, .dock) > :is([aria-current], [aria-expanded='true'], [data-current='true']), [data-theme='light'] :is(.menu, .dock) > :is([aria-current], [aria-expanded='true'], [data-current='true']) .icon { color: var(--on-pc); }
+[data-theme='light'] .site-header__side > :is(a, button):hover, [data-theme='light'] .site-header__admin[aria-current] { background: #edf1f6; color: #151b24; }
+[data-theme='light'] .site-header__side > .site-header__me { background: none; }
+[data-theme='light'] .site-header__me[aria-current] .face { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #151b24; }
+[data-theme='light'] .tab-more { --pt: #37424f; }
+[data-theme='light'] .tab-more[aria-expanded='true'] { --pc: #edf1f6; --on-pc: #151b24; }
+[data-theme='light'] .dock { box-shadow: 0 -1px 0 #e3e8ef, 0 -8px 24px rgb(30 40 60 / 0.06); }
+[data-theme='light'] .more-veil { background: rgb(30 38 52 / 0.45); }
+[data-theme='light'] .more { --ink: #151b24; --tint: #fff; --glow: #f6f8fb; background: #edf1f6; color: #151b24; box-shadow: 0 0 60px rgb(30 40 60 / 0.25); }
+[data-theme='light'] :is(.more__tile, .more__tile:hover, .site-footer__pages i) { color: var(--on-pc); }
+[data-theme='light'] .site-footer { --ink: #151b24; --soft: #4a5767; --tint: #fff; --glow: #e2e8f0; background: #f2f5f9; color: #151b24; }
+[data-theme='light'] .site-footer__pages a { color: #151b24; }
+[data-theme='light'] .site-footer__pages a:hover { background: #e4e9f0; }
+[data-theme='light'] .site-footer__about .icon { color: #c8402f; }
+[data-theme='light'] .site-footer__end { background: #e6ebf2; }
+
+/* Posters and picture tiles */
+[data-theme='light'] :is(.poster, .pic) { color: var(--on-pc); --ink: var(--on-pc); --soft: color-mix(in oklab, var(--on-pc) 82%, transparent); }
+[data-theme='light'] .poster .button--quiet { background: color-mix(in oklab, var(--on-pc) 14%, transparent); color: var(--on-pc); }
+[data-theme='light'] .poster--page > img { filter: drop-shadow(0 20px 22px rgb(20 28 44 / 0.3)); }
+[data-theme='light'] :is(a, button).pic:hover { color: var(--on-pc); filter: brightness(1.04); }
+
+/* Java ime */
+[data-theme='light'] .week-poster {
+  --rest: #f1f4f8; --rest-up: #eef1f6; --rest-ink: #4a5767; --train: #d3dbe6; --train-up: #dbe2ec; --train-top: #cdd6e2; --lit: #1b2430; --lit-low: #cfd8e4; --lit-high: #bcc7d6; --on-lit: #fff; --glass: rgb(255 255 255 / 0.86);
+}
+[data-theme='light'] .week-poster .day-columns button[data-training='true']:not([aria-pressed='true']) { color: #151b24; }
+[data-theme='light'] .week-poster .day-columns button[aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 25%, var(--lit-high)); }
+[data-theme='light'] .week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 50%, var(--lit-high)); }
+[data-theme='light'] .week-poster .day-columns button:not([aria-pressed='true']):hover { color: #151b24; }
+[data-theme='light'] .week-poster :is(.week-poster__do p, .week-poster__done, .heat-title, .muscle-map__hint, .muscle-map__note, .muscle-map__turn, .week-poster__switch button) { color: #151b24; }
+[data-theme='light'] .week-poster .muscle-map__hint svg { stroke: #151b24; }
+[data-theme='light'] .week-poster .week-poster__switch button[aria-pressed='true'] { background: #1b2430; color: #fff; }
+
+/* Kalendari */
+[data-theme='light'] .cal__month { background: none; }
+[data-theme='light'] .key { box-shadow: inset 0 -4px 0 #ddd0f3; color: #4c3a70; }
+[data-theme='light'] .key:is(a, button):hover { color: #2a0c5c; filter: brightness(0.97); }
+[data-theme='light'] .key:is(span) { box-shadow: inset 0 0 0 1.5px var(--line); color: #6f6188; }
+[data-theme='light'] .key.is-done { box-shadow: inset 0 1px 0 #b78cff, inset 0 -4px 0 #4d12a6; color: #fff; }
+[data-theme='light'] .key[aria-current]:not(.is-done) { background: #2a0c5c; box-shadow: inset 0 -5px 0 #14042f; color: #fff; }
+[data-theme='light'] .key[aria-pressed='true'] { outline-color: #2a0c5c; }
+[data-theme='light'] .cal__day em { color: #fff; }
+
+/* Progresi */
+[data-theme='light'] .trained i { background: #dcebe2; }
+[data-theme='light'] .trained .is-done { background: linear-gradient(#22c36c, #11994e); }
+[data-theme='light'] .progress__goal .button { color: #fff; background: #03301a; }
+
+/* Gjumi */
+[data-theme='light'] :is(.sleep__do .button--quiet, .sleep__advice > .icon) { color: #fff; }
+
+/* Ushqimi */
+[data-theme='light'] .food__plate { box-shadow: 0 18px 44px rgb(20 40 44 / 0.25); }
+
+/* Ushtrimet */
+[data-theme='light'] .library__search .icon { color: #46566c; }
+[data-theme='light'] .library__search input { background: #fff; color: #151b24; }
+[data-theme='light'] .library__areas a.area { background: linear-gradient(150deg, #dfe6ef, #f1f4f8); }
+[data-theme='light'] .library__areas a.area:hover { background: linear-gradient(150deg, #bcdcfa, #e3f0fc); }
+[data-theme='light'] .library__areas small { color: #37424f; }
+[data-theme='light'] .library__picture { background: linear-gradient(160deg, #dbe4ef, #f3f6fa); }
+[data-theme='light'] .calculator { background: linear-gradient(150deg, #e4e9f0, #c9d2de); --tint: #fff; --main: #1b2430; --on-main: #fff; }
+[data-theme='light'] .exercise-hero { --main: #0b6fc4; --on-main: #fff; }
+[data-theme='light'] .exercise-hero__top li { background: #fff; color: #37424f; }
+[data-theme='light'] .exercise-hero .button--quiet { background: #fff; }
+
+/* Profili im */
+[data-theme='light'] :is(.tile, .profile .button, .profile__rows :is(a, button), .profile__person u) { box-shadow: 0 1px 2px rgb(30 40 60 / 0.14), 0 6px 18px rgb(30 40 60 / 0.07); }
+[data-theme='light'] .profile .button:not(.button--accent, .button--danger) { --top: #fff; --bottom: #edf1f6; }
+[data-theme='light'] .profile .button:hover, [data-theme='light'] .tile:hover { filter: brightness(0.97); }
+[data-theme='light'] .tile--sporti { background: radial-gradient(54% 90% at 76% 52%, oklch(0.84 0.09 var(--h)), transparent), oklch(0.95 0.02 var(--h)); }
+[data-theme='light'] .tile--vendi .tile__value { color: #fff; }
+
+/* First page */
+[data-theme='light'] .age-hero { --bg: #fff; --glow: #c9e9f6; --ink: #0a2430; --soft: #476472; --main: #0a7ba8; --mark: #d9540f; --edge: #0a243030; --tint: #0a243012; }
+[data-theme='light'] .age-hero[data-look='red'] { --bg: #fff; --glow: #ffdcc4; --ink: #35170b; --soft: #7a5644; --main: #b8561d; }
+[data-theme='light'] .age-hero .button--glass { background: var(--main); }
+[data-theme='light'] .site-header:has(+ main .age-hero), [data-theme='light'] .site-header:has(~ main .age-hero) { --link: #151b24; --ink: #151b24; --edge: #0a243030; --tint: #0a243012; --glow: #0a243022; box-shadow: none; }
+[data-theme='light'] .age-hero__solid { filter: brightness(1.55) saturate(1.25) drop-shadow(0 22px 20px rgb(20 50 66 / 0.28)); }
+[data-theme='light'] .sheet--sports[open] { background: radial-gradient(60% 34% at 50% 42%, oklch(0.9 0.06 var(--h)), transparent), #fff; }
+[data-theme='light'] .dial__part { stroke: #e6ebf2; }
+[data-theme='light'] .dial g:hover .dial__part { stroke: #d6dee8; }
+[data-theme='light'] .dial text { fill: #37424f; }
+[data-theme='light'] .dial g[data-on='true'] .dial__part { filter: none; }
+[data-theme='light'] .dial__marks { stroke: #9aa6b5; }
+
+/* The way in */
+[data-theme='light'] .gate { background: radial-gradient(900px 700px at 62% 30%, #fff, #e4e9f0 55%, #c9d2de); }
+[data-theme='light'] .gate > img { filter: drop-shadow(0 30px 40px rgb(20 28 44 / 0.3)); }
+[data-theme='light'] .gate__door { --card: #fff; --box: #7d8a9b; --tint: #e8edf3; --glow: #d9e0e9; background: linear-gradient(#fff, #f3f6fa); }
+[data-theme='light'] .gate__door .field :is(label, .icon) { color: #4a5767; }
+
+/* Posters are pale too, and the color of the page is in the large number. */
+[data-theme='light'] { --pale: oklch(0.945 0.035 var(--ph, 250)); }
+[data-theme='light']:is([data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) .poster--page { background: linear-gradient(120deg, var(--pale) 45%, oklch(0.87 0.075 var(--ph))); --on-pc: #151b24; color: #151b24; }
+[data-theme='light'] .poster--page::before { display: none; }
+[data-theme='light']:not([data-page='week'], [data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='legal'], [data-page='account'], [data-page='join']) :is(.poster__hero, .poster--page > h1:only-of-type:not(:has(~ .poster__hero))) { color: var(--pc); }
+[data-theme='light'] :is(.progress__goal, .streak) { background: #ffffffc4; color: #151b24; }
+[data-theme='light'] .progress__goal p { color: #37424f; }
+/* Gjumi in the first light of the morning */
+[data-theme='light'] .sleep__poster { background: radial-gradient(1100px 640px at 50% 96%, #fff 0, #dcdcff 34%, #c9caff 66%, #e6e6ff 100%); --on-pc: #14125a; color: #14125a; }
+[data-theme='light'] .sleep__poster::before { display: none; }
+[data-theme='light'] .sleep__poster::after { background: #e6e6ff; }
+[data-theme='light'] .sleep__nights button, [data-theme='light'] .sleep__nights small { color: #14125a; }
+[data-theme='light'] .sleep__nights i { background: linear-gradient(#a8a5f5, #3a34bd); }
+[data-theme='light'] .sleep__nights .is-empty { border-color: #8b88dd; background: none; }
+[data-theme='light'] .sleep-dial > svg path { stroke: #b5b3f2; }
+[data-theme='light'] .sleep-dial > svg .sleep-dial__night { stroke: #3a34bd; }
+[data-theme='light'] .sleep-dial line { stroke: #6f6bd0; }
+[data-theme='light'] .sleep-dial__hand p { color: #14125a; }
+[data-theme='light'] .sleep__do .button--quiet { background: #3a34bd; }
+/* Viti */
+[data-theme='light'] .year, [data-theme='light'] .year .year__poster { --trained: #a81a94; --short: #e58ad6; --rest: #edcfe8; --ahead: #f7e6f4; --main: #a81a94; --on-main: #fff; }
+[data-theme='light'] .year__poster { background: linear-gradient(165deg, #fdf1fb, #f5d3ef); --on-pc: #2b0a26; color: #2b0a26; }
+[data-theme='light'] .year__months i { --ahead: #f0d5eb; }
+[data-theme='light'] .year__count b { color: #a81a94; }
+
+/* Tabata */
+[data-theme='light'][data-page='timer'] main { background: radial-gradient(900px 700px at 25% 30%, #fff, #ffeef1 55%, #ffdfe5); }
+
+/* Marks and warnings */
+[data-theme='light'] .is-high { --mark: oklch(0.52 0.19 25); }
+[data-theme='light'] .is-middle { --mark: oklch(0.52 0.11 80); }
+[data-theme='light'] .is-low { --mark: oklch(0.5 0.07 240); }
+[data-theme='light'] .is-fine { --mark: oklch(0.5 0.13 155); }
+[data-theme='light'] .seal .seal__words { fill: oklch(0.5 0.13 155); }
+[data-theme='light'] :is(.own small.add__fills, .add__fills) { color: oklch(0.46 0.12 155); }
+[data-theme='light'] :is(.workout__line.is-wrong, .sets__problem, .tape.is-wrong input, .tape.is-wrong input::placeholder) { color: #b3261e; }
+[data-theme='light'] :is(.sets__row input[aria-invalid], .sets__kg.is-wrong) { border-color: #b3261e; }
+[data-theme='light'] .tag--warn { border-color: #c2500f; color: #9a3c07; }
+[data-theme='light'] .change-step__say p[data-warn='true'] { color: #9a3c07; }
+[data-theme='light'] .lesson__go .button { box-shadow: 0 6px 20px rgb(30 40 60 / 0.25); }
+
+/* The program after the questions */
+[data-theme='light'] [data-room='program'], [data-theme='light'][data-room='program'] { --l: 0.955; --c: 0.01; --light: radial-gradient(90% 46% at 66% 42%, oklch(0.9 0.045 var(--h)), transparent); }
+[data-theme='light'] .split-day img:not(.is-all) { background: oklch(0.9 0.02 255); }
+
+/* The admin panel */
+:root[data-theme='light'][data-page='admin'] { --bg: #f1f3f6; --card: #fff; --tint: #eef1f4; --glow: #e2e6eb; --line: #e1e5ea; --edge: #ccd3db; --box: #79838f; --ink: #15191e; --soft: #505a65; --main: #20262d; --link: #20262d; --on-main: #fff; }
+[data-theme='light'] .admin { --well: #f6f7f9; --good: #23804f; --wait: #b87414; --off: #74859c; --bad: #c4383f; --new: #0d7ea8; }
+[data-theme='light'] .admin :is(.adm-side, .adm-top, .adm-dock) { background: #fff; border-color: #e1e5ea; }
+[data-theme='light'] .adm-top { box-shadow: 0 1px 0 #e1e5ea; }
+[data-theme='light'] .admin :is(.adm-dock [aria-current], .adm-dock [data-current='true'], .adm-side .adm-link[aria-current]) { background: #e6eaef; color: #15191e; }
+[data-theme='light'] .admin .adm-side .adm-link:hover { background: #f1f3f6; }
+[data-theme='light'] .adm-new { color: #fff; }
+[data-theme='light'] .adm-object { background: #dfe4ea; }
+[data-theme='light'] .adm-picture { background: radial-gradient(circle at 50% 42%, #d3e4ee, #eaeff3 72%); }
+[data-theme='light'] .adm-pictures .adm-object { background: linear-gradient(200deg, #dfe4ea, #b9c2cc); }
+[data-theme='light'] .adm-mark { color: #6a747f; }
+[data-theme='light'] :is(.adm-mark[data-good='true'], .adm-actions > p:not(:empty), .adm-save > p, .admin .tag--good) { color: #1b6b41; }
+[data-theme='light'] .adm-actions [data-action='delete'] { color: #a8262d; }
+[data-theme='light'] .adm-bar { background: #dfe4ea; }
+[data-theme='light'] .adm-switch input:not(:checked) { background: #8a949f; }
+[data-theme='light'] .adm-announcement__state[data-on='true'] { background: #dcf3e6; }
+[data-theme='light'] .adm-announcement__state[data-on='true'] .icon { color: #1b6b41; }
+[data-theme='light'] .adm-preview { background: #e6eaef; }
+/* The phone in it shows the dark site. */
+[data-theme='light'] .adm-phone { --ink: #f3f5f7; --soft: #b3bac3; color: #f3f5f7; }
+[data-theme='light'] :is(.adm-rows a[aria-current], .adm-exercises > li:has(a[aria-current])) { background: #e2e6eb; }
+[data-theme='light'] .admin a.button--accent { color: #fff; }
+[data-theme='light'] :is(.adm-places a, .adm-pictures > div) { --ink: #fff; --soft: #e6eaef; color: #fff; }
+[data-theme='light'] .weigh { background: oklch(0.91 0.014 250); }
+
+/* Pictures that lead to a page have a pale ground too. */
+[data-theme='light'] :is(.more__tile, .pic, .site-footer__chat):is([data-colors='calendar'], [data-colors='progress'], [data-colors='food'], [data-colors='sleep'], [data-colors='year'], [data-colors='timer'], [data-colors='travel'], [data-colors='chat']) { --on-pc: #151b24; --from: color-mix(in oklab, var(--pc) 15%, #fff); --to: color-mix(in oklab, var(--pc) 36%, #fff); background: linear-gradient(150deg, var(--from), var(--to)); color: var(--on-pc); }
+[data-theme='light'] .pic[data-colors]::after { background: linear-gradient(transparent, color-mix(in oklab, var(--to, var(--pd)) 90%, transparent) 72%); }
+[data-theme='light'] .site-footer__chat { --ink: #151b24; }
+[data-theme='light'] .site-footer__chat .button { background: var(--pc); color: #fff; }
+/* The open tab keeps its full color down to the page. */
+[data-theme='light'] :is(.menu, .dock) > * { --join: var(--pc); }
+[data-theme='light'] .menu > :hover { color: var(--on-pc); }
+[data-theme='light'] .menu > .tab-more:hover { background: #edf1f6; color: #151b24; }
+/* Dark letters would get lost on the dark plate, so the words stay beside it. */
+@media (min-width: 900px) { [data-theme='light'] .food__poster .poster__hero { max-width: 7.6em; font-size: min(76px, 4.7vw); } }
+[data-theme='light'] .poster .cal__year, [data-theme='light'] .poster .cal__year:hover { background: rgb(255 255 255 / 0.72); color: #2a0c5c; }
