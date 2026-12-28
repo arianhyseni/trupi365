@@ -11,6 +11,7 @@ const messages: Record<string, string> = {
   over_request_rate_limit: t('Shumë përpjekje. Prit pak minuta dhe provo përsëri.'),
   weak_password: t('Zgjidh një fjalëkalim më të fortë, me të paktën 8 shenja.'),
   same_password: t('Fjalëkalimi i ri duhet të jetë ndryshe nga i vjetri.'),
+  mfa_verification_failed: t('Kodi nuk është i saktë. Shkruaj kodin që shfaqet tani në aplikacion.'),
   signup_disabled: t('Regjistrimi nuk është hapur ende.'),
 };
 
