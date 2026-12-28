@@ -2,7 +2,7 @@ import type { IconName } from '../components/Icon';
 import { t } from '../i18n';
 
 /** Every page with a look of its own. Its colors are in posters.css, under "Colors". */
-export type PageName = 'week' | 'calendar' | 'progress' | 'exercises' | 'food' | 'sleep' | 'year' | 'own' | 'timer' | 'travel' | 'test' | 'chat' | 'profile' | 'account' | 'join' | 'legal' | 'admin';
+export type PageName = 'week' | 'calendar' | 'progress' | 'exercises' | 'food' | 'sleep' | 'year' | 'own' | 'timer' | 'travel' | 'test' | 'chat' | 'firstDay' | 'profile' | 'account' | 'join' | 'legal' | 'admin';
 
 export interface PageLink {
   page: PageName;
@@ -24,6 +24,7 @@ export const pages = {
   travel: { page: 'travel', name: t('Pak kohë'), to: '/udhetim', icon: 'travel' },
   test: { page: 'test', name: t('Testi'), to: '/testi', icon: 'test' },
   chat: { page: 'chat', name: t('Na shkruaj'), to: '/mesazhet', icon: 'chat' },
+  firstDay: { page: 'firstDay', name: t('Dita e parë në palestër'), to: '/dita-e-pare', icon: 'week' },
   profile: { page: 'profile', name: t('Profili im'), to: '/profili', icon: 'person' },
   signIn: { page: 'account', name: t('Hyr'), to: '/hyr', icon: 'person' },
   join: { page: 'join', name: t('Regjistrohu falas'), to: '/regjistrohu', icon: 'program' },
