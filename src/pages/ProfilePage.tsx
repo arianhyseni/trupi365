@@ -249,7 +249,7 @@ function PersonForm({ profile, health, reload, close }: PartProps & { health: Sa
             <HealthFields sex={sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
           </>
         )
-        : <YouStep value={value} onChange={({ first_name, sex }) => setValue((v) => ({ first_name: first_name ?? v.first_name, sex: sex ?? v.sex }))} birthYear={birthYear} onBirthYear={setBirthYear} guess={null} />}
+        : <YouStep value={value} onChange={({ first_name, sex }) => setValue((v) => ({ first_name: first_name ?? v.first_name, sex: sex ?? v.sex }))} birthYear={birthYear} onBirthYear={setBirthYear} />}
     </PartForm>
   );
 }

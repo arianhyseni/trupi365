@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import { PageProblem } from './components/PageProblem';
 import { lazyPart } from './lib/lazyPart';
 import { useBrowserMessages } from './lib/useBrowserMessages';
+import { useNewVersion } from './lib/useNewVersion';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { HomePage } from './pages/HomePage';
@@ -91,6 +92,7 @@ export function App() {
   const { pathname } = useLocation();
   useMemberParts(pathname);
   useBrowserMessages();
+  useNewVersion(pathname);
   return (
     <AuthProvider>
       <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>

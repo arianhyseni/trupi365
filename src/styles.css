@@ -338,8 +338,13 @@ img { max-width: none; }
 .big-name input { height: 62px; padding: 0; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: none; font-size: var(--t-number); font-weight: 600; letter-spacing: -0.03em; }
 .big-pair .choice__options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .big-pair button { display: flex; align-items: flex-end; min-height: 84px; padding: 14px 16px; border-radius: 22px; font-size: var(--t-head); font-weight: 500; text-align: left; }
-.years .choice__options { display: grid; grid-template-columns: repeat(3, 1fr); }
-.years .muted { margin-top: 8px; }
+.birth-year { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; column-gap: 6px; }
+.birth-year__top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-bottom: 6px; font-weight: 500; }
+.birth-year__top small { font-size: var(--t-small); font-weight: 400; color: var(--soft); }
+.birth-year .nudge { display: contents; }
+.birth-year .nudge button { grid-row: 2; }
+.birth-year .tape { grid-area: 2 / 2; margin: 0; }
+.birth-year .tape input { cursor: inherit; }
 
 /* The picture: the chosen one large, the others to press */
 .questions__body--photo { justify-content: space-evenly; gap: 16px; padding-block: 8px 14px; }
@@ -444,7 +449,8 @@ img { max-width: none; }
 .half-dial svg { display: block; width: 100%; height: auto; }
 .half-dial g { cursor: pointer; }
 .half-dial path { fill: none; stroke: oklch(calc(var(--l) + 0.115) var(--c) var(--r)); stroke-width: 54; transition: stroke 0.25s; }
-.half-dial g:hover path { stroke: oklch(calc(var(--l) + 0.175) var(--c) var(--r)); }
+/* Only for a mouse, and never on the chosen part: a tap on a phone leaves the hover behind, and it hid the choice. */
+@media (hover: hover) { .half-dial g:not([data-on='true']):hover path { stroke: oklch(calc(var(--l) + 0.175) var(--c) var(--r)); } }
 .half-dial [data-on='true'] path { stroke: var(--main); }
 .half-dial text { fill: var(--ink); font-size: 20px; font-weight: 550; text-anchor: middle; dominant-baseline: central; }
 .half-dial [data-on='true'] text { fill: var(--on-main); }
@@ -1011,7 +1017,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 .tape { position: relative; height: 85px; margin: 9px calc(-1 * clamp(20px, 5vw, 56px)) 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* One tape takes the room of two, so the round button stays in place between exercises. */
-:not(.weigh) > .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 56px 57px; }
+:not(.weigh, .birth-year) > .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 56px 57px; }
 .tape:active { cursor: grabbing; }
 .tape::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 4px; height: 30px; margin-left: -2px; border-radius: 2px; background: var(--main); pointer-events: none; }
 .tape__marks { position: absolute; inset: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent); }
@@ -1033,7 +1039,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .workout__steps button { height: 32px; }
   .tape { height: 79px; margin-top: 4px; }
   .tape label { top: 0; }
-  :not(.weigh) > .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 45px 52px; }
+  :not(.weigh, .birth-year) > .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 45px 52px; }
   .workout__act { grid-template-columns: 1fr 148px 1fr; --ring: 148px; }
 }
 
