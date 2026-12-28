@@ -1562,6 +1562,7 @@ const afterWorkout = {
   'Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so you now have one set less of every exercise.',
   'Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.': 'Your last two workouts were hard, so the strength days have one set less of every exercise.',
   'Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.': 'A good walking pace is about 100 steps a minute. Count for 10 seconds: you should get about 17.',
+  'Nis me hap të lehtë, shpejto pak nga pak dhe në fund ngadalëso.': 'Start at an easy pace, speed up little by little, and slow down at the end.',
 };
 
 // The steps after the questions, where the member sees and changes the program
@@ -2456,6 +2457,9 @@ const restDay = {
   'Not i lehtë': 'Easy swim',
   'Vetëm nëse di të notosh. Pusho sa herë të duash.': 'Only if you can swim. Rest as often as you like.',
   'Rreth 100 hapa në minutë. Mund ta ndash në disa pjesë gjatë ditës.': 'About 100 steps a minute. You can split it into parts during the day.',
+  'Nis me hap të lehtë': 'Start at an easy pace',
+  'Shpejto pak nga pak': 'Speed up little by little',
+  'Në fund ngadalëso': 'Slow down at the end',
   'Ecje dhe vrapim': 'Walk and run',
   'Vrapo ngadalë 1 minutë, pastaj ec 2 minuta. Përsërite.': 'Run slowly for 1 minute, then walk for 2 minutes. Repeat.',
   'Jashtë ose në palestër, me ritëm të njëjtë.': 'Outside or at the gym, at a steady pace.',

@@ -78,6 +78,7 @@ export const knowledge = () => ({
       weight: `Për rënie në peshë: ${cardio.start} minuta ecje në javën e parë, pastaj ${cardio.more} më shumë çdo javë, deri në ${cardio.goal} minuta në javë. Më vonë 200–300.`,
       others: `Për të gjithë të tjerët: ${cardio.goal} minuta në javë si këshillë.`,
       effort: 'Duhet të ndihet si 5–6 nga 10: anëtari mund të flasë, por jo të këndojë. Ritmi i mirë është rreth 100 hapa në minutë, ose rreth 17 në 10 sekonda.',
+      pace: 'Ecja e shpejtë nis me hap të lehtë, shpejtohet pak nga pak dhe në fund ngadalësohet.',
       when: 'Bëhet në ditët pa stërvitje force. Ecja mund të ndahet në disa pjesë gjatë ditës.',
     }),
     restDays: section('Ditët e pushimit', {
