@@ -1,6 +1,6 @@
 import type { Goal, Level } from '../account/options';
 import { t, type Text } from '../i18n';
-import { en } from '../i18n/en';
+import { isNameOf } from '../i18n/workoutNames';
 import type { ProgramExerciseId, Slot } from './fitnessProgram';
 import type { DaysPerWeek } from './plans';
 
@@ -237,4 +237,4 @@ const allWorkouts = Object.values(splits as Record<string, Split>).flatMap(({ we
 export const splitWorkoutNames = [...new Set(allWorkouts.map((w) => w.name))];
 
 /** The goal whose reps and weights a workout uses, by its name in either language. Undefined when it follows the member's own goal. */
-export const doseOf = (name: string): Goal | undefined => allWorkouts.find((w) => w.dose && (w.name === name || en[w.name] === name))?.dose;
+export const doseOf = (name: string): Goal | undefined => allWorkouts.find((w) => w.dose && isNameOf(w.name, name))?.dose;

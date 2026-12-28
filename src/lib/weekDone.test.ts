@@ -105,13 +105,17 @@ describe('the next workout', () => {
 
 describe('the week as it really goes', () => {
   const [mon, tue, wed, thu, fri, sat, sun] = ['21', '22', '23', '24', '25', '26', '27'].map((day) => `2026-12-${day}`);
-  const show = (date: string, saved: [string, string][], days = [0, 2, 4], week = [legs, chest, back]) => {
-    const plan = planWeek(days, week, saved.map(([on, name]) => done(on, [], name)), date);
+  const show = (date: string, saved: [string, string][], days = [0, 2, 4], week = [legs, chest, back], from?: string) => {
+    const plan = planWeek(days, week, saved.map(([on, name]) => done(on, [], name)), date, from);
     return { week: plan.days.map((day, i) => `${day} ${plan.workouts[i].name}`).join(', '), next: plan.next, complete: plan.complete };
   };
   it('is the plan as long as nothing was missed', () => {
     expect(show(mon, [])).toEqual({ week: '0 Legs, 2 Chest, 4 Back', next: 0, complete: false });
     expect(show(tue, [[mon, 'Legs']])).toEqual({ week: '0 Legs, 2 Chest, 4 Back', next: 2, complete: false });
+  });
+  it('counts nothing as missed from before the member joined', () => {
+    expect(show(sat, [], [1, 3, 5], undefined, sat)).toMatchObject({ week: '5 Legs', next: 5 });
+    expect(show(tue, [], undefined, undefined, mon)).toMatchObject({ week: '0 Back, 2 Legs, 4 Chest', next: 2 });
   });
   it('gives a missed workout first', () => {
     expect(show(tue, [])).toMatchObject({ week: '0 Back, 2 Legs, 4 Chest', next: 2 });

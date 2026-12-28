@@ -1,4 +1,4 @@
-import '@fontsource-variable/geologica/full.css';
+import '@fontsource-variable/geologica/crsv.css';
 import './styles.css';
 import './posters.css';
 import { StrictMode } from 'react';

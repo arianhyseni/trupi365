@@ -1,18 +1,21 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { choicesQuery, toSport } from '../account/options';
 import { hasSavedSession } from '../account/supabase';
 import { AgeHero } from '../components/AgeHero';
 import { DayBar } from '../components/DayBar';
-import { Reasons } from '../components/Reasons';
 import { Rich } from '../components/Rich';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { toAge } from '../data/ageLooks';
 import { sportLooks } from '../data/sportLooks';
+import { lazyPart } from '../lib/lazyPart';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
+
+// This holds the rules of the programs, and lies below the first screen.
+const ProgramPreview = lazyPart(() => import('../components/ProgramPreview').then((part) => part.ProgramPreview));
 
 /** The first page is for visitors. Members open their week instead. */
 export function HomePage() {
@@ -33,6 +36,7 @@ function VisitorPage() {
   const age = toAge(params.get('mosha'));
   const keep = (changes: Record<string, string>) => setParams((now) => ({ ...Object.fromEntries(now), ...changes }), { replace: true, preventScrollReset: true });
   const look = sportLooks[sport];
+  const [days, setDays] = useState<readonly number[]>([0, 2, 4]);
 
   return (
     <>
@@ -48,9 +52,9 @@ function VisitorPage() {
       )}
 
       <section className="section gutter">
-        <div className="container halves">
-          <DayBar />
-          <Reasons />
+        <div className="container preview">
+          <DayBar days={days} onChange={setDays} />
+          <Suspense><ProgramPreview key={days.join()} age={age} days={days} /></Suspense>
         </div>
       </section>
 

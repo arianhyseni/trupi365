@@ -5,15 +5,14 @@ import { DayChoice } from './DayChoice';
 const FEWEST = 2;
 const MOST = 6;
 
-/** On the first page: press the days to train. */
-export function DayBar() {
-  const [days, setDays] = useState<readonly number[]>([0, 2, 4]);
+/** On the first page: press the days to train. The program below follows them. */
+export function DayBar({ days, onChange }: { days: readonly number[]; onChange: (days: readonly number[]) => void }) {
   const [refused, setRefused] = useState(false);
   const toggle = (day: number) => {
-    const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
+    const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort();
     const allowed = next.length >= FEWEST && next.length <= MOST;
     setRefused(!allowed);
-    if (allowed) setDays(next);
+    if (allowed) onChange(next);
   };
   return (
     <div className="day-bar">

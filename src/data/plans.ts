@@ -1,5 +1,5 @@
 import { lang, t, type Text } from '../i18n';
-import { en } from '../i18n/en';
+import { isNameOf } from '../i18n/workoutNames';
 import { wordingOf } from '../i18n/wording';
 import type { ExerciseId } from './exercises';
 import { functionalNames } from './functionalProgram';
@@ -34,7 +34,7 @@ export const workouts = {
 /** Classes on a rest day, for members of another sport. */
 export const extraClassNames = { aerobics: 'Orë aerobie shtesë', hiit: 'Orë HIIT shtesë' } satisfies Record<string, Text>;
 
-const workoutNames: Text[] = [
+export const allWorkoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
   'Stërvitje udhëtimi',
@@ -46,19 +46,19 @@ const workoutNames: Text[] = [
 
 /** The name of a workout in the language of the page. Saved workouts keep the name of the language they were done in. */
 export function workoutName(name: string): string {
-  const text = workoutNames.find((known) => known === name || en[known] === name);
+  const text = allWorkoutNames.find((known) => isNameOf(known, name));
   return text ? t(text) : name;
 }
 
 /** Saved workouts are found again by their name in the code, also after it was changed in the admin panel. */
-export const nameToSave = (name: string): string => workoutNames.find((known) => wordingOf(known) === name) ?? name;
+export const nameToSave = (name: string): string => allWorkoutNames.find((known) => wordingOf(known) === name) ?? name;
 
 /** Done without equipment, in place of a planned workout. */
 export const TRAVEL_NAME: Text = 'Stërvitje udhëtimi';
-export const isTravel = (name: string) => name === TRAVEL_NAME || name === en[TRAVEL_NAME];
+export const isTravel = (name: string) => isNameOf(TRAVEL_NAME, name);
 
 /** Ready workouts and classes on a rest day come on top of the week, so they never count as a planned day. */
-export const isExtra = (name: string) => [...readyNames, ...Object.values(extraClassNames)].some((known) => known === name || en[known] === name);
+export const isExtra = (name: string) => [...readyNames, ...Object.values(extraClassNames)].some((known) => isNameOf(known, name));
 
 export type WorkoutId = keyof typeof workouts;
 

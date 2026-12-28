@@ -239,6 +239,8 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster__do > * { pointer-events: auto; }
 .week-poster__do .start { margin: 0; }
 /* It stands on its own ground, because the light column of the chosen day passes behind it. */
+.week-poster__done { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 10px 14px; border-radius: 12px; background: var(--glass); color: #fff; line-height: 1.35; }
+.week-poster__done svg { flex: none; }
 .week-poster__do p { width: fit-content; padding: 6px 12px; border-radius: 12px; background: var(--glass); color: #fff; font-size: var(--t-small); line-height: 1.35; }
 .week-poster .my-week__body { position: absolute; z-index: 1; inset: 96px 0 calc(var(--strip) + 6px) 64px; display: block; }
 .week-poster .muscle-map { height: 100%; }
@@ -695,6 +697,31 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .year__poster > img { display: none; }
   .poster--page.cal__poster > img { bottom: -420px; }
   .cal__poster .poster__hero { font-size: 150px; }
+}
+
+/* The first page: a real program, for the days that were pressed. */
+.preview { display: grid; gap: 40px; text-align: center; }
+.preview p { color: var(--soft); }
+.preview__week h2 + p { margin-top: 6px; }
+.preview__week > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.preview__week > div[data-pairs='true'] { grid-template-columns: 1fr 1fr; }
+.preview__week button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px; padding: 8px 6px; border: 1.5px solid var(--edge); border-radius: 18px; background: var(--tint); color: var(--ink); line-height: 1.25; }
+.preview__week button small { color: var(--soft); font-size: var(--t-small); }
+.preview__week button b { font-size: var(--t-small); font-weight: 550; text-wrap: balance; }
+.preview__week button[aria-pressed='true'] { border-color: var(--main); background: var(--glow); }
+.preview__day { margin-top: -22px; }
+.preview__day ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.preview__day li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 12px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); line-height: 1.3; }
+.preview__day img { width: auto; height: 170px; margin-bottom: 8px; }
+.preview__day b { text-wrap: balance; }
+.preview__day li span { margin-top: auto; color: var(--soft); }
+.preview .preview__checked { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; color: var(--ink); text-align: left; }
+.preview__checked svg { flex: none; color: var(--main); }
+@media (min-width: 900px) {
+  .preview { grid-template-columns: 1fr 1fr; gap: 40px 64px; }
+  .preview__day { grid-column: 1 / -1; margin-top: 0; }
+  .preview__day ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .preview__day img { height: 230px; }
 }
 
 /* On a short phone the week still ends above the bar. */

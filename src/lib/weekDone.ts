@@ -57,10 +57,12 @@ export interface PlannedWeek {
 
 /**
  * The week as it really goes. A workout that is done stands on the day it was done, and the others follow in their order on the training days that are left.
- * So a missed workout comes first, and one done on another day is not offered again.
+ * So a missed workout comes first, and one done on another day is not offered again. `from` is the day the member joined.
  */
-export function planWeek(days: number[], planned: WeekWorkout[], saved: SavedWorkout[], today: string): PlannedWeek {
+export function planWeek(days: number[], planned: WeekWorkout[], saved: SavedWorkout[], today: string, from?: string): PlannedWeek {
   const now = weekdayOf(today);
+  /** Nobody missed a day before they joined. */
+  const first = !from || from <= weekStart(today) ? 0 : Math.min(now, weekdayOf(from));
   const week = new Map<number, WeekWorkout>();
   const open = planned.filter(isWritten);
   const counted = savedThisWeek(saved, today).filter((w) => !isExtra(w.name)).sort((a, b) => a.performed_on.localeCompare(b.performed_on));
@@ -80,7 +82,7 @@ export function planWeek(days: number[], planned: WeekWorkout[], saved: SavedWor
   const complete = isWeekComplete(planned, saved, today) || (open.length === 0 && planned.some(isWritten));
 
   const training = days.filter((_, i) => isWritten(planned[i]));
-  const walks = new Map(days.flatMap((day, i) => (isWritten(planned[i]) || trained.has(day) ? [] : [[day, planned[i]] as const])));
+  const walks = new Map(days.flatMap((day, i) => (isWritten(planned[i]) || trained.has(day) || day < first ? [] : [[day, planned[i]] as const])));
   const isFree = (day: number) => !trained.has(day) && !week.has(day);
   /** HIIT needs 48 hours of rest before the next one. */
   const mayHave = (workout: WeekWorkout, day: number) => !isHiit(workout) || ![day - 1, day + 1].some((d) => { const other = week.get(d); return other && isHiit(other); });
@@ -92,7 +94,7 @@ export function planWeek(days: number[], planned: WeekWorkout[], saved: SavedWor
     // No training day is left for it, so any day will do. Without one it stays on a day that was missed.
     if (day === undefined && !ahead.length) day = fromToday.find((d) => !walks.has(d) && fits(d));
     if (day !== undefined) ahead.push(day);
-    day ??= training.find((d) => d < now && isFree(d));
+    day ??= training.find((d) => d >= first && d < now && isFree(d));
     if (day !== undefined) week.set(day, workout);
   }
   for (const [day, walk] of walks) if (!week.has(day)) week.set(day, walk);
@@ -112,8 +114,8 @@ export interface NextWorkout {
 }
 
 /** The next workout of this week or, when nothing is left of it, the first one of next week. That one starts with a dark body. */
-export function nextWorkout(days: number[], planned: WeekWorkout[], saved: SavedWorkout[], today: string, lit: TrackedMuscle[]): NextWorkout | null {
-  const week = planWeek(days, planned, saved, today);
+export function nextWorkout(days: number[], planned: WeekWorkout[], saved: SavedWorkout[], today: string, lit: TrackedMuscle[], from?: string): NextWorkout | null {
+  const week = planWeek(days, planned, saved, today, from);
   const first = planned.findIndex(isWritten);
   if (first < 0) return null;
   const next = week.next === null ? { day: days[first], workout: planned[first] } : { day: week.next, workout: week.workouts[week.days.indexOf(week.next)] };

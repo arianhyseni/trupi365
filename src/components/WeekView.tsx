@@ -56,6 +56,8 @@ interface Props {
   /** The button that starts a workout. */
   start?: (workout: WeekWorkout) => ReactNode;
   title: string;
+  /** The day the member joined, as yyyy-mm-dd. */
+  from?: string;
   /** The member's workouts so far, for the check marks of this week. */
   trained?: SavedWorkout[];
   /** What to know about this week, closed behind one line with the other advice. */
@@ -86,12 +88,12 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, trained, notes, make, pads, offer, settings, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, from, trained, notes, make, pads, offer, settings, children }: Props) {
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   const done = trainedDays(trained ?? []);
   const today = todayIso();
-  const week = planWeek(days, workouts, trained ?? [], today);
+  const week = planWeek(days, workouts, trained ?? [], today, from);
   const { complete } = week;
   /** The next workout of this week. When none is left, today. */
   const nextDay = week.next ?? weekdayOf(today);
@@ -118,7 +120,10 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const workedLevels = muscleLevels(worked, FULL_WEEK);
   const lit = litMuscles(workedLevels);
   const showsDone = view === 'done';
-  const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit);
+  const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit, from);
+
+  /** Done and not to be started again. A ready workout on the same day does not count. */
+  const finished = day !== null && done.has(day) && day !== week.next;
 
   const ownDetails = selected && details?.(selected);
   const hero = day === null ? t('Gjithë java') : selected?.name ?? t('Pushim');
@@ -132,7 +137,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
           <p><Icon name={complete ? 'check' : 'calendar'} />{complete ? t('Java e plotë') : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days: Math.min(done.size, days.length), daysPerWeek: days.length })}</p>
           <div className="week-poster__do my-week__day">
             {children}
-            {selected && start?.(selected)}
+            {selected && (finished ? <div className="week-poster__done"><Icon name="check" />{complete ? t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.') : t('E kryer')}</div> : start?.(selected))}
           </div>
         </div>
         <div className="my-week__body">
@@ -151,6 +156,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         />
       </div>
       <div className="week-part">
+        {make}
         <div className="week-tiles">
           <div className="week-day">
             {day === null ? summary ?? <MuscleSets exercises={allExercises} pointOut={own || !advice} /> : selected ? (
@@ -185,7 +191,6 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
             <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" onClick={() => { if (userId) askTours(userId); tour.start(); }}>{t('Si funksionon?')}</button>
           </div>
           <div className="pics">{settings}</div>
-          {make}
         </div>
         {muscle && (
           <Suspense>
