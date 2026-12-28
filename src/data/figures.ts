@@ -2,6 +2,7 @@ import type { Tempo } from '../lib/movement';
 import { t } from '../i18n';
 import { slugOf } from '../lib/text';
 import { extraFigures, moreExercises, type MoreExercise } from './moreExercises';
+import { firstHalves, inRhythm, type Half } from './liftRhythm';
 import { motions } from './motions';
 
 const pictures = import.meta.glob<string>('../assets/figures/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -29,6 +30,8 @@ export interface Figure {
   phases: [string, string];
   /** Fast movements across the picture: whole frames only, because two frames blended show the body twice. */
   sharp?: boolean;
+  /** Exercises lifted with a weight: what the way there is. They move in the rhythm of liftRhythm.ts. */
+  first?: Half;
 }
 
 const seconds = (down: number, hold: number, up: number, rest: number): Tempo => ({ down, hold, up, rest });
@@ -50,8 +53,7 @@ const fromLibrary = Object.fromEntries(Object.entries<MoreExercise>(moreExercise
 
 // The trainer approved the technique of the program figures in December 2026.
 // Of the ones from moreExercises.ts, only the last 31 have had that check.
-/** Moving figures by exercise. Exercises without one show the working muscles instead. */
-export const figures: Partial<Record<string, Figure>> = {
+const all: Partial<Record<string, Figure>> = {
   ...fromLibrary,
   ...Object.fromEntries(Object.entries(extraFigures).map(([id, [file, motion]]) => [id, withMotion(file, motions[motion])])),
   barbellSquat: figure('barbell-squat', lower, [t('Poshtë'), t('Lart')]),
@@ -95,6 +97,12 @@ export const figures: Partial<Record<string, Figure>> = {
   // The step from aerobics, faster. It goes round, so there is no way back.
   march: { ...figure('aerobics-march', seconds(0.8, 0, 0, 0), [t('Me ritëm'), t('Me ritëm')]), sharp: true },
 };
+
+/** Moving figures by exercise. Exercises without one show the working muscles instead. */
+export const figures: typeof all = Object.fromEntries(Object.entries(all).map(([id, it]) => {
+  const first = firstHalves[id];
+  return [id, it && first ? { ...it, first, tempo: inRhythm(it.tempo, first) } : it];
+}));
 
 /** The figures are drawn in this color, the one for fitness. */
 export const FIGURE_HUE = 240;
