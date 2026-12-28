@@ -248,7 +248,7 @@
 /* The open tab keeps its full color down to the page. */
 [data-theme='light'] :is(.menu, .dock) > * { --join: var(--pc); }
 [data-theme='light'] .menu > :hover { color: var(--on-pc); }
-[data-theme='light'] .menu > .tab-more:hover { background: #edf1f6; color: #151b24; }
+[data-theme='light'] .menu > .tab-more:not([data-current='true']):hover { background: #edf1f6; color: #151b24; }
 /* Dark letters would get lost on the dark plate, so the words stay beside it. */
 @media (min-width: 900px) { [data-theme='light'] .food__poster .poster__hero { max-width: 7.6em; font-size: min(76px, 4.7vw); } }
 [data-theme='light'] .poster .cal__year, [data-theme='light'] .poster .cal__year:hover { background: rgb(255 255 255 / 0.72); color: #2a0c5c; }

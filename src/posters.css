@@ -1,12 +1,12 @@
 /* Every page has a color of its own: its tab in the menu, its poster and the page below it. */
 
-/* Colors. --pc is the page, --pd its darker end and --pt a light one for its icon. Anything with data-colors borrows them from another page. */
+/* Colors. --pc is the page, --pd its darker end and --pt a light one for its icon. --join is the top of the page, where it is not --pc: the open tab ends in it. Anything with data-colors borrows them from another page. */
 :is(:root[data-page='week'], [data-colors='week']) { --pc: #2b3038; --pd: #15181d; --pt: #c6d3e4; }
-:is(:root[data-page='calendar'], [data-colors='calendar']) { --pc: #6f22e2; --pd: #3b0f86; --pt: #cbb0ff; }
+:is(:root[data-page='calendar'], [data-colors='calendar']) { --pc: #6f22e2; --pd: #3b0f86; --pt: #cbb0ff; --join: #7a2dee; }
 :is(:root[data-page='progress'], [data-colors='progress']) { --pc: #077a3e; --pd: #04502a; --pt: #6fe3a2; }
 :is(:root[data-page='exercises'], [data-colors='exercises']) { --pc: #4a5a70; --pd: #2b3645; --pt: #c6d3e4; }
 :is(:root[data-page='food'], [data-colors='food']) { --pc: #00747c; --pd: #014a50; --pt: #74dde0; }
-:is(:root[data-page='sleep'], [data-colors='sleep']) { --pc: #2a24a4; --pd: #0c0b42; --pt: #b7b6ff; }
+:is(:root[data-page='sleep'], [data-colors='sleep']) { --pc: #2a24a4; --pd: #0c0b42; --pt: #b7b6ff; --join: #0c0a45; }
 :is(:root[data-page='year'], [data-colors='year']) { --pc: #a81a94; --pd: #6a0d5d; --pt: #ffa3ef; }
 :is(:root[data-page='own'], [data-colors='own']) { --pc: #3d4552; --pd: #20252f; --pt: #ffb48a; }
 :is(:root[data-page='timer'], [data-colors='timer']) { --pc: #b01c42; --pd: #6f0c26; --pt: #ffa9bd; }
@@ -78,7 +78,7 @@ a, .texts__change { text-decoration: none; }
 :is(.menu, .dock) > :is([aria-current], [aria-expanded='true'], [data-current='true']) { background: var(--pc); color: #fff; font-weight: 600; }
 :is(.menu, .dock) > :is([aria-current], [aria-expanded='true'], [data-current='true']) .icon { color: #fff; }
 .tab-more[aria-expanded='false'] { --pt: #fff; }
-.tab-more[aria-expanded='true'] { --pc: #262d39; }
+.tab-more[aria-expanded='true'] { --pc: #262d39; --join: #262d39; }
 .dock { position: fixed; z-index: 45; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, auto); height: calc(76px + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom); background: var(--bar); box-shadow: 0 -1px 0 #222a35; }
 .dock:not(:has(.tab-more)) { grid-template-columns: repeat(3, 1fr); }
 .dock > * { flex-direction: column; justify-content: center; gap: 5px; padding-inline: 2px; font-size: 14px; letter-spacing: -0.02em; }
@@ -150,11 +150,13 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .site-header__side > .site-header__me { background: #1c222c; }
   .menu { display: flex; height: 64px; margin: 0 auto; font-size: 16px; }
   .menu > * { gap: 8px; padding: 0 9px; border-radius: 16px 16px 0 0; transition: background 0.2s, color 0.2s; }
-  .menu > :hover { background: var(--pd); color: #fff; }
-  .menu > .tab-more:hover { background: #1c222c; }
+  /* Not the open tab, which has to keep the color of the page it runs into. */
+  .menu > :not([aria-current], [aria-expanded='true'], [data-current='true']):hover { background: var(--pd); color: #fff; }
+  .menu > .tab-more:not([aria-expanded='true'], [data-current='true']):hover { background: #1c222c; }
+  .menu > :is([aria-current], [aria-expanded='true'], [data-current='true']) { background: linear-gradient(var(--pc) 30%, var(--join, var(--pc)) calc(100% - 16px)); }
   .menu > :hover .icon { translate: 0 -2px; }
-  /* The round inner corners between the tab and the poster. */
-  .menu > :is([aria-current], [aria-expanded='true'], [data-current='true'])::before, .menu > :is([aria-current], [aria-expanded='true'], [data-current='true'])::after { content: ''; position: absolute; bottom: 0; left: -16px; width: 16px; height: 16px; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--pc) 16px); }
+  /* The round inner corners between the tab and the poster. They lie a little under the tab, so no line shows between them. */
+  .menu > :is([aria-current], [aria-expanded='true'], [data-current='true'])::before, .menu > :is([aria-current], [aria-expanded='true'], [data-current='true'])::after { content: ''; position: absolute; bottom: 0; left: -16px; width: 18px; height: 16px; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--join, var(--pc)) 16.2px); pointer-events: none; }
   .menu > :is([aria-current], [aria-expanded='true'], [data-current='true'])::after { left: auto; right: -16px; transform: scaleX(-1); }
   .menu > [data-waiting='true'] .icon { filter: drop-shadow(0 0 0 #ff7a2e); }
   .dock { display: none; }
