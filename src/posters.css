@@ -675,7 +675,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 @media (min-width: 1200px) { .library__areas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* The programs a member makes: list, weeks of a plan, own exercises and powerlifting */
-:root { --phase-base: #3f9ec4; --phase-muscle: #46a86b; --phase-strength: #e07a2f; --phase-peak: #d8434f; --phase-easy: #8b97a8; }
+:root { --phase-base: #3f9ec4; --phase-muscle: #46a86b; --phase-strength: #9274e6; --phase-peak: #d8434f; --phase-easy: #8b97a8; }
 [data-kind='base'] { --phase: var(--phase-base); }
 [data-kind='muscle'] { --phase: var(--phase-muscle); }
 [data-kind='strength'] { --phase: var(--phase-strength); }
