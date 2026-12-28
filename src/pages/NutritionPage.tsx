@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { goals, labelOf } from '../account/options';
-import food from '../assets/objects/food.webp';
+import food from '../assets/food.webp';
 import { useAccount } from '../account/useAccount';
 import { Choice } from '../components/Choice';
 import { FormError, FormPage } from '../components/FormParts';
@@ -46,7 +46,7 @@ export function NutritionPage() {
   return (
     <section className="food">
       <title>{t('Ushqimi, Trupi365')}</title>
-      <Poster title={t('Ushqimi')} image={food} hero={title} className="food__poster" size={[290, 760]} out={[150, -30]}>
+      <Poster title={t('Ushqimi')} image={food} hero={title} className="food__poster">
         <p>{because[id] ?? (profile ? t('Qëllimi yt: {goal}', { goal: labelOf(goals, profile.goal) }) : t('Për çdo ditë'))}</p>
       </Poster>
       <div className="week-part">
