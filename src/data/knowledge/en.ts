@@ -69,6 +69,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       weight: `To lose weight: ${cardio.start} minutes of walking in the first week, then ${cardio.more} more each week, up to ${cardio.goal} minutes a week. Later 200–300.`,
       others: `Everyone else: ${cardio.goal} minutes a week as advice.`,
       effort: 'It should feel like 5–6 out of 10: the member can talk but not sing. A good pace is about 100 steps a minute, or about 17 in 10 seconds.',
+      pace: 'A fast walk starts at an easy pace, speeds up little by little and slows down at the end.',
       when: 'Cardio goes on the days without strength training. The walk can be split into several parts during the day.',
     } },
     restDays: { title: 'Rest days', rules: {

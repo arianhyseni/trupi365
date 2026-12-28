@@ -11,6 +11,7 @@ import { ExerciseStill } from './ExerciseStill';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { StopSigns } from './StopSigns';
+import { WalkPace } from './WalkPace';
 
 type Effort = 'easy' | 'middle' | 'hard';
 
@@ -79,6 +80,7 @@ function RestDay({ offers, today }: { offers: RestOffer[]; today: boolean }) {
             <Picture {...look} />
             <p><b>{efforts[look.effort].feel}</b></p>
             <p>{open.noSwim ? t('Zgjidh çfarë të pëlqen: ecje ose biçikletë.') : look.how}</p>
+            {open.id === 'walk' && <WalkPace />}
             {look.to && (today ? <ClassLink to={look.to} /> : <p className="muted">{t('Ora hapet në ditën e saj.')}</p>)}
             <StopSigns />
           </div>

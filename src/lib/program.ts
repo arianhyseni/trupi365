@@ -425,7 +425,7 @@ export function amountText({ amount, unit }: ProgramItem): string {
 }
 
 /** About 100 steps a minute is a moderate pace for most adults. Ten seconds of counting are enough to check it. */
-export const walkingPace = () => `${t('Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.')} ${t('Ecjen mund ta ndash në disa pjesë gjatë ditës.')}`;
+export const walkingPace = () => `${t('Ritmi i mirë i ecjes është rreth 100 hapa në minutë. Numëroji 10 sekonda: duhet të dalin rreth 17.')} ${t('Nis me hap të lehtë, shpejto pak nga pak dhe në fund ngadalëso.')} ${t('Ecjen mund ta ndash në disa pjesë gjatë ditës.')}`;
 
 /** What a member with this height and weight should do besides the program. */
 export function cardioAdvice({ goal, week, afterBirth, easy }: Pick<Stage, 'goal' | 'week' | 'afterBirth' | 'easy'>, { height_cm, weight_kg }: Pick<Profile, 'height_cm' | 'weight_kg'>): string {
