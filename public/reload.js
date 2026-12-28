@@ -29,9 +29,8 @@
     root.append(text);
   }
 
-  window.addEventListener('error', function (event) {
-    var file = event.target;
-    if (waiting || !(file instanceof Element) || !file.matches('script[src^="/assets/"], link[rel="stylesheet"][href^="/assets/"]')) return;
+  function openAgain() {
+    if (waiting) return;
     waiting = true;
     var tries;
     try {
@@ -43,5 +42,17 @@
     }
     if (tries > 0) document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', showMessage) : showMessage();
     if (tries < WAITS.length) setTimeout(function () { location.reload(); }, WAITS[tries] * 1000);
+  }
+
+  window.addEventListener('error', function (event) {
+    var file = event.target;
+    if (file instanceof Element && file.matches('script[src^="/assets/"], link[rel="stylesheet"][href^="/assets/"]')) openAgain();
   }, true);
+
+  // The English texts are not in the HTML. The app asks for them before it shows anything, and Vite tells when they are missing.
+  // Once the app shows a page, src/lib/lazyPart.ts takes care of its missing parts.
+  window.addEventListener('vite:preloadError', function () {
+    var root = document.getElementById('root');
+    if (!root || !root.hasChildNodes()) openAgain();
+  });
 })();

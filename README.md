@@ -179,7 +179,7 @@ Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.j
 An update replaces the built files, and pages that are still open ask for the old ones. Three things keep them from going blank:
 
 - `worker/index.ts` answers "not found" for a missing file under `/assets/`. Without it, Cloudflare sends the home page in its place, and the browser keeps that for a year.
-- `public/reload.js` opens the page again, a few times at most, when a file it starts with is missing. Its two texts are in the file itself.
+- `public/reload.js` opens the page again, a few times at most, when a file it starts with is missing, the English texts included. Its two texts are in the file itself.
 - `lazyPart` does the same, once a minute at most, for parts that load later. Use it instead of React's `lazy`. When a part still does not open, `PageProblem` shows a message.
 
 A tab that stays open keeps running the old version. `useNewVersion` looks for a newer one when someone comes back to the tab or changes page, and loads it with the next change of page, so nothing half filled in is lost.
