@@ -1194,6 +1194,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .lesson__now h1 { font-size: var(--t-title); }
 .lesson__now p { margin-top: 6px; color: var(--soft); }
 .lesson__count { min-height: 52px; font-size: var(--t-number); font-weight: 550; line-height: 52px; font-variant-numeric: tabular-nums; }
+/* Seen at a glance while walking. */
+:is(.lesson__now h1, .lesson__count):where(.lesson[data-pace='fast'] *) { color: #ff9a4d; }
 .lesson__beats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .lesson__beats i { display: grid; place-items: center; height: 52px; border-radius: 14px; background: var(--card); color: var(--soft); font-style: normal; font-weight: 550; }
 .lesson__beats .is-now { background: var(--main); color: var(--on-main); }

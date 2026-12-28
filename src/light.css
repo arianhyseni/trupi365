@@ -209,6 +209,7 @@
 [data-theme='light'] :is(.sets__row input[aria-invalid], .sets__kg.is-wrong) { border-color: #b3261e; }
 [data-theme='light'] .tag--warn { border-color: #c2500f; color: #9a3c07; }
 [data-theme='light'] .change-step__say p[data-warn='true'] { color: #9a3c07; }
+[data-theme='light'] .lesson[data-pace='fast'] :is(.lesson__now h1, .lesson__count) { color: #b0460b; }
 [data-theme='light'] .lesson__go .button { box-shadow: 0 6px 20px rgb(30 40 60 / 0.25); }
 
 /* The program after the questions */

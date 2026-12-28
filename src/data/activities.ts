@@ -8,11 +8,17 @@ export interface Activity {
   /** The exercise whose picture it has, and whose muscles it works. */
   like: string;
   distance?: true;
+  /** The site leads it with a clock, so it is not in the list to choose from. */
+  guided?: true;
 }
+
+/** A walk with a fast minute now and then. */
+export const FASTER_WALK = 'activity-walk-faster';
 
 // Draft content. The trainer still has to approve the muscles.
 export const activities: Activity[] = [
   { id: 'activity-walk', name: 'Ecje', like: 'treadmillWalk', distance: true },
+  { id: FASTER_WALK, name: 'Ecje me ritëm të ndryshuar', like: 'treadmillWalk', distance: true, guided: true },
   { id: 'activity-run', name: 'Vrapim', like: 'buttKicks', distance: true },
   { id: 'activity-bike', name: 'Biçikletë', like: 'bike', distance: true },
   { id: 'activity-hike', name: 'Ecje në mal', like: 'stairClimber', distance: true },

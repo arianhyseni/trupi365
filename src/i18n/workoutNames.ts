@@ -83,6 +83,7 @@ export const workoutNames = {
   'Orë HIIT shtesë': 'Extra HIIT class',
   'Stërvitje e lirë': 'Free workout',
   'Ecje': 'Walking',
+  'Ecje me ritëm të ndryshuar': 'Walk with faster minutes',
   'Vrapim': 'Running',
   'Biçikletë': 'Cycling',
   'Ecje në mal': 'Hiking',

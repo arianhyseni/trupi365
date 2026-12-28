@@ -43,7 +43,7 @@ export function ActivityPage() {
   return (
     <FormPage title={t('Shto aktivitet')}>
       <ul className="activities">
-        {activities.map((a) => <li key={a.id}><button type="button" onClick={() => setPicked(a)}><ExerciseStill id={a.like} /><b>{workoutName(a.name)}</b></button></li>)}
+        {activities.filter((a) => !a.guided).map((a) => <li key={a.id}><button type="button" onClick={() => setPicked(a)}><ExerciseStill id={a.like} /><b>{workoutName(a.name)}</b></button></li>)}
       </ul>
     </FormPage>
   );

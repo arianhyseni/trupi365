@@ -37,6 +37,10 @@ Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`
 
 "Java ime" offers two or three things for a day without a workout (`src/lib/restDay.ts`, shown by `src/components/RestDay.tsx`). The trainer approved the rules on 28 December 2026, so ask before changing them. Classes started there are saved under the names in `extraClassNames`, and never count as a planned workout.
 
+### A walk with faster minutes
+
+The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
+
 ## Languages
 
 The site is in Albanian, and in English under `/en`. The address decides the language when the page loads (`src/i18n/index.ts`). The language button keeps the choice on the device, and on the account for emails.
