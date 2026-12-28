@@ -45,6 +45,8 @@ interface Props {
   advice?: string | ((workout: WeekWorkout) => string);
   /** Walking and other cardio for the days without a workout. */
   cardio?: string;
+  /** What the member can do on a day without a workout, if they want. */
+  rest?: (day: number, week: { days: number[]; workouts: WeekWorkout[] }) => ReactNode;
   /** Replaces the list of exercises of a day, for sports that are not only sets. Undefined keeps the list. */
   details?: (workout: WeekWorkout) => ReactNode | undefined;
   /** Replaces the sets for each muscle of the whole week. */
@@ -84,7 +86,7 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, details, summary, own, start, title, trained, notes, make, pads, offer, settings, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, trained, notes, make, pads, offer, settings, children }: Props) {
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   const done = trainedDays(trained ?? []);
@@ -161,6 +163,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
                 <img src={legs} alt="" loading="lazy" />
                 <h2>{weekdays[day]}</h2>
                 <p>{t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>
+                {rest?.(day, week)}
               </>
             )}
             {showsDone && <div className="my-week__next" aria-live="polite">{complete ? <WholeWeek lit={lit.length} /> : next && <Next {...next} />}</div>}

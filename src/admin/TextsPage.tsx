@@ -42,6 +42,7 @@ const partNames: Record<Part, string> = {
   year: t('Viti'),
   messages: t('Mesazhet'),
   tour: t('Ballonat e ndihmës'),
+  restDay: t('Ditët e pushimit'),
   dates: t('Ditët dhe muajt'),
   travel: t('Stërvitja në udhëtim'),
   aerobics: t('Aerobi dhe zgjatje'),

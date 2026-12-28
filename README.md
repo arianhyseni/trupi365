@@ -26,6 +26,10 @@ A workout in progress is kept in the browser (`src/account/workouts.ts`) and goe
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
+## Rest days
+
+"Java ime" offers two or three things for a day without a workout (`src/lib/restDay.ts`, shown by `src/components/RestDay.tsx`). The trainer approved the rules on 28 December 2026, so ask before changing them. Classes started there are saved under the names in `extraClassNames`, and never count as a planned workout.
+
 ## Languages
 
 The site is in Albanian, and in English under `/en`. The address decides the language when the page loads (`src/i18n/index.ts`). The language button keeps the choice on the device, and on the account for emails.
