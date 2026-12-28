@@ -2,6 +2,7 @@ import { labelOf, sports } from '../account/options';
 import { t } from '../i18n';
 import { formatDate } from '../lib/date';
 import type { MemberRow } from './data';
+import { download } from './download';
 import { formatDay } from './format';
 
 /** Members type their own names, and a spreadsheet would run a name that starts like a formula. */
@@ -21,12 +22,5 @@ export function membersCsv(members: MemberRow[]): string {
     .map((row) => row.map(cell).join(';')).join('\r\n');
 }
 
-export function download(name: string, csv: string) {
-  // The mark at the start tells Excel that the file has ë and ç.
-  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
+/** The mark at the start tells Excel that the file has ë and ç. */
+export const saveCsv = (name: string, csv: string) => download(name, `\uFEFF${csv}`, 'text/csv');

@@ -8,10 +8,13 @@ import { Field, FormError } from '../components/FormParts';
 import { Sheet } from '../components/Sheet';
 import { library } from '../data/library';
 import { fitsRule, programRules, ruleText, type Rule } from '../data/programRules';
+import { todayIso } from '../lib/date';
 import { problemOf } from '../lib/programChanges';
 import { AdminPage } from './AdminPages';
 import { canBuild, followBuilds, isStuck, startBuild, stepOf, type BuildProblem, type BuildStep } from './building';
 import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type ReadingProblem, type Source } from './data';
+import { AdminIcon } from './AdminIcon';
+import { download } from './download';
 import { formatDay, formatMoment } from './format';
 import { Nothing, State, type Tone } from './Parts';
 import { checkReadings, startReading, type Pages } from './reading';
@@ -120,6 +123,7 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   }, [message]);
   const done = async (text: string) => { await reload(); setMessage(text); };
 
+  const [saving, setSaving] = useState(false);
   // A long book is cut into parts here first, which takes a moment.
   const [sending, setSending] = useState<string[]>([]);
   const [pages, setPages] = useState<Record<string, Pages>>({});
@@ -157,7 +161,12 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   ].filter(({ list }) => list.length > 0);
 
   return (
-    <AdminPage title={t('Njohuritë')} more={automatic && data && t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })} error={error} loading={!data}>
+    <AdminPage title={t('Njohuritë')} more={data && (
+      <>
+        {automatic && <span>{t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })}</span>}
+        <button type="button" className="button button--quiet button--small" onClick={() => setSaving(true)}><AdminIcon name="down" />{t('Shkarko njohuritë')}</button>
+      </>
+    )} error={error} loading={!data}>
       <p className="knowledge__message" role="status">{message}</p>
       <div className="adm-split adm-split--knowledge">
         <div>
@@ -211,7 +220,44 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
           ))}</ul>
         </section>
       </div>
+      {saving && <SaveKnowledge onClose={() => setSaving(false)} />}
     </AdminPage>
+  );
+}
+
+const fileKinds = {
+  page: { icon: 'book', name: t('Për ta lexuar'), about: t('Hapet në çdo shfletues dhe mund të printohet') },
+  json: { icon: 'open', name: t('Për një faqe tjetër'), about: t('Të njëjtat njohuri si të dhëna (JSON)') },
+} as const;
+
+/** One file with the rules in the code and the approved proposals together. */
+function SaveKnowledge({ onClose }: { onClose: () => void }) {
+  const kind = useRef<keyof typeof fileKinds>('page');
+  const [saved, setSaved] = useState('');
+  const { busy, error, submit } = useSubmit(async () => {
+    setSaved('');
+    // The newest decisions count, also when another admin made them. The rules in words are only loaded here.
+    const [{ knowledgeJson, knowledgePage }, { proposals, sources }] = await Promise.all([import('./knowledgeFile'), loadKnowledge(), reloadProgramChanges()]);
+    const today = todayIso();
+    const asPage = kind.current === 'page';
+    const name = `trupi365-${t('njohurite')}-${today}.${asPage ? 'html' : 'json'}`;
+    download(name, (asPage ? knowledgePage : knowledgeJson)({ proposals, sources, today }), asPage ? 'text/html' : 'application/json');
+    setSaved(t('U shkarkua: {name}. E gjen te shkarkimet e pajisjes.', { name }));
+  });
+  return (
+    <Sheet title={t('Shkarko njohuritë')} onClose={onClose}>
+      <p>{t('Të gjitha rregullat e stërvitjes dhe propozimet e miratuara, me arsyet dhe burimet.')}</p>
+      <div className="knowledge__add knowledge__save">
+        {(Object.keys(fileKinds) as (keyof typeof fileKinds)[]).map((id) => (
+          <button key={id} type="button" disabled={busy} onClick={() => { kind.current = id; submit(); }}>
+            <AdminIcon name={fileKinds[id].icon} />
+            <span><b>{fileKinds[id].name}</b><small>{fileKinds[id].about}</small></span>
+          </button>
+        ))}
+      </div>
+      <p role="status">{busy ? t('Po shkarkohet…') : saved}</p>
+      <FormError message={error} />
+    </Sheet>
   );
 }
 

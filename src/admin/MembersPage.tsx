@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { todayIso } from '../lib/date';
 import { AdminIcon } from './AdminIcon';
 import { AdminPage } from './AdminPages';
-import { download, membersCsv } from './csv';
+import { membersCsv, saveCsv } from './csv';
 import { loadMembers, type MemberRow, type MemberSearch, type MemberState } from './data';
 import { useFacts } from './facts';
 import { daysAgo } from './format';
@@ -64,7 +64,7 @@ export function MembersPage({ isSuper }: { isSuper: boolean }) {
   const [typed, setTyped] = useState(search.search);
   const { data, error, reload } = useLoad(() => loadMembers(search, (pageOf(params) - 1) * PAGE, PAGE), params.toString());
   const { data: more } = useLoad(loadCounts);
-  const saveFile = useSubmit(async () => download(`${t('anëtarët')}-${todayIso()}.csv`, membersCsv(await loadAll(search))));
+  const saveFile = useSubmit(async () => saveCsv(`${t('anëtarët')}-${todayIso()}.csv`, membersCsv(await loadAll(search))));
   // Beside the list there is room for one member from the start.
   const shown = id ?? (isWide ? data?.members[0]?.id : undefined);
 
