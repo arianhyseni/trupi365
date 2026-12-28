@@ -9,6 +9,11 @@ const SENIOR_EFFORT = t('Puno me lodhje mesatare, 5 ose 6 nga 10, dhe pusho plot
 
 export const strengthEffort = ({ senior, level }: Pick<Stage, 'senior' | 'level'>) => (senior ? SENIOR_EFFORT : level === 'beginner' ? effort(3, 4) : effort(2, 3));
 
+/** For the first time with a weight, when there is nothing to compare with. The same rule as above, in one line. */
+export const firstWeight = ({ senior, level }: Pick<Stage, 'senior' | 'level'>) => (senior
+  ? t('Nis me peshë të lehtë, me lodhje 5 ose 6 nga 10.')
+  : t('Merr një peshë që të mbeten edhe {few} ose {many} përsëritje në rezervë.', level === 'beginner' ? { few: 3, many: 4 } : { few: 2, many: 3 }));
+
 export const hiitEffort = (level: string) =>
   t('Puno me lodhje {level} nga 10 dhe pusho mirë mes lëvizjeve. Kur teknika prishet, ngadalëso. Lëri së paku 48 orë mes dy orëve HIIT.', { level });
 

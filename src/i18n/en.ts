@@ -3,6 +3,8 @@
  * Exercise names are not here: they have their English name next to them in src/data.
  */
 
+import { workoutNames } from './workoutNames';
+
 // Everywhere
 const everywhere = {
   'Kalo te përmbajtja': 'Skip to the content',
@@ -112,6 +114,14 @@ const health = {
 
 // First page
 const firstPage = {
+  'Programi yt i stërvitjes, në shqip dhe falas': 'Your training program, free of charge',
+  'Shembull i një dite': 'Example of a day',
+  '{name}, {age} vjeç, fillestar, në palestër': '{name}, {age} years old, beginner, at the gym',
+  'Edhe {count} të tjera, me figurë që lëviz për secilin ushtrim.': 'And {count} more, with a moving figure for each exercise.',
+  'Shëno këtë kuti për të vazhduar.': 'Tick this box to go on.',
+  'Plotësoje këtë fushë.': 'Fill in this field.',
+  'Shkruaje emailin e plotë, për shembull emri@gmail.com.': 'Write the whole email address, for example name@gmail.com.',
+  'Kontrolloje këtë fushë.': 'Check this field.',
   'Trupi365, stërvitje në shqip': 'Trupi365, your training week',
   'Kërce. Tani.': 'Jump. Now.',
   'Zgjidh çfarë të pëlqen dhe nis sot.': 'Choose what you like and start today.',
@@ -324,6 +334,10 @@ const myWeek = {
   'Seri për muskul': 'Sets per muscle',
   'Pak punë këtë javë: {forgotten}.': 'Little work this week: {forgotten}.',
   'Asnjë muskul i harruar këtë javë.': 'No forgotten muscle this week.',
+  'E kryer': 'Done',
+  'I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.': 'You did all the workouts of this week. Now rest.',
+  'Nis me peshë të lehtë, me lodhje 5 ose 6 nga 10.': 'Start light, with an effort of 5 or 6 out of 10.',
+  'Merr një peshë që të mbeten edhe {few} ose {many} përsëritje në rezervë.': 'Take a weight that leaves you {few} or {many} repetitions in reserve.',
   'Krijo programin tim': 'Make my program',
   'Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.': 'Rest day. An easy walk, sleep and good food. Muscles grow while you rest.',
   'Lëviz aq sa mund të flasësh, por jo të këndosh, dhe pa kërcime.': 'Move at a pace where you can talk but not sing, and without jumping.',
@@ -341,69 +355,6 @@ const myWeek = {
   'për çdo anë': 'each side',
   'për këmbë': 'per leg',
   'Pushim {rest} s': 'Rest {rest} s',
-};
-
-// Workout names
-const workoutNames = {
-  'Këmbë dhe bark': 'Legs and abs',
-  'Trupi i sipërm': 'Upper body',
-  'HIIT pa kërcime': 'HIIT without jumping',
-  'Trup i plotë': 'Full body',
-  'Shtytje (Push)': 'Push',
-  'Tërheqje (Pull)': 'Pull',
-  'Këmbë': 'Legs',
-  'Trup i plotë A': 'Full body A',
-  'Trup i plotë B': 'Full body B',
-  'Trup i plotë C': 'Full body C',
-  'Këmbë dhe bark A': 'Legs and abs A',
-  'Këmbë dhe bark B': 'Legs and abs B',
-  'Trupi i sipërm A': 'Upper body A',
-  'Trupi i sipërm B': 'Upper body B',
-  'Trup i plotë, ditë e rëndë': 'Full body, heavy day',
-  'Trup i plotë, ditë e lehtë': 'Full body, light day',
-  'Trup i plotë, ditë mesatare': 'Full body, medium day',
-  'Trupi i sipërm, forcë': 'Upper body, strength',
-  'Këmbë, forcë': 'Legs, strength',
-  'Trupi i sipërm, muskuj': 'Upper body, muscle',
-  'Këmbë, muskuj': 'Legs, muscle',
-  'Shpinë dhe supe, muskuj': 'Back and shoulders, muscle',
-  'Gjoks dhe krahë, muskuj': 'Chest and arms, muscle',
-  'Shtytje (Push) A': 'Push A',
-  'Shtytje (Push) B': 'Push B',
-  'Tërheqje (Pull) A': 'Pull A',
-  'Tërheqje (Pull) B': 'Pull B',
-  'Këmbë A': 'Legs A',
-  'Këmbë B': 'Legs B',
-  'Shtytje dhe këmbë A': 'Push and legs A',
-  'Shtytje dhe këmbë B': 'Push and legs B',
-  'Tërheqje dhe këmbë A': 'Pull and legs A',
-  'Tërheqje dhe këmbë B': 'Pull and legs B',
-  'Pjesa e përparme A': 'Front of the body A',
-  'Pjesa e përparme B': 'Front of the body B',
-  'Pjesa e pasme A': 'Back of the body A',
-  'Pjesa e pasme B': 'Back of the body B',
-  'Gjoks dhe triceps': 'Chest and triceps',
-  'Shpinë dhe biceps': 'Back and biceps',
-  'Supe dhe bark': 'Shoulders and abs',
-  'Gjoks dhe shpinë': 'Chest and back',
-  'Supe dhe krahë': 'Shoulders and arms',
-  'Gjoks dhe shpinë A': 'Chest and back A',
-  'Gjoks dhe shpinë B': 'Chest and back B',
-  'Supe dhe krahë A': 'Shoulders and arms A',
-  'Supe dhe krahë B': 'Shoulders and arms B',
-  'Dita e uljes': 'Squat day',
-  'Dita e shtytjes së gjoksit': 'Bench press day',
-  'Dita e ngritjes nga toka': 'Deadlift day',
-  'Dita e shtytjes mbi kokë': 'Overhead press day',
-  'Vithe dhe këmbë A': 'Glutes and legs A',
-  'Vithe dhe këmbë B': 'Glutes and legs B',
-  'Vithe dhe këmbë C': 'Glutes and legs C',
-  'Gjoks': 'Chest',
-  'Shpinë': 'Back',
-  'Supe': 'Shoulders',
-  'Krahë': 'Arms',
-  'Lëvizjet bazë A': 'Basic movements A',
-  'Lëvizjet bazë B': 'Basic movements B',
 };
 
 // How the workouts are split over the week
@@ -667,14 +618,6 @@ const library = {
   'Kërko ushtrim ose muskul': 'Search for an exercise or muscle',
   'Filtro': 'Filter',
   'Të gjitha': 'All',
-  'Stërvitje gati: vithet': 'Ready workout: glutes',
-  'Stërvitje gati: këmbët': 'Ready workout: legs',
-  'Stërvitje gati: barku': 'Ready workout: abs',
-  'Stërvitje gati: shpina': 'Ready workout: back',
-  'Stërvitje gati: gjoksi': 'Ready workout: chest',
-  'Stërvitje gati: supet': 'Ready workout: shoulders',
-  'Stërvitje gati: krahët': 'Ready workout: arms',
-  'Stërvitje gati: gjithë trupi': 'Ready workout: full body',
   'Ruhet te kalendari, por nuk e zëvendëson një ditë të programit tënd.': 'It is saved to your calendar, but it does not replace a day of your program.',
   'Regjistrohu për ta filluar dhe ruajtur': 'Sign up to start and save it',
   'Përgjigju pyetjeve për ta filluar': 'Answer the questions to start it',
@@ -1307,9 +1250,6 @@ const knowledge = {
 
 // Aerobics
 const aerobics = {
-  'Orë aerobie': 'Aerobics class',
-  'Orë Hi-Lo': 'Hi-Lo class',
-  'Ecje e shpejtë': 'Fast walking',
   'Pilates dhe forcë': 'Pilates and strength',
   'Bravo, e mbarove orën': 'Well done, you finished the class',
   'Si ishte? Sipas kësaj e përshtatim orën e ardhshme.': 'How was it? We use this to adjust your next class.',
@@ -1424,8 +1364,6 @@ const hiit = {
   'Bravo, e mbarove': 'Well done, you finished',
   'Tani ec ngadalë 3 minuta, derisa të qetësohet frymëmarrja.': 'Now walk slowly for 3 minutes, until your breathing calms down.',
   'Ndrysho kohën': 'Change the times',
-  'Orë HIIT': 'HIIT class',
-  'Orë HIIT me kërcime': 'HIIT class with jumps',
   'Intervale': 'Intervals',
   'Ushtrime në dysheme': 'Floor exercises',
   'Me kërcime': 'With jumps',
@@ -1449,9 +1387,6 @@ const hiit = {
   'Provoje ngadalë, pa kërcyer.': 'Try it slowly, without jumping.',
   'Rrethi {number} nga {rounds}': 'Round {number} of {rounds}',
   'Rrethi yt': 'Your round',
-  'Funksionale A': 'Functional A',
-  'Funksionale B': 'Functional B',
-  'Funksionale C': 'Functional C',
   'Bëji të gjitha seritë e forcës, pastaj rrethin.': 'Do all the strength sets, then the round.',
   'Rrethi sot është me kohë: bëj sa më shumë rrethe të mira në {timed} minuta. Pusho kur të duhet dhe mos e prish teknikën.': 'Today the round is against the clock: do as many good rounds as you can in {timed} minutes. Rest when you need to and keep good technique.',
   'Bëji ushtrimet e rrethit radhazi, me {rest} sekonda pushim pas secilit dhe {between} sekonda mes rretheve. Përsërite {sets} herë.': 'Do the exercises of the round one after another, with {rest} seconds of rest after each and {between} seconds between rounds. Rounds: {sets}.',
@@ -1790,7 +1725,6 @@ const nutrition = {
 };
 
 const travel = {
-  'Stërvitje udhëtimi': 'Travel workout',
   'Udhëtoj ose kam pak kohë': 'I am travelling or short on time',
   'Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.': 'For over two weeks you did only travel workouts, so start lighter.',
   'Puno me lodhje mesatare, 5 ose 6 nga 10.': 'Work at a medium effort, 5 or 6 out of 10.',
@@ -2040,7 +1974,6 @@ const messages = {
 
 // Swimming, which is hidden for now (data/swimming.ts). It is not in `parts`, so it does not show on "Fjalët" either.
 const swimming = {
-  'Not': 'Swimming',
   'Të notoj më mirë': 'Swim better',
   'Palestër dhe not': 'Gym and swimming',
   'not': 'swimming',

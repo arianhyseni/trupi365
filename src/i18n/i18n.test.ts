@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { fromEnglish, toEnglish } from './address';
 import { en } from './en';
 import { t } from './index';
+import { workoutNames } from './workoutNames';
 
 const albanianLetters = /[ëç]/i;
 const texts = Object.entries(en);
@@ -15,6 +16,11 @@ async function inEnglish<T>(load: () => Promise<T>): Promise<T> {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('knows the English name of every workout on Albanian pages too', async () => {
+  const { allWorkoutNames } = await import('../data/plans');
+  expect(allWorkoutNames.filter((name) => !(name in workoutNames))).toEqual([]);
+});
 
 it('has the same values and marks in both languages', () => {
   const marks = (text: string) => [...new Set([...text.matchAll(/\{(\w+)|<(\w+)>/g)].map((m) => m[1] ?? `<${m[2]}>`))].sort();
@@ -29,7 +35,7 @@ it('has an English text for everything written in Albanian on the pages', () => 
   const src = new URL('../', import.meta.url);
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
     // Exercise names have their English name next to them.
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n[\\/]en\.ts|data[\\/](exercises|moreExercises|fitnessProgram)\.ts/.test(file));
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n[\\/](en|workoutNames)\.ts|data[\\/](exercises|moreExercises|fitnessProgram)\.ts/.test(file));
   const known = texts.map(([albanian]) => albanian).sort((a, b) => b.length - a.length);
   for (const file of files) {
     let code = readFileSync(new URL(file, src), 'utf8').replaceAll("\\'", "'").replaceAll('\\u00a0', '\u00a0');

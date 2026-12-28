@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { equipmentOptions, goals, healthQuestions, levels, type Goal, type Profile, type ProfileAnswers, type Sport } from '../account/options';
 import plate from '../assets/bar/plate.webp';
 import bands from '../assets/places/bands.webp';
@@ -216,7 +216,7 @@ export function WeekStep({ sport, split, value, onChange }: Props<Pick<ProfileAn
 }
 
 /** Calm and plain on purpose: a list, without pictures. */
-export function HealthStep({ sex, value, onChange }: Props<HealthDraft> & { sex: ProfileAnswers['sex'] | null }) {
+export function HealthStep({ sex, value, onChange, children }: Props<HealthDraft> & { sex: ProfileAnswers['sex'] | null; children?: ReactNode }) {
   const asked = questionsFor(sex);
   const answered = asked.filter((q) => value.answers[q.key] !== undefined).length;
   return (
@@ -228,6 +228,7 @@ export function HealthStep({ sex, value, onChange }: Props<HealthDraft> & { sex:
           <text x="29" y="30">{answered}/{asked.length}</text>
         </svg>
       </div>
+      {children}
       <HealthFields sex={sex} value={value} onChange={onChange} />
     </>
   );

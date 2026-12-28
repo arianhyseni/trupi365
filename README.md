@@ -105,7 +105,7 @@ While a member builds "Programi im", `src/lib/review.ts` checks it in the browse
 
 ### The order of the week
 
-"Java ime" follows the order of the workouts, not only the weekday (`planWeek` in `src/lib/weekDone.ts`). A finished workout stands on the day it was done, and the others take the training days that are left, so a missed one comes first. HIIT keeps a day between two classes. A travel workout takes the place of the next one, and ready workouts never count.
+"Java ime" follows the order of the workouts, not only the weekday (`planWeek` in `src/lib/weekDone.ts`). A finished workout stands on the day it was done, and the others take the training days that are left, so a missed one comes first. HIIT keeps a day between two classes. Days before the member joined (`profiles.program_from`) never count as missed. A travel workout takes the place of the next one, and ready workouts never count.
 
 ### Muscles worked this week
 

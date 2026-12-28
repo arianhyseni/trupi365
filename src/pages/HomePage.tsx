@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { choicesQuery, toSport } from '../account/options';
@@ -11,8 +11,12 @@ import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { toAge } from '../data/ageLooks';
 import { sportLooks } from '../data/sportLooks';
+import { lazyPart } from '../lib/lazyPart';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
+
+// This holds the rules of the programs, and lies below the first screen.
+const ExampleDay = lazyPart(() => import('../components/ExampleDay').then((part) => part.ExampleDay));
 
 /** The first page is for visitors. Members open their week instead. */
 export function HomePage() {
@@ -53,6 +57,8 @@ function VisitorPage() {
           <Reasons />
         </div>
       </section>
+
+      <Suspense><ExampleDay age={age} /></Suspense>
 
       <section className="join gutter">
         <img key={sport} src={look.alone} alt="" width="560" height="560" loading="lazy" />

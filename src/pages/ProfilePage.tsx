@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
-import { goals, healthQuestions, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
+import { goals, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
@@ -350,46 +350,37 @@ function WeekForm({ profile, reload, close }: PartProps) {
 /** The saved answers first. Changing or deleting them is one more step. */
 function Health({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const userId = useUserId();
-  const [step, setStep] = useState<'answers' | 'form' | 'delete'>('answers');
+  const [step, setStep] = useState<'form' | 'delete'>('form');
   const remove = useSubmit(async () => {
     await deleteHealth(userId);
     await reload();
     close();
   });
 
-  if (!health || step === 'form') return <HealthForm {...{ profile, health, reload, close }} />;
   if (step === 'delete') {
     return (
       <div className="part">
-        <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaji')} yes={remove.busy ? t('Po fshihen…') : t('Po, fshiji')} danger busy={remove.busy} onNo={() => setStep('answers')} onYes={() => remove.submit()}>
+        <ConfirmBox label={t('Konfirmo fshirjen')} no={t('Jo, mbaji')} yes={remove.busy ? t('Po fshihen…') : t('Po, fshiji')} danger busy={remove.busy} onNo={() => setStep('form')} onYes={() => remove.submit()}>
           <Rich text="<b>T'i fshijmë përgjigjet për shëndetin?</b> Kjo nuk kthehet mbrapa." />
         </ConfirmBox>
         <FormError message={remove.error} />
       </div>
     );
   }
-  const yes = healthQuestions.filter((q) => health[q.key]);
-  return (
-    <div className="part">
-      <Facts rows={[
-        [t('Përgjigje me Po'), yes.length || t('Asnjë')],
-        [t('Dhimbje ose lëndim'), areaNames(health) || t('Askund')],
-        ...(health.doctor_agreed_on ? [[t('Mjeku u pajtua'), formatDate(health.doctor_agreed_on)] as [string, string]] : []),
-      ]} />
-      {yes.length > 0 && <ul className="profile__yes">{yes.map((q) => <li key={q.key}>{q.text}</li>)}</ul>}
-      <div className="form__buttons">
-        <button type="button" className="button button--quiet" onClick={() => setStep('form')}>{t('Ndrysho')}</button>
-        <button type="button" className="button button--quiet" onClick={() => setStep('delete')}>{t('Fshi përgjigjet')}</button>
-      </div>
-    </div>
-  );
+  return <HealthForm {...{ profile, health, reload, close }} onDelete={() => setStep('delete')} />;
 }
 
-function HealthForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
+function HealthForm({ profile, health, reload, close, onDelete }: PartProps & { health: SavedHealth | null; onDelete: () => void }) {
   const [draft, setDraft] = useState(() => healthDraft(health, profile.sex));
   return (
     <PartForm room="health" check={() => healthProblem(draft, profile.sex)} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
       <HealthFields sex={profile.sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
+      {health && (
+        <p className="health-saved">
+          {health.doctor_agreed_on && <span>{t('Mjeku u pajtua')}: {formatDate(health.doctor_agreed_on)}</span>}
+          <button type="button" className="button button--quiet button--small" onClick={onDelete}>{t('Fshi përgjigjet')}</button>
+        </p>
+      )}
     </PartForm>
   );
 }

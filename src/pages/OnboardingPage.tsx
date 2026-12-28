@@ -141,7 +141,11 @@ function Questions({ saved }: { saved: Account }) {
   const next = (event: FormEvent) => {
     event.preventDefault();
     const problem = problemHere();
-    if (problem) return setIncomplete(problem);
+    if (problem) {
+      setIncomplete(problem);
+      // The question may lie under the message or above the screen.
+      return requestAnimationFrame(() => document.querySelector('.questions__body .yes-no:not(:has(:checked))')?.scrollIntoView({ block: 'center' }));
+    }
     if (step < steps.length - 1) return goTo(step + 1);
     setIncomplete(null);
     submit();
@@ -163,8 +167,11 @@ function Questions({ saved }: { saved: Account }) {
           {room === 'experience' && <ExperienceStep value={profile} onChange={change} />}
           {room === 'place' && <PlaceStep value={profile} onChange={change} />}
           {room === 'week' && <WeekStep sport={profile.sport} value={profile} onChange={change} />}
-          {room === 'health' && <HealthStep sex={profile.sex} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))} />}
-          {room === 'health' && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>{t('Vazhdo pa u përgjigjur')}</button>}
+          {room === 'health' && (
+            <HealthStep sex={profile.sex} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))}>
+              {!saved.health && <button type="button" className="button button--quiet" disabled={skip.busy} onClick={() => skip.submit()}>{t('Vazhdo pa u përgjigjur')}</button>}
+            </HealthStep>
+          )}
         </div>
         {/* The buttons stay in one place on every step. */}
         <div className="questions__foot">

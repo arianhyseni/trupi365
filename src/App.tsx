@@ -1,29 +1,57 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { AuthProvider, MembersOnly } from './account/AuthProvider';
+import { hasSavedSession } from './account/supabase';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PageProblem } from './components/PageProblem';
 import { lazyPart } from './lib/lazyPart';
-import { CalendarPage } from './pages/CalendarPage';
+import { useBrowserMessages } from './lib/useBrowserMessages';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
-import { MessagesPage } from './pages/MessagesPage';
-import { MyWeekPage } from './pages/MyWeekPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { NutritionPage } from './pages/NutritionPage';
-import { ProgressPage } from './pages/ProgressPage';
 import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
-import { ProfilePage } from './pages/ProfilePage';
-import { SleepPage } from './pages/SleepPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
-import { YearPage } from './pages/YearPage';
-import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 import { t } from './i18n';
+
+// Visitors don't need the pages of members, and members have them ready soon after the first one opens.
+const memberParts = {
+  week: () => import('./pages/MyWeekPage'),
+  questions: () => import('./pages/OnboardingPage'),
+  calendar: () => import('./pages/CalendarPage'),
+  progress: () => import('./pages/ProgressPage'),
+  profile: () => import('./pages/ProfilePage'),
+  food: () => import('./pages/NutritionPage'),
+  sleep: () => import('./pages/SleepPage'),
+  year: () => import('./pages/YearPage'),
+  chat: () => import('./pages/MessagesPage'),
+  workouts: () => import('./pages/WorkoutPages'),
+};
+const MyWeekPage = lazyPart(() => memberParts.week().then((page) => page.MyWeekPage));
+const OnboardingPage = lazyPart(() => memberParts.questions().then((page) => page.OnboardingPage));
+const CalendarPage = lazyPart(() => memberParts.calendar().then((page) => page.CalendarPage));
+const ProgressPage = lazyPart(() => memberParts.progress().then((page) => page.ProgressPage));
+const ProfilePage = lazyPart(() => memberParts.profile().then((page) => page.ProfilePage));
+const NutritionPage = lazyPart(() => memberParts.food().then((page) => page.NutritionPage));
+const SleepPage = lazyPart(() => memberParts.sleep().then((page) => page.SleepPage));
+const YearPage = lazyPart(() => memberParts.year().then((page) => page.YearPage));
+const MessagesPage = lazyPart(() => memberParts.chat().then((page) => page.MessagesPage));
+const AddWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.AddWorkoutPage));
+const EditWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.EditWorkoutPage));
+
+/** Loads the pages of members while nothing else goes on: when someone is signed in here, or is about to sign in. */
+function useMemberParts(pathname: string) {
+  const soon = hasSavedSession() || pathname === '/hyr' || pathname === '/regjistrohu';
+  useEffect(() => {
+    if (!soon) return;
+    // What fails here loads when the page is opened.
+    const timer = setTimeout(() => Object.values(memberParts).forEach((load) => load().catch(() => {})), 1500);
+    return () => clearTimeout(timer);
+  }, [soon]);
+}
 
 // These hold the moving figures, so they load only when someone opens them.
 const ExercisesPage = lazyPart(() => import('./pages/ExercisesPage').then((page) => page.ExercisesPage));
@@ -61,13 +89,15 @@ function useScrollToSection() {
 export function App() {
   useScrollToSection();
   const { pathname } = useLocation();
+  useMemberParts(pathname);
+  useBrowserMessages();
   return (
     <AuthProvider>
       <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>
       <Header />
       <main id="content" tabIndex={-1}>
         <PageProblem page={pathname}>
-          <Suspense>
+          <Suspense fallback={<p className="page-status" role="status">{t('Po hapet…')}</p>}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/ushtrimet" element={<ExercisesPage />} />

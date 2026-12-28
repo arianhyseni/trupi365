@@ -24,6 +24,7 @@ import { isTravel, workoutName } from '../data/plans';
 import { doseOf } from '../data/splits';
 import { sportLooks } from '../data/sportLooks';
 import { stageOf, swapChoices } from '../lib/program';
+import { firstWeight } from '../lib/effort';
 import { weightChange, type WeightChange } from '../lib/progress';
 import { comparable, travelling } from '../lib/travel';
 import { formatNumber } from '../lib/text';
@@ -212,14 +213,17 @@ function Training({ userId, opened, account, history }: Props) {
   }
 
   const setName = (i: number) => cardio ? t('Koha') : `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
+  /** Nothing to compare with: the member never lifted this, and has not chosen a weight yet. */
+  const isFirst = history !== null && kind === 'weight' && !exercise.optionalWeight && !last && !suggested && !shown.kg;
   const lineOf = () => {
-    if (missingField) return missingField === 'kg' ? t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
+    if (missingField) return missingField === 'kg' ? isFirst && stage ? firstWeight(stage) : t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
     if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
     if (tooShort && !allDone) return t('Mbaje butonin shtypur.');
     if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: row + 1, time: formatClock(clockLeft) });
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
     const place = cardio ? `${exercise.target}.` : circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
+    if (isFirst && stage) return `${anyDone ? '' : `${t('Ngrohu më parë.')} `}${firstWeight(stage)}`;
     if (!anyDone && workout.intro.length) return `${place} ${t('Ngrohu më parë.')}`;
     if (suggested) return `${place} ${t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}`;
     if (last?.[row]) return `${place} ${t('Herën e kaluar:')} ${setText(kind, last[row])}`;
