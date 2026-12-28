@@ -6,6 +6,7 @@ import { useAdminRole } from '../account/useAdminRole';
 import { Brand } from '../components/Brand';
 import { FormError } from '../components/FormParts';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { ThemeSwitch } from '../components/ThemeSwitch';
 import { Sheet } from '../components/Sheet';
 import { library } from '../data/library';
 import { t } from '../i18n';
@@ -70,7 +71,7 @@ function Panel({ role }: { role: AdminRole }) {
             </nav>
             <div className="adm-side__foot">
               <Link className="adm-link" to="/java-ime"><AdminIcon name="home" />{t('Kthehu te Java ime')}</Link>
-              <p><Initial name={name} email={user?.email ?? null} /><span><b>{name ?? 'Admin'}</b><small>{isSuper ? 'Super admin' : 'Admin'}</small></span><LanguageSwitch short /></p>
+              <p><Initial name={name} email={user?.email ?? null} /><span><b>{name ?? 'Admin'}</b><small>{isSuper ? 'Super admin' : 'Admin'}</small></span><ThemeSwitch short /><LanguageSwitch short /></p>
             </div>
           </div>
         </aside>
@@ -101,6 +102,7 @@ function Panel({ role }: { role: AdminRole }) {
           <Sheet title={t('Më shumë')} onClose={() => setMoreAt(null)}>
             <div className="adm-more">
               {groups.flatMap((g) => g.list).filter((s) => !dock.includes(s)).map((s) => <SectionLink key={s} name={s} />)}
+              <ThemeSwitch />
               <LanguageSwitch />
             </div>
           </Sheet>

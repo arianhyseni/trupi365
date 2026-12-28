@@ -64,8 +64,8 @@ a, .texts__change { text-decoration: none; }
 .site-header { position: sticky; z-index: 40; top: 0; display: flex; align-items: center; gap: 4px; height: var(--header); padding: 0 8px 0 var(--side); background: var(--bar); color: #f3f5f7; white-space: nowrap; }
 .site-header__brand { display: flex; align-items: center; min-height: 46px; --ink: #fff; }
 .site-header__side { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-.site-header__side > a { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 9px; border-radius: 13px; color: #d6dde7; font-size: var(--t-small); font-weight: 550; }
-.site-header__side > a:hover, .site-header__admin[aria-current] { background: #262d39; color: #fff; }
+.site-header__side > :is(a, button) { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 9px; border-radius: 13px; color: #d6dde7; font-size: var(--t-small); font-weight: 550; }
+.site-header__side > :is(a, button):hover, .site-header__admin[aria-current] { background: #262d39; color: #fff; }
 .site-header__side .icon { width: 20px; height: 20px; }
 .site-header__me .face { width: 38px; font-size: 1rem; box-shadow: none; }
 .site-header__me[aria-current] .face { box-shadow: 0 0 0 2px var(--bar), 0 0 0 4px #fff; }

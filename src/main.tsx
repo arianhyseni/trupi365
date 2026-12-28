@@ -1,6 +1,7 @@
 import '@fontsource-variable/geologica/crsv.css';
 import './styles.css';
 import './posters.css';
+import './light.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, unstable_HistoryRouter as HistoryRouter } from 'react-router';

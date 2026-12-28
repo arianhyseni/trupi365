@@ -19,6 +19,7 @@ npm run dev
 - `src/admin`: the admin panel, at `/admin`
 - `src/components` and `src/pages`: the screens
 - `src/styles.css`: all styles
+- `src/light.css`: the light version. The other style files hold the dark one. A color that is not a variable needs a light one here too.
 
 Sign in with Google uses Google's own button (`src/account/google.ts`) and hands its answer to Supabase. The client ID is public and lives in that file. The same ID must be listed under Authentication, Sign In / Providers, Google in Supabase, and Google only accepts it from the addresses listed for it in Google Cloud.
 
@@ -159,6 +160,10 @@ An update replaces the built files, and pages that are still open ask for the ol
 - `lazyPart` does the same, once a minute at most, for parts that load later. Use it instead of React's `lazy`. When a part still does not open, `PageProblem` shows a message.
 
 A tab that stays open keeps running the old version. `useNewVersion` looks for a newer one when someone comes back to the tab or changes page, and loads it with the next change of page, so nothing half filled in is lost.
+
+## Light and dark
+
+`public/theme.js` puts `data-theme` on the page before it shows. Without a choice, the site follows the visitor's phone or computer. The switch in the menu saves the choice in this browser. What is drawn on a canvas asks `useTheme`.
 
 ## Good to know
 

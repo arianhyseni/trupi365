@@ -4,6 +4,7 @@ import idsUrl from '../assets/body/ids.webp?url';
 import surfaceUrl from '../assets/body/surface.webp?url';
 import type { Muscle, MuscleLevels, Sex } from '../data/muscles';
 import { bodyParts, readBody } from './bodyFile';
+import { readTheme } from './theme';
 
 const VERTEX = `#version 300 es
 layout(location=0) in vec3 aPosition;
@@ -184,12 +185,14 @@ export async function openBody3d(canvas: HTMLCanvasElement, sex: Sex): Promise<B
     },
     paint(levels, picked) {
       const hue = Number(getComputedStyle(canvas).getPropertyValue('--h'));
+      // On a light page, what is not trained is light too.
+      const pale = readTheme() === 'light' ? 0.2 : 0;
       const colors = new Float32Array(19 * 4);
-      colors.set(light(0.4, 0.03, hue), 0);
+      colors.set(light(0.4 + pale, 0.03, hue), 0);
       bodyParts.forEach((muscle, i) => {
         const level = Math.min(1, levels[muscle] ?? 0);
         const mix = (from: number, to: number) => from + (to - from) * level;
-        colors.set(level > 0 ? [...light(mix(0.48, 0.7), mix(0.11, 0.16), hue), mix(0.45, 1)] : [...light(0.56, 0.05, hue), 0], (i + 1) * 4);
+        colors.set(level > 0 ? [...light(mix(0.48, 0.7), mix(0.11, 0.16), hue), mix(0.45, 1)] : [...light(0.56 + pale, 0.05, hue), 0], (i + 1) * 4);
       });
       colors.set(light(0.3, 0.03, hue), 18 * 4);
       gl.uniform4fv(colorsAt, colors);
