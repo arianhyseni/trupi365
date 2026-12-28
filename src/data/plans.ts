@@ -1,6 +1,7 @@
 import { lang, t, type Text } from '../i18n';
 import { isNameOf } from '../i18n/workoutNames';
 import { wordingOf } from '../i18n/wording';
+import { activities } from './activities';
 import type { ExerciseId } from './exercises';
 import { functionalNames } from './functionalProgram';
 import { readyNames } from './readyWorkouts';
@@ -34,6 +35,10 @@ export const workouts = {
 /** Classes on a rest day, for members of another sport. */
 export const extraClassNames = { aerobics: 'Orë aerobie shtesë', hiit: 'Orë HIIT shtesë' } satisfies Record<string, Text>;
 
+/** A workout that starts empty. The member adds the exercises. */
+export const FREE_NAME: Text = 'Stërvitje e lirë';
+const activityNames = activities.map((a) => a.name);
+
 export const allWorkoutNames: Text[] = [
   ...Object.values(workouts).map((w) => w.name),
   'Orë aerobie', 'Orë Hi-Lo', 'Orë HIIT', 'Orë HIIT me kërcime', 'Ecje e shpejtë',
@@ -42,6 +47,8 @@ export const allWorkoutNames: Text[] = [
   ...splitWorkoutNames,
   ...readyNames,
   ...Object.values(extraClassNames),
+  FREE_NAME,
+  ...activityNames,
 ];
 
 /** The name of a workout in the language of the page. Saved workouts keep the name of the language they were done in. */
@@ -57,8 +64,8 @@ export const nameToSave = (name: string): string => allWorkoutNames.find((known)
 export const TRAVEL_NAME: Text = 'Stërvitje udhëtimi';
 export const isTravel = (name: string) => isNameOf(TRAVEL_NAME, name);
 
-/** Ready workouts and classes on a rest day come on top of the week, so they never count as a planned day. */
-export const isExtra = (name: string) => [...readyNames, ...Object.values(extraClassNames)].some((known) => isNameOf(known, name));
+/** Ready workouts, free ones, activities and classes on a rest day come on top of the week, so they never count as a planned day. */
+export const isExtra = (name: string) => [...readyNames, ...Object.values(extraClassNames), FREE_NAME, ...activityNames].some((known) => isNameOf(known, name));
 
 export type WorkoutId = keyof typeof workouts;
 

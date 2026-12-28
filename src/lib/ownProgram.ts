@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { amountText, doseOf, hasEquipment, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
 import type { Training } from './progress';
 import { mayUseReady, readyDose, setsFor } from './readyWorkout';
+import { withoutLonely } from './superset';
 import type { ExercisePlan } from './training';
 import { mayTrain, plannedDays, type WeekExercise, type WeekWorkout } from './week';
 
@@ -21,6 +22,8 @@ export interface OwnExercise {
   /** One number for seconds, two for a range of repetitions. */
   amount: readonly [number] | readonly [number, number];
   rest: number;
+  /** Done in turns with the exercises of the same day that have the same number. */
+  superset?: number;
 }
 
 export interface OwnDay {
@@ -144,7 +147,7 @@ export function ownName({ name, exercises }: Pick<OwnDay, 'name' | 'exercises'>)
 export const isTakenName = (name: string) => isExtra(name) || isTravel(name);
 
 function ownPlan(exercise: OwnExercise): ExercisePlan {
-  const { id, sets, amount, rest } = exercise;
+  const { id, sets, amount, rest, superset } = exercise;
   const extra = inProgram(id) ? null : ownExtra(id) ?? readyExtra(id)!;
   return {
     id, sets, rest, name: byId.get(id)!.name, own: true, perSide: isPerSide(id),
@@ -152,6 +155,7 @@ function ownPlan(exercise: OwnExercise): ExercisePlan {
     target: ownAmount(exercise),
     range: amount.length === 2 ? amount : undefined,
     preset: amount.length === 1 ? { seconds: amount[0] } : amount[0] === amount[1] ? { reps: amount[0] } : {},
+    ...(superset !== undefined && { superset }),
   };
 }
 
@@ -169,7 +173,7 @@ export function ownExercise(e: OwnExercise): WeekExercise {
 export function ownWeek({ days }: Pick<OwnProgram, 'days'>, stage: Stage, health: SavedHealth | null): { days: number[]; workouts: WeekWorkout[]; leftOut: number } {
   const all = days.flatMap((d) => d.exercises);
   const fit = days
-    .map((d) => ({ day: d.day, name: ownName(d), exercises: d.exercises.filter((e) => mayAdd(e.id, stage, health)) }))
+    .map((d) => ({ day: d.day, name: ownName(d), exercises: withoutLonely(d.exercises.filter((e) => mayAdd(e.id, stage, health))) }))
     .filter((d) => d.exercises.length)
     .sort((a, b) => a.day - b.day);
   return {
@@ -199,7 +203,7 @@ export const daysToTrain = (own: OwnProgram | null, profile: Profile, health: Sa
 /** Reads a saved program. Exercises that the site no longer has are dropped. */
 export function readOwnDays(value: unknown): OwnDay[] {
   if (!Array.isArray(value)) return [];
-  return (value as OwnDay[]).map((d) => ({ ...d, exercises: d.exercises.filter((e) => known.has(e.id)) })).filter((d) => d.exercises.length);
+  return (value as OwnDay[]).map((d) => ({ ...d, exercises: withoutLonely(d.exercises.filter((e) => known.has(e.id))) })).filter((d) => d.exercises.length);
 }
 
 /** Moves a workout to another weekday. When that day has one too, they change places. */
