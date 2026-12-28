@@ -2,9 +2,11 @@ import { Suspense, useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { AuthProvider, MembersOnly } from './account/AuthProvider';
 import { hasSavedSession } from './account/supabase';
+import { Connection } from './components/Connection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PageProblem } from './components/PageProblem';
+import { inApp } from './lib/app';
 import { lazyPart } from './lib/lazyPart';
 import { useBrowserMessages } from './lib/useBrowserMessages';
 import { useNewVersion } from './lib/useNewVersion';
@@ -115,6 +117,7 @@ export function App() {
     <AuthProvider>
       <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>
       <Header />
+      {inApp && <Connection />}
       <main id="content" tabIndex={-1}>
         <PageProblem page={pathname}>
           <Suspense fallback={<p className="page-status" role="status">{t('Po hapet…')}</p>}>

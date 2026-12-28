@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { lang, type Language } from '../i18n';
+import { inApp } from '../lib/app';
 import { inUnit, type Draft, type SavedWorkout } from '../lib/training';
 import { readUnit, type Unit } from '../lib/units';
 import { useAuth } from './AuthProvider';
+import { isOffline, reachable } from './offline';
+import { dropUnsent, joined, keepUnsent, readUnsent, waitingFor, withUnsent, type Diary, type Unsent } from './unsent';
 import { errorMessage } from './messages';
 import { loadMemberExercises } from './memberExercises';
 import { loadProgramChanges } from './programChanges';
@@ -28,28 +31,72 @@ async function loadAllRows(): Promise<SavedWorkout[]> {
   }
 }
 
-async function loadWorkouts(): Promise<SavedWorkout[]> {
+async function loadWorkouts(userId: string): Promise<SavedWorkout[]> {
+  if (inApp) await sendUnsent(userId);
   const [workouts] = await Promise.all([loadAllRows(), loadProgramChanges(), loadMemberExercises()]);
-  return workouts;
+  return inApp ? withUnsent(workouts, readUnsent(userId)) : workouts;
 }
 
-// The database fills in whose row it is, so user_id is never sent.
+class NoConnection extends Error {}
+
+/** The longest that saving waits before the phone app keeps the workout for later, in milliseconds. */
+const PATIENCE = 10_000;
+
+/** The database fills in whose row it is, so user_id is never sent. Sending the same change twice does no harm. */
+async function send({ id, workout, diary, gone }: Unsent) {
+  const table = supabase.from('workouts');
+  const request = gone ? table.delete().eq('id', id) : workout ? table.upsert({ ...workout, ...diary }, { onConflict: 'id' }) : table.update(diary!).eq('id', id);
+  const { error, status } = await (inApp ? request.abortSignal(AbortSignal.timeout(PATIENCE)) : request);
+  if (error) throw status === 0 ? new NoConnection(error.message) : error;
+}
+
+/** Without internet, the phone app keeps the change and sends it later. */
+async function change(next: Unsent) {
+  if (!inApp) return send(next);
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  if (!userId) return send(next);
+  const waiting = waitingFor(userId, next.id);
+  const all = joined(waiting, next);
+  try {
+    if (isOffline() && !(await reachable())) throw new NoConnection();
+    await send(all);
+    if (waiting) dropUnsent(userId, waiting);
+  } catch (e) {
+    if (!(e instanceof NoConnection)) throw e;
+    keepUnsent(userId, all);
+  }
+}
+
+let sending: Promise<void> | null = null;
+
+/** Sends what waits, oldest first. What the database refuses stays on the phone, so no workout gets lost without a word. */
+export function sendUnsent(userId: string): Promise<void> {
+  if (!readUnsent(userId).length) return Promise.resolve();
+  sending ??= (async () => {
+    if (!(await reachable())) return;
+    for (const waiting of readUnsent(userId)) {
+      try {
+        await send(waiting);
+        dropUnsent(userId, waiting);
+      } catch (e) {
+        if (e instanceof NoConnection) return;
+      }
+    }
+  })().finally(() => { sending = null; });
+  return sending;
+}
+
 export async function saveWorkout(workout: SavedWorkout) {
-  const { error } = await supabase.from('workouts').upsert(workout, { onConflict: 'id' });
-  if (error) throw error;
+  await change({ id: workout.id, workout });
+  // Nobody is reminded of a workout that is already done.
+  if (import.meta.env.MODE === 'app') void import('../lib/phoneReminders').then((phone) => phone.trainedOn(workout.performed_on)).catch(() => {});
 }
 
-export type Diary = Required<Pick<SavedWorkout, 'note' | 'tiredness' | 'recovery'>>;
 /** Saves only the diary of a workout that is already saved. */
-export async function saveDiary(id: string, diary: Diary) {
-  const { error } = await supabase.from('workouts').update(diary).eq('id', id);
-  if (error) throw error;
-}
+export const saveDiary = (id: string, diary: Diary) => change({ id, diary });
 
-export async function deleteWorkout(id: string) {
-  const { error } = await supabase.from('workouts').delete().eq('id', id);
-  if (error) throw error;
-}
+export const deleteWorkout = (id: string) => change({ id, gone: true });
 
 /** Loads all workouts of the signed-in member. */
 export function useWorkouts() {
@@ -57,9 +104,9 @@ export function useWorkouts() {
   const [workouts, setWorkouts] = useState<SavedWorkout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (userId: string) => {
     try {
-      setWorkouts(await loadWorkouts());
+      setWorkouts(await loadWorkouts(userId));
       setError(null);
     } catch (e) {
       setError(errorMessage(e));
@@ -67,7 +114,7 @@ export function useWorkouts() {
   }, []);
 
   useEffect(() => {
-    if (userId) reload();
+    if (userId) reload(userId);
   }, [userId, reload]);
 
   return { workouts, error };

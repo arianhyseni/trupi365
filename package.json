@@ -15,6 +15,7 @@
     "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "^9.0.3",
     "@capgo/capacitor-social-login": "^9.0.3",
     "@fontsource-variable/geologica": "^5.3.1",

@@ -1280,6 +1280,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* A finished day is a plate, as on the bar of "Java ime". */
 
 /* Admin panel */
+/* Only in the phone app: no internet, and the reminders */
+.connection { padding: 9px var(--side); background: #2f170b; color: #ffeadf; font-size: var(--t-small); line-height: 1.35; text-align: center; text-wrap: balance; }
+.reminder-offer { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; margin-bottom: 18px; padding: 16px 18px; border-radius: 22px; background: var(--card); }
+.reminder-offer > .icon { width: 28px; height: 28px; }
+.reminder-offer b { display: block; }
+.reminder-offer .form__buttons { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
 .announcement { padding: 16px 20px; border-radius: 22px; background: var(--glow); white-space: pre-line; }
 .field textarea { display: block; width: 100%; padding: 14px 18px; border: 1px solid var(--box); border-radius: 18px; background: var(--card); color: inherit; font: inherit; resize: vertical; }
 .field textarea:focus-visible { border-color: var(--main); outline-offset: 0; outline-width: 2px; }

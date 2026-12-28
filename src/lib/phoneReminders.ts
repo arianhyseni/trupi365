@@ -1,0 +1,52 @@
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { partsOf } from './date';
+import { t } from '../i18n';
+import { isTime, keepTraining, readReminder, readTraining, reminderDays } from './reminders';
+
+// The reminders of the phone app. Only that build loads this file.
+
+const CHANNEL = 'stervitja';
+
+/** Every day has its own number, such as 20261228. */
+const idOf = (day: string) => Number(day.replaceAll('-', ''));
+
+/** Asks the member once. After a no, only the settings of the phone can change it. */
+export const mayRemind = async () => (await LocalNotifications.requestPermissions()).display === 'granted';
+
+export async function clearReminders() {
+  const { notifications } = await LocalNotifications.getPending();
+  if (notifications.length) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
+}
+
+/** Plans all reminders again, from what the member chose and what they already trained. */
+async function plan(userId: string) {
+  await clearReminders();
+  const time = readReminder(userId);
+  const training = readTraining();
+  if (!isTime(time) || !training || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  await LocalNotifications.createChannel({ id: CHANNEL, name: t('Kujtesa për stërvitje'), importance: 3 });
+  const [hour, minute] = time.split(':').map(Number);
+  const notifications = reminderDays(training, time, new Date()).map((day) => {
+    const { year, month, day: date } = partsOf(day);
+    return {
+      id: idOf(day), channelId: CHANNEL, title: t('Sot është ditë stërvitjeje'), body: t('Plani yt është gati. Hape dhe fillo kur të duash.'),
+      // An exact alarm needs a permission that only alarm clocks should ask for. A few minutes later is fine.
+      isExactNotification: false, schedule: { at: new Date(year, month, date, hour, minute), allowWhileIdle: true },
+    };
+  });
+  if (notifications.length) await LocalNotifications.schedule({ notifications });
+}
+
+let planning = Promise.resolve();
+/** One at a time, so two plans never mix. */
+export const planReminders = (userId: string) => (planning = planning.then(() => plan(userId)).catch(() => {}));
+
+/** Takes out the reminder of a day that has a workout now, without waiting for the next look at the week. */
+export async function trainedOn(day: string) {
+  const training = readTraining();
+  if (training) keepTraining({ ...training, trained: [...training.trained, day] });
+  await LocalNotifications.cancel({ notifications: [{ id: idOf(day) }] });
+}
+
+/** A tap on a reminder opens the week. */
+export const onReminderTap = (open: () => void) => LocalNotifications.addListener('localNotificationActionPerformed', open);

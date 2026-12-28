@@ -4,6 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { isCardio } from '../data/ownExtras';
 import { weekdays } from '../data/plans';
+import { inApp } from '../lib/app';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
 import { lightSetAt } from '../lib/warmUp';
 import { askTours } from '../lib/help';
@@ -23,6 +24,7 @@ import { StopSigns } from './StopSigns';
 import { Tour, useTour } from './Tour';
 import { MuscleMap } from './MuscleMap';
 import { MuscleSets } from './MuscleSets';
+import { Reminders } from './Reminders';
 import { Rich } from './Rich';
 import { t } from '../i18n';
 
@@ -157,6 +159,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         />
       </div>
       <div className="week-part">
+        {inApp && start && <Reminders days={days} trained={trained?.map((w) => w.performed_on)} />}
         {make}
         <div className="week-tiles">
           <div className="week-day">

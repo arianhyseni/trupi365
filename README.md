@@ -86,6 +86,8 @@ The app is this site inside an Android shell made with Capacitor, in `android`. 
 - Google refuses its website button inside apps, so the app shows the phone's own list of accounts (`src/account/googleInApp.ts`). For that, Google Cloud needs an Android client with the app ID and the SHA-1 of every key the app is signed with, also the one Google Play signs with.
 - For Google Play, `scripts/app.ps1` (PowerShell 7) does the whole build from `main` and signs it: `.\scripts\app.ps1 -SetupSigning` once makes the key, then `.\scripts\app.ps1` writes the `.aab` to `release`. The key and its password stay on the owner's computer.
 - `android/keystore.properties` names the signing key and is never in git. Android only updates an app with the same key.
+- Without internet the app shows copies of what it last read (`src/account/offline.ts`), and keeps workouts until they can be sent (`src/account/unsent.ts`, `change` in `src/account/workouts.ts`). Everything else that is saved still needs internet. The copies go when the member signs out. The website has none of this, because a computer may be shared.
+- Reminders come from the phone itself (`src/lib/reminders.ts`, `src/lib/phoneReminders.ts`), with no server. They are planned again whenever "Java ime" opens, for 28 days.
 - Never show prices or ways to pay in the app: packages are sold on the website.
 
 ## Database

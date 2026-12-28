@@ -9,6 +9,9 @@ import { workoutNames } from './workoutNames';
 const everywhere = {
   'Fikur': 'Off',
   'Ndezur': 'On',
+  'Pa internet.': 'No internet.',
+  'Stërvitja ruhet në telefon.': 'Workouts are kept on your phone.',
+  'Stërvitje që presin të dërgohen: {count}.': 'Workouts waiting to be sent: {count}.',
   'Kalo te përmbajtja': 'Skip to the content',
   'Po hapet…': 'Opening…',
   'Po ruhet…': 'Saving…',
@@ -232,6 +235,13 @@ const account = {
 
 // Questions and profile
 const questions = {
+  'Kujtesa për stërvitje': 'Workout reminders',
+  'Telefoni të kujton në ditët e tua të stërvitjes, rreth kësaj ore. Nëse e ke bërë stërvitjen, nuk të shqetëson.': 'Your phone reminds you on your training days, around this time. If you have already trained, it leaves you alone.',
+  'Ora': 'Time',
+  'Ndize kujtesën': 'Turn on reminders',
+  'Telefoni nuk i lejon njoftimet e Trupi365. Lejoji te cilësimet e telefonit, te aplikacioni Trupi365, pastaj provo përsëri.': 'Your phone does not allow notifications from Trupi365. Allow them in the phone settings, under the Trupi365 app, then try again.',
+  'Sot është ditë stërvitjeje': 'Today is a training day',
+  'Plani yt është gati. Hape dhe fillo kur të duash.': 'Your plan is ready. Open it and start when you like.',
   'Fillimi': 'Start',
   'Rreth teje': 'About you',
   'Java jote': 'Your week',
@@ -335,6 +345,10 @@ const dates = {
 
 // My week
 const myWeek = {
+  'Të të kujtojmë ditët e stërvitjes?': 'Shall we remind you of your training days?',
+  'Orën e zgjedh vetë.': 'You choose the time.',
+  'Zgjidh orën': 'Choose the time',
+  'Jo, faleminderit': 'No, thanks',
   'Java ime, Trupi365': 'My week, Trupi365',
   '<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>': '<b>You have not chosen a sport yet.</b> <a>Choose a sport</a>',
   'Ditët e stërvitjes': 'Training days',
@@ -993,6 +1007,7 @@ const legal = {
   '<b>Resend</b> i dërgon email-et për llogarinë. Adresa jote dhe email-i ruhen në SHBA për 30 ditë.': '<b>Resend</b> sends the emails about your account. Your address and the email are kept in the USA for 30 days.',
   '<b>Google</b> e ngarkon butonin e vet te "Hyr" dhe "Regjistrohu", dhe e di kur hyn me të.': '<b>Google</b> loads its own button on "Sign in" and "Sign up", and knows when you sign in with it.',
   'Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.': 'Some of them are in the USA or have staff outside Europe. For this they have protective contracts (the EU standard contractual clauses). We also give data to authorities, only when the law requires it.',
+  '<b>Aplikacioni për telefon</b> ruan edhe një kopje të të dhënave të tua në telefon, që të punojë pa internet, stërvitjet që presin të dërgohen dhe orën e kujtesës. Kopja fshihet kur del nga llogaria.': '<b>The phone app</b> also keeps a copy of your data on the phone, so it works without internet, the workouts waiting to be sent and the time of your reminders. The copy is deleted when you sign out.',
   'Çfarë ruan shfletuesi yt': 'What your browser keeps',
   'Hyrjen në llogari, gjuhën, pamjen e çelët ose të errët, fjalët e faqes, stërvitjen e hapur, testin e pambaruar derisa ta mbyllësh faqen, a e ke lënë testin për më vonë, ndryshimet e paruajtura të programit tënd, zërin e orës, pushimin mes serive, kilogramë ose paund, dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.': 'Your sign-in, language, light or dark version, the words of the site, your open workout, an unfinished test until you close the page, whether you left the test for later, unsaved changes to your own program, the sound of the class, the rest between sets, kilograms or pounds, and whether you have turned the body by swiping. All of it is needed for the site to work. We don\'t use cookies for advertising or to follow you. Google\'s button may set its own cookies.',
   'Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.': 'The age and sport you choose on the first page stay in the page address until you sign up. If you sign up with email, we keep them on your account, so that we can fill them in for you in the first questions, also on another device.',

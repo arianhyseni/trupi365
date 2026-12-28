@@ -1,6 +1,7 @@
 import { deleteAccount } from '../account/data';
 import { keepOpenClass } from '../account/openClass';
 import { forgetOwnDrafts } from '../account/ownDraft';
+import { forgetUnsent } from '../account/unsent';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout } from '../account/workouts';
 import { t } from '../i18n';
@@ -21,6 +22,7 @@ export function ConfirmDelete({ userId, onNo, onDeleted }: Props) {
     keepOpenWorkout(userId, null);
     forgetOwnDrafts(userId);
     keepOpenClass(userId, null);
+    forgetUnsent(userId);
     onDeleted();
   });
   return (
