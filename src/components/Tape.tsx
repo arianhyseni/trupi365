@@ -21,11 +21,13 @@ interface Props {
   placeholder?: string;
   /** This one still needs a value. */
   wrong?: boolean;
+  /** The number can't be typed, so no keyboard opens. */
+  chosenOnly?: boolean;
   onChange: (text: string) => void;
 }
 
 /** A measuring tape to slide under one big number. A tap on the number types it instead. */
-export function Tape({ scale, text, value, unit, label, format, inputMode, placeholder = '–', wrong, onChange }: Props) {
+export function Tape({ scale, text, value, unit, label, format, inputMode, placeholder = '–', wrong, chosenOnly, onChange }: Props) {
   const { step, long, goal } = scale;
   const input = useRef<HTMLInputElement>(null);
   /** Where the tape stands while a finger moves it or it rolls, in marks. */
@@ -90,7 +92,7 @@ export function Tape({ scale, text, value, unit, label, format, inputMode, place
       const speed = e.timeStamp - from.lastTime > 60 ? 0 : from.speed;
       return roll(place, place + (speed * 170) / MARK);
     }
-    if (e.target === input.current) return setMoving(null);
+    if (e.target === input.current && !chosenOnly) return setMoving(null);
     const box = e.currentTarget.getBoundingClientRect();
     roll(place, place + (e.clientX - box.left - box.width / 2) / MARK);
   };
@@ -121,9 +123,9 @@ export function Tape({ scale, text, value, unit, label, format, inputMode, place
       </div>
       <label style={{ '--letters': Math.max(1, text.length - (/[.,:]/.test(text) ? 0.6 : 0)) } as CSSProperties}>
         <input
-          ref={input} value={text} inputMode={inputMode} autoComplete="off" enterKeyHint="done" maxLength={6} placeholder={placeholder}
+          ref={input} readOnly={chosenOnly} value={text} inputMode={inputMode} autoComplete="off" enterKeyHint="done" maxLength={6} placeholder={placeholder}
           aria-label={label} aria-invalid={wrong || undefined}
-          onFocus={(e) => e.target.select()} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown}
+          onFocus={(e) => { if (!chosenOnly) e.target.select(); }} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown}
         />
         <span aria-hidden="true">{unit}</span>
       </label>

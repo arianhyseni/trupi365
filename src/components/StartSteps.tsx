@@ -8,9 +8,9 @@ import home from '../assets/places/home.webp';
 import { placeOptions } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
-import { parseHeight, parseWeight, type BodyText } from '../lib/body';
+import { parseHeight, parseWeight, readBirthYear, type BodyText } from '../lib/body';
 import { todayIso } from '../lib/date';
-import type { TapeScale } from '../lib/tape';
+import { valueAt, type TapeScale } from '../lib/tape';
 import { daysAdvice, daysProblem } from '../lib/trainingDays';
 import { formatNumber } from '../lib/text';
 import { Choice, sexOptions } from './Choice';
@@ -34,33 +34,27 @@ interface Props<T> {
 
 type You = Pick<ProfileAnswers, 'first_name'> & { sex: ProfileAnswers['sex'] | null };
 
-/** The age from the first page, and the two years it can mean. */
-export interface AgeGuess {
-  age: number;
-  year: string;
-  other: string;
-}
+const thisYear = new Date().getFullYear();
+// The years of readBirthYear in lib/body.ts.
+const BIRTH_YEAR: TapeScale = { step: 1, min: thisYear - 100, max: thisYear - 18, long: 5, start: 1990 };
 
-export function YouStep({ value, onChange, birthYear, onBirthYear, guess }: Props<You> & { birthYear: string; onBirthYear: (year: string) => void; guess: AgeGuess | null }) {
-  const [typing, setTyping] = useState(!guess || ![guess.year, guess.other].includes(birthYear));
-  const hint = guess ? t('Nga mosha që zgjodhe, {age} vjeç.', { age: guess.age }) : undefined;
+/** The year of birth is chosen on a tape, never typed. With `age`, the year on it is a guess from the age of the first page. */
+export function YouStep({ value, onChange, birthYear, onBirthYear, age }: Props<You> & { birthYear: string; onBirthYear: (year: string) => void; age?: number | null }) {
+  const year = readBirthYear(birthYear);
+  const nudge = (way: number) => onBirthYear(String(valueAt(BIRTH_YEAR, year === null ? BIRTH_YEAR.start : year + way)));
   return (
     <>
       <h1 className="visually-hidden">{t('Rreth teje')}</h1>
       <div className="big-name"><Field label={t('Si të quajnë?')} autoComplete="given-name" required maxLength={60} pattern=".*\S.*" value={value.first_name} onChange={(e) => onChange({ first_name: e.target.value })} /></div>
       <div className="big-pair"><Choice label={t('Gjinia')} options={sexOptions} value={value.sex} onChange={(sex) => onChange({ sex })} /></div>
-      {guess && !typing
-        ? (
-          <div className="years">
-            <Choice
-              label={t('Viti i lindjes')} value={birthYear}
-              options={[...[guess.year, guess.other].sort().map((year) => ({ value: year, label: year })), { value: '', label: t('Tjetër') }]}
-              onChange={(year) => { onBirthYear(year); if (!year) setTyping(true); }}
-            />
-            <p className="muted">{hint}</p>
-          </div>
-        )
-        : <Field label={t('Viti i lindjes')} inputMode="numeric" autoComplete="bday-year" required maxLength={4} autoFocus={guess !== null && !birthYear} value={birthYear} onChange={(e) => onBirthYear(e.target.value)} />}
+      <div className="birth-year">
+        <div className="birth-year__top">
+          <span aria-hidden="true">{t('Viti i lindjes')}</span>
+          {age != null && <small>{t('Nga mosha që zgjodhe, {age} vjeç.', { age })}</small>}
+        </div>
+        <Tape chosenOnly scale={BIRTH_YEAR} text={birthYear} value={year} unit="" label={t('Viti i lindjes')} format={String} inputMode="numeric" onChange={onBirthYear} />
+        <Nudge onPress={nudge} />
+      </div>
     </>
   );
 }
