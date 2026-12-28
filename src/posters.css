@@ -11,6 +11,7 @@
 :is(:root[data-page='own'], [data-colors='own']) { --pc: #3d4552; --pd: #20252f; --pt: #ffb48a; }
 :is(:root[data-page='timer'], [data-colors='timer']) { --pc: #b01c42; --pd: #6f0c26; --pt: #ffa9bd; }
 :is(:root[data-page='travel'], [data-colors='travel']) { --pc: #0b5f70; --pd: #063f4b; --pt: #7fe3ee; }
+:is(:root[data-page='firstDay'], [data-colors='firstDay']) { --pc: #44650a; --pd: #2a4006; --pt: #cdeb86; }
 :is(:root[data-page='test'], [data-colors='test']) { --pc: #55657c; --pd: #2f3a4a; --pt: #d5dbe6; }
 :is(:root[data-page='chat'], [data-colors='chat']) { --pc: #1a4fc4; --pd: #0f3385; --pt: #a8c6ff; }
 :is(:root[data-page='profile'], [data-colors='profile']) { --pc: #3b4250; --pd: #262b35; --pt: #dfe5ee; }
@@ -24,12 +25,13 @@
 :root[data-page='year'] { --h: 332 !important; }
 :root[data-page='timer'] { --h: 12 !important; }
 :root[data-page='travel'] { --h: 205 !important; }
+:root[data-page='firstDay'] { --h: 126 !important; }
 :root[data-page='chat'] { --h: 262 !important; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) { --h: 250 !important; }
 
 /* The page below the poster: the same color, nearly black. */
 :root[data-page] { --black: #090b0f; --hero: 84px; --dock: 0px; --foot: var(--bg); --light: none; }
-:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) {
+:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='chat']) {
   --bg: oklch(0.155 0.032 var(--ph)); --card: oklch(0.225 0.05 var(--ph)); --tint: oklch(0.275 0.06 var(--ph)); --glow: oklch(0.33 0.085 var(--ph)); --line: oklch(0.31 0.05 var(--ph)); --edge: oklch(0.4 0.07 var(--ph));
 }
 :root[data-page='week'] { --bg: #0b0d11; --card: #191d24; --tint: #242931; --glow: #30363f; --line: #2c313a; --edge: #434a55; }
@@ -39,6 +41,7 @@
 :root[data-page='sleep'] { --ph: 281; }
 :root[data-page='year'] { --ph: 332; }
 :root[data-page='travel'] { --ph: 212; }
+:root[data-page='firstDay'] { --ph: 126; }
 :root[data-page='chat'] { --ph: 263; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) {
   --bg: #12151a; --card: #1d222a; --tint: #272d37; --glow: #343c49; --line: #323946; --edge: #465061;
@@ -1044,4 +1047,36 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .report__part + .report__part { border-top: 0; border-left: 1px solid var(--line); }
   .report__switch { max-width: 520px; }
   .measured { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding-top: 28px; }
+}
+
+/* The first day at the gym */
+.poster--page.first-day__poster { padding-bottom: 196px; }
+.poster--page.first-day__poster > img { top: auto; right: auto; bottom: 14px; left: 50%; translate: -50% 0; }
+.first-day__poster > :not(img) { max-width: none; }
+.first-day h2 { margin-bottom: 14px; font-size: 26px; letter-spacing: -0.02em; line-height: 1.1; }
+.first-day__things { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.first-day__things li { padding: 14px 16px 18px; border-radius: 22px; background: var(--card); }
+.first-day__things img { display: block; width: 100%; height: 124px; margin-bottom: 12px; object-fit: contain; filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.35)); }
+.first-day :is(.first-day__things, .first-day__steps) b { font-size: var(--t-head); font-weight: 650; line-height: 1.15; }
+.first-day :is(.first-day__things, .first-day__steps) p { margin-top: 5px; color: var(--soft); }
+.first-day__grid { display: grid; gap: 32px; margin-top: 32px; }
+.first-day__steps { display: grid; gap: 10px; counter-reset: step; }
+.first-day__steps li { position: relative; padding: 16px 18px 18px 78px; border-radius: 22px; background: var(--card); counter-increment: step; }
+.first-day__steps li::before { content: counter(step); position: absolute; left: 16px; top: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; font-size: 24px; font-weight: 750; }
+.first-day__side { display: grid; gap: 14px; align-content: start; }
+.first-day__calm { padding: 22px; border-radius: 22px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; }
+.first-day__calm h2 { margin-bottom: 8px; }
+.first-day .folds--cards { grid-template-columns: 1fr; }
+.first-day-offer > img { width: 196px; right: -56px; top: 58px; transform: none; }
+.first-day-offer p { max-width: 172px; }
+@media (min-width: 900px) {
+  .poster--page.first-day__poster { padding-bottom: 40px; }
+  .poster--page.first-day__poster > img { top: 50%; right: calc(var(--side) + var(--out-wide)); bottom: auto; left: auto; max-width: 50%; translate: 0 -50%; }
+  .poster--page.first-day__poster > :not(img) { max-width: 44%; }
+  .first-day-offer p { max-width: 260px; }
+  .first-day__things { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .first-day__things li { padding: 22px; }
+  .first-day__things img { height: 170px; }
+  .first-day__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
+  .first-day-offer > img { width: 330px; right: 6px; top: 18px; }
 }

@@ -90,6 +90,8 @@ export interface DraftSet extends SetTexts {
   done: boolean;
   /** Warm-ups stand before the other sets, and are saved apart from them. */
   type?: SetType | 'warmup';
+  /** The warm-up that the site puts before the first exercise with a weight. Its weight follows the working weight. */
+  light?: true;
   rpe?: number;
 }
 

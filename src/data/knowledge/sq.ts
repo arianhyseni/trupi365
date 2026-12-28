@@ -5,6 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
+import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
 
@@ -110,6 +111,7 @@ export const knowledge = () => ({
     }),
     warmUp: section('Ngrohja dhe zgjatjet', {
       warmUp: 'Ngrohja është lëvizje e lehtë dhe seri me peshë më të lehtë.',
+      light: `Para ushtrimit të parë me peshë ka një seri të lehtë: hapi i parë i ngrohjes, rreth ${warmUpSteps[0].percent}% e peshës së punës ose shtanga bosh, me ${lightSetReps.more} përsëritje më shumë se numri më i lartë i planit, deri në ${lightSetReps.most}. Nuk vlen për stërvitjet në rrethe. Anëtari mund ta kalojë.`,
       stretching: 'Zgjatjet e gjata vijnë në fund, nga 10–30 sekonda, 2–3 ditë në javë.',
     }),
     hiit: section('HIIT', {

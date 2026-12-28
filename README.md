@@ -58,6 +58,10 @@ Classes and the starting test play the kind of sound the member chose under "Zë
 
 New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.
 
+## The first day at the gym
+
+`/dita-e-pare` tells beginners what to bring and where to start. "Java ime" offers it to beginners who train at the gym, until their first saved workout (`src/lib/firstDay.ts`). The warm-up minutes and the advice on the first weight come from the program, so they change with it.
+
 ## Swimming
 
 Swimming is hidden, but its exercises, sample week, pictures and texts are still in the code. To bring it back:
@@ -118,7 +122,7 @@ The page `/progresi` reads the saved workouts and the weight notes (`weight_note
 
 In `workouts.exercises`, `sets` holds only the sets that count, so nothing else has to filter them. Warm-ups are next to them in `warmUps`. A set may have a `type` (`drop` or `failure`) and an `rpe` from 6 to 10, and an exercise a `note` and a `superset` number that it shares with its partners. A drop set never lowers the next weight. Weights are always saved in kilograms: `src/lib/units.ts` turns them into pounds for members who chose them, on the device only. The rest clock (`src/lib/restChoice.ts`) is kept on the device too. The words, tiredness and energy a member adds on the summary page are the columns `note`, `tiredness` and `recovery`. No admin function returns them, and the privacy page says so: change both together.
 
-Walks, runs and the other activities in `src/data/activities.ts` are saved as a workout with one exercise of the kind `clock`, with `seconds` and maybe `meters`. They come on top of the week and never take the place of a planned workout. The warm-up steps are in `src/lib/warmUp.ts` and the plates in `src/lib/plates.ts`.
+Walks, runs and the other activities in `src/data/activities.ts` are saved as a workout with one exercise of the kind `clock`, with `seconds` and maybe `meters`. They come on top of the week and never take the place of a planned workout. The warm-up steps are in `src/lib/warmUp.ts`, with the one light set that each planned workout puts before its first exercise with a weight (`light` on the set, whose weight follows the working weight until it is ticked), and the plates in `src/lib/plates.ts`.
 
 `src/lib/records.ts` says what a record is: more weight, else more repetitions with this weight or more, else more seconds. The first workout with an exercise breaks none. The estimated maximum comes from sets of up to 12 repetitions. Repetitions for each side count twice in the total weight, and the weight counts the way the member typed it. `src/lib/reports.ts` has the weeks, months and the balance of push and pull, which uses the trainer's rule in `src/lib/pushPull.ts`. The pages are in `src/pages/ReportPages.tsx`.
 

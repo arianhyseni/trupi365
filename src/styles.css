@@ -546,6 +546,7 @@ img { max-width: none; }
 .exercise-rows li { align-items: baseline; }
 .exercise-rows a { display: block; color: var(--ink); font-weight: 500; line-height: 1.35; text-decoration: none; }
 .exercise-rows a:hover { color: var(--link); }
+.exercise-rows a small { display: block; margin-top: 2px; font-weight: 400; color: var(--soft); }
 .exercise-rows__dose { flex: none; max-width: 42%; text-align: right; font-variant-numeric: tabular-nums; }
 .exercise-rows__dose b { display: block; line-height: 1.35; text-wrap: balance; }
 .exercise-rows__dose small { margin-top: 2px; line-height: 1.35; }
