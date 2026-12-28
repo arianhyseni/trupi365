@@ -37,6 +37,7 @@ const partNames: Record<Part, string> = {
   ownProgram: t('Programi im'),
   sleep: t('Gjumi'),
   goalPage: t('Progresi'),
+  records: t('Rekordet dhe raportet'),
   startTest: t('Testi'),
   nutrition: t('Ushqimi'),
   calendar: t('Kalendari'),

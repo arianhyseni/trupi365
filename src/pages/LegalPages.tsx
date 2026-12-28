@@ -43,9 +43,10 @@ export function PrivacyPage() {
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
         <li><Rich text="<b>Programin tënd:</b> ushtrimet që ndërron, heq ose shton, dhe a i do kërcimet. Nëse bën një vetë, edhe ditët, emrat, seritë dhe pushimet që zgjedh." /></li>
-        <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
+        <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja. Prej tyre llogarisim rekordet, raportet dhe vitin tënd." /></li>
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Testin:</b> nëse e bën, datën, sa pompa, ulje dhe sekonda bëre, masën e belit dhe pulsin. I ruajmë vetëm nëse pajtohesh." /></li>
+        <li><Rich text="<b>Masat e trupit:</b> nëse i shënon, sa centimetra janë beli, vithet, gjoksi, krahu, kofsha dhe pulpa, dhe datën. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
         <li><Rich text={'<b>Mesazhet:</b> atë që na shkruan te "Na shkruaj", përgjigjet tona dhe kur u lexuan. I lexojnë administratorët e Trupi365. Për shëndetin shkruaj vetëm atë që dëshiron ta dimë.'} /></li>
@@ -57,19 +58,20 @@ export function PrivacyPage() {
         <li><Rich text="<b>Për këshillat:</b> gjatësinë dhe peshën i përdorim për ecjen, ushqimin dhe progresin. Për ushqimin dhe gjumin shikojmë edhe moshën, qëllimin, ditët e stërvitjes dhe, nëse i ke dhënë, përgjigjet për shëndetin." /></li>
         <li><Rich text="<b>Për sigurinë tënde:</b> përgjigjet për shëndetin na tregojnë kur duhet të flasësh me mjekun, cili nivel të përshtatet dhe cilat ushtrime duhen hequr." /></li>
         <li><Rich text="<b>Rezultatet e testit:</b> na tregojnë cili nivel dhe cilat pompa të përshtaten, dhe si po shkon progresi yt." /></li>
+        <li><Rich text="<b>Masat e trupit:</b> i përdorim vetëm për të të treguar si ndryshojnë. Nuk e ndryshojnë programin tënd." /></li>
       </ul>
       <p>{t('Programin dhe këshillat i zgjedh kompjuteri me rregulla të caktuara. Ato janë vetëm sugjerime dhe mund t\'i ndryshosh.')}</p>
       <p>{t('Nuk i shesim të dhënat dhe nuk i përdorim për reklama.')}</p>
       <h2>{t('Mbi çfarë baze ligjore')}</h2>
       <ul>
         <li><Rich text="<b>Kushtet që pranon:</b> llogarinë, përgjigjet dhe stërvitjet i përdorim që të ta japim shërbimin. Pa to nuk mund ta bëjmë programin tënd." /></li>
-        <li><Rich text="<b>Pajtimi yt:</b> të dhënat për shëndetin, gjumin dhe testin. Faqja punon edhe pa to, dhe pajtimin mund ta tërheqësh kur të duash. Kjo nuk e ndryshon atë që është bërë më parë." /></li>
+        <li><Rich text="<b>Pajtimi yt:</b> të dhënat për shëndetin, gjumin, testin dhe masat e trupit. Faqja punon edhe pa to, dhe pajtimin mund ta tërheqësh kur të duash. Kjo nuk e ndryshon atë që është bërë më parë." /></li>
         <li><Rich text="<b>Interesi ynë i ligjshëm:</b> të dhënat teknike, për ta mbajtur faqen të sigurt." /></li>
       </ul>
       <p>{t('Gjatësinë dhe peshën i shkruan vetëm nëse do, dhe mund t\'i fshish.')}</p>
       <h2>{t('Kush i sheh')}</h2>
       <p>{t('Anëtarët e tjerë nuk i shohin dot të dhënat e tua. Administratorët e Trupi365 shohin email-in, emrin, përgjigjet për stërvitjen (sportin, qëllimin, përvojën, vendin, ditët dhe minutat) dhe cilat stërvitje i ke bërë e kur, për ta mirëmbajtur faqen dhe për të të ndihmuar.')}</p>
-      <p>{t('Shëndeti, gjumi, testi, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
+      <p>{t('Shëndeti, gjumi, testi, masat e trupit, gjinia, gjatësia, pesha dhe rezultatet e serive nuk shfaqen në panelin e tyre. Pronari ka edhe qasje teknike në bazën e të dhënave dhe e përdor vetëm për mirëmbajtje ose kur na kërkon ndihmë.')}</p>
       <h2>{t('Si i mbrojmë')}</h2>
       <p>{t('Lidhja me faqen dhe me bazën e të dhënave është e koduar (HTTPS). Baza e kontrollon çdo kërkesë, dhe çdo anëtar arrin vetëm te të dhënat e veta.')}</p>
       <h2>{t('Cilat kompani na ndihmojnë')}</h2>
@@ -93,6 +95,7 @@ export function PrivacyPage() {
         <li><Rich text={'Te "Profili im", shenja e personit lart djathtas, mund t\'i shohësh dhe t\'i ndryshosh përgjigjet, t\'i fshish ato për shëndetin, ose ta fshish krejt llogarinë.'} /></li>
         <li><Rich text={'Te "Kalendari" mund ta ndryshosh ose ta fshish çdo stërvitje, dhe te "Progresi" çdo shënim për peshën.'} /></li>
         <li><Rich text={'Te "Progresi" mund ta fshish edhe çdo test. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
+        <li><Rich text={'Te "Masat e trupit" mund ta fshish çdo shënim ose të gjitha. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
         <li><Rich text={'Te "Gjumi" mund ta ndryshosh ose ta fshish çdo shënim. Kur i fshin të gjitha, tërhiqet edhe pajtimi yt.'} /></li>
         <li><Rich text={'Te "Na shkruaj" mund ta fshish krejt bisedën me ne.'} /></li>
         <li><Rich text="Mund të kërkosh edhe një kopje të të dhënave të tua, t'i marrësh me vete te një shërbim tjetër, ta kufizosh përdorimin e tyre ose ta kundërshtosh." /></li>
