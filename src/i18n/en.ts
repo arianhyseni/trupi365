@@ -2084,7 +2084,6 @@ const tour = {
   'Të mban ritmin, që të mos e shikosh ekranin gjithë kohën.': 'It keeps the rhythm, so you do not have to watch the screen all the time.',
 };
 
-/** The texts by the part of the site they are in, for the admin page "Fjalët". */
 // Choices for a day without a workout
 const restDay = {
   'Nëse do, zgjidh një:': 'If you like, choose one:',
@@ -2124,6 +2123,7 @@ const restDay = {
   'Orë HIIT shtesë': 'Extra HIIT class',
 };
 
+/** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,

@@ -728,3 +728,4 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .rest-day__how { display: grid; gap: 12px; }
 .rest-day__how[data-effort] .still { width: 100%; height: 170px; border-radius: 18px; }
 .rest-day__how .still img { scale: 1; }
+@media (max-height: 700px) { .rest-day__how[data-effort] .still { height: 110px; } }
