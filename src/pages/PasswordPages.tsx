@@ -1,12 +1,11 @@
-import { isAuthError } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
+import { CodePage } from '../components/CodePage';
 import { Field, FormError } from '../components/FormParts';
 import { GatePage } from '../components/GatePage';
-import { SecondStep } from '../components/SecondStep';
 import { linkTo } from '../i18n/address';
 import { MIN_PASSWORD } from './SignUpPage';
 import { t } from '../i18n';
@@ -42,21 +41,19 @@ export function NewPasswordPage() {
   const { status } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
-  /** Admins also need the code from their phone, so an open mailbox is not enough for a new password. */
-  const [needsCode, setNeedsCode] = useState(false);
   const { busy, error, submit } = useSubmit(async () => {
     const { error } = await supabase.auth.updateUser({ password });
-    if (isAuthError(error) && error.code === 'insufficient_aal') return setNeedsCode(true);
     if (error) throw error;
     navigate('/java-ime', { replace: true });
   });
 
+  // An open mailbox is not enough for a new password when the second step is on.
+  if (status === 'code') return <CodePage />;
   return (
     <GatePage title={t('Fjalëkalim i ri')}>
       {status === 'loading' && <p role="status">{t('Po hapet…')}</p>}
       {status === 'out' && <p className="lead"><Rich text="Lidhja ka skaduar ose është përdorur. <a>Kërko një të re</a>." tags={{ a: <Link to="/harrova-fjalekalimin" /> }} /></p>}
-      {status === 'in' && needsCode && <SecondStep onDone={() => { setNeedsCode(false); submit(); }} />}
-      {status === 'in' && !needsCode && (
+      {status === 'in' && (
         <form className="form" onSubmit={submit}>
           <Field icon="lock" label={t('Fjalëkalimi i ri')} hint={t('Të paktën {min} shenja.', { min: MIN_PASSWORD })} type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
           <FormError message={error} />

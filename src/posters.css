@@ -545,8 +545,28 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .gate__door { --cut: 110px; --card: #14171d; --box: #727d8e; --tint: #3b424e; --glow: #4c5564; --edge: transparent; position: relative; display: grid; align-content: center; gap: 12px; width: 480px; min-height: 640px; margin-inline: -60px; padding: 92px 77px 84px; background: linear-gradient(#2c313a, #22262e); clip-path: polygon(50% 0, 100% var(--cut), 100% calc(100% - var(--cut)), 50% 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
 .gate__door h1 { text-align: center; }
 .gate__door > p { text-align: center; }
-.second-step__qr { display: block; margin-inline: auto; padding: 8px; background: #fff; }
-.second-step__key { display: block; margin-top: 4px; overflow-wrap: anywhere; user-select: all; }
+.second-step__qr { display: block; margin: 12px auto 0; padding: 8px; background: #fff; }
+.second-step__phone { display: none; }
+.second-step__phone .button { margin-top: 12px; }
+.second-step__by-hand code { display: block; margin-top: 4px; overflow-wrap: anywhere; user-select: all; }
+.second-step__by-hand .button { margin-top: 8px; }
+.second-step__lost { text-align: center; }
+:is(.second-step__lost, .second-step__by-hand) summary { padding-block: 8px; cursor: pointer; }
+.sheet .second-step .field .icon { display: none; }
+/* The whole form fits a small phone, also with an error. */
+.sheet:has(.second-step) { max-height: 98dvh; }
+@media (max-width: 899px) {
+  .sheet .form.second-step { display: grid; gap: 10px; margin: 0; }
+  .sheet .second-step > * { margin: 0; }
+  .sheet .second-step > :empty { display: none; }
+}
+.second-step-part { display: grid; gap: 16px; }
+.second-step-part > :empty { display: none; }
+/* Nobody can scan the screen of the phone they hold. */
+@media (hover: none) and (pointer: coarse) {
+  .second-step__computer { display: none; }
+  .second-step__phone { display: block; }
+}
 .gate__door .google { gap: 12px; margin: 0; }
 .gate__door .form { gap: 12px; margin: 0; }
 .gate__door .form > [role='alert']:empty { margin-top: -12px; }

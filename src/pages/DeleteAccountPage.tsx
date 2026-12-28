@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
+import { CodePage } from '../components/CodePage';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
@@ -16,6 +17,7 @@ export function DeleteAccountPage() {
   const [asking, setAsking] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  if (status === 'code') return <CodePage />;
   return (
     <FormPage title={t('Fshi llogarinë')}>
       <div className="legal">
