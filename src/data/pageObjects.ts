@@ -1,6 +1,6 @@
 import calendar from '../assets/objects/calendar.webp';
 import chat from '../assets/objects/chat.webp';
-import food from '../assets/objects/food.webp';
+import food from '../assets/food-round.webp';
 import logo from '../assets/objects/logo.webp';
 import moon from '../assets/objects/moon.webp';
 import program from '../assets/objects/program.webp';

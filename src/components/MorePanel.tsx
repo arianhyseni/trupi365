@@ -4,7 +4,7 @@ import { useNewMessages } from '../account/chat';
 import { useMember } from '../account/member';
 import { useSignOut } from '../account/useSignOut';
 import chat from '../assets/objects/chat.webp';
-import food from '../assets/objects/food.webp';
+import food from '../assets/food-round.webp';
 import moon from '../assets/objects/moon.webp';
 import program from '../assets/objects/program.webp';
 import stopwatch from '../assets/objects/stopwatch.webp';
