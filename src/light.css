@@ -167,8 +167,9 @@
 /* The way in */
 [data-theme='light'] .gate { background: radial-gradient(900px 700px at 62% 30%, #fff, #e4e9f0 55%, #c9d2de); }
 [data-theme='light'] .gate > img { filter: drop-shadow(0 30px 40px rgb(20 28 44 / 0.3)); }
-[data-theme='light'] .gate__door { --card: #fff; --box: #7d8a9b; --tint: #e8edf3; --glow: #d9e0e9; background: linear-gradient(#fff, #f3f6fa); }
+[data-theme='light'] .gate__door { --card: #fff; --box: #7d8a9b; --tint: #e8edf3; --glow: #d9e0e9; color: #151b24; background: linear-gradient(#fff, #f3f6fa); }
 [data-theme='light'] .gate__door .field :is(label, .icon) { color: #4a5767; }
+[data-theme='light'] .gate__door .lead { color: #3d4857; }
 
 /* Posters are pale too, and the color of the page is in the large number. */
 [data-theme='light'] { --pale: oklch(0.945 0.035 var(--ph, 250)); }

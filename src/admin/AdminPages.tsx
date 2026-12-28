@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useNewMessages } from '../account/chat';
+import { supabase } from '../account/supabase';
 import { useAdminRole } from '../account/useAdminRole';
 import { Brand } from '../components/Brand';
 import { FormError } from '../components/FormParts';
+import { GatePage } from '../components/GatePage';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { ThemeSwitch } from '../components/ThemeSwitch';
+import { SecondStep } from '../components/SecondStep';
 import { Sheet } from '../components/Sheet';
 import { library } from '../data/library';
 import { t } from '../i18n';
@@ -36,7 +39,19 @@ export function AdminPages() {
   const role = useAdminRole();
   if (role === undefined) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (role === null) return <NotFoundPage />;
-  return <Panel role={role} />;
+  return <Unlocked><Panel role={role} /></Unlocked>;
+}
+
+/** Asks for the code from the phone, once for each sign-in. Without it the database answers no admin function. */
+function Unlocked({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    // Without an answer the code is asked for, which shows what went wrong.
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => setOpen(data?.currentLevel === 'aal2'), () => setOpen(false));
+  }, []);
+  if (open === null) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  if (!open) return <GatePage title={t('Hyrja e administratorit')}><SecondStep onDone={() => setOpen(true)} /></GatePage>;
+  return children;
 }
 
 const loadFacts = async () => {

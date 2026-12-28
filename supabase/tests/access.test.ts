@@ -9,9 +9,10 @@ const migrations = new URL('../migrations/', import.meta.url);
 
 const db = new PGlite();
 
-/** Runs SQL the way Supabase does for a request: as a role, with the user's id. */
-async function as(user: string | null, sql: string) {
+/** Runs SQL the way Supabase does for a request: as a role, with the user's id. aal2 is a session that also entered the code from the phone. */
+async function as(user: string | null, sql: string, aal: 'aal1' | 'aal2' = 'aal2') {
   return db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ aal })]);
     await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [user ?? '']);
     await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`);
     return tx.query<Record<string, unknown>>(sql);
@@ -45,6 +46,8 @@ beforeAll(async () => {
     create table auth.sessions (user_id uuid references auth.users (id) on delete cascade);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
     create schema storage;
     create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint);
     create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
@@ -271,6 +274,17 @@ it('keeps the admin panel closed to members and visitors', async () => {
       `insert into public.exercise_edits (exercise_id) values ('squat')`, `insert into public.announcement (text, active) values ('X', true)`,
     ]) await expect(as(user, sql)).rejects.toThrow(/permission denied/);
   expect(await call(ANA, 'my_admin_role()')).toBeNull();
+});
+
+it('opens nothing for an admin who did not enter the code from the phone', async () => {
+  await makeAdmin(ANA, 'super');
+  for (const sql of adminCalls) await expect(as(ANA, `select public.${sql}`, 'aal1')).rejects.toThrow(/Not allowed/);
+  const roles = 'select public.my_admin_role() as role, public.my_admin_account() as account';
+  expect((await as(ANA, roles, 'aal1')).rows).toEqual([{ role: null, account: 'super' }]);
+  expect((await as(ANA, roles)).rows).toEqual([{ role: 'super', account: 'super' }]);
+  expect((await as(BESA, roles)).rows).toEqual([{ role: null, account: null }]);
+  await expect(as(null, 'select public.my_admin_account()')).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, `insert into storage.objects (bucket_id, name) values ('knowledge', 'a.pdf')`, 'aal1')).rejects.toThrow(/row-level security/);
 });
 
 it('lets no admin function answer without a check', async () => {
@@ -801,14 +815,38 @@ it('lets admins answer, and shows each side what is new', async () => {
   expect(await call(BESA, 'admin_conversations()')).toEqual({ total: 0, conversations: [] });
 });
 
-it('takes at most 20 messages a day from a member', async () => {
-  await db.query(`insert into public.messages (id, user_id, from_team, body) select gen_random_uuid(), '${ANA}', n > 19, 'X' from generate_series(1, 25) n`);
+it('takes at most 20 messages a day from a member, also when they delete them', async () => {
+  await db.query(`insert into public.message_times (user_id) select '${ANA}' from generate_series(1, 19)`);
   await as(ANA, send(M1, 'The 20th'));
   await expect(as(ANA, send(M2, 'One more'))).rejects.toMatchObject({ hint: 'too_many_messages' });
   await as(ANA, send(M1, 'The 20th'));
+  await as(ANA, 'delete from public.messages');
+  await expect(as(ANA, send(M2, 'One more'))).rejects.toMatchObject({ hint: 'too_many_messages' });
+  await expect(as(ANA, 'delete from public.message_times')).rejects.toThrow(/permission denied/);
   await as(BESA, send(M3, 'Another member'));
-  await db.query(`update public.messages set created_at = now() - interval '25 hours'`);
+  await db.query(`update public.message_times set sent_at = now() - interval '25 hours'`);
   await as(ANA, send(M2, 'The next day'));
+});
+
+it('takes no messages from a blocked member', async () => {
+  await db.query(`update auth.users set banned_until = now() + interval '1 day' where id = '${ANA}'`);
+  await expect(as(ANA, send(M1, 'Hi'))).rejects.toThrow(/Not allowed/);
+});
+
+it('lets no member fill the database', async () => {
+  // Written past the limits, because counting for every row makes this many slow.
+  await db.exec(`set session_replication_role = replica;
+    insert into public.weight_notes (user_id, noted_on, kg) select '${ANA}', '2000-01-01'::date + n, 80 from generate_series(1, 4999) n;
+    insert into public.workouts (id, user_id, name, performed_on, exercises)
+      select gen_random_uuid(), '${ANA}', 'X', '2026-12-24', (select jsonb_agg(md5(w::text || i::text)) from generate_series(1, 1100) i) from generate_series(1, 900) w;
+    set session_replication_role = origin;`);
+  const note = (day: string) => `insert into public.weight_notes (noted_on, kg) values ('${day}', 80)`;
+  await as(ANA, note('2026-12-01'));
+  await expect(as(ANA, note('2026-12-02'))).rejects.toThrow(/Too many rows/);
+  await as(BESA, note('2026-12-02'));
+  const full = JSON.stringify(Array.from({ length: 49 }, () => 'x'.repeat(1000)));
+  await expect(as(ANA, saveWorkout('A', full))).rejects.toThrow(/Too much data/);
+  await as(BESA, saveWorkout('A', full));
 });
 
 it('deletes the messages with the account', async () => {
