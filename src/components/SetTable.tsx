@@ -1,11 +1,15 @@
 import { Fragment, useState } from 'react';
 import {
-  fieldNames, fieldsOf, isClock as isClockField, readSet, setText, shownSet, typeClock, type DraftExercise, type DraftSet, type Field, type LoggedSet,
+  fieldName, fieldsOf, isClock as isClockField, mayRemoveSet, placeOf, readSet, setText, shownSet, typeClock, withSet, type DraftExercise, type DraftSet, type Field, type LoggedSet,
 } from '../lib/training';
+import { useUnit } from '../lib/units';
+import { SetSheet } from './WorkoutTools';
 import { WeightPicker } from './WeightPicker';
 import { t } from '../i18n';
 
-const headings: Record<Field, string> = { kg: 'kg', reps: t('Përs.'), seconds: t('Sek.'), meters: 'm' };
+/** The short word for a set that is not a normal one. The window with its kind has the long one. */
+const marks = { warmup: t('N'), drop: t('U'), failure: t('F') };
+const headings: Record<Exclude<Field, 'kg'>, string> = { reps: t('Përs.'), seconds: t('Sek.'), meters: 'm' };
 
 const problems: Record<Field, string> = {
   kg: t('Zgjidh peshën ose shkruaje, për shembull 12,5.'),
@@ -28,6 +32,9 @@ export function SetTable({ exercise, last, onChange }: Props) {
   const [problem, setProblem] = useState<{ row: number; field: Field } | null>(null);
   /** The set whose weight is being chosen. */
   const [choosing, setChoosing] = useState<number | null>(null);
+  /** The set whose kind is open. */
+  const [typing, setTyping] = useState<number | null>(null);
+  const unit = useUnit();
   const isClock = (field: Field) => isClockField(kind, field);
 
   const replace = (row: number, next: DraftSet) => onChange(sets.map((set, i) => (i === row ? next : set)));
@@ -52,7 +59,7 @@ export function SetTable({ exercise, last, onChange }: Props) {
     }
     setProblem(null);
     setChoosing(null);
-    replace(row, { ...shown, done: true });
+    replace(row, { ...set, ...shown, done: true });
   };
 
   const fieldId = (row: number, field: Field) => `${exercise.id}-${row}-${field}`;
@@ -63,19 +70,21 @@ export function SetTable({ exercise, last, onChange }: Props) {
       <div className="sets__row sets__head" aria-hidden="true">
         <span>{t('Seria')}</span>
         <span>{t('Herën e kaluar')}</span>
-        {fields.map((field) => <span key={field}>{isClock(field) ? t('Koha') : headings[field]}</span>)}
+        {fields.map((field) => <span key={field}>{isClock(field) ? t('Koha') : field === 'kg' ? unit : headings[field]}</span>)}
         <span />
       </div>
       {sets.map((set, row) => {
         const shown = shownSet(exercise, row, last);
-        const name = `${t('Seria')} ${row + 1}`;
+        const place = placeOf(sets, row);
+        const name = `${set.type === 'warmup' ? t('Ngrohja') : t('Seria')} ${place + 1}`;
+        const before = set.type === 'warmup' ? undefined : last?.[place];
         return (
           <Fragment key={row}>
             <div className={set.done ? 'sets__row is-done' : 'sets__row'} role="group" aria-label={name}>
-              <span>{row + 1}</span>
+              <button type="button" className="sets__type" data-type={set.type} aria-haspopup="dialog" aria-label={t('{name}: lloji dhe lodhja', { name })} onClick={() => setTyping(row)}>{set.type ? marks[set.type] : place + 1}{set.rpe && <small>{set.rpe}</small>}</button>
               <span className="sets__last">
                 <span className="visually-hidden">{t('Herën e kaluar:')}{' '}</span>
-                {last?.[row] ? setText(kind, last[row]) : '–'}
+                {before ? setText(kind, before) : '–'}
               </span>
               {fields.map((field) => {
                 const wrong = problem?.row === row && problem.field === field;
@@ -84,7 +93,7 @@ export function SetTable({ exercise, last, onChange }: Props) {
                   return (
                     <button
                       key={field} type="button" id={fieldId(row, field)} className={wrong ? 'sets__kg is-wrong' : 'sets__kg'}
-                      aria-label={`${name}, kg: ${shown.kg || t('pa peshë')}`} aria-describedby={describedBy}
+                      aria-label={`${name}, ${unit}: ${shown.kg || t('pa peshë')}`} aria-describedby={describedBy}
                       aria-expanded={choosing === row} aria-controls={choosing === row ? pickerId(row) : undefined}
                       onClick={() => setChoosing(choosing === row ? null : row)}
                     >
@@ -96,7 +105,7 @@ export function SetTable({ exercise, last, onChange }: Props) {
                   <input
                     key={field} id={fieldId(row, field)} value={shown[field]} autoComplete="off" enterKeyHint="done"
                     inputMode="numeric" maxLength={6} placeholder={field === 'reps' ? exercise.target : undefined}
-                    aria-label={`${name}, ${isClock(field) ? t('koha në minuta dhe sekonda') : fieldNames[field]}`}
+                    aria-label={`${name}, ${isClock(field) ? t('koha në minuta dhe sekonda') : fieldName(field)}`}
                     aria-invalid={wrong || undefined} aria-describedby={describedBy}
                     onFocus={(e) => { setChoosing(null); e.target.select(); }}
                     onChange={(e) => type(row, field, e.target.value)}
@@ -120,6 +129,13 @@ export function SetTable({ exercise, last, onChange }: Props) {
       <div role="alert">
         {problem && <p className="sets__problem" id={`${exercise.id}-problem`}>{isClock(problem.field) ? t('Shkruaje kohën, për shembull 1:05.') : problems[problem.field]}</p>}
       </div>
+      {typing !== null && sets[typing] && (
+        <SetSheet
+          title={`${t('Seria')} ${typing + 1}`} exercise={exercise} set={sets[typing]} onClose={() => setTyping(null)}
+          onChange={(change) => { const next = withSet(exercise, typing, change); onChange(next.exercise.sets); setTyping(next.index); }}
+          onRemove={mayRemoveSet(exercise, sets[typing]) ? () => { onChange(sets.filter((_, i) => i !== typing)); setTyping(null); } : undefined}
+        />
+      )}
       <button type="button" className="sets__add" onClick={() => onChange([...sets, { done: false }])}>{t('Shto seri')}</button>
     </div>
   );

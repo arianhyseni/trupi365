@@ -95,6 +95,20 @@ it('keeps workouts private to the member who did them', async () => {
   expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([]);
 });
 
+it('keeps the diary of a workout', async () => {
+  await as(ANA, saveWorkout('A'));
+  const write = (values: string) => as(ANA, `update public.workouts set ${values} where id = '${WORKOUT}'`);
+  await write(`note = 'Mirë', tiredness = 4, recovery = 2`);
+  await expect(write('tiredness = 6')).rejects.toThrow(/check constraint/);
+  await expect(write('recovery = 0')).rejects.toThrow(/check constraint/);
+  await expect(write(`note = '${'x'.repeat(1001)}'`)).rejects.toThrow(/check constraint/);
+  // Changing the sets later leaves the diary as it is.
+  await as(ANA, saveWorkout('B'));
+  expect((await as(ANA, 'select name, note, tiredness, recovery from public.workouts')).rows).toEqual([{ name: 'B', note: 'Mirë', tiredness: 4, recovery: 2 }]);
+  expect((await as(BESA, 'select note from public.workouts')).rows).toEqual([]);
+  await as(ANA, 'delete from public.workouts');
+});
+
 it('rejects workouts that are not a list or are far too long', async () => {
   await expect(as(ANA, saveWorkout('A', '{}'))).rejects.toThrow(/check constraint/);
   await expect(as(ANA, saveWorkout('A', JSON.stringify(['x'.repeat(60000)])))).rejects.toThrow(/check constraint/);

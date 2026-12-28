@@ -129,10 +129,9 @@ describe('a functional workout on the workout page', () => {
     const order: number[] = [];
     for (let n = 0; n < w.round.length * w.round[0].sets; n++) {
       order.push(at);
-      const exercise = draft.exercises[at];
       draft = tick(draft, at);
       const last = n % w.round.length === w.round.length - 1;
-      expect(restAfter(draft, exercise)).toBe(last ? 60 : exercise.rest);
+      expect(restAfter(draft, at, doneSets(draft.exercises[at]) - 1)).toBe(last ? 60 : draft.exercises[at].rest);
       at = nextExercise(draft, at) ?? -1;
     }
     expect(at).toBe(-1);

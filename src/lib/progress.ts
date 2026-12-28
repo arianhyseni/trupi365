@@ -1,4 +1,5 @@
 import type { Range } from '../data/fitnessProgram';
+import { isActivity } from '../data/activities';
 import { isExtra, isTravel } from '../data/plans';
 import { addDays, partsOf } from './date';
 import { isClass, type LoggedSet, type SavedWorkout } from './training';
@@ -58,10 +59,16 @@ export function isTired({ today, workouts }: Training): boolean {
 /** Which round of exercises the member is in, from 0. */
 export const blockOf = (week: number) => Math.floor((week - 1) / BLOCK_WEEKS);
 
+/** A drop set has less weight on purpose, so it says nothing about the next one. */
+function withoutDrops(sets: LoggedSet[]): LoggedSet[] {
+  const normal = sets.filter((s) => s.type !== 'drop');
+  return normal.length ? normal : sets;
+}
+
 /** Results of the last workouts with an exercise, newest first. */
 function lastResults({ today, workouts }: Training, id: string, count: number) {
   return workouts.filter((w) => w.performed_on <= today)
-    .flatMap((w) => w.exercises.filter((e) => e.id === id).map((e) => ({ day: w.performed_on, sets: e.sets, feeling: w.feeling })))
+    .flatMap((w) => w.exercises.filter((e) => e.id === id).map((e) => ({ day: w.performed_on, sets: withoutDrops(e.sets), feeling: w.feeling })))
     .slice(0, count);
 }
 
@@ -106,8 +113,10 @@ export function weightChange(training: Training, id: string, [low, high]: Range,
     const days = [...daysTrained({ ...training, workouts }).filter((d) => d >= last.day), training.today];
     return days.some((day, i) => i > 0 && daysBetween(days[i - 1], day) >= BREAK_DAYS);
   };
-  if (pause(training.workouts)) return { kg, change: 'break' };
-  if (pause(training.workouts.filter((w) => !isTravel(w.name)))) return { kg, change: 'break', travelled: true };
+  // A walk or a run in between doesn't keep the strength for a weight.
+  const lifted = training.workouts.filter((w) => !isActivity(w.name));
+  if (pause(lifted)) return { kg, change: 'break' };
+  if (pause(lifted.filter((w) => !isTravel(w.name)))) return { kg, change: 'break', travelled: true };
 
   if (agree(last.feeling, 'easy', careful) === 1 && allReach(last.sets, high)) return { kg, change: 'up', felt: true };
   if (last.feeling === 'hard' && someMiss(last.sets, low)) return { kg, change: 'down', felt: true };

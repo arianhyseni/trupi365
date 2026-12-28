@@ -1,46 +1,60 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import type { Account } from '../account/data';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
-import { keepOpenWorkout, readOpenWorkout, saveWorkout, useWorkouts, type OpenWorkout } from '../account/workouts';
+import { keepOpenWorkout, readOpenWorkout, saveWorkout, useWorkouts, withUnit, type OpenWorkout } from '../account/workouts';
+import { AddExercises } from '../components/AddExercises';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
 import { HoldButton } from '../components/HoldButton';
 import { Pad, padIcons } from '../components/Pad';
+import { RecordNote } from '../components/RecordNote';
 import { Rich } from '../components/Rich';
 import { SetRing } from '../components/SetRing';
 import { Sheet } from '../components/Sheet';
+import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
 import { Tape } from '../components/Tape';
 import { Tour, useTour } from '../components/Tour';
+import { NoteSheet, PlatesSheet, SetSheet, SupersetSheet, ToolsSheet, WarmUpSheet, WorkoutSettings, type Tool } from '../components/WorkoutTools';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
 import { FIGURE_HUE } from '../data/figures';
 import { isCardio } from '../data/ownExtras';
 import { isTravel, workoutName } from '../data/plans';
 import { doseOf } from '../data/splits';
 import { sportLooks } from '../data/sportLooks';
+import { MOST_OWN_EXERCISES, ownExercise, suggestedDose } from '../lib/ownProgram';
 import { stageOf, swapChoices } from '../lib/program';
+import { newRecord, workoutsBefore, type NewRecord } from '../lib/records';
+import { restSeconds, useRestChoice } from '../lib/restChoice';
+import { partnersOf, withoutLonely } from '../lib/superset';
 import { firstWeight } from '../lib/effort';
 import { weightChange, type WeightChange } from '../lib/progress';
 import { comparable, travelling } from '../lib/travel';
-import { formatNumber } from '../lib/text';
-import { changedWeight } from '../lib/weights';
+import { keepUnit, useUnit, weightText } from '../lib/units';
+import { changedWeight, toolOf } from '../lib/weights';
 import {
-  doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldNames, fieldsOf, formatClock, formatField, isClock, lastTime, nextExercise, openSets, parseField, readSet, setText, shownSet, tickSet, toSaved, typeClock,
+  doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldName, fieldsOf, formatClock, formatField, isClock, lastLogged, mayRemoveSet, nextExercise, nextInSuperset, openSet, openSets, parseField, placeOf, readSet, setText, shownSet, tickSet, toSaved, typeClock, withSet, withWarmUps, workingSets,
   type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
 } from '../lib/training';
 import { tapeScale, withGoal } from '../lib/tape';
 import { useRest } from '../lib/useRest';
+import { useRestSound } from '../lib/useRestSound';
+import { useScreenOn } from '../lib/useScreenOn';
+import { useSoundChoice } from '../lib/useSoundChoice';
 import { useTopOfPage } from '../lib/useTopOfPage';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
-import { programPlan } from '../lib/week';
+import { mayTrain, programPlan } from '../lib/week';
 import { ExerciseName, exerciseName } from '../components/ExerciseName';
 import { t } from '../i18n';
+
+/** The kind of a set, said in the line above the tapes. */
+const typeWords: Partial<Record<NonNullable<DraftSet['type']>, string>> = { drop: t('Me ulje peshe, menjëherë pas serisë.'), failure: t('Deri në fund.') };
 
 /** A workout that stayed open for longer than this was forgotten, so its length says nothing. */
 const LONGEST_MINUTES = 300;
@@ -63,7 +77,7 @@ export function TrainingPage() {
   }
   // The workout itself is on this device, so it opens even when the connection fails.
   if ((!account && !error) || (!history.workouts && !history.error)) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
-  return <Training userId={userId} opened={opened} account={account} history={history.workouts} />;
+  return <OpenTraining userId={userId} opened={opened} account={account} history={history.workouts} />;
 }
 
 const reasons: Record<WeightChange, string> = {
@@ -78,18 +92,78 @@ const feltReasons: Partial<Record<WeightChange, string>> = {
   down: t('Herën e kaluar nuk e arrite numrin më të ulët dhe the se ishte e rëndë.'),
 };
 
-interface Props {
-  userId: string;
-  opened: OpenWorkout;
+interface Known {
   account: Account | null;
   /** Null when it could not be loaded. */
   history: SavedWorkout[] | null;
 }
 
-function Training({ userId, opened, account, history }: Props) {
+interface Props extends Known {
+  workout: OpenWorkout;
+  setWorkout: Dispatch<SetStateAction<OpenWorkout>>;
+  /** Forgets the open workout and goes to another page. */
+  leave: (to: string, state?: object) => void;
+}
+
+/** A workout can hold this many exercises when the member adds some. */
+const MOST_EXERCISES = MOST_OWN_EXERCISES + 5;
+
+/** Keeps the workout on this device while it is open. */
+function OpenTraining({ userId, opened, ...known }: Known & { userId: string; opened: OpenWorkout }) {
   const navigate = useNavigate();
   const [workout, setWorkout] = useState(opened);
-  const [asking, setAsking] = useState<'finish' | 'discard' | 'swap' | 'about' | null>(null);
+  const closed = useRef(false);
+  useEffect(() => { if (!closed.current) keepOpenWorkout(userId, workout); }, [userId, workout]);
+  const leave = (to: string, state?: object) => {
+    closed.current = true;
+    keepOpenWorkout(userId, null);
+    navigate(to, { replace: true, state });
+  };
+  const props = { ...known, workout, setWorkout, leave };
+  return workout.draft.exercises.length ? <Training {...props} /> : <EmptyWorkout {...props} />;
+}
+
+/** Adds or takes out exercises while training. The ones with a ticked set stay. */
+function AddToWorkout({ workout: { draft }, setWorkout, account, history, onClose }: Omit<Props, 'leave'> & { onClose: () => void }) {
+  const profile = account?.profile;
+  const { exercises } = draft;
+  if (!profile) return null;
+  const stage = stageOf(profile, account.health, { today: draft.date, workouts: history ?? [] });
+  const toggle = (id: string) => setWorkout((before) => {
+    const now = before.draft.exercises;
+    const next = now.some((e) => e.id === id) ? withoutLonely(now.filter((e) => e.id !== id)) : [...now, draftExercise(ownExercise(suggestedDose(id, stage)).plan)];
+    const shown = now[before.current];
+    return { ...before, draft: { ...before.draft, exercises: next }, current: Math.max(0, next.indexOf(shown)) };
+  });
+  return (
+    <AddExercises
+      added={exercises.map((e) => e.id)} most={MOST_EXERCISES} fixed={exercises.filter((e) => e.sets.some((s) => s.done)).map((e) => e.id)} missing={new Set()}
+      stage={stage} health={account.health} onToggle={toggle} onClose={onClose}
+    />
+  );
+}
+
+/** A workout without exercises: the member chooses the first one. */
+function EmptyWorkout({ leave, ...props }: Props) {
+  const [adding, setAdding] = useState(false);
+  const { draft } = props.workout;
+  const name = workoutName(draft.name);
+  // While the list is open, the page behind it stays, also after the first exercise. So the exercises are kept here until it closes.
+  const [chosen, setChosen] = useState(props.workout);
+  return (
+    <FormPage title={name}>
+      <p className="lead">{t('Zgjidh ushtrimin e parë. Të tjerët i shton gjatë stërvitjes.')}</p>
+      {mayTrain(props.account?.health ?? null) && props.account?.profile
+        ? <button type="button" className="button button--accent button--big" aria-haspopup="dialog" onClick={() => setAdding(true)}>{t('Shto ushtrime')}</button>
+        : <p>{t('Ushtrimet nuk u hapën. Kontrollo internetin dhe hape prapë faqen.')}</p>}
+      <p><button type="button" className="button button--quiet" onClick={() => leave('/java-ime')}>{t('Hidhe stërvitjen')}</button></p>
+      {adding && <AddToWorkout {...props} workout={chosen} setWorkout={setChosen} onClose={() => { setAdding(false); props.setWorkout(chosen); }} />}
+    </FormPage>
+  );
+}
+
+function Training({ workout, setWorkout, leave, account, history }: Props) {
+  const [asking, setAsking] = useState<'finish' | 'discard' | 'swap' | 'about' | 'tools' | 'sound' | Tool | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   /** A set chosen on the ring. Otherwise the first open one is on the tapes. */
   const [picked, setPicked] = useState<number | null>(null);
@@ -102,14 +176,18 @@ function Training({ userId, opened, account, history }: Props) {
   const circuit = draft.circuit || exercise.circuit !== undefined;
   const profile = account?.profile;
 
+  const unit = useUnit();
+  const [restChoice, setRestChoice] = useRestChoice();
+  const [sound, setSound] = useSoundChoice();
+  /** The record that the last ticked set broke. */
+  const [record, setRecord] = useState<NewRecord | null>(null);
+
   const update = (change: Partial<OpenWorkout>) => setWorkout((before) => ({ ...before, ...change }));
-  const closed = useRef(false);
-  useEffect(() => { if (!closed.current) keepOpenWorkout(userId, workout); }, [userId, workout]);
 
   const replaceExercise = (next: DraftExercise, change: Partial<OpenWorkout> = {}) =>
     update({ draft: { ...draft, exercises: exercises.map((e, i) => (i === current ? next : e)) }, ...change });
 
-  const settle = () => { setAsking(null); setPicked(null); setMissingField(null); setTooShort(false); };
+  const settle = () => { setAsking(null); setPicked(null); setMissingField(null); setTooShort(false); setRecord(null); };
   const goTo = (index: number) => {
     settle();
     update({ current: index });
@@ -117,11 +195,14 @@ function Training({ userId, opened, account, history }: Props) {
     headingRef.current?.focus({ preventScroll: true });
   };
   const { left, add: addRest } = useRest(rest, (r) => update({ rest: r }));
+  const wakeSound = useRestSound(rest, sound);
 
   // As many rounds as possible, from when the member starts the time.
   const { clock } = workout;
   const { left: clockLeft } = useRest(clock && clock !== 'over' ? clock : null, () => setWorkout((before) => ({ ...before, clock: 'over', draft: withoutEmptyRound(before.draft) })));
   const waiting = timed !== undefined && exercise.circuit !== undefined && !clock;
+  // A dark screen would stop the clocks and their sound.
+  useScreenOn(left > 0 || clockLeft > 0);
 
   const travel = isTravel(draft.name);
   const training = { today: draft.date, workouts: history ?? [] };
@@ -135,22 +216,27 @@ function Training({ userId, opened, account, history }: Props) {
     ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal, ...(exercise.circuit && { round: true as const }) }, account.health, training)
     : [];
 
-  const last = history ? lastTime(results, draft, exercise.id) : undefined;
+  const before = history ? lastLogged(results, draft, exercise.id) : undefined;
+  const last = before?.sets;
   // With another weight, last time's repetitions say little.
   // Cardio starts at the minutes of the plan, not at last time's.
   const cardio = isCardio(exercise.id);
   const start = suggested ? last?.map(() => ({ kg: suggested })) : cardio ? undefined : last;
   const { kind, sets } = exercise;
-  const firstOpen = sets.findIndex((s) => !s.done);
+  const working = workingSets(exercise);
+  const firstOpen = openSet(exercise);
   const allDone = firstOpen < 0;
   const row = Math.min(picked ?? (allDone ? sets.length - 1 : firstOpen), sets.length - 1);
   const onRing = sets[row];
+  const isWarmUp = onRing.type === 'warmup';
+  /** Its number among the sets of its kind, from 0. */
+  const place = placeOf(sets, row);
   const shown = shownSet(exercise, row, start);
   for (const field of fieldsOf[kind]) shown[field] = withGoal(exercise, field, shown[field] ?? '');
 
   const replaceSet = (set: DraftSet, change?: Partial<OpenWorkout>) => replaceExercise({ ...exercise, sets: sets.map((s, i) => (i === row ? set : s)) }, change);
   const type = (field: Field, value: string) => {
-    const set = { ...shown, done: onRing.done, [field]: isClock(kind, field) ? typeClock(value) : value };
+    const set = { ...onRing, ...shown, [field]: isClock(kind, field) ? typeClock(value) : value };
     setMissingField(null);
     // A ticked set always holds results that can be saved.
     replaceSet({ ...set, done: set.done && 'set' in readSet(exercise, set) });
@@ -162,12 +248,20 @@ function Training({ userId, opened, account, history }: Props) {
     const ticked = { ...draft, exercises: exercises.map((e, i) => (i === current ? tickSet(e, row, shown) : e)) };
     const after = clockLeft > 0 ? withNextRound(ticked) : ticked;
     // Nothing to rest for after the last set.
-    const seconds = openSets(after) > 0 ? restAfter(after, exercise) : 0;
+    const seconds = openSets(after) > 0 ? restSeconds(restAfter(after, current, row), restChoice, circuit) : 0;
+    const partner = isWarmUp ? null : nextInSuperset(after, current);
+    // A drop set belongs to the set before it, so nothing comes in between.
+    const dropFollows = sets.slice(row + 1).find((s) => !s.done)?.type === 'drop';
+    if (history && !isWarmUp && !onRing.done) {
+      const { sets: earlier = [] } = toSaved({ ...draft, exercises: [exercise] }, null).exercises[0] ?? {};
+      setRecord(newRecord(workoutsBefore(history, { id: draft.id, performed_on: draft.date }), exercise, earlier, read.set));
+    }
     update({
       draft: after,
       rest: seconds > 0 ? { endsAt: Date.now() + seconds * 1000, seconds } : null,
       // In a circuit, every set is followed by the next exercise.
-      ...(circuit && { current: nextExercise(after, current) ?? current }),
+      ...(circuit && !isWarmUp && { current: nextExercise(after, current) ?? current }),
+      ...(partner !== null && !dropFollows && { current: partner }),
     });
   };
 
@@ -177,11 +271,6 @@ function Training({ userId, opened, account, history }: Props) {
   // Not over a timed round, whose button starts the time first.
   const tour = useTour('workout', { isNew: history?.length === 0, ready: history !== null && !waiting && !anyDone && asking === null });
 
-  const leave = (to: string, state?: object) => {
-    closed.current = true;
-    keepOpenWorkout(userId, null);
-    navigate(to, { replace: true, state });
-  };
   // Set before the question, so thinking about the answer doesn't make the workout longer.
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   useTopOfPage(finishedAt);
@@ -189,7 +278,7 @@ function Training({ userId, opened, account, history }: Props) {
   const finish = useSubmit(async () => {
     const minutes = Math.max(1, Math.round(((finishedAt ?? Date.now()) - workout.startedAt) / 60000));
     await saveWorkout({ ...toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes), ...(feeling.current && { feeling: feeling.current }) });
-    leave('/kalendari', { saved: workoutName(draft.name) });
+    leave(`/kalendari/${draft.id}/permbledhja`, { saved: true });
   });
   // Only a personal program, also one the member made, uses the answer.
   const personal = exercises.some((e) => e.slot || e.own);
@@ -212,22 +301,32 @@ function Training({ userId, opened, account, history }: Props) {
     );
   }
 
-  const setName = (i: number) => cardio ? t('Koha') : `${circuit ? t('Raundi') : t('Seria')} ${i + 1}`;
+  const setName = (i: number) => cardio ? t('Koha') : `${sets[i].type === 'warmup' ? t('Ngrohja') : circuit ? t('Raundi') : t('Seria')} ${placeOf(sets, i) + 1}`;
   /** Nothing to compare with: the member never lifted this, and has not chosen a weight yet. */
-  const isFirst = history !== null && kind === 'weight' && !exercise.optionalWeight && !last && !suggested && !shown.kg;
+  const isFirst = history !== null && kind === 'weight' && !isWarmUp && !exercise.optionalWeight && !last && !suggested && !shown.kg;
   const lineOf = () => {
     if (missingField) return missingField === 'kg' ? isFirst && stage ? firstWeight(stage) : t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
     if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
     if (tooShort && !allDone) return t('Mbaje butonin shtypur.');
-    if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: row + 1, time: formatClock(clockLeft) });
+    if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: place + 1, time: formatClock(clockLeft) });
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
-    const place = cardio ? `${exercise.target}.` : circuit ? t('Raundi {n} nga {sets}.', { n: row + 1, sets: sets.length }) : t('Seria {n} nga {sets}.', { n: row + 1, sets: sets.length });
+    if (isWarmUp) return t('Ngrohja {n} nga {sets}. Lehtë, pa u lodhur.', { n: place + 1, sets: sets.length - working.length });
+    const count = { n: place + 1, sets: working.length };
+    const partners = partnersOf(exercises, exercise);
+    const says = [
+      cardio ? `${exercise.target}.` : circuit ? t('Raundi {n} nga {sets}.', count) : t('Seria {n} nga {sets}.', count),
+      onRing.type && typeWords[onRing.type],
+      onRing.done && onRing.rpe && `RPE ${onRing.rpe}.`,
+      partners.length > 0 && t('Superseri me {names}.', { names: partners.map((e) => exerciseName(e.id, e.name).replace(/ \([^)]*\)$/, '')).join(', ') }),
+    ].filter(Boolean);
+    const where = says.join(' ');
+    if (says.length > 1) return where;
     if (isFirst && stage) return `${anyDone ? '' : `${t('Ngrohu më parë.')} `}${firstWeight(stage)}`;
-    if (!anyDone && workout.intro.length) return `${place} ${t('Ngrohu më parë.')}`;
-    if (suggested) return `${place} ${t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}`;
-    if (last?.[row]) return `${place} ${t('Herën e kaluar:')} ${setText(kind, last[row])}`;
-    return place;
+    if (!anyDone && workout.intro.length) return `${where} ${t('Ngrohu më parë.')}`;
+    if (suggested) return `${where} ${t('Sot provo {suggested}.', { suggested: weightText(suggested) })}`;
+    if (last?.[place]) return `${where} ${t('Herën e kaluar:')} ${setText(kind, last[place])}`;
+    return where;
   };
 
   const arrow = 'M5 12h14M13 6l6 6-6 6';
@@ -242,18 +341,25 @@ function Training({ userId, opened, account, history }: Props) {
   };
   const main = mainButton();
   const resting = main.look === 'is-rest';
+  const inRound = circuit || timed !== undefined;
+  const removeExercise = () => {
+    const rest = withoutLonely(exercises.filter((e) => e !== exercise));
+    settle();
+    update({ draft: { ...draft, exercises: rest }, current: Math.min(current, Math.max(0, rest.length - 1)), rest: null });
+  };
+  const note = exercise.note || before?.note;
   const aboutWaits = (!anyDone && workout.intro.length > 0) || Boolean(suggested);
 
   return (
-    <section className="training workout gutter">
+    <section className="training workout gutter" onClick={wakeSound} onTouchEnd={wakeSound}>
       <title>{`${workoutName(draft.name)}, Trupi365`}</title>
       <ol className="workout__steps" aria-label={t('Ushtrimet')}>
         {exercises.map((e, i) => {
           const done = doneSets(e);
           return (
             <li key={e.id}>
-              <button type="button" aria-current={i === current ? 'step' : undefined} aria-label={t('{n}. {name}, {done} nga {sets} seri', { n: i + 1, name: exerciseName(e.id, e.name), done, sets: e.sets.length })} onClick={() => goTo(i)}>
-                <span><i style={{ width: `${(done / e.sets.length) * 100}%` }} /></span>
+              <button type="button" aria-current={i === current ? 'step' : undefined} aria-label={t('{n}. {name}, {done} nga {sets} seri', { n: i + 1, name: exerciseName(e.id, e.name), done, sets: workingSets(e).length })} onClick={() => goTo(i)}>
+                <span><i style={{ width: `${(done / workingSets(e).length) * 100}%` }} /></span>
               </button>
             </li>
           );
@@ -266,17 +372,23 @@ function Training({ userId, opened, account, history }: Props) {
           <button type="button" className="button button--quiet workout__about" data-waiting={aboutWaits} aria-haspopup="dialog" aria-label={t('Rreth ushtrimit')} onClick={() => setAsking('about')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6v.01" /></svg>
           </button>
+          <button type="button" className="button button--quiet workout__tools" aria-haspopup="dialog" onClick={() => setAsking('tools')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M17 7h3M14 4v6M4 17h3M13 17h7M10 14v6" /></svg>
+            {t('Mjetet')}
+          </button>
+          {record && <RecordNote record={record} />}
         </div>
 
         <div className="workout__work">
           <h1 ref={headingRef} tabIndex={-1}><ExerciseName id={exercise.id} name={exercise.name} /></h1>
           <p className={missingField || tooShort ? 'workout__line is-wrong' : 'workout__line'} role="status">{lineOf()}</p>
+          {note && <button type="button" className="workout__note" aria-haspopup="dialog" onClick={() => setAsking('note')}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.pen} /></svg><span>{note}</span></button>}
 
           {fieldsOf[kind].map((field) => (
             <Tape
               key={`${exercise.id}-${field}`} scale={tapeScale(exercise, field)} text={shown[field] ?? ''} value={parseField(kind, field, shown[field] ?? '')}
-              unit={exercise.perSide && field === 'reps' ? t('për çdo anë') : isClock(kind, field) ? t('min') : fieldNames[field]}
-              label={`${setName(row)}, ${isClock(kind, field) ? t('koha në minuta dhe sekonda') : fieldNames[field]}`}
+              unit={exercise.perSide && field === 'reps' ? t('për çdo anë') : isClock(kind, field) ? t('min') : fieldName(field)}
+              label={`${setName(row)}, ${isClock(kind, field) ? t('koha në minuta dhe sekonda') : fieldName(field)}`}
               format={(value) => formatField(kind, field, value)} inputMode={field === 'kg' ? 'decimal' : 'numeric'}
               placeholder={field === 'kg' && exercise.optionalWeight ? '0' : undefined}
               wrong={missingField === field} onChange={(value) => type(field, value)}
@@ -317,11 +429,11 @@ function Training({ userId, opened, account, history }: Props) {
         <Sheet title={exerciseName(exercise.id, exercise.name)} className="sheet--workout" onClose={() => setAsking(null)}>
           <StopSigns />
           <dl>
-            <div><dt>{workoutName(draft.name)}</dt><dd>{!cardio && `${sets.length} × `}{exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}</dd></div>
+            <div><dt>{workoutName(draft.name)}</dt><dd>{!cardio && `${working.length} × `}{exercise.target}{exercise.perSide && <> {t('për çdo anë')}</>}</dd></div>
             {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
-          {change && suggested && <p><b>{t('Sot provo {suggested}\u00a0kg.', { suggested: formatNumber(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
+          {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
           {workout.intro.map((line) => <p key={line}>{line}</p>)}
           {/* Also here, because the rest clock takes the place of its button. */}
           {swaps.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('swap')}>{t('Ndërro ushtrimin')}</button>}
@@ -335,13 +447,49 @@ function Training({ userId, opened, account, history }: Props) {
               const plan = exercise.circuit ? { ...programPlan(item), circuit: exercise.circuit, rest: exercise.rest } : programPlan(item);
               return (
                 <li key={item.id}>
-                  <button type="button" onClick={() => { replaceExercise(draftExercise(plan), { rest: null }); settle(); }}>
+                  <button type="button" onClick={() => { replaceExercise({ ...draftExercise(plan), ...(exercise.superset !== undefined && { superset: exercise.superset }) }, { rest: null }); settle(); }}>
                     <b><ExerciseName id={plan.id} name={plan.name} /></b><small>{plan.target}{plan.perSide && <> {t('për çdo anë')}</>}</small>
                   </button>
                 </li>
               );
             })}
           </ul>
+        </Sheet>
+      )}
+      {asking === 'tools' && (
+        <ToolsSheet
+          exercise={exercise} inRound={inRound} barbell={kind === 'weight' && toolOf(exercise.id) === 'barbell'} noteWaits={!exercise.note && Boolean(before?.note)}
+          canAdd={Boolean(profile) && mayTrain(account?.health ?? null)} others={exercises.length > 1} onOpen={setAsking} onClose={() => setAsking(null)}
+        />
+      )}
+      {asking === 'set' && (
+        <SetSheet
+          title={setName(row)} exercise={exercise} set={onRing} onClose={() => setAsking(null)}
+          onChange={(change) => {
+            const next = withSet(exercise, row, change);
+            replaceExercise(next.exercise);
+            setPicked(next.index === openSet(next.exercise) ? null : next.index);
+          }}
+          onRemove={mayRemoveSet(exercise, onRing) ? () => { replaceExercise({ ...exercise, sets: sets.filter((_, i) => i !== row) }); settle(); } : undefined}
+        />
+      )}
+      {asking === 'note' && <NoteSheet exercise={exercise} before={before?.note} onChange={(text) => replaceExercise({ ...exercise, note: text || undefined })} onClose={() => setAsking(null)} />}
+      {asking === 'warmup' && <WarmUpSheet exercise={exercise} last={start} onAdd={(added) => { replaceExercise(withWarmUps(exercise, added)); settle(); }} onClose={() => setAsking(null)} />}
+      {asking === 'plates' && <PlatesSheet exercise={exercise} last={start} onClose={() => setAsking(null)} />}
+      {asking === 'superset' && <SupersetSheet exercises={exercises} id={exercise.id} onChange={(next) => update({ draft: { ...draft, exercises: next } })} onClose={() => setAsking(null)} />}
+      {asking === 'add' && <AddToWorkout {...{ workout, setWorkout, account, history }} onClose={() => setAsking(null)} />}
+      {asking === 'settings' && (
+        <WorkoutSettings
+          rest={restChoice} onRest={(value) => { setRestChoice(value); if (value === 0) update({ rest: null }); }} soundOn={sound !== null} onSound={() => setAsking('sound')} onClose={() => setAsking(null)}
+          unit={unit} onUnit={(next) => { keepUnit(next); setWorkout((now) => withUnit(now, next)); }}
+        />
+      )}
+      {asking === 'sound' && <SoundSheet value={sound} onChange={setSound} canBeOff onClose={() => setAsking('settings')} />}
+      {asking === 'remove' && (
+        <Sheet title={t('Hiq ushtrimin')} className="sheet--workout" onClose={() => setAsking(null)}>
+          <ConfirmBox label={t('Hiq ushtrimin')} no={t('Jo, mbaje')} yes={t('Po, hiqe')} danger onNo={() => setAsking(null)} onYes={removeExercise}>
+            <b>{exerciseName(exercise.id, exercise.name)}</b> {doneSets(exercise) > 0 ? t('Seritë që ke shënuar për këtë ushtrim fshihen.') : t('Vetëm për sot.')}
+          </ConfirmBox>
         </Sheet>
       )}
       {asking === 'finish' && (

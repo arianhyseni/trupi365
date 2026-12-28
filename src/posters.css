@@ -762,6 +762,42 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .rest-day__how .still img { scale: 1; }
 @media (max-height: 700px) { .rest-day__how[data-effort] .still { height: 110px; } }
 
+/* Activities */
+.activities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.activities button { display: grid; justify-items: center; align-content: end; gap: 6px; width: 100%; height: 100%; min-height: 132px; padding: 12px 6px; border-radius: 20px; background: var(--card); transition: scale 0.3s; }
+.activities button:hover { background: var(--glow); }
+.activities button:active { scale: 0.95; }
+.activities .still { width: 60px; height: 74px; }
+.activities b { font-weight: 550; line-height: 1.2; text-wrap: balance; }
+.activity .weigh { border-radius: 20px; background: var(--card); overflow: hidden; }
+.add-activity .still { width: 34px; }
+.cal__day li > div { flex: none; display: grid; gap: 6px; }
+
+/* What a workout was */
+.poster--page > .summary__numbers { max-width: none; }
+.summary__numbers { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 14px; }
+.summary__numbers b { display: block; font-size: var(--t-number); font-weight: 750; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.summary__numbers span { font-size: var(--t-small); }
+.summary__parts { display: grid; gap: 22px; width: 100%; max-width: 1100px; margin: 20px auto 0; padding-inline: clamp(20px, 5vw, 56px); }
+.summary__parts > div { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.summary__bodies { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 30px; }
+.summary__bodies .body-map { width: auto; height: 210px; }
+.summary__row { display: flex; align-items: center; gap: 12px; font-weight: 500; line-height: 1.35; }
+.summary__exercises .exercise-rows__dose b { white-space: nowrap; font-weight: 500; }
+.summary__ways { justify-content: center; margin-block: 24px 60px; }
+.diary { display: grid; gap: 16px; }
+.diary h2 { font-size: var(--t-head); }
+.diary .choice__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.diary .choice button { min-width: 0; padding-inline: 2px; line-height: 1.1; }
+.diary p:empty { display: none; }
+@media (min-width: 900px) {
+  .summary__parts { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .summary__numbers { gap: 6px 44px; }
+  .activities { gap: 16px; }
+  .activities button { min-height: 170px; }
+  .activities .still { width: 80px; height: 100px; }
+}
+
 /* The reports below "Progresi": records, muscles, one month and the measurements */
 .progress__pics { padding: 20px var(--side) 0; }
 .progress__pics .pic { min-height: 132px; }

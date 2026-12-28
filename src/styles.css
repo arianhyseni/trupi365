@@ -993,7 +993,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .workout .exercise-figure .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); margin-inline: auto; translate: 0 0; }
 .workout .exercise-figure .body-map { height: var(--tall); }
 .workout .exercise-figure__side .button { gap: 0; width: 48px; padding: 0; font-size: 0; }
-.workout__about { position: absolute; left: 0; bottom: 8px; width: 48px; padding: 0; }
+.workout .workout__about { position: absolute; left: 0; bottom: 8px; width: 48px; padding: 0; }
 .workout__about[data-waiting='true']::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
 .workout__work { text-align: center; }
 .workout h1 { margin-top: 6px; font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
@@ -1065,12 +1065,56 @@ html:has(.sheet[open]) { overflow: hidden; }
 .set-ring__button output { margin-top: 3px; font-size: var(--t-small); font-weight: 450; line-height: 1; font-variant-numeric: tabular-nums; }
 .set-ring__button.is-rest output { margin: 0 0 6px; font-size: var(--t-number); font-weight: 550; letter-spacing: -0.03em; }
 
+.form-page .lead + .button--big { margin-top: 18px; }
+.workout__tools { position: absolute; left: 0; bottom: 64px; gap: 8px; min-height: 48px; padding-inline: 14px; }
+.workout .record { position: absolute; z-index: 1; inset: 0 0 auto; width: fit-content; max-width: 100%; margin-inline: auto; animation: day-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* The note of the exercise, from today or the last time. One line, and a press opens all of it. */
+.workout__note, .logged__note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t-small); color: var(--soft); }
+.workout__note { max-width: 100%; margin: 2px auto 0; padding-inline: 14px; border-radius: 14px; background: var(--tint); }
+.workout__note span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.workout__note svg, .logged__note svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.logged__note { width: 100%; border-top: 1px solid var(--line); text-align: left; }
+/* Warm-ups are thinner on the ring, because they don't count. */
+.set-ring [data-type='warmup'] path { stroke-width: 6; }
+
 .sheet--workout .sheet__body { display: grid; gap: 14px; }
 .sheet--workout dl { display: grid; gap: 12px; }
 .sheet--workout dt { font-size: var(--t-small); color: var(--soft); }
 .sheet--workout dd span:not(:last-child)::after { content: ', '; }
 .sheet--workout .stop-signs { padding: 12px 16px; border-radius: 18px; background: var(--tint); }
 .workout__discard { min-height: 48px; color: var(--link); }
+:is(.sheet--workout, .activity) .weigh { margin: 0; padding: 0; }
+:is(.sheet--workout, .activity) .weigh .tape { margin: 4px 0 0; }
+.sheet--workout .weigh { background: none; }
+.tool__says { margin-top: 10px; }
+.own__superset { width: 100%; margin-block: 0 12px; }
+.sheet:has(.own__superset) { max-height: 94dvh; }
+.own__with { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--link); }
+.sheet--workout .pads { gap: 18px 8px; }
+.effort .choice__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.effort .choice__options button { display: grid; justify-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 4px; }
+.effort b { font-size: var(--t-head); line-height: 1.1; }
+.effort small { font-size: var(--t-small); white-space: nowrap; }
+.warm-up { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; min-height: 84px; }
+.warm-up li { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 10px 4px; border-radius: 18px; background: var(--tint); }
+.warm-up b { font-size: var(--t-head); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.warm-up :is(small, span) { font-size: var(--t-small); font-weight: 400; color: var(--soft); }
+/* The end of a bar, with real plates on it */
+.bar { --tall: 150px; --steel: linear-gradient(#8b929d, #eef1f5 30%, #a9b0ba 55%, #5b616b); position: relative; overflow-x: clip; display: flex; align-items: center; height: calc(var(--tall) + 26px); padding: 0 0 26px 54px; }
+.bar::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--tall) / 2 - 7px); height: 14px; background: var(--steel); }
+/* The end of the bar comes out of the last plate. */
+.bar span:last-child::after { content: ''; position: absolute; z-index: 1; left: calc(50% + 2px); top: calc(50% - 7px); width: 600px; height: 14px; border-radius: 7px 0 0 7px; background: var(--steel); }
+.bar span { position: relative; width: 40px; height: var(--tall); }
+.bar img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; translate: -50% -50%; scale: -1 1; }
+.bar b { position: absolute; top: 100%; width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.sheet--workout .superset button { align-content: center; gap: 4px; min-height: 0; padding: 8px 4px; border: 2px solid var(--line); background: none; }
+.sheet--workout .superset button[aria-pressed='true'] { border-color: var(--main); background: var(--tint); }
+.superset .still { width: 48px; height: 48px; background: none; }
+.superset b { font-size: var(--t-small); }
+.superset .english-name { display: none; }
+@media (max-height: 700px) { .bar { --tall: 92px; } }
+@media (max-height: 560px) { .bar { --tall: 64px; } }
+@media (min-width: 700px) { .sheet--workout .superset { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sheet--workout:has(.superset) { max-width: 800px; } }
 .swap button { display: block; width: 100%; padding-block: 13px; border-top: 1px solid var(--line); text-align: left; }
 .swap button:hover b { color: var(--link); }
 .swap small { display: block; font-size: var(--t-small); color: var(--soft); }
@@ -1188,6 +1232,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 .weights__exact label:focus-within { border-color: var(--main); }
 .weights__exact input { width: 3.4em; height: 46px; border: 0; background: none; color: var(--ink); text-align: right; font-size: var(--t-head); font-weight: 550; outline: 0; }
 .weights__choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.sets__type { display: grid; justify-items: center; align-content: center; width: calc(100% + 14px); height: 48px; margin-left: -7px; border-radius: 12px; line-height: 1.1; }
+.sets__type:hover { background: var(--tint); }
+.sets__type[data-type] { font-weight: 650; color: var(--link); }
+.sets__type small { font-size: 11px; color: var(--soft); }
 .sets__problem { padding-bottom: 10px; font-size: var(--t-small); color: #ffb4a8; }
 .sets__add { width: 100%; min-height: 46px; border-top: 1px solid var(--line); color: var(--link); }
 .logged { padding: 20px 16px 8px; }

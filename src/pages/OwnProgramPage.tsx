@@ -15,12 +15,14 @@ import { ExerciseName } from '../components/ExerciseName';
 import { FormError, FormPage } from '../components/FormParts';
 import { MuscleSets } from '../components/MuscleSets';
 import { DoseSheet, NameSheet } from '../components/OwnSheets';
+import { SupersetSheet } from '../components/WorkoutTools';
 import { Mark, ProgramReview, Seal, verdictTitle } from '../components/ProgramReview';
 import { Rich } from '../components/Rich';
 import { figures } from '../data/figures';
 import { isCardio } from '../data/ownExtras';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { todayIso } from '../lib/date';
+import { partnersOf, withoutLonely } from '../lib/superset';
 import { isPerSide, mayAdd, minutesOf, moveDay, muscleWork, ownDose, ownLibrary, ownLimits, ownMinutes, ownName, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from '../lib/ownProgram';
 import { stageOf, type Stage } from '../lib/program';
 import { checks, missingMuscles, reviewOwn } from '../lib/review';
@@ -62,7 +64,7 @@ function Builder({ profile, health, saved, stage }: Props) {
   const [days, setDays] = useState<OwnDay[]>(kept ?? (saved?.length ? saved : state?.days ?? []));
   const [changed, setChanged] = useState(kept !== null);
   const [day, setDay] = useState(() => (days.length ? Math.min(...days.map((d) => d.day)) : 0));
-  const [open, setOpen] = useState<'add' | 'name' | { dose: string } | null>(null);
+  const [open, setOpen] = useState<'add' | 'name' | { dose: string } | { superset: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [empty, setEmpty] = useState(false);
   /** Asks once more before saving a program with a serious remark. */
@@ -87,7 +89,7 @@ function Builder({ profile, health, saved, stage }: Props) {
   const workout = days.find((d) => d.day === day);
   const exercises = workout?.exercises ?? [];
   const setExercises = (next: OwnExercise[]) =>
-    change(workout ? days.map((d) => (d === workout ? { ...d, exercises: next } : d)) : [...days, { day, name: '', exercises: next }]);
+    change(workout ? days.map((d) => (d === workout ? { ...d, exercises: withoutLonely(next) } : d)) : [...days, { day, name: '', exercises: next }]);
 
   const leave = () => {
     keepOwnDraft(userId, null);
@@ -102,7 +104,7 @@ function Builder({ profile, health, saved, stage }: Props) {
     leave();
   });
 
-  const dosed = typeof open === 'object' && open ? exercises.find((e) => e.id === open.dose) : undefined;
+  const dosed = typeof open === 'object' && open && 'dose' in open ? exercises.find((e) => e.id === open.dose) : undefined;
   const remarks = useMemo(() => (days.length ? reviewOwn(days, stage, health, profile.split) : null), [days, stage, health, profile.split]);
   const serious = remarks?.some((r) => r.severity === 'high') ?? false;
   const week = days.flatMap((d) => d.exercises).map(muscleWork);
@@ -145,6 +147,7 @@ function Builder({ profile, health, saved, stage }: Props) {
                     {figures[e.id] ? <img src={figures[e.id]!.still} alt="" width="440" height="550" /> : <span />}
                     <span>
                       <b><ExerciseName id={e.id} name={name} /></b>
+                      {e.superset !== undefined && <small className="own__with">{t('Superseri me {names}.', { names: partnersOf(exercises, e).map((o) => byId.get(o.id)!.name).join(', ') })}</small>}
                       {remark && <span className={`own__flag is-${remark.severity}`}><Mark kind={remark.severity} />{mayAdd(e.id, stage, health) ? checks[remark.check] : t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</span>}
                     </span>
                     <span className="own__sets">
@@ -213,6 +216,13 @@ function Builder({ profile, health, saved, stage }: Props) {
             setExercises(next);
           }}
           onRemove={() => { setExercises(exercises.filter((e) => e !== dosed)); close(); }}
+          onSuperset={!isCardio(dosed.id) && exercises.filter((e) => !isCardio(e.id)).length > 1 ? () => setOpen({ superset: dosed.id }) : undefined}
+        />
+      )}
+      {typeof open === 'object' && open && 'superset' in open && (
+        <SupersetSheet
+          exercises={exercises.filter((e) => !isCardio(e.id)).map((e) => ({ ...e, name: byId.get(e.id)!.name }))} id={open.superset} onClose={close}
+          onChange={(next) => setExercises(exercises.map((e) => { const { superset: _, ...rest } = e; const superset = next.find((n) => n.id === e.id)?.superset; return superset === undefined ? rest : { ...rest, superset }; }))}
         />
       )}
       {open === 'name' && workout && (

@@ -9,7 +9,7 @@ import { useUserId } from '../account/useUserId';
 import { useSignOut } from '../account/useSignOut';
 import { useSubmit } from '../account/useSubmit';
 import plate from '../assets/bar/plate.webp';
-import { Choice, sexOptions } from '../components/Choice';
+import { Choice, unitOptions, sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EditForm } from '../components/EditForm';
@@ -27,12 +27,13 @@ import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/bo
 import { formatDate } from '../lib/date';
 import { formatNumber } from '../lib/text';
 import { trainingDaysOf } from '../lib/trainingDays';
+import { keepUnit, useUnit } from '../lib/units';
 import { useRoom, type Room } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'rifillimi';
+type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'njesia' | 'rifillimi';
 
 /** The window of each part: the question on top, and the background of its topic. */
 const windows: Record<Part, { title: string; room: Room; className?: string }> = {
@@ -46,6 +47,7 @@ const windows: Record<Part, { title: string; room: Room; className?: string }> =
   java: { title: t('Cilat ditë ke?'), room: 'week', className: 'sheet--part sheet--tall sheet--two' },
   shendeti: { title: t('Shëndeti'), room: 'health', className: 'sheet--part' },
   llogaria: { title: t('Llogaria'), room: 'account' },
+  njesia: { title: t('Peshat'), room: 'account' },
   rifillimi: { title: t('Fillo nga e para'), room: 'account' },
 };
 
@@ -59,6 +61,7 @@ export function ProfilePage() {
   const [picked, setPicked] = useState<Sport | null>(null);
   useSportColor(picked ?? account?.profile?.sport);
   useRoom('account');
+  const unit = useUnit();
   if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
@@ -95,6 +98,12 @@ export function ProfilePage() {
           </button>
         </li>
         <li>
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpen('njesia')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10" /></svg>
+            {t('Peshat')}: {unit}
+          </button>
+        </li>
+        <li>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen('rifillimi')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9" /></svg>
             {t('Fillo nga e para')}
@@ -113,6 +122,7 @@ export function ProfilePage() {
           {open === 'java' && <WeekForm {...part} />}
           {open === 'shendeti' && <Health {...part} health={health} />}
           {open === 'llogaria' && <AccountActions />}
+          {open === 'njesia' && <div className="part-choice"><Choice label={t('Peshat e ushtrimeve')} options={unitOptions} value={unit} onChange={keepUnit} /><p className="muted">{t('Pesha e trupit mbetet në kilogramë. Zgjedhja vlen në këtë pajisje.')}</p></div>}
           {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
       )}
