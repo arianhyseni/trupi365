@@ -14,7 +14,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EditForm } from '../components/EditForm';
 import { FormError, FormPage } from '../components/FormParts';
-import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Face } from '../components/Face';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
@@ -230,7 +230,7 @@ function PersonForm({ profile, health, reload, close }: PartProps & { health: Sa
   const check = () => {
     if (readBirthYear(birthYear) === null) return BIRTH_YEAR_PROBLEM;
     if (!askHealth) return null;
-    if (healthOpen) return healthProblem(draft, sex);
+    if (healthOpen) return healthProblem(draft, questionsFor(sex));
     setHealthOpen(true);
     return '';
   };
@@ -388,7 +388,7 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
 function HealthForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const [draft, setDraft] = useState(() => healthDraft(health, profile.sex));
   return (
-    <PartForm room="health" check={() => healthProblem(draft, profile.sex)} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
+    <PartForm room="health" check={() => healthProblem(draft, questionsFor(profile.sex))} save={() => saveHealth(healthAnswers(draft, profile.sex))} {...{ reload, close }}>
       <HealthFields sex={profile.sex} value={draft} onChange={(changes) => setDraft((d) => ({ ...d, ...changes }))} />
     </PartForm>
   );
