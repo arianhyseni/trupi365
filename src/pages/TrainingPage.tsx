@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import type { Account } from '../account/data';
@@ -36,12 +36,13 @@ import { partnersOf, withoutLonely } from '../lib/superset';
 import { firstWeight } from '../lib/effort';
 import { weightChange, type WeightChange } from '../lib/progress';
 import { comparable, travelling } from '../lib/travel';
-import { keepUnit, useUnit, weightText } from '../lib/units';
+import { keepUnit, toShown, useUnit, weightText } from '../lib/units';
 import { changedWeight, toolOf } from '../lib/weights';
 import {
   doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldName, fieldsOf, formatClock, formatField, isClock, lastLogged, mayRemoveSet, nextExercise, nextInSuperset, openSet, openSets, parseField, placeOf, readSet, setText, shownSet, tickSet, toSaved, typeClock, withSet, withWarmUps, workingSets,
   type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
 } from '../lib/training';
+import { isLight, lightSetFor, lightSetWaits, moveLightSet, withoutLightSet } from '../lib/warmUp';
 import { tapeScale, withGoal } from '../lib/tape';
 import { useRest } from '../lib/useRest';
 import { useRestSound } from '../lib/useRestSound';
@@ -235,7 +236,22 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   /** Its number among the sets of its kind, from 0. */
   const place = placeOf(sets, row);
   const shown = shownSet(exercise, row, start);
-  for (const field of fieldsOf[kind]) shown[field] = withGoal(exercise, field, shown[field] ?? '');
+  const onLight = isLight(onRing);
+  const light = onLight ? lightSetFor(exercise, parseField(kind, 'kg', shownSet(exercise, sets.findIndex((s) => s.type !== 'warmup'), start).kg ?? '')) : null;
+  if (light) {
+    shown.kg = onRing.kg ?? (light.weight === undefined ? '' : formatField(kind, 'kg', light.weight));
+    shown.reps = onRing.reps ?? String(light.reps);
+  }
+  /** The light set has its own number of repetitions on the tape. */
+  const onTape = light ? { ...exercise, range: undefined, target: String(light.reps) } : exercise;
+  for (const field of fieldsOf[kind]) shown[field] = withGoal(onTape, field, shown[field] ?? '');
+
+  // A weight that is already the lightest one needs no light set.
+  const startKg = start?.[0]?.kg;
+  const pointless = lightSetWaits(exercise) && startKg !== undefined && lightSetFor(exercise, toShown(startKg)) === null;
+  useLayoutEffect(() => {
+    if (pointless) setWorkout((now) => ({ ...now, draft: { ...now.draft, exercises: now.draft.exercises.map((e, i) => (i === now.current ? withoutLightSet(e) : e)) } }));
+  }, [pointless, setWorkout]);
 
   const replaceSet = (set: DraftSet, change?: Partial<OpenWorkout>) => replaceExercise({ ...exercise, sets: sets.map((s, i) => (i === row ? set : s)) }, change);
   const type = (field: Field, value: string) => {
@@ -270,6 +286,8 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
 
   const next = nextExercise(draft, current);
   const anyDone = exercises.some((e) => doneSets(e) > 0);
+  /** Also after a warm-up set alone. */
+  const warmedUp = anyDone || exercises.some((e) => e.sets.some((s) => s.done));
   const missing = openSets(draft);
   // Not over a timed round, whose button starts the time first.
   const tour = useTour('workout', { isNew: history?.length === 0, ready: history !== null && !waiting && !anyDone && asking === null });
@@ -314,6 +332,9 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
     if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: place + 1, time: formatClock(clockLeft) });
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
+    if (onLight && !onRing.done) {
+      return shown.kg ? t('Ngrohu, pastaj bëj një seri të lehtë.') : t('Ngrohu, pastaj bëj një seri të lehtë, me më pak se gjysmën e peshës që do të përdorësh.');
+    }
     if (isWarmUp) return t('Ngrohja {n} nga {sets}. Lehtë, pa u lodhur.', { n: place + 1, sets: sets.length - working.length });
     const count = { n: place + 1, sets: working.length };
     const partners = partnersOf(exercises, exercise);
@@ -325,8 +346,8 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
     ].filter(Boolean);
     const where = says.join(' ');
     if (says.length > 1) return where;
-    if (isFirst && stage) return `${anyDone ? '' : `${t('Ngrohu më parë.')} `}${firstWeight(stage)}`;
-    if (!anyDone && workout.intro.length) return `${where} ${t('Ngrohu më parë.')}`;
+    if (isFirst && stage) return `${warmedUp ? '' : `${t('Ngrohu më parë.')} `}${firstWeight(stage)}`;
+    if (!warmedUp && workout.intro.length) return `${where} ${t('Ngrohu më parë.')}`;
     if (suggested) return `${where} ${t('Sot provo {suggested}.', { suggested: weightText(suggested) })}`;
     if (last?.[place]) return `${where} ${t('Herën e kaluar:')} ${setText(kind, last[place])}`;
     return where;
@@ -348,7 +369,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   const removeExercise = () => {
     const rest = withoutLonely(exercises.filter((e) => e !== exercise));
     settle();
-    update({ draft: { ...draft, exercises: rest }, current: Math.min(current, Math.max(0, rest.length - 1)), rest: null });
+    update({ draft: moveLightSet(draft, { ...draft, exercises: rest }), current: Math.min(current, Math.max(0, rest.length - 1)), rest: null });
   };
   const note = exercise.note || before?.note;
   const aboutWaits = (!anyDone && workout.intro.length > 0) || Boolean(suggested) || Boolean(advice?.why);
@@ -389,7 +410,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
 
           {fieldsOf[kind].map((field) => (
             <Tape
-              key={`${exercise.id}-${field}`} scale={tapeScale(exercise, field)} text={shown[field] ?? ''} value={parseField(kind, field, shown[field] ?? '')}
+              key={`${exercise.id}-${field}`} scale={tapeScale(onTape, field)} text={shown[field] ?? ''} value={parseField(kind, field, shown[field] ?? '')}
               unit={exercise.perSide && field === 'reps' ? t('për çdo anë') : isClock(kind, field) ? t('min') : fieldName(field)}
               label={`${setName(row)}, ${isClock(kind, field) ? t('koha në minuta dhe sekonda') : fieldName(field)}`}
               format={(value) => formatField(kind, field, value)} inputMode={field === 'kg' ? 'decimal' : 'numeric'}
@@ -403,6 +424,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
               : picked !== null && onRing.done ? <Pad label={t('Hiqe')} icon={padIcons.undo} onClick={() => { replaceSet({ ...onRing, done: false }); settle(); }} />
               : allDone && cardio ? <span />
               : allDone ? <Pad label={circuit ? t('Shto raund') : t('Shto seri')} icon={padIcons.plus} onClick={() => replaceExercise({ ...exercise, sets: [...sets, { done: false }] })} />
+              : onLight ? <Pad label={t('Kaloje')} icon={padIcons.skip} onClick={() => { replaceExercise(withoutLightSet(exercise)); settle(); }} />
               : swaps.length > 0 ? <Pad label={t('Ndërro')} icon={padIcons.switch} aria-haspopup="dialog" onClick={() => setAsking('swap')} /> : <span />}
             <SetRing
               sets={sets} row={picked === null && allDone ? -1 : row} rest={resting && rest ? left / rest.seconds : null} onPick={(i) => { setMissingField(null); setPicked(i === firstOpen ? null : i); }}
@@ -439,8 +461,9 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
           {figure?.first && <div className="sheet__rhythm"><h3>{t('Frymëmarrja')}</h3><Rhythm figure={figure} /></div>}
           {advice?.why && <p>{advice.kg && <b>{t('Sot provo {suggested}.', { suggested: weightText(advice.kg) })}</b>} {advice.why}</p>}
           {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
+          {lightSetWaits(exercise) && <p><b>{t('Një seri e lehtë në fillim.')}</b> {t('Me pak peshë dhe më shumë përsëritje, muskujt përgatiten për këtë lëvizje. Nuk numërohet te rezultatet.')}</p>}
           {workout.intro.map((line) => <p key={line}>{line}</p>)}
-          {/* Also here, because the rest clock takes the place of its button. */}
+          {/* Also here, because the rest clock and the light set take the place of its button. */}
           {swaps.length > 0 && <button type="button" className="button button--quiet" onClick={() => setAsking('swap')}>{t('Ndërro ushtrimin')}</button>}
         </Sheet>
       )}
@@ -452,7 +475,11 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
               const plan = exercise.circuit ? { ...programPlan(item), circuit: exercise.circuit, rest: exercise.rest } : programPlan(item);
               return (
                 <li key={item.id}>
-                  <button type="button" onClick={() => { replaceExercise({ ...draftExercise(plan), ...(exercise.superset !== undefined && { superset: exercise.superset }) }, { rest: null }); settle(); }}>
+                  <button type="button" onClick={() => {
+                    const swapped = { ...draftExercise(plan), ...(exercise.superset !== undefined && { superset: exercise.superset }) };
+                    update({ draft: moveLightSet(draft, { ...draft, exercises: exercises.map((e, i) => (i === current ? swapped : e)) }), rest: null });
+                    settle();
+                  }}>
                     <b><ExerciseName id={plan.id} name={plan.name} /></b><small>{plan.target}{plan.perSide && <> {t('për çdo anë')}</>}</small>
                   </button>
                 </li>

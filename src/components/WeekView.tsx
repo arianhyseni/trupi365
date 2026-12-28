@@ -5,6 +5,7 @@ import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { isCardio } from '../data/ownExtras';
 import { weekdays } from '../data/plans';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
+import { lightSetAt } from '../lib/warmUp';
 import { askTours } from '../lib/help';
 import { lazyPart } from '../lib/lazyPart';
 import type { SavedWorkout } from '../lib/training';
@@ -162,7 +163,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
             {day === null ? summary ?? <MuscleSets exercises={allExercises} pointOut={own || !advice} /> : selected ? (
               <>
                 <h2>{ownDetails ? weekdays[day] : t('{day}, {count} ushtrime', { day: weekdays[day], count: selected.exercises.length })}</h2>
-                {ownDetails ?? <DayRows exercises={selected.exercises} />}
+                {ownDetails ?? <DayRows exercises={selected.exercises} circuit={selected.circuit} />}
               </>
             ) : (
               <>
@@ -231,14 +232,17 @@ const WholeWeek = ({ lit }: { lit: number }) => (
   </>
 );
 
-/** The exercises of a workout, each one a link to its page. */
-export const DayRows = ({ exercises }: Pick<WeekWorkout, 'exercises'>) => (
-  <ul className="day-list exercise-rows">
-    {exercises.map((e) => (
-      <li key={e.name}>
-        <Link to={e.link}><ExerciseStill id={e.plan.id} /><span><ExerciseName id={e.plan.id} name={e.name} /></span></Link>
-        <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
-      </li>
-    ))}
-  </ul>
-);
+/** The exercises of a workout, each one a link to its page. The light set stands with the exercise it comes before. */
+export const DayRows = ({ exercises, circuit = false }: Pick<WeekWorkout, 'exercises'> & { circuit?: boolean }) => {
+  const light = lightSetAt(exercises.map((e) => e.plan), circuit);
+  return (
+    <ul className="day-list exercise-rows">
+      {exercises.map((e, i) => (
+        <li key={e.name}>
+          <Link to={e.link}><ExerciseStill id={e.plan.id} /><span><ExerciseName id={e.plan.id} name={e.name} />{i === light && <small>{t('Nis me 1 seri të lehtë')}</small>}</span></Link>
+          <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};

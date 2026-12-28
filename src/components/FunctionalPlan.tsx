@@ -11,7 +11,7 @@ export function FunctionalPlan({ workout: { exercises, timed } }: { workout: Wee
       {strength.length > 0 && <section><h3>{t('Forcë')}</h3><DayRows exercises={strength} /></section>}
       <section>
         <h3>{timed ? t('Rrethi, {timed} minuta me kohë', { timed }) : round[0].sets === 1 ? t('Rrethi, 1 herë') : t('Rrethi, {sets} herë', { sets: round[0].sets })}</h3>
-        <DayRows exercises={round} />
+        <DayRows exercises={round} circuit />
       </section>
     </div>
   );
