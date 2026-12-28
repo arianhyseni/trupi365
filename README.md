@@ -84,6 +84,7 @@ The app is this site inside an Android shell made with Capacitor, in `android`. 
 - `src/lib/phone.ts` holds what only the app does: the back button, the color behind the clock, pages for a new tab, and sharing a picture. Elsewhere, `inApp` (`src/lib/app.ts`) tells the two apart. The app has no admin panel.
 - The pages open under the address `https://trupi365.com`, so links in emails lead to the website.
 - Google refuses its website button inside apps, so the app shows the phone's own list of accounts (`src/account/googleInApp.ts`). For that, Google Cloud needs an Android client with the app ID and the SHA-1 of every key the app is signed with, also the one Google Play signs with.
+- For Google Play, `scripts/app.ps1` (PowerShell 7) does the whole build from `main` and signs it: `.\scripts\app.ps1 -SetupSigning` once makes the key, then `.\scripts\app.ps1` writes the `.aab` to `release`. The key and its password stay on the owner's computer.
 - `android/keystore.properties` names the signing key and is never in git. Android only updates an app with the same key.
 - Never show prices or ways to pay in the app: packages are sold on the website.
 
