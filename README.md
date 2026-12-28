@@ -81,8 +81,9 @@ Google Play asks for two public addresses: the privacy policy (`/en/privacy`) an
 The app is this site inside an Android shell made with Capacitor, in `android`. The pages lie inside the app, so a change of the site reaches members of the app only with a new version of it.
 
 - `npm run build:app` builds the pages (Vite mode `app`, into `dist-app`) and copies them into `android`. Then `./gradlew assembleRelease -PversionCode=2 -PversionName=0.2` in `android` makes the file to install. It needs Node 24, Java 21 and the Android SDK.
-- `src/lib/phone.ts` holds what only the app does: the back button, the color behind the clock, pages for a new tab, and sharing a picture. Elsewhere, `inApp` (`src/lib/app.ts`) tells the two apart. The app has no admin panel and, for now, no Google button.
+- `src/lib/phone.ts` holds what only the app does: the back button, the color behind the clock, pages for a new tab, and sharing a picture. Elsewhere, `inApp` (`src/lib/app.ts`) tells the two apart. The app has no admin panel.
 - The pages open under the address `https://trupi365.com`, so links in emails lead to the website.
+- Google refuses its website button inside apps, so the app shows the phone's own list of accounts (`src/account/googleInApp.ts`). For that, Google Cloud needs an Android client with the app ID and the SHA-1 of every key the app is signed with, also the one Google Play signs with.
 - `android/keystore.properties` names the signing key and is never in git. Android only updates an app with the same key.
 - Never show prices or ways to pay in the app: packages are sold on the website.
 
@@ -101,6 +102,10 @@ insert into public.admins (user_id, role)
 select id, 'super' from auth.users where email = 'THE ADDRESS' and email_confirmed_at is not null
 on conflict (user_id) do update set role = 'super';
 ```
+
+Admins sign in with a second step: a code from an app on their phone (`src/components/SecondStep.tsx`). `my_admin_role()` is null until the session has it (`aal2`), so every admin function, the files of "Njohuritë" and the Edge Functions stay closed. `my_admin_account()` gives the role before the code, only so the page can ask for it. When someone loses their phone, delete their factor in the SQL Editor, and they connect a new one at the next sign-in: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'THE ADDRESS')`.
+
+Every table that members write to has a limit of rows for each member (`limit_own_rows`). Give a new table one too.
 
 English exercise names, steps and visibility changed in the panel are in `exercise_edits`, Albanian names with the other texts in `text_edits`. They replace the texts in the code. Doses and program rules are only in the code.
 

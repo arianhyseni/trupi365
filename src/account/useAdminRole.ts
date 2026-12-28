@@ -7,12 +7,12 @@ import { supabase } from './supabase';
 let known: { userId: string; role: Promise<AdminRole | null> } | null = null;
 
 async function load(): Promise<AdminRole | null> {
-  const { data, error } = await supabase.rpc('my_admin_role');
+  const { data, error } = await supabase.rpc('my_admin_account');
   if (error) throw error;
   return data as AdminRole | null;
 }
 
-/** The admin role of the signed-in member. Undefined while it loads, null for everyone else, and in the phone app, which has no admin panel. */
+/** The admin role of the signed-in member, also before they entered the code from the phone. Undefined while it loads, null for everyone else, and in the phone app, which has no admin panel. */
 export function useAdminRole(): AdminRole | null | undefined {
   const { status, user } = useAuth();
   const userId = user?.id;

@@ -10,8 +10,12 @@ const config: CapacitorConfig = {
     hostname: 'trupi365.com',
     androidScheme: 'https',
   },
-  // The bars of the phone lie on the dark color of our own menu, so their signs are white.
-  plugins: { SystemBars: { style: 'DARK' } },
+  plugins: {
+    // Until the page says which version it shows (src/lib/phone.ts), the bars of the phone lie on the dark menu, so their signs are white.
+    SystemBars: { style: 'DARK' },
+    // Only Google is used. This leaves the Facebook SDK, which follows people, out of the app.
+    SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
+  },
 };
 
 export default config;
