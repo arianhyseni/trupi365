@@ -42,7 +42,7 @@ export function PrivacyPage() {
         <li><Rich text={'<b>Foton:</b> cilën nga fotot tona zgjedh te "Profili im". Nuk është foto e jotja.'} /></li>
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
-        <li><Rich text="<b>Programin tënd:</b> nëse bën një vetë, ditët, emrat, ushtrimet, seritë dhe pushimet që zgjedh." /></li>
+        <li><Rich text="<b>Programin tënd:</b> ushtrimet që ndërron, heq ose shton, dhe a i do kërcimet. Nëse bën një vetë, edhe ditët, emrat, seritë dhe pushimet që zgjedh." /></li>
         <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja." /></li>
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Testin:</b> nëse e bën, datën, sa pompa, ulje dhe sekonda bëre, masën e belit dhe pulsin. I ruajmë vetëm nëse pajtohesh." /></li>

@@ -23,6 +23,7 @@ import { SleepPage } from './pages/SleepPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { YearPage } from './pages/YearPage';
+import { YourProgramPage } from './pages/YourProgramPage';
 import { AddWorkoutPage, EditWorkoutPage } from './pages/WorkoutPages';
 import { t } from './i18n';
 
@@ -80,6 +81,7 @@ export function App() {
               <Route path="/harrova-fjalekalimin" element={<ForgotPasswordPage />} />
               <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
               <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
+              <Route path="/fillimi/programi" element={<MembersOnly><YourProgramPage /></MembersOnly>} />
               <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
               <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
               <Route path="/gjumi" element={<MembersOnly><SleepPage /></MembersOnly>} />

@@ -408,7 +408,7 @@ export function doseOf(exercise: Pick<ProgramExercise, 'load' | 'perSide' | 'rep
 }
 
 /** Work and rest for all sets, counted at the middle of the range. */
-export function secondsFor(item: ProgramItem): number {
+export function secondsFor(item: Pick<ProgramItem, 'sets' | 'amount' | 'unit' | 'perSide' | 'loaded' | 'rest'>): number {
   const middle = item.amount.reduce((sum, n) => sum + n, 0) / item.amount.length;
   const each = item.unit === 'seconds' ? 1 : item.loaded ? SECONDS_PER_LOADED_REP : SECONDS_PER_REP;
   return item.sets * (middle * each * (item.perSide ? 2 : 1) + item.rest);
