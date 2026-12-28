@@ -20,6 +20,7 @@ import { t } from './i18n';
 
 // Visitors don't need the pages of members, and members have them ready soon after the first one opens.
 const memberParts = {
+  program: () => import('./pages/YourProgramPage'),
   week: () => import('./pages/MyWeekPage'),
   questions: () => import('./pages/OnboardingPage'),
   calendar: () => import('./pages/CalendarPage'),
@@ -33,6 +34,7 @@ const memberParts = {
 };
 const MyWeekPage = lazyPart(() => memberParts.week().then((page) => page.MyWeekPage));
 const OnboardingPage = lazyPart(() => memberParts.questions().then((page) => page.OnboardingPage));
+const YourProgramPage = lazyPart(() => memberParts.program().then((page) => page.YourProgramPage));
 const CalendarPage = lazyPart(() => memberParts.calendar().then((page) => page.CalendarPage));
 const ProgressPage = lazyPart(() => memberParts.progress().then((page) => page.ProgressPage));
 const ProfilePage = lazyPart(() => memberParts.profile().then((page) => page.ProfilePage));
@@ -110,6 +112,7 @@ export function App() {
               <Route path="/harrova-fjalekalimin" element={<ForgotPasswordPage />} />
               <Route path="/fjalekalim-i-ri" element={<NewPasswordPage />} />
               <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
+              <Route path="/fillimi/programi" element={<MembersOnly><YourProgramPage /></MembersOnly>} />
               <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
               <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
               <Route path="/gjumi" element={<MembersOnly><SleepPage /></MembersOnly>} />

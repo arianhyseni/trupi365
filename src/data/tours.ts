@@ -15,10 +15,6 @@ export const tours: Record<TourName, TourStep[]> = {
   week: [
     { at: '.day-columns', title: t('Kjo është java jote'), text: t('Prek një ditë ose rrëshqit gishtin mbi ditët.'), finger: 'slide' },
     { at: '.my-week__day .start .button', title: t('Këtu fillon'), text: t('Të tregojmë çdo ushtrim, hap pas hapi.'), finger: 'tap' },
-    { at: '.muscle-map__stage', title: t('Muskujt që punojnë'), text: t('Ktheje trupin me gisht. Prek një muskul për ushtrimet e tij.'), finger: 'slide' },
-    { at: '.my-week__settings', title: t('Bëje sipas vetes'), text: t('Këtu ndryshon ditët, sportin dhe programin.') },
-    { at: '.menu a[href$="/kalendari"], .menu a[href$="/calendar"]', title: t('Çdo stërvitje ruhet'), text: t('Te kalendari i gjen të gjitha, bashkë me progresin tënd.'), finger: 'tap' },
-    { at: '.dock a[href$="/kalendari"], .dock a[href$="/calendar"]', title: t('Çdo stërvitje ruhet'), text: t('Te kalendari i gjen të gjitha, bashkë me progresin tënd.'), finger: 'tap' },
   ],
   workout: [
     { at: '.workout .tape', title: t('Rrëshqit te numri yt'), text: t('Kështu shënon peshën, përsëritjet ose kohën.'), finger: 'slide' },

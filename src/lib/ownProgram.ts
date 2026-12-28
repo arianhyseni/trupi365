@@ -1,20 +1,17 @@
-import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
+import type { Profile, SavedHealth } from '../account/options';
 import { bodyAreas } from '../data/bodyAreas';
 import { programExercises, type Load, type ProgramExercise, type ProgramExerciseId } from '../data/fitnessProgram';
 import { cardioMinutes, isCardio, ownExtra, powerDose, type OwnExtra } from '../data/ownExtras';
 import { library, type LibraryExercise } from '../data/library';
 import { programLogging } from '../data/logging';
-import { isExtra, isTravel, nameToSave, workoutName } from '../data/plans';
+import { isExtra, isTravel, workoutName } from '../data/plans';
 import { readyExtra, readyMinutes } from '../data/readyWorkouts';
 import { t } from '../i18n';
-import { amountText, buildFitnessProgram, doseOf, hasEquipment, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
-import { buildFunctionalProgram } from './functional';
-import { buildHiitProgram } from './hiit';
+import { amountText, doseOf, hasEquipment, isSafe, needsMet, secondsFor, stageOf, withDose, type ProgramItem, type Stage } from './program';
 import type { Training } from './progress';
 import { mayUseReady, readyDose, setsFor } from './readyWorkout';
 import type { ExercisePlan } from './training';
-import { trainingDaysOf } from './trainingDays';
-import { fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, plannedDays, sampleWeek, type WeekWorkout } from './week';
+import { mayTrain, plannedDays, type WeekExercise, type WeekWorkout } from './week';
 
 /** One exercise as the member planned it. */
 export interface OwnExercise {
@@ -158,6 +155,16 @@ function ownPlan(exercise: OwnExercise): ExercisePlan {
   };
 }
 
+/** An exercise that the member planned or added, ready to show. */
+export function ownExercise(e: OwnExercise): WeekExercise {
+  const { name, slug, main, helping } = byId.get(e.id)!;
+  return {
+    name, main, helping, link: `/ushtrimet/${slug}`, sets: isCardio(e.id) ? 0 : e.sets, plan: ownPlan(e),
+    dose: ownDose(e),
+    detail: [isPerSide(e.id) && t('Për çdo anë'), !isCardio(e.id) && t('Pushim {rest} s', { rest: e.rest })].filter(Boolean).join('. '),
+  };
+}
+
 /** The week of an own program. Exercises that no longer suit new health answers are left out and counted. */
 export function ownWeek({ days }: Pick<OwnProgram, 'days'>, stage: Stage, health: SavedHealth | null): { days: number[]; workouts: WeekWorkout[]; leftOut: number } {
   const all = days.flatMap((d) => d.exercises);
@@ -174,14 +181,7 @@ export function ownWeek({ days }: Pick<OwnProgram, 'days'>, stage: Stage, health
       intro: [t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', {
         workout: ownMinutes(d.exercises), extra: t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', readyMinutes),
       })],
-      exercises: d.exercises.map((e) => {
-        const { name, slug, main, helping } = byId.get(e.id)!;
-        return {
-          name, main, helping, link: `/ushtrimet/${slug}`, sets: isCardio(e.id) ? 0 : e.sets, plan: ownPlan(e),
-          dose: ownDose(e),
-          detail: [isPerSide(e.id) && t('Për çdo anë'), !isCardio(e.id) && t('Pushim {rest} s', { rest: e.rest })].filter(Boolean).join('. '),
-        };
-      }),
+      exercises: d.exercises.map(ownExercise),
     })),
   };
 }
@@ -195,43 +195,6 @@ export function ownWeekInUse(own: OwnProgram | null, profile: Profile, health: S
 /** Training days a week in the program the member follows now. */
 export const daysToTrain = (own: OwnProgram | null, profile: Profile, health: SavedHealth | null, training: Training): number =>
   ownWeekInUse(own, profile, health, training)?.days.length || plannedDays(profile, health, training.workouts);
-
-/** The strength workouts of the member's current week, to start an own program from. Classes and walks can't be copied. */
-export function copyOfWeek(profile: Profile, health: SavedHealth | null, training: Training): OwnDay[] {
-  const days = trainingDaysOf(profile);
-  const stage = stageOf(profile, health, training);
-  let week: WeekWorkout[] = [];
-  let approved = true;
-  if (hasFitnessProgram(profile.sport)) {
-    const program = buildFitnessProgram(profile, health, training);
-    if (program.status === 'ready') week = fitnessWeek(program.workouts, profile.days_per_week);
-  } else if (profile.sport === 'hiit') {
-    const program = buildHiitProgram(profile, health, training);
-    if (program.status === 'ready') week = hiitWeek(program.class, program.strength, days);
-  } else if (profile.sport === 'crossfit') {
-    const program = buildFunctionalProgram(profile, health, training);
-    if (program.status === 'ready') week = functionalWeek(program.workouts, profile.days_per_week);
-  } else if (profile.sport !== 'aerobics' && mayTrain(health)) {
-    week = sampleWeek(profile.place, profile.days_per_week);
-    approved = false;
-  }
-  // An easier week has one set less only for now.
-  const less = stage.easierWeek || stage.tired ? 1 : 0;
-  return week.flatMap((workout, i): OwnDay[] => {
-    if (isHiit(workout)) return [];
-    const exercises = workout.exercises.filter((e) => mayAdd(e.plan.id, stage, health)).map(({ plan, sets }): OwnExercise => {
-      const suggested = suggestedDose(plan.id, stage);
-      if (!approved) return suggested;
-      return {
-        id: plan.id, sets: sets + less,
-        amount: plan.range ?? (isHeld(plan.id) ? [plan.preset.seconds!] : suggested.amount),
-        // Circuits have a short rest because the exercises take turns. Here every exercise is done to the end first.
-        rest: workout.circuit || plan.circuit ? suggested.rest : plan.rest,
-      };
-    });
-    return exercises.length ? [{ day: days[i], name: nameToSave(workout.name), exercises }] : [];
-  });
-}
 
 /** Reads a saved program. Exercises that the site no longer has are dropped. */
 export function readOwnDays(value: unknown): OwnDay[] {

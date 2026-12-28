@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
 import type { Profile, SavedHealth, SoreArea } from '../account/options';
-import { copyOfWeek } from './ownProgram';
+import { copyOfWeek } from './siteWeek';
 import { daysProblem, withAllowedDays } from './trainingDays';
 import { memberWorkouts, plannedDays } from './week';
 
 const member: Profile = {
   member_number: 7, first_name: 'Arta', avatar: null, sex: 'f', birth_year: 1995, height_cm: null, weight_kg: null, sport: 'other', goal: 'muscle', target_date: null, target_weight_kg: null, level: 'middle',
-  trained_lately: true, program_from: '2026-12-01', place: 'gym', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, push_start: null,
+  trained_lately: true, program_from: '2026-12-01', place: 'gym', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, jumps: false, program_edits: [], push_start: null,
 };
 const health = (change: Partial<SavedHealth> = {}): SavedHealth => ({
   heart_condition: false, chest_pain: false, dizziness: false, joint_problem: false, heart_medicine: false, pregnancy: false, recent_birth: false, other_reason: false,

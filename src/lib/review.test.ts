@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, type Profile, type SavedHealth } from '../account/options';
 import { dayOptions, placeOptions } from '../data/plans';
-import { copyOfWeek, ownLibrary, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
+import { ownLibrary, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
+import { copyOfWeek } from './siteWeek';
 import { splitChoices, stageOf } from './program';
 import { missingMuscles, reviewOwn, severityOf, verdictOf } from './review';
 
 const training = { today: '2026-12-27', workouts: [] };
 const arta: Profile = {
   member_number: 7, first_name: 'Arta', avatar: null, sex: 'f', birth_year: 1995, height_cm: null, weight_kg: null, sport: 'fitness', goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner',
-  trained_lately: true, program_from: '2026-12-01', place: 'gym', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, push_start: null,
+  trained_lately: true, program_from: '2026-12-01', place: 'gym', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, jumps: false, program_edits: [], push_start: null,
 };
 const well: SavedHealth = {
   heart_condition: false, chest_pain: false, dizziness: false, joint_problem: false, heart_medicine: false, pregnancy: false, recent_birth: false, other_reason: false,
