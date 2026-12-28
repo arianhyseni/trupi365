@@ -1,18 +1,21 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { goals, labelOf, sports, toSport } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
-import { Choice } from '../components/Choice';
 import { Field } from '../components/FormParts';
 import { placeOptions } from '../data/plans';
-import { formatDate, todayIso } from '../lib/date';
+import { t } from '../i18n';
+import { todayIso } from '../lib/date';
+import { AdminIcon } from './AdminIcon';
 import { AdminPage } from './AdminPages';
 import { download, membersCsv } from './csv';
 import { loadMembers, type MemberRow, type MemberSearch, type MemberState } from './data';
-import { formatDay } from './format';
+import { useFacts } from './facts';
+import { daysAgo } from './format';
+import { MemberDetails } from './MemberDetails';
 import { ChosenFilters, PAGE, pageOf, Pager, useAddress } from './Pager';
+import { Chips, Initial, Nothing, Role, Split, SportPicture, State, trainingOf, useWide } from './Parts';
 import { useLoad } from './useLoad';
-import { t } from '../i18n';
 
 /** The most rows the database gives at once. */
 const EXPORT_PAGE = 500;
@@ -28,7 +31,7 @@ const states: { value: MemberState; label: string }[] = [
   { value: 'blocked', label: t('Të bllokuar') },
 ];
 
-const sportOptions = [{ value: 'all', label: t('Çdo sport') }, ...sports] as const;
+const sportOptions = [{ value: 'all' as const, label: t('Çdo sport') }, ...sports.map((s) => ({ ...s, picture: <SportPicture sport={s.value} /> }))];
 
 async function loadAll(search: MemberSearch): Promise<MemberRow[]> {
   const all: MemberRow[] = [];
@@ -39,9 +42,18 @@ async function loadAll(search: MemberSearch): Promise<MemberRow[]> {
   }
 }
 
+/** The numbers beside the filters that the overview doesn't have. */
+async function loadCounts() {
+  const [stopped, idle] = await Promise.all((['stopped', 'idle'] as const).map((state) => loadMembers({ search: '', sport: null, state, goal: null, place: null }, 0, 1)));
+  return { stopped: stopped.total, idle: idle.total };
+}
+
 /** The search is in the address, so Back returns to the same list. */
-export function MembersPage() {
+export function MembersPage({ isSuper }: { isSuper: boolean }) {
+  const { id } = useParams();
+  const isWide = useWide();
   const { params, change } = useAddress();
+  const { overview, refresh } = useFacts();
   const search: MemberSearch = {
     search: params.get('kerko') ?? '',
     sport: toSport(params.get('sporti')),
@@ -50,52 +62,63 @@ export function MembersPage() {
     place: placeOptions.find((o) => o.value === params.get('vendi'))?.value ?? null,
   };
   const [typed, setTyped] = useState(search.search);
-  const { data, error } = useLoad(() => loadMembers(search, (pageOf(params) - 1) * PAGE, PAGE), params.toString());
+  const { data, error, reload } = useLoad(() => loadMembers(search, (pageOf(params) - 1) * PAGE, PAGE), params.toString());
+  const { data: more } = useLoad(loadCounts);
   const saveFile = useSubmit(async () => download(`${t('anëtarët')}-${todayIso()}.csv`, membersCsv(await loadAll(search))));
+  // Beside the list there is room for one member from the start.
+  const shown = id ?? (isWide ? data?.members[0]?.id : undefined);
 
   const find = (event: FormEvent) => { event.preventDefault(); change('kerko', typed.trim()); };
   const chosen = [
     ...(search.goal ? [{ name: 'qellimi', label: t('Qëllimi: {goal}', { goal: labelOf(goals, search.goal) }) }] : []),
     ...(search.place ? [{ name: 'vendi', label: t('Vendi: {place}', { place: labelOf(placeOptions, search.place) }) }] : []),
   ];
+  const counts: Partial<Record<MemberState, number>> = overview ? {
+    all: overview.members, new: overview.new_members, active: overview.trained, finished: overview.with_profile, unfinished: overview.members - overview.with_profile, blocked: overview.blocked, ...more,
+  } : {};
 
-  return (
-    <AdminPage title={t('Anëtarët')} error={error ?? saveFile.error}>
-      <form className="admin__search" onSubmit={find}>
-        <Field label={t('Kërko emër ose email')} type="search" value={typed} onChange={(e) => setTyped(e.target.value)} />
+  const list = (
+    <>
+      <form className="adm-search" role="search" onSubmit={find}>
+        <Field label={t('Kërko emër ose email')} placeholder={t('Kërko emër ose email')} icon="search" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} />
         <button className="button button--quiet">{t('Kërko')}</button>
       </form>
-      <div className="admin__filters">
-        <Choice label={t('Gjendja')} hideLabel options={states} value={search.state} onChange={(v) => change('gjendja', v === 'all' ? '' : v)} />
-        <Choice label={t('Sporti')} hideLabel options={sportOptions} value={search.sport ?? 'all'} onChange={(v) => change('sporti', v === 'all' ? '' : v)} />
-      </div>
+      <Chips label={t('Gjendja')} options={states.map((s) => ({ ...s, count: counts[s.value] }))} value={search.state} onChange={(v) => change('gjendja', v === 'all' ? '' : v)} />
+      <Chips label={t('Sporti')} options={sportOptions} value={search.sport ?? 'all'} onChange={(v) => change('sporti', v === 'all' ? '' : v)} />
       <ChosenFilters filters={chosen} />
-      <div className="admin__count">
-        <p className="muted" role="status">{data ? (data.total === 1 ? t('1 anëtar') : t('{total} anëtarë', { total: data.total })) : !error && t('Po hapet…')}</p>
-        {data && data.total > 0 && (
-          <button type="button" className="button button--quiet" disabled={saveFile.busy} onClick={() => saveFile.submit()}>{saveFile.busy ? t('Po shkarkohet…') : t('Shkarko listën (CSV)')}</button>
-        )}
+      <div className="adm-panel adm-panel--list">
+        <div className="adm-members__head">
+          <span role="status">{data ? (data.total === 1 ? t('1 anëtar') : t('{total} anëtarë', { total: data.total })) : !error && t('Po hapet…')}</span>
+          <span aria-hidden="true">{t('Sporti')}</span><span aria-hidden="true">{t('Stërvitje')}</span><span aria-hidden="true">{t('E fundit')}</span>
+        </div>
+        <ul className="adm-rows adm-members">{data?.members.map((m) => <Member key={m.id} member={m} open={m.id === shown} />)}</ul>
+        <Pager total={data?.total ?? 0} />
       </div>
-      <ul className="admin__list">{data?.members.map((m) => <Member key={m.id} member={m} />)}</ul>
-      <Pager total={data?.total ?? 0} />
+    </>
+  );
+
+  return (
+    <AdminPage
+      title={t('Anëtarët')} error={error ?? saveFile.error}
+      more={<button type="button" className="button button--quiet button--small" disabled={saveFile.busy || !data?.total} onClick={() => saveFile.submit()}><AdminIcon name="down" />{saveFile.busy ? t('Po shkarkohet…') : t('Shkarko listën (CSV)')}</button>}
+    >
+      <Split kind="members" open={id !== undefined} list={list}>
+        {shown ? <MemberDetails key={shown} id={shown} isSuper={isSuper} onChange={async () => { await Promise.all([reload(), refresh()]); }} /> : <Nothing icon="people">{t('Zgjidh një anëtar.')}</Nothing>}
+      </Split>
     </AdminPage>
   );
 }
 
-function Member({ member: m }: { member: MemberRow }) {
-  const workouts = m.last_workout
-    ? t('{workouts} stërvitje, e fundit {last_workout}', { workouts: m.workouts, last_workout: formatDate(m.last_workout) })
-    : t('Asnjë stërvitje');
+function Member({ member: m, open }: { member: MemberRow; open: boolean }) {
+  const { search } = useLocation();
   return (
     <li>
-      <Link to={`/admin/anetaret/${m.id}`}>
-        <span><b>{m.first_name ?? t('Pa emër')}</b><small>{m.email}</small></span>
-        <span><small>{m.sport ? labelOf(sports, m.sport) : t('Pa sport')}</small><small>{workouts}</small></span>
-        <span className="admin__end">
-          {m.blocked && <span className="tag tag--warn">{t('I bllokuar')}</span>}
-          {m.role && <span className="tag">{m.role === 'super' ? 'Super admin' : 'Admin'}</span>}
-          <small>{t('Nga {created_at}', { created_at: formatDay(m.created_at) })}</small>
-        </span>
+      <Link to={{ pathname: `/admin/anetaret/${m.id}`, search }} aria-current={open || undefined}>
+        <Initial name={m.first_name} email={m.email} />
+        <span><span><b>{m.first_name ?? t('Pa emër')}</b>{m.role && <Role role={m.role} />}</span><small className="adm-cut">{m.email}</small></span>
+        <span className="adm-members__sport"><SportPicture sport={m.sport} />{m.sport ? labelOf(sports, m.sport) : t('Pa sport')}</span>
+        <span className="adm-members__count">{m.workouts}<span className="visually-hidden"> {t('stërvitje')}</span></span>
+        {m.blocked ? <State tone="bad">{t('I bllokuar')}</State> : <State tone={trainingOf(m).tone}>{m.last_workout ? daysAgo(m.last_workout) : t('Pa filluar')}</State>}
       </Link>
     </li>
   );

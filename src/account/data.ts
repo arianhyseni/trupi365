@@ -1,5 +1,6 @@
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { loadProgramChanges } from './programChanges';
+import { rememberMember } from './member';
 import { supabase } from './supabase';
 import { readOwnDays, type OwnDay, type OwnProgram } from '../lib/ownProgram';
 import { withAllowedDays } from '../lib/trainingDays';
@@ -29,6 +30,7 @@ export async function loadAccount(): Promise<Account> {
   if (health.error) throw health.error;
   if (own.error) throw own.error;
   if (test.error) throw test.error;
+  rememberMember(profile.data);
   return { profile: profile.data && withAllowedDays(profile.data), health: health.data, own: own.data && { ...own.data, days: readOwnDays(own.data.days) }, lastTest: test.data?.taken_on ?? null };
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { ConfirmDelete } from '../components/ConfirmDelete';
+import { FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
 import { t } from '../i18n';
@@ -16,10 +17,8 @@ export function DeleteAccountPage() {
   const [deleted, setDeleted] = useState(false);
 
   return (
-    <section className="section gutter">
-      <title>{`${t('Fshi llogarinë')}, Trupi365`}</title>
+    <FormPage title={t('Fshi llogarinë')}>
       <div className="legal">
-        <h1 className="title">{t('Fshi llogarinë')}</h1>
         {deleted ? (
           <p className="lead" role="status">{t('Llogaria jote dhe të dhënat e saj u fshinë.')}</p>
         ) : (
@@ -77,6 +76,6 @@ export function DeleteAccountPage() {
         </ul>
         <p><Rich text="Më shumë te <a>politika e privatësisë</a>." tags={{ a: <Link to="/privatesia" /> }} /></p>
       </div>
-    </section>
+    </FormPage>
   );
 }

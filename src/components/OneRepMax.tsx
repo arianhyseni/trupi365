@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import plates from '../assets/objects/program.webp';
 import { oneRepMax, workingWeight } from '../lib/oneRepMax';
 import { formatNumber } from '../lib/text';
 import { t } from '../i18n';
@@ -20,8 +21,9 @@ export function OneRepMax() {
 
   return (
     <div className="calculator">
+      <img src={plates} alt="" loading="lazy" />
       <h2 className="title">{t('Sa është maksimumi yt?')}</h2>
-      <p className="lead">{t('Shkruaj peshën dhe sa përsëritje bëre. Llogaritet me formulën Epley, pa pasur nevojë ta provosh maksimumin.')}</p>
+      <p>{t('Shkruaj peshën dhe sa përsëritje bëre. Llogaritet me formulën Epley, pa pasur nevojë ta provosh maksimumin.')}</p>
       <div className="calculator__form">
         <div className="field field--big">
           <label htmlFor={`${id}-kg`}>{t('Pesha (kg)')}</label>

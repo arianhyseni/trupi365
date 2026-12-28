@@ -43,7 +43,7 @@ export function AddWorkoutPage() {
   const [params] = useSearchParams();
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
-  const title = t('Shto stërvitje të kaluar');
+  const title = t('Shto stërvitje');
   const problem = error ?? history.error;
   if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -135,7 +135,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi stërvitjen')}</button>
       ))}
       <FormError message={remove.error} />
-      <p><Link to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
+      <p><Link className="button button--quiet button--small" to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
     </FormPage>
   );
 }

@@ -114,7 +114,7 @@ function Test({ parts, earlier, profile, today }: TestProps) {
       <FormPage title={t('Testo nivelin tënd')}>
         <p>{t('I kalove të gjitha testet, prandaj nuk ruajtëm asgjë.')}</p>
         <div className="test__end"><button type="button" className="button button--accent button--big" onClick={() => go(-1)}>{t('Nga fillimi')}</button></div>
-        <p><Link to="/java-ime">{t('Hap javën time')}</Link></p>
+        <p><Link className="button button--quiet button--small" to="/java-ime">{t('Hap javën time')}</Link></p>
       </FormPage>
     );
   }
@@ -148,7 +148,7 @@ function Intro({ first, senior, parts, onStart }: { first: boolean; senior: bool
         {first && <Checkbox required><Rich text="Pajtohem që Trupi365 t'i ruajë rezultatet e testit, edhe belin dhe pulsin nëse i shënoj, dhe t'i përdorë për programin tim. <a>Si ruhen të dhënat</a>" tags={{ a: <Link to="/privatesia" target="_blank" /> }} /></Checkbox>}
         <button className="button button--accent button--big">{t('U ngroha, fillo')}</button>
       </form>
-      <p><Link to="/java-ime">{t('Jo tani')}</Link></p>
+      <p><Link className="button button--quiet button--small" to="/java-ime">{t('Jo tani')}</Link></p>
     </FormPage>
   );
 }
@@ -370,7 +370,7 @@ function Done({ result, profile, outcome, start, last }: { result: TestResult; p
           : t('Niveli mbetet siç e zgjodhe.')}</p>
         {outcome.offer && !raised && <button type="button" className="button button--accent" disabled={up.busy} onClick={() => up.submit()}>{t('Kalo në nivelin {level}', { level: labelOf(levels, outcome.offer) })}</button>}
         <FormError message={up.error} />
-        {outcome.level !== profile.level && !raised && <p><Link to="/profili#pervoja">{t('Hap "Profili im"')}</Link></p>}
+        {outcome.level !== profile.level && !raised && <p><Link className="button button--quiet button--small" to="/profili#pervoja">{t('Hap "Profili im"')}</Link></p>}
       </div>
       <Results result={result} profile={profile} age={ageOf(profile.birth_year!, result.taken_on)} />
       {start && <p>{startTexts[start]}</p>}

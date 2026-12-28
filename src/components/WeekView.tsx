@@ -11,9 +11,12 @@ import type { SavedWorkout } from '../lib/training';
 import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { litMuscles, nextWorkout, planWeek, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
+import legs from '../assets/objects/legs.webp';
 import { Choice } from './Choice';
 import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
+import { ExerciseStill } from './ExerciseStill';
+import { Icon } from './Icon';
 import { More } from './More';
 import { StopSigns } from './StopSigns';
 import { Tour, useTour } from './Tour';
@@ -55,11 +58,11 @@ interface Props {
   trained?: SavedWorkout[];
   /** What to know about this week, closed behind one line with the other advice. */
   notes?: ReactNode;
-  /** The way to a program of their own, right under the start button. */
+  /** The way to a program of their own. */
   make?: ReactNode;
-  /** Ways to other pages, below that. */
+  /** Ways to other pages, as pictures. */
   pads: ReactNode;
-  /** Something the member can do besides the week, under the pads. */
+  /** Something the member can do besides the week, before the pictures. */
   offer?: ReactNode;
   /** What the member can change about the week. */
   settings: ReactNode;
@@ -93,7 +96,9 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   /** The chosen weekday, or null for the whole week. */
   const [day, pick] = useState<number | null>(nextDay);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
-  const [view, setView] = useState<'plan' | 'done'>('plan');
+  const [chosenView, setView] = useState<'plan' | 'done' | null>(null);
+  // A full week shows what the body did, until the member chooses.
+  const view = chosenView ?? (complete ? 'done' : 'plan');
   // New training days show the next workout again.
   const [shownDays, setShownDays] = useState(days);
   if (days.join() !== shownDays.join()) {
@@ -113,72 +118,71 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
   const showsDone = view === 'done';
   const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit);
 
-  /** Nothing is left to start, so today says that instead. */
-  const rests = complete && day === weekdayOf(today);
-
   const ownDetails = selected && details?.(selected);
+  const hero = day === null ? t('Gjithë java') : selected?.name ?? t('Pushim');
 
   return (
-    <section className="my-week gutter">
-      <div className="container">
-        <div className="my-week__top">
-          <h1 className="title">{title}</h1>
-          <button type="button" className="button button--quiet" aria-pressed={day === null} onClick={() => pick(day === null ? nextDay : null)}>{t('Gjithë java')}</button>
+    <section className="my-week">
+      <div className="poster week-poster" data-view={view}>
+        <div className="week-poster__say" aria-live="polite">
+          <h1>{title}</h1>
+          <h2 className="poster__hero" data-long={hero.length > 9} data-longest={hero.length > 16}>{hero}</h2>
+          <p><Icon name={complete ? 'check' : 'calendar'} />{complete ? t('Java e plotë') : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days: Math.min(done.size, days.length), daysPerWeek: days.length })}</p>
+          <div className="week-poster__do my-week__day">
+            {children}
+            {selected && start?.(selected)}
+          </div>
         </div>
-        <div className="my-week__parts">
-          <DayColumns
-            label={t('Zgjidh ditën')} today={today} days={week.days} done={done} chosen={day} onPick={pick}
-            nameOf={(i) => workoutOn(i)?.name ?? t('Pushim')}
+        <div className="my-week__body">
+          <MuscleMap
+            sex={sex} levels={showsDone ? workedLevels : levels} picked={muscle} onPick={setMuscle} lit={showsDone && complete}
+            note={showsDone && <p><Rich text="<b>{lit}</b> nga {all} muskuj" values={{ lit: lit.length, all: ALL_MUSCLES }} /></p>}
           />
-          <div className="my-week__day" aria-live="polite">
-            {rests ? (
+        </div>
+        <div className="week-poster__switch">
+          <Choice label={t('Çfarë tregon trupi')} hideLabel options={bodyViews} value={view} onChange={setView} />
+          <button type="button" className="week-poster__all" aria-pressed={day === null} onClick={() => pick(day === null ? nextDay : null)}>{t('Gjithë java')}</button>
+        </div>
+        <DayColumns
+          label={t('Zgjidh ditën')} today={today} days={week.days} done={done} chosen={day} onPick={pick}
+          nameOf={(i) => workoutOn(i)?.name ?? t('Pushim')}
+        />
+      </div>
+      <div className="week-part">
+        <div className="week-tiles">
+          <div className="week-day">
+            {day === null ? summary ?? <MuscleSets exercises={allExercises} pointOut={own || !advice} /> : selected ? (
               <>
-                <h2>{t('Java e plotë')}</h2>
-                <p>{t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.')}</p>
+                <h2>{ownDetails ? weekdays[day] : t('{day}, {count} ushtrime', { day: weekdays[day], count: selected.exercises.length })}</h2>
+                {ownDetails ?? <DayRows exercises={selected.exercises} />}
               </>
             ) : (
               <>
-                <h2>{day === null ? t('Gjithë java') : selected?.name ?? t('Pushim')}</h2>
-                {day !== null && <p>{selected && !ownDetails ? t('{day}, {count} ushtrime', { day: weekdays[day], count: selected.exercises.length }) : weekdays[day]}</p>}
-                {children}
-                {selected && start?.(selected)}
-                {day !== null && !selected && <p>{cardio ?? t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>}
+                <img src={legs} alt="" loading="lazy" />
+                <h2>{weekdays[day]}</h2>
+                <p>{t('Ditë pushimi. Ecje e lehtë, gjumë dhe ushqim i mirë. Muskuli rritet kur pushon.')}</p>
               </>
             )}
-            {make}
-            <div className="pads">{pads}</div>
-            {offer}
-          </div>
-          <div className="my-week__body">
-            <Choice label={t('Çfarë tregon trupi')} hideLabel options={bodyViews} value={view} onChange={setView} />
-            <MuscleMap
-              sex={sex} levels={showsDone ? workedLevels : levels} picked={muscle} onPick={setMuscle} lit={showsDone && complete}
-              note={showsDone && <p><Rich text="<b>{lit}</b> nga {all} muskuj" values={{ lit: lit.length, all: ALL_MUSCLES }} /></p>}
-            />
             {showsDone && <div className="my-week__next" aria-live="polite">{complete ? <WholeWeek lit={lit.length} /> : next && <Next {...next} />}</div>}
-          </div>
-          <div className="my-week__more">
-            {(day === null || selected) && (
-              <div className="card">
-                {day === null ? summary ?? <MuscleSets exercises={allExercises} pointOut={own || !advice} /> : selected && (ownDetails ?? <DayRows exercises={selected.exercises} />)}
-              </div>
-            )}
             <div className="folds">
               <More title={t('Këshilla për këtë javë')}>
                 {selected?.intro.map((line) => <p key={line}>{line}</p>)}
                 {selected && advice && <p>{typeof advice === 'string' ? advice : advice(selected)}</p>}
+                {day !== null && !selected && cardio && <p>{cardio}</p>}
                 {notes}
                 <StopSigns />
               </More>
             </div>
-            <div className="my-week__settings">
-              <div>
-                <h2>{t('Ndrysho')}</h2>
-                <button type="button" aria-haspopup="dialog" onClick={() => { if (userId) askTours(userId); tour.start(); }}>{t('Si funksionon?')}</button>
-              </div>
-              <div className="pads">{settings}</div>
-            </div>
           </div>
+          <div className="pics">{offer}{pads}</div>
+        </div>
+        <div className="my-week__settings">
+          <div>
+            <h2>{t('Ndrysho programin')}</h2>
+            <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" onClick={() => { if (userId) askTours(userId); tour.start(); }}>{t('Si funksionon?')}</button>
+          </div>
+          <div className="pics">{settings}</div>
+          {make}
         </div>
         {muscle && (
           <Suspense>
@@ -224,7 +228,7 @@ export const DayRows = ({ exercises }: Pick<WeekWorkout, 'exercises'>) => (
   <ul className="day-list exercise-rows">
     {exercises.map((e) => (
       <li key={e.name}>
-        <Link to={e.link}><ExerciseName id={e.plan.id} name={e.name} /></Link>
+        <Link to={e.link}><ExerciseStill id={e.plan.id} /><span><ExerciseName id={e.plan.id} name={e.name} /></span></Link>
         <span className="exercise-rows__dose"><b>{e.dose}</b>{e.detail && <small>{e.detail}</small>}</span>
       </li>
     ))}

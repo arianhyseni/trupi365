@@ -1,99 +1,150 @@
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useNewMessages } from '../account/chat';
+import { useExerciseEdits } from '../account/exerciseEdits';
 import { goals, sports } from '../account/options';
-import { placeOptions } from '../data/plans';
-import { AdminPage } from './AdminPages';
-import { loadMembers, loadOverview, type MemberPage, type MemberRow } from './data';
-import { dayOf, daysAgo } from './format';
-import { useLoad } from './useLoad';
+import gym from '../assets/places/gym.webp';
+import home from '../assets/places/home.webp';
+import { library } from '../data/library';
+import { placeOptions, shortWeekdays, weekdays } from '../data/plans';
 import { t } from '../i18n';
-
-const joined = (m: MemberRow) => t('U regjistrua {day}', { day: daysAgo(dayOf(m.created_at)) });
-const trained = (m: MemberRow) => (m.last_workout ? t('U stërvit {day}', { day: daysAgo(m.last_workout) }) : joined(m));
+import { addDays, formatDate, todayIso, weekdayOf } from '../lib/date';
+import { AdminIcon } from './AdminIcon';
+import { AdminPage } from './AdminPages';
+import { loadKnowledge, loadMembers, loadOverview, loadWorkouts, type MemberPage } from './data';
+import { useFacts } from './facts';
+import { isShown } from './format';
+import { Initial, lastDone, SportPicture, State, Tile } from './Parts';
+import { sections } from './sections';
+import { useLoad } from './useLoad';
 
 /** Every member is in exactly one group. */
 const groups = [
-  { state: 'active', title: t('Po stërviten'), about: t('në 7 ditët e fundit'), none: t('Askush në 7 ditët e fundit.'), say: trained },
-  { state: 'stopped', title: t('Kanë ndaluar'), about: t('asnjë stërvitje në 7 ditët e fundit'), none: t('Askush nuk ka ndaluar.'), say: trained },
-  { state: 'idle', title: t('Ende pa filluar'), about: t('u regjistruan, por nuk janë stërvitur'), none: t('Të gjithë kanë filluar.'), say: joined },
+  { state: 'active', tone: 'good', title: t('Po stërviten'), none: t('Askush në 7 ditët e fundit.') },
+  { state: 'stopped', tone: 'wait', title: t('Kanë ndaluar'), none: t('Askush nuk ka ndaluar.') },
+  { state: 'idle', tone: 'off', title: t('Ende pa filluar'), none: t('Të gjithë kanë filluar.') },
 ] as const;
 
 const SHOWN = 5;
+/** The most rows the database gives at once. */
+const MOST = 500;
+const members = sections.members.to;
 
 async function load() {
-  const [overview, ...members] = await Promise.all([
+  const today = todayIso();
+  const [overview, week, knowledge, ...people] = await Promise.all([
     loadOverview(),
+    loadWorkouts(addDays(today, -6), today, 0, MOST),
+    loadKnowledge(),
     ...groups.map((g) => loadMembers({ search: '', sport: null, state: g.state, goal: null, place: null }, 0, SHOWN)),
   ]);
-  return { ...overview, groups: members };
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => ({ day, count: week.workouts.filter((w) => w.performed_on === day).length }));
+  return { ...overview, days, waiting: knowledge.proposals.filter((p) => p.status === 'open').length, groups: people };
 }
 
 export function OverviewPage() {
   const { data, error } = useLoad(load);
-  if (!data) return <AdminPage title={t('Përmbledhja')} error={error} loading />;
-
-  const members = '/admin/anetaret';
-  const numbers = [
-    { label: t('Anëtarë'), value: data.members, to: members, note: t('{new_members} të rinj në 7 ditët e fundit', { new_members: data.new_members }), noteTo: `${members}?gjendja=new` },
-    { label: t('Me përgjigje'), value: data.with_profile, to: `${members}?gjendja=finished`, note: t('{n} nuk i kanë plotësuar ende', { n: data.members - data.with_profile }), noteTo: `${members}?gjendja=unfinished` },
-    { label: t('U stërvitën'), value: data.trained, to: `${members}?gjendja=active`, note: t('anëtarë në 7 ditët e fundit') },
-    { label: t('Stërvitje'), value: data.workouts, to: '/admin/stervitjet?ditet=7', note: t('të shënuara në 7 ditët e fundit') },
-  ];
+  const today = todayIso();
+  const more = `${weekdays[weekdayOf(today)]}, ${formatDate(today)}`;
+  if (!data) return <AdminPage title={t('Përmbledhja')} more={more} error={error} loading />;
 
   return (
-    <AdminPage title={t('Përmbledhja')} error={error}>
-      <dl className="admin__numbers">
-        {numbers.map((n) => (
-          <div key={n.label} className="card">
-            <dt>{n.label}</dt>
-            <dd>
-              <Link className="admin__number" to={n.to} aria-label={t('{label}: {value}. Hap listën', { label: n.label, value: n.value })}>{n.value}</Link>
-              {n.noteTo ? <Link className="admin__note" to={n.noteTo}>{n.note}</Link> : n.note}
-            </dd>
+    <AdminPage title={t('Përmbledhja')} more={more} error={error}>
+      <ToDo waiting={data.waiting} />
+      <div className="adm-overview">
+        <section className="adm-panel">
+          <div className="adm-sum">
+            <Link to={members}><b>{data.members}</b><span>{t('anëtarë')}</span></Link>
+            <Link className="button button--quiet button--small" to={`${members}?gjendja=new`}><AdminIcon name="personAdd" />{t('{n} të rinj në 7 ditë', { n: data.new_members })}</Link>
           </div>
-        ))}
-      </dl>
-      <div className="admin__columns admin__columns--three">
-        {groups.map((g, i) => <Group key={g.state} {...g} page={data.groups[i]} />)}
-      </div>
-      <div className="admin__columns admin__columns--three">
-        <Bars title={t('Sporti')} rows={sports.map((o) => ({ label: o.label, value: data.sports[o.value] ?? 0, to: `${members}?sporti=${o.value}` }))} />
+          <div className="adm-stack" aria-hidden="true">
+            {groups.map((g, i) => data.groups[i].total > 0 && <Link key={g.state} tabIndex={-1} style={{ flexGrow: data.groups[i].total }} data-tone={g.tone} to={`${members}?gjendja=${g.state}`} />)}
+          </div>
+          <div className="adm-three">
+            {groups.map((g, i) => <Group key={g.state} {...g} page={data.groups[i]} />)}
+          </div>
+        </section>
+        <section className="adm-panel adm-week">
+          <div className="adm-sum"><Link to={`${sections.workouts.to}?ditet=7`}><b>{data.workouts}</b><span>{t('stërvitje')}<small>{t('në 7 ditët e fundit')}</small></span></Link></div>
+          <Days days={data.days} />
+          <Answers members={data.members} done={data.with_profile} />
+        </section>
+        <Bars title={t('Sporti')} rows={sports.map((o) => ({ label: o.label, value: data.sports[o.value] ?? 0, to: `${members}?sporti=${o.value}`, picture: <SportPicture sport={o.value} /> }))} />
         <Bars title={t('Qëllimi')} rows={goals.map((o) => ({ label: o.label, value: data.goals[o.value] ?? 0, to: `${members}?qellimi=${o.value}` }))} />
-        <Bars title={t('Vendi')} rows={placeOptions.map((o) => ({ label: o.label, value: data.places[o.value] ?? 0, to: `${members}?vendi=${o.value}` }))} />
+        <section className="adm-panel">
+          <h2>{t('Vendi')}</h2>
+          <div className="adm-places">
+            {placeOptions.map((o) => <Link key={o.value} to={`${members}?vendi=${o.value}`} style={{ backgroundImage: `url(${o.value === 'gym' ? gym : home})` }}><b>{data.places[o.value] ?? 0}</b><span>{o.label}</span></Link>)}
+          </div>
+        </section>
       </div>
     </AdminPage>
   );
 }
 
-function Group({ state, title, about, none, say, page }: (typeof groups)[number] & { page: MemberPage }) {
+/** What waits for an admin, one press away. */
+function ToDo({ waiting }: { waiting: number }) {
+  const { members: messages } = useNewMessages();
+  const edits = useExerciseEdits();
+  const { announcement } = useFacts();
+  const shown = isShown(announcement, todayIso());
+  const { messages: chat, knowledge, exercises, announcement: bell } = sections;
+  const list = [
+    { to: chat.to, icon: chat.icon, color: chat.color, value: messages, text: t('{n:mesazh i ri|mesazhe të reja}', { n: messages }) },
+    { to: knowledge.to, icon: 'idea' as const, color: knowledge.color, value: waiting, text: t('{n:pret|presin} vendim', { n: waiting }) },
+    { to: exercises.to, icon: exercises.icon, color: exercises.color, value: library.filter((e) => !edits.get(e.id)?.approved).length, text: t('ushtrime pa u miratuar') },
+    { to: bell.to, icon: bell.icon, color: bell.color, value: shown ? t('Ndezur') : t('Fikur'), text: shown && announcement?.ends_on ? t('deri më {date}', { date: formatDate(announcement.ends_on) }) : t('njoftimi') },
+  ];
   return (
-    <section className="card">
-      <h2 className="admin__group"><span className={`admin__dot admin__dot--${state}`} aria-hidden="true" />{title}<b>{page.total}</b></h2>
-      <p className="muted">{about}</p>
-      {page.total === 0 ? <p className="admin__none">{none}</p> : (
-        <ul className="admin__people">
-          {page.members.map((m) => (
-            <li key={m.id}><Link to={`/admin/anetaret/${m.id}`}><b>{m.first_name ?? m.email}</b><small>{say(m)}</small></Link></li>
-          ))}
-        </ul>
-      )}
-      {page.total > SHOWN && <Link className="admin__note" to={`/admin/anetaret?gjendja=${state}`}>{t('Shiko të {total}', { total: page.total })}</Link>}
-    </section>
+    <nav className="adm-todo" aria-label={t('Për t’u bërë')}>
+      {list.map(({ to, icon, color, value, text }) => <Link key={to} to={to}><Tile icon={icon} color={color} /><span><b>{value}</b><small>{text}</small></span><AdminIcon name="next" /></Link>)}
+    </nav>
   );
 }
 
-function Bars({ title, rows }: { title: string; rows: { label: string; value: number; to: string }[] }) {
+function Group({ state, tone, title, none, page }: (typeof groups)[number] & { page: MemberPage }) {
+  return (
+    <div>
+      <h3><Link to={`${members}?gjendja=${state}`}><State tone={tone}>{title}</State><b>{page.total}</b></Link></h3>
+      {page.total === 0 ? <p className="muted">{none}</p> : (
+        <ul>
+          {page.members.map((m) => (
+            <li key={m.id}><Link to={`${members}/${m.id}`}><Initial name={m.first_name} email={m.email} /><span><b>{m.first_name ?? m.email}</b><small>{lastDone(m)}</small></span></Link></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Days({ days }: { days: { day: string; count: number }[] }) {
+  const most = Math.max(1, ...days.map((d) => d.count));
+  return (
+    <ol className="adm-days">
+      {days.map(({ day, count }) => (
+        <li key={day} title={formatDate(day)}><b>{count}</b><i style={{ height: `${(count / most) * 100}%` }} /><span>{shortWeekdays[weekdayOf(day)]}</span></li>
+      ))}
+    </ol>
+  );
+}
+
+/** How many answered the questions, as a ring. */
+function Answers({ members: all, done }: { members: number; done: number }) {
+  return (
+    <Link className="adm-answers" to={`${members}?gjendja=unfinished`}>
+      <span style={{ '--done': `${(done / Math.max(1, all)) * 100}%` } as CSSProperties} />
+      <span><b>{t('{done} nga {all} me përgjigje', { done, all })}</b><small>{t('{n} nuk i kanë plotësuar ende', { n: all - done })}</small></span>
+    </Link>
+  );
+}
+
+function Bars({ title, rows }: { title: string; rows: { label: string; value: number; to: string; picture?: ReactNode }[] }) {
   const most = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <section className="card">
+    <section className="adm-panel">
       <h2>{title}</h2>
-      <ul className="muscle-bars admin__bars">
-        {rows.map((r) => (
-          <li key={r.label}>
-            <Link to={r.to}>{r.label}</Link>
-            <span className="muscle-bars__track" aria-hidden="true"><span style={{ width: `${(r.value / most) * 100}%` }} /></span>
-            <b>{r.value}</b>
-          </li>
-        ))}
+      <ul className="adm-bars">
+        {rows.map((r) => <li key={r.label}><Link to={r.to}>{r.picture}<span>{r.label}<i style={{ width: `${(r.value / most) * 100}%` }} /></span><b>{r.value}</b></Link></li>)}
       </ul>
     </section>
   );

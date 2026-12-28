@@ -43,11 +43,10 @@ interface SheetProps {
   onClose: () => void;
 }
 
-/** One night. `day` is the day of waking up, and `last` the night noted most recently, whose times are a good first guess. */
-export function NightSheet({ day, saved, last, onSaved, onClose }: SheetProps & { day: string; last: SleepNote | null }) {
-  const guess = saved ?? last;
-  const [asleep, setAsleep] = useState(guess ? clockOf(guess.started_at) : '23:00');
-  const [awake, setAwake] = useState(guess ? clockOf(guess.ended_at) : '07:00');
+/** One night. `day` is the day of waking up, and `first` the clock times to start with. */
+export function NightSheet({ day, saved, first, onSaved, onClose }: SheetProps & { day: string; first: readonly [asleep: string, awake: string] }) {
+  const [asleep, setAsleep] = useState(first[0]);
+  const [awake, setAwake] = useState(first[1]);
   const [feeling, setFeeling] = useState<Feeling | null>(saved?.feeling ?? null);
   const [slow, setSlow] = useState(saved?.slow_start ?? false);
   const [id] = useState(() => saved?.id ?? crypto.randomUUID());

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
+import program from '../assets/objects/program.webp';
+import { Poster } from '../components/Poster';
 import { deleteOwnProgram, saveOwnProgram } from '../account/data';
 import { keepOwnDraft, readOwnDraft } from '../account/ownDraft';
 import type { Profile, SavedHealth } from '../account/options';
@@ -106,10 +108,12 @@ function Builder({ profile, health, saved, stage }: Props) {
   const week = days.flatMap((d) => d.exercises).map(muscleWork);
 
   return (
-    <section className="my-week own gutter">
+    <section className="own">
       <title>{t('Programi im, Trupi365')}</title>
-      <div className="container">
-        <h1 className="title">{t('Programi im')}</h1>
+      <Poster title={t('Programi im')} image={program} size={[300, 620]} out={[90, -40]}>
+        <p>{days.length ? t('{count} ditë', { count: days.length }) : t('Zgjidh ditën dhe shto ushtrime')}</p>
+      </Poster>
+      <div className="week-part">
         <div className="week week--days" role="group" aria-label={t('Zgjidh ditën')}>
           {weekdays.map((name, i) => {
             const own = days.find((d) => d.day === i);

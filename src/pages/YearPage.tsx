@@ -1,8 +1,8 @@
 import { memo, useMemo, useState, type PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import ring from '../assets/objects/year.webp';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
-import { CalendarTabs } from '../components/CalendarTabs';
 import { Choice } from '../components/Choice';
 import { FormError, FormPage } from '../components/FormParts';
 import { YearCard } from '../components/YearCard';
@@ -35,11 +35,11 @@ function Years({ workouts }: { workouts: SavedWorkout[] }) {
   const year = years.includes(asked) ? asked : years[0];
 
   return (
-    <section className="year gutter">
+    <section className="year">
       <title>{t('Viti, Trupi365')}</title>
-      <div className="container">
-        <h1 className="visually-hidden">{t('Viti')}</h1>
-        <CalendarTabs />
+      <div className="poster year__poster">
+        <img src={ring} alt="" />
+        <h1>{t('Viti')}</h1>
         {years.length > 1 && (
           <Choice
             label={t('Zgjidh vitin')} hideLabel options={years.map((y) => ({ value: y, label: String(y) }))} value={year}

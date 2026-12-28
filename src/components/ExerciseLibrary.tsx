@@ -11,6 +11,8 @@ import { exercisesOfArea, muscleList, searchExercises } from '../lib/search';
 import { BodyMap } from './BodyMap';
 import { Choice } from './Choice';
 import { ExerciseNames } from './ExerciseName';
+import { Icon } from './Icon';
+import { Poster } from './Poster';
 import { ReadyWorkoutCard } from './ReadyWorkoutCard';
 import { t } from '../i18n';
 
@@ -33,14 +35,12 @@ export function ExerciseLibrary() {
     const choose = (next: Muscle | 'all') => setParams({ pjesa: area.id, ...(next !== 'all' && { muskuli: next }) }, { replace: true });
     const found = muscle === 'all' ? ofArea : ofArea.filter((e) => e.main.includes(muscle));
     return (
-      <section className="section gutter">
-        <div className="container">
-          <div className="library__top">
-            <div>
-              <nav className="breadcrumb" aria-label={t('Vendndodhja')}><Link to="/ushtrimet">{t('Biblioteka e ushtrimeve')}</Link> / {area.name}</nav>
-              <h1 className="title">{area.name}</h1>
-            </div>
-          </div>
+      <section>
+        <Poster title={area.name} image={area.image} className="library__poster" size={[250, 440]} out={[24, 40]}>
+          <p>{countText(ofArea.length)}</p>
+          <Link className="button button--quiet button--small" to="/ushtrimet"><Icon name="back" />{t('Ushtrimet')}</Link>
+        </Poster>
+        <div className="week-part">
           <ReadyWorkoutCard key={area.id} area={area.id} exercises={shown} />
           {muscles.length > 1 && (
             <Choice label={t('Muskujt')} hideLabel options={[{ value: 'all', label: t('Të gjitha') }, ...muscles.map((value) => ({ value, label: muscleNames[value] }))]} value={muscle} onChange={choose} />
@@ -55,18 +55,17 @@ export function ExerciseLibrary() {
   const listed = part === 'all' || query.trim() !== '';
   const found = searchExercises(shown, query);
   return (
-    <section className="section gutter">
-      <div className="container">
-        <div className="library__top">
-          <div>
-            {part === 'all' && <nav className="breadcrumb" aria-label={t('Vendndodhja')}><Link to="/ushtrimet">{t('Biblioteka e ushtrimeve')}</Link> / {t('Të gjitha')}</nav>}
-            <h1 className="title">{part === 'all' ? t('Të gjitha ushtrimet') : t('Biblioteka e ushtrimeve')}</h1>
-          </div>
-          <div className="field library__search">
-            <label htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
-            <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('p.sh. vithet')} />
-          </div>
+    <section>
+      <Poster title={part === 'all' ? t('Të gjitha ushtrimet') : t('Ushtrimet')} image={allMuscles} hero={part === 'all' ? undefined : shown.length} className="library__poster" size={[290, 520]} out={[70, 60]}>
+        {part !== 'all' && <p>{t('ushtrime')}</p>}
+        <div className="field library__search">
+          <label className="visually-hidden" htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
+          <Icon name="search" />
+          <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Kërko ushtrim ose muskul')} />
         </div>
+        {part === 'all' && <Link className="button button--quiet button--small" to="/ushtrimet"><Icon name="back" />{t('Ushtrimet')}</Link>}
+      </Poster>
+      <div className="week-part">
         {part === 'all' && !query.trim() && <ReadyWorkoutCard key="all" area="all" exercises={shown} />}
         <p className="library__count muted" role="status">
           {listed && (found.length ? countText(found.length) : t('Nuk u gjet asgjë. Provo një muskul, p.sh. supet.'))}
@@ -88,7 +87,7 @@ export function ExerciseLibrary() {
 function AreaLink({ id, name, image, count }: { id: string; name: string; image: string; count: number }) {
   return (
     <li>
-      <Link to={`/ushtrimet?pjesa=${id}`}>
+      <Link className="area" to={`/ushtrimet?pjesa=${id}`}>
         <img src={image} alt="" width="360" height="360" />
         <b>{name}</b>
         <small>{countText(count)}</small>
@@ -102,7 +101,7 @@ function ExerciseCards({ exercises }: { exercises: LibraryExercise[] }) {
     <ul className="library__list">
       {exercises.map((e) => (
         <li key={e.id}>
-          <Link to={`/ushtrimet/${e.slug}`}>
+          <Link className="library__card" to={`/ushtrimet/${e.slug}`}>
             <span className="library__picture" aria-hidden="true">
               {figures[e.id]
                 ? <img src={figures[e.id]!.still} alt="" width="440" height="550" loading="lazy" />

@@ -10,7 +10,7 @@ export function ExercisesPage() {
     <>
       <title>{t('Ushtrimet, Trupi365')}</title>
       <ExerciseLibrary />
-      <section className="section gutter"><div className="container"><OneRepMax /></div></section>
+      <section className="week-part"><OneRepMax /></section>
     </>
   );
 }

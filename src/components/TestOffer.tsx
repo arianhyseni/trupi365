@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import test from '../assets/objects/test.webp';
 import type { Account } from '../account/data';
 import type { Profile } from '../account/options';
 import { todayIso } from '../lib/date';
@@ -24,12 +25,13 @@ export function TestOffer({ profile, health, lastTest, workouts }: Pick<Account,
     try { localStorage.setItem(KEY, today); } catch { /* It then comes back with the next visit. */ }
   };
   return (
-    <div className="tip test-offer">
+    <div className="pic test-offer" data-colors="test">
+      <img src={test} alt="" loading="lazy" />
       <h2>{t('Testo nivelin tënd')}</h2>
       <p>{lastTest ? t('Kaluan 4 javë. Shiko sa je forcuar.') : t('Deri në 12 minuta në shtëpi, nëse do. Programi yt bëhet më i saktë.')}</p>
       <div className="form__buttons">
-        <Link className="button button--quiet" to="/testi">{t('Shiko testin')}</Link>
-        <button type="button" className="button button--quiet" onClick={hide}>{t('Jo tani')}</button>
+        <Link className="button button--white button--small" to="/testi">{t('Shiko testin')}</Link>
+        <button type="button" className="button button--quiet button--small" onClick={hide}>{t('Jo tani')}</button>
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ export function TravelPage() {
   if (!profile || !['fitness', 'hiit', 'aerobics', 'crossfit', 'other'].includes(profile.sport ?? '')) return <Navigate to="/java-ime" replace />;
 
   const training = { today: todayIso(), workouts: history.workouts };
-  const back = <p><Link to="/java-ime">{t('Kthehu te java ime')}</Link></p>;
+  const back = <p><Link className="button button--quiet button--small" to="/java-ime">{t('Kthehu te java ime')}</Link></p>;
   const hiit = profile.sport === 'hiit';
   if (profile.sport === 'aerobics' || (hiit && mayDoHiit(training))) {
     const program = (hiit ? buildHiitProgram : buildAerobicsProgram)(profile, health, training);

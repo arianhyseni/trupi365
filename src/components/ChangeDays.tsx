@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import calendar from '../assets/objects/calendar.webp';
 import { updateProfile } from '../account/data';
 import type { Profile } from '../account/options';
 import { useUserId } from '../account/useUserId';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { EditForm } from './EditForm';
-import { Pad, padIcons } from './Pad';
+import { Pic } from './Pic';
 import { DayFields, weekProblem } from './ProfileFields';
 import { Sheet } from './Sheet';
 import { t } from '../i18n';
@@ -20,7 +21,7 @@ export function ChangeDays(props: Props) {
   const close = () => setOpen(false);
   return (
     <>
-      <Pad label={t('Ditët')} icon={padIcons.days} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Pic colors="calendar" image={calendar} size={210} label={t('Ditët')} title={t('{count} ditë', { count: trainingDaysOf(props.profile).length })} aria-haspopup="dialog" onClick={() => setOpen(true)} />
       {open && <Sheet title={t('Ditët e stërvitjes')} keepOpen onClose={close}><DaysForm {...props} close={close} /></Sheet>}
     </>
   );

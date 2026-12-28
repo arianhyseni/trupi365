@@ -1,54 +1,98 @@
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useNewMessages } from '../account/chat';
+import { useMember } from '../account/member';
 import { useAdminRole } from '../account/useAdminRole';
-import { Brand } from './Brand';
-import { LanguageSwitch } from './LanguageSwitch';
+import { isFocused, pageOf, pages, type PageLink, type PageName } from '../data/pages';
 import { t } from '../i18n';
+import { Brand } from './Brand';
+import { Face } from './Face';
+import { Icon } from './Icon';
+import { LanguageSwitch } from './LanguageSwitch';
+import { MorePanel, moreId } from './MorePanel';
 
-interface MenuItem {
-  name: string;
-  to: string;
-  /** Other pages that belong to this one. Its own subpages count by themselves. */
-  also?: string[];
-  /** Lines on a 24 by 24 grid. */
-  icon: string;
-}
+const memberMenu: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.exercises, pages.food, pages.sleep];
+const memberDock = memberMenu.slice(0, 4);
+const visitorMenu: PageLink[] = [pages.exercises, pages.signIn, pages.join];
 
-const week: MenuItem = { name: t('Java ime'), to: '/java-ime', also: ['/stervitja', '/programi-im', '/gjumi', '/ushqimi', '/kohematesi'], icon: 'M8.5 12h7M5 6h3.5v12H5ZM19 6h-3.5v12H19ZM2 9.5v5M22 9.5v5' };
-const calendar: MenuItem = { name: t('Kalendari'), to: '/kalendari', also: ['/viti', '/progresi'], icon: 'M7.5 3v4M16.5 3v4M3.5 10h17M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z' };
-const admin: MenuItem = { name: 'Admin', to: '/admin', icon: 'M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8ZM8.8 12l2.3 2.3 4.2-4.5' };
-const profile: MenuItem = { name: t('Profili im'), to: '/profili', icon: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6' };
-
+/** The menu on top, and on a phone the bar at the bottom. The open tab has the color of its page. */
 export function Header() {
   const { pathname } = useLocation();
   const { status } = useAuth();
+  const member = useMember();
   const adminRole = useAdminRole();
-  const { members } = useNewMessages();
-  const current = ({ to, also }: MenuItem) => (pathname === to ? 'page' : pathname.startsWith(`${to}/`) || also?.includes(pathname) ? 'true' : undefined);
+  const { members, answers } = useNewMessages();
+  /** The address on which "Më shumë" was opened. On another page it is closed again. */
+  const [moreAt, setMoreAt] = useState<string | null>(null);
+  const open = moreAt === pathname;
+  const page = pageOf(pathname);
+  const isMember = status === 'in';
+
+  // The colors belong to the whole page, also to the ends of a long scroll on a phone.
+  useLayoutEffect(() => {
+    if (page) document.documentElement.dataset.page = page;
+    else delete document.documentElement.dataset.page;
+  }, [page]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setMoreAt(null);
+    const rest = document.querySelectorAll<HTMLElement>('main, .site-footer');
+    rest.forEach((part) => { part.inert = true; });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      close();
+      [...document.querySelectorAll<HTMLElement>(`[aria-controls="${moreId}"]`)].find((button) => button.offsetParent !== null || getComputedStyle(button).position === 'fixed')?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      rest.forEach((part) => { part.inert = false; });
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const tab = ({ page: own, name, to, icon }: PageLink) => (
+    <Link key={to} to={to} data-colors={own} aria-current={open ? undefined : pathname === to ? 'page' : isCurrent(own, page) ? 'true' : undefined}><Icon name={icon} /><span>{name}</span></Link>
+  );
+  const inMore = !open && isMember && page !== undefined && page !== 'profile' && page !== 'admin';
+  const more = (shown: PageLink[]) => (
+    <button type="button" className="tab-more" aria-expanded={open} aria-controls={moreId} data-current={inMore && !shown.some((item) => isCurrent(item.page, page))} data-waiting={answers > 0} onClick={() => setMoreAt(open ? null : pathname)}>
+      <Icon name={open ? 'close' : 'more'} /><span>{t('Më shumë')}</span>{answers > 0 && <span className="visually-hidden">{t('Ke një përgjigje të re')}</span>}
+    </button>
+  );
+
   return (
-    <header className="site-header gutter">
-      <div className="site-header__row">
-        <Link to="/"><Brand /></Link>
-        {status === 'in' ? (
-          <div className="site-header__member">
-            <nav aria-label={t('Menyja')}>
-              {[week, calendar, ...(adminRole ? [admin] : []), profile].map((item) => (
-                <Link key={item.to} to={item.to} aria-current={current(item)} aria-label={item === admin && members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={item === admin && members > 0}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-                  <span>{item.name}</span>
-                </Link>
-              ))}
-            </nav>
-            <LanguageSwitch short />
-          </div>
-        ) : (
-          <div className="site-header__visitor">
-            <LanguageSwitch short />
-            {pathname !== '/hyr' && <Link to="/hyr">{t('Hyr')}</Link>}
-          </div>
+    <>
+      <header className="site-header" data-focused={isFocused(pathname)}>
+        <Link className="site-header__brand" to="/"><Brand /></Link>
+        {status !== 'loading' && (
+          <nav className="menu" aria-label={t('Menyja')}>
+            {(isMember ? memberMenu : visitorMenu).map(tab)}
+            {isMember && more(memberMenu)}
+          </nav>
         )}
-      </div>
-    </header>
+        <div className="site-header__side">
+          {adminRole && (
+            <Link className="site-header__admin" to="/admin" aria-current={page === 'admin' ? 'true' : undefined} aria-label={members > 0 ? t('Admin, mesazhe të reja') : undefined} data-waiting={members > 0}><Icon name="admin" /><span>Admin</span></Link>
+          )}
+          <LanguageSwitch short />
+          {isMember && (
+            <Link className="site-header__me" to="/profili" aria-label={t('Profili im')} aria-current={page === 'profile' ? 'page' : undefined}>
+              {member ? <Face avatar={member.avatar} name={member.first_name} /> : <Icon name="person" />}<span>{t('Profili im')}</span>
+            </Link>
+          )}
+        </div>
+      </header>
+      {isMember && <MorePanel open={open} onClose={() => setMoreAt(null)} />}
+      {status !== 'loading' && pathname !== '/' && page !== 'admin' && !isFocused(pathname) && (
+        <nav className="dock" aria-label={t('Menyja')}>
+          {(isMember ? memberDock : visitorMenu).map(tab)}
+          {isMember && more(memberDock)}
+        </nav>
+      )}
+    </>
   );
 }
+
+const isCurrent = (own: PageName, page: PageName | undefined) => own === page;

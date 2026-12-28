@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import clipboard from '../assets/objects/test.webp';
 import { Link } from 'react-router';
 import { deleteTest } from '../account/tests';
 import { useSubmit } from '../account/useSubmit';
@@ -41,7 +42,8 @@ export function TestCard({ tests, reload }: { tests: TestResult[]; reload: () =>
     setAsking(null);
   });
   return (
-    <div className="progress__part">
+    <div className="progress__part progress__part--test" data-colors="test">
+      <img src={clipboard} alt="" loading="lazy" />
       <div className="panel-title"><h2>{t('Testi')}</h2>{tests.length > 0 && <span>{formatDate(tests[0].taken_on)}</span>}</div>
       {tests.length === 0 ? <p>{t('Nëse do, testo nivelin tënd në shtëpi. Këtu shihet pastaj sa je forcuar.')}</p> : (
         <ul className="day-list">
@@ -50,7 +52,7 @@ export function TestCard({ tests, reload }: { tests: TestResult[]; reload: () =>
           ))}
         </ul>
       )}
-      <Link className="button button--quiet" to="/testi">{tests.length ? t('Bëje përsëri testin') : t('Shiko testin')}</Link>
+      <Link className="button button--white" to="/testi">{tests.length ? t('Bëje përsëri testin') : t('Shiko testin')}</Link>
       {tests.length > 0 && (
         <div className="folds">
           <More title={t('Testet e bëra')}>

@@ -9,6 +9,7 @@ import { parts } from '../i18n/en';
 import type { Wording } from '../i18n/wording';
 import { plain } from '../lib/text';
 import { formsOf, keepsMarks, marksToKeep, replaceWords } from '../lib/wording';
+import { AdminIcon } from './AdminIcon';
 import { AdminPage } from './AdminPages';
 import { loadWording, saveTexts, type TextChange } from './data';
 import { textCount } from './format';
@@ -98,12 +99,12 @@ export function TextsPage() {
   };
 
   const chosen = params.get('pjesa');
+  const toParts = <Link className="button button--quiet button--small" to="/admin/fjalet"><AdminIcon name="back" />{t('Te të gjitha pjesët')}</Link>;
   const part = (Object.keys(partNames) as Part[]).find((p) => p === chosen);
   if (chosen === EVERYWHERE) {
     const close = () => change('pjesa', '');
     return (
-      <AdminPage title={t('Ndrysho një fjalë kudo')} error={error}>
-        <p className="lead"><Link to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
+      <AdminPage title={t('Ndrysho një fjalë kudo')} more={toParts} error={error}>
         <ReplaceForm first={query} wording={wording} onSave={async (changes) => { await save(changes); setQuery(''); close(); }} onClose={close} />
       </AdminPage>
     );
@@ -117,17 +118,16 @@ export function TextsPage() {
     : chosen === CHANGED ? texts.filter(isChanged) : texts.filter((text) => text.part === part);
 
   return (
-    <AdminPage title={shownPart || t('Fjalët')} error={error}>
-      {shownPart
-        ? <p className="lead"><Link to="/admin/fjalet">{t('Te të gjitha pjesët')}</Link></p>
-        : <p className="lead">{t('Ndrysho çdo fjalë shqipe që shohin anëtarët. Kërko një fjalë, ose hap një pjesë të faqes.')}</p>}
-      <div className="admin__search"><Field label={t('Kërko një fjalë ose fjali')} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSaved(null); }} /></div>
+    <AdminPage title={shownPart || t('Fjalët')} more={shownPart ? toParts : textCount(texts.length)} error={error}>
+      <div className="adm-search">
+        <Field label={t('Kërko një fjalë ose fjali')} placeholder={t('Kërko një fjalë ose fjali')} icon="search" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSaved(null); }} />
+        {!shownPart && <button type="button" className="button button--accent" onClick={() => { setSaved(null); change('pjesa', EVERYWHERE); }}><AdminIcon name="edit" />{wanted ? t('Ndrysho “{word}” kudo', { word: wanted }) : t('Ndrysho një fjalë kudo')}</button>}
+      </div>
       <SavedMessage saved={saved} onUndo={save} />
-      {!shownPart && <button type="button" className="button button--accent texts__replace" onClick={() => { setSaved(null); change('pjesa', EVERYWHERE); }}>{wanted ? t('Ndrysho “{word}” kudo', { word: wanted }) : t('Ndrysho një fjalë kudo')}</button>}
       {wanted || shownPart
         ? <Found key={wanted || chosen} texts={found} wording={wording} word={wanted} onSave={save} />
         : (
-          <ul className="admin__list texts__parts">
+          <ul className="texts__parts">
             {texts.some(isChanged) && <PartLink id={CHANGED} name={t('Të ndryshuarat')} count={texts.filter(isChanged).length} onOpen={change} />}
             {(Object.keys(partNames) as Part[]).map((p) => <PartLink key={p} id={p} name={partNames[p]} count={texts.filter((text) => text.part === p).length} onOpen={change} />)}
           </ul>
@@ -300,7 +300,7 @@ function ReplaceForm({ first, wording, onSave, onClose }: ReplaceProps) {
           {found.length > limit && <button type="button" className="button button--quiet texts__more" onClick={() => setLimit(limit + PIECE)}>{t('Shfaq edhe {texts}', { texts: textCount(Math.min(PIECE, found.length - limit)) })}</button>}
         </>
       )}
-      <div className="admin__bar">
+      <div className="adm-bar">
         <button type="button" className="button button--quiet" onClick={onClose}>{t('Anulo')}</button>
         <button className="button button--accent" disabled={busy || broken || changes.length === 0}>{busy ? t('Po ruhet…') : changes.length ? t('Ndrysho në {texts}', { texts: textCount(changes.length) }) : t('Ndrysho')}</button>
         <FormError message={wrong ? t('Hiqi kllapat nga fjala e re.') : broken ? t('Një nga pjesët që duhet të mbeten mungon ose ka ndryshuar. Shkruaje siç ishte.') : error} />

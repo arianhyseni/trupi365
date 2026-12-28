@@ -3,10 +3,11 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { Field, FormError, FormPage } from '../components/FormParts';
+import { Field, FormError } from '../components/FormParts';
+import { GatePage } from '../components/GatePage';
 import { GoogleButton } from '../components/GoogleButton';
 import { t } from '../i18n';
-import { Rich } from '../components/Rich';
+import { Icon } from '../components/Icon';
 
 export function SignInPage() {
   const { status } = useAuth();
@@ -22,17 +23,19 @@ export function SignInPage() {
   if (status === 'in') return <Navigate to={from} replace />;
 
   return (
-    <FormPage title={t('Hyr')}>
+    <GatePage title={t('Hyr')}>
       {state?.linkFailed && <p className="lead">{t('Lidhja nga email-i ka skaduar ose është përdorur. Provo të hysh me fjalëkalimin tënd.')}</p>}
       <GoogleButton text="signin_with" />
       <form className="form" onSubmit={submit}>
-        <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label={t('Fjalëkalimi')} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field icon="mail" label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field icon="lock" label={t('Fjalëkalimi')} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <FormError message={error} />
         <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po hyn…') : t('Hyr')}</button>
       </form>
-      <p><Link to="/harrova-fjalekalimin">{t('Harrova fjalëkalimin')}</Link></p>
-      <p><Rich text="Nuk ke llogari? <a>Regjistrohu falas</a>" tags={{ a: <Link to="/regjistrohu" /> }} /></p>
-    </FormPage>
+      <div className="gate__ways">
+        <Link className="button button--quiet button--small" to="/harrova-fjalekalimin"><Icon name="key" />{t('Harrova fjalëkalimin')}</Link>
+        <Link className="button button--quiet button--small" to="/regjistrohu">{t('Regjistrohu falas')}</Link>
+      </div>
+    </GatePage>
   );
 }

@@ -1,9 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
+import program from '../assets/objects/program.webp';
+import stopwatch from '../assets/objects/stopwatch.webp';
+import suitcase from '../assets/objects/suitcase.webp';
+import { sportLooks } from '../data/sportLooks';
 import { confirmDoctorAgreed, switchProgram, type Account } from '../account/data';
 import { errorMessage } from '../account/messages';
-import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, type Profile, type SavedHealth } from '../account/options';
+import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
 import { StartButton } from '../components/StartButton';
@@ -19,7 +23,9 @@ import { FunctionalPlan } from '../components/FunctionalPlan';
 import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { MessagesPad } from '../components/MessagesPad';
-import { Pad, PadLink, padIcons } from '../components/Pad';
+import { padIcons } from '../components/Pad';
+import { Pic, PicLink } from '../components/Pic';
+import { Poster } from '../components/Poster';
 import { Sheet } from '../components/Sheet';
 import { SleepPad } from '../components/SleepPad';
 import { WeekView } from '../components/WeekView';
@@ -71,7 +77,7 @@ export function MyWeekPage() {
   const settings = (
     <>
       {mayHaveOwn && <ChangeProgram value={chosen} onChange={choose} />}
-      <PadLink label={t('Sporti')} icon={padIcons.dial} to="/profili" aria-label={t('Ndrysho sportin ose qëllimin')} />
+      <PicLink colors="week" image={sportLooks[profile.sport ?? 'fitness'].alone} size={230} label={t('Sporti')} title={profile.sport ? labelOf(sports, profile.sport) : t('Zgjidh një sport.')} to="/profili#sporti" />
     </>
   );
   /** For members without a program of their own, also a way to it that needs no search. */
@@ -100,7 +106,7 @@ function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Pad label={t('Programi')} icon={padIcons.switch} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Pic colors="own" image={program} size={240} label={t('Programi')} title={value === 'own' ? t('Programi im') : 'Trupi365'} aria-haspopup="dialog" onClick={() => setOpen(true)} />
       {open && (
         <Sheet title={t('Programi')} onClose={() => setOpen(false)}>
           <div className="programs">
@@ -112,12 +118,11 @@ function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (
   );
 }
 
-/** Sleep, food and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
+/** Sleep and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
 const DayPads = ({ travel }: { travel?: boolean }) => (
   <>
     <SleepPad />
-    <PadLink label={t('Ushqimi')} icon={padIcons.food} to="/ushqimi" />
-    {travel && <PadLink label={t('Pak kohë')} icon={padIcons.suitcase} to="/udhetim" aria-label={t('Udhëtoj ose kam pak kohë')} />}
+    {travel && <PicLink colors="travel" image={suitcase} size={220} label={t('Pak kohë')} title={t('Udhëtoj ose kam pak kohë')} to="/udhetim" />}
     <MessagesPad />
   </>
 );
@@ -210,7 +215,7 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
           ? <ClassLink to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`} />
           : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
-        title={titleOf(profile)} trained={history.workouts} pads={<><PadLink label={t('Tabata')} icon={padIcons.timer} to="/kohematesi" aria-label={t('Kohëmatësi Tabata')} /><DayPads travel /></>} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<><PicLink colors="timer" image={stopwatch} size={200} title={t('Kohëmatësi Tabata')} to="/kohematesi" /><DayPads travel /></>} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
         notes={<>
           {strength.length > 0 && stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
           {base && <p>{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
@@ -284,11 +289,11 @@ function ProgramNotices({ profile, health }: Pick<OwnWeek, 'profile' | 'health'>
 
 /** A page without days to show: only what the member can read or do instead. */
 const PlainWeek = ({ profile, settings, children }: Pick<OwnWeek, 'profile' | 'settings'> & { children: ReactNode }) => (
-  <section className="my-week gutter">
-    <div className="container my-week__plain">
-      <h1 className="title">{titleOf(profile)}</h1>
+  <section className="my-week">
+    <Poster title={titleOf(profile)} image={sportLooks[profile.sport ?? 'fitness'].alone} size={[210, 340]} />
+    <div className="week-part my-week__plain">
       {children}
-      <div className="pads"><DayPads />{settings}</div>
+      <div className="pics"><DayPads />{settings}</div>
     </div>
   </section>
 );
@@ -347,7 +352,7 @@ function MadeWeek({ profile, health, own, settings }: OwnWeek) {
     );
   }
   const { days, workouts, leftOut } = ownWeek(own, stage, health);
-  const change = <><PadLink label={t('Ushtrimet')} icon={padIcons.list} to="/programi-im" aria-label={t('Ndrysho programin tim')} />{settings}</>;
+  const change = <><PicLink colors="own" image={program} size={240} label={t('Ushtrimet')} title={t('Ndrysho programin tim')} to="/programi-im" />{settings}</>;
   const notices = (
     <>
       {!health && <NoHealthAnswers />}
@@ -375,7 +380,7 @@ function NoProgram({ status, health, reload }: { status: Exclude<Program['status
       ) : (
         <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.'} values={{ areas: soreNames(health) }} /></p>
       )}
-      <p><Link to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>
+      <p><Link className="button button--quiet button--small" to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>
     </div>
   );
 }

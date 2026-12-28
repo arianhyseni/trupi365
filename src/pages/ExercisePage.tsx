@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useExerciseEdits } from '../account/exerciseEdits';
+import { Icon } from '../components/Icon';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
 import { ExerciseNames } from '../components/ExerciseName';
@@ -48,11 +49,9 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
       <title>{`${exercise.name}, Trupi365`}</title>
 
       <section className="exercise-hero gutter">
-        <div className="container">
-          <nav className="breadcrumb" aria-label={t('Vendndodhja')}>
-            <Link to="/ushtrimet">{t('Të gjitha ushtrimet')}</Link> / {groupNames[exercise.group]}
-          </nav>
+        <div>
           <div className="exercise-hero__top">
+            <Link className="button button--quiet button--small" to="/ushtrimet"><Icon name="back" />{groupNames[exercise.group]}</Link>
             <h1><ExerciseNames {...exercise} /></h1>
             <ul><li>{detail?.equipment ?? exercise.equipment}</li>{detail && <li>{detail.audience}</li>}</ul>
           </div>

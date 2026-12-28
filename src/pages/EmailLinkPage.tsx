@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { GatePage } from '../components/GatePage';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -42,24 +43,24 @@ export function EmailLinkPage() {
 
   if (expired) {
     return (
-      <FormPage title={t('Lidhja nuk vlen më')}>
+      <GatePage title={t('Lidhja nuk vlen më')}>
         <p className="lead" role="status">{t('Lidhja nga email-i ka skaduar ose është përdorur.')}</p>
         {type === 'recovery' ? (
-          <p><Link to="/harrova-fjalekalimin">{t('Kërko një lidhje të re')}</Link></p>
+          <p><Link className="button button--quiet button--small" to="/harrova-fjalekalimin">{t('Kërko një lidhje të re')}</Link></p>
         ) : (
           <p><Rich text="Nëse e ke konfirmuar llogarinë, <a>hyr këtu</a>. Nëse jo, <a2>regjistrohu përsëri</a2> me të njëjtin email dhe të dërgojmë një lidhje të re." tags={{ a: <Link to="/hyr" />, a2: <Link to="/regjistrohu" /> }} /></p>
         )}
-      </FormPage>
+      </GatePage>
     );
   }
 
   return (
-    <FormPage title={kind.title}>
+    <GatePage title={kind.title}>
       <p className="lead">{kind.text}</p>
       <form className="form" onSubmit={submit}>
         <FormError message={error} />
         <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po hapet…') : kind.button}</button>
       </form>
-    </FormPage>
+    </GatePage>
   );
 }
