@@ -1087,6 +1087,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 :is(.sheet--workout, .activity) .weigh .tape { margin: 4px 0 0; }
 .sheet--workout .weigh { background: none; }
 .tool__says { margin-top: 10px; }
+.own__superset { width: 100%; margin-block: 0 12px; }
+.sheet:has(.own__superset) { max-height: 94dvh; }
+.own__with { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--link); }
 .sheet--workout .pads { gap: 18px 8px; }
 .effort .choice__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .effort .choice__options button { display: grid; justify-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 4px; }
@@ -1104,7 +1107,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 .bar span { position: relative; width: 40px; height: var(--tall); }
 .bar img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; translate: -50% -50%; scale: -1 1; }
 .bar b { position: absolute; top: 100%; width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
-.sheet--workout .add__list .still { width: 48px; }
+.sheet--workout .superset button { align-content: center; gap: 4px; min-height: 0; padding: 8px 4px; border: 2px solid var(--line); background: none; }
+.sheet--workout .superset button[aria-pressed='true'] { border-color: var(--main); background: var(--tint); }
+.superset .still { width: 48px; height: 48px; background: none; }
+.superset b { font-size: var(--t-small); }
+.superset .english-name { display: none; }
+@media (max-height: 700px) { .bar { --tall: 92px; } }
+@media (max-height: 560px) { .bar { --tall: 64px; } }
+@media (min-width: 700px) { .sheet--workout .superset { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sheet--workout:has(.superset) { max-width: 800px; } }
 .swap button { display: block; width: 100%; padding-block: 13px; border-top: 1px solid var(--line); text-align: left; }
 .swap button:hover b { color: var(--link); }
 .swap small { display: block; font-size: var(--t-small); color: var(--soft); }

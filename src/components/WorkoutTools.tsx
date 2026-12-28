@@ -190,19 +190,15 @@ export function SupersetSheet<E extends { id: string; name: string; superset?: n
   return (
     <Sheet title={t('Superseri')} subtitle={<p>{t('Një seri nga secili, pa pushim mes tyre.')}</p>} className="sheet--workout" onClose={onClose}>
       <p>{t('{name} bashkë me:', { name: exerciseName(own.id, own.name) })}</p>
-      <ul className="add__list">
-        {exercises.filter((e) => e !== own).map((e) => {
-          const on = partners.includes(e);
-          return (
-            <li key={e.id}>
-              <ExerciseStill id={e.id} />
-              <span><b><ExerciseName id={e.id} name={e.name} /></b></span>
-              <button type="button" aria-pressed={on} aria-label={t('Bashkë me: {name}', { name: exerciseName(e.id, e.name) })} onClick={() => onChange(toggleSuperset(exercises, id, e.id))}>{on ? '✓' : '+'}</button>
-            </li>
-          );
-        })}
+      <ul className="activities superset">
+        {exercises.filter((e) => e !== own).map((e) => (
+          <li key={e.id}>
+            <button type="button" aria-pressed={partners.includes(e)} onClick={() => onChange(toggleSuperset(exercises, id, e.id))}>
+              <ExerciseStill id={e.id} /><b><ExerciseName id={e.id} name={e.name} /></b>
+            </button>
+          </li>
+        ))}
       </ul>
-      <button type="button" className="button button--accent button--big" onClick={onClose}>{t('Në rregull')}</button>
     </Sheet>
   );
 }
