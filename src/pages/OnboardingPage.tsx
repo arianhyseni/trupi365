@@ -7,23 +7,26 @@ import { toSport, type Person, type Profile, type ProfileAnswers } from '../acco
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
 import { AgreeToTerms, FormError, FormPage } from '../components/FormParts';
-import { SportLine, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { SportLine, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, questionsIn, weekProblem, type HealthPart } from '../components/ProfileFields';
 import { BodyStep, ExperienceStep, GoalStep, HealthStep, PlaceStep, WeekStep, YouStep, type AgeGuess } from '../components/StartSteps';
 import { BIRTH_YEAR_PROBLEM, birthYearsFor, bodyText, readBirthYear, readBody } from '../lib/body';
 import { toAge } from '../data/ageLooks';
 import { useRoom, type Room } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
+import '../questions.css';
 
 /** One topic at a time. Each has its own background, and the title of the browser tab. */
-const steps: { room: Room; title: string }[] = [
+const steps: { room: Room; title: string; part?: HealthPart }[] = [
   { room: 'you', title: t('Rreth teje') },
   { room: 'body', title: t('Rreth teje') },
   { room: 'goal', title: t('Çfarë dëshiron më shumë?') },
   { room: 'experience', title: t('Sa përvojë ke?') },
   { room: 'place', title: t('Ku stërvitesh?') },
   { room: 'week', title: t('Cilat ditë ke?') },
-  { room: 'health', title: t('Shëndeti yt') },
+  { room: 'health', title: t('Shëndeti yt'), part: 'first' },
+  { room: 'health', title: t('Shëndeti yt'), part: 'second' },
+  { room: 'health', title: t('Shëndeti yt'), part: 'sore' },
 ];
 
 /** The answers while the form is open. A new member has not chosen a gender yet. */
@@ -56,7 +59,7 @@ function Questions({ saved }: { saved: Account }) {
   // Members who start again keep what describes them. Nothing from their sign-up is filled in for them.
   const person: Person | undefined = saved.profile ? undefined : state?.person;
   const [step, setStep] = useState(0);
-  const { room, title } = steps[step];
+  const { room, title, part } = steps[step];
   useRoom(room);
   const [profile, setProfile] = useState<ProfileDraft>(() => {
     if (person) return { ...emptyProfile, first_name: person.first_name, avatar: person.avatar ?? null, sex: person.sex };
@@ -128,7 +131,7 @@ function Questions({ saved }: { saved: Account }) {
     }
     if (room === 'experience') return goalProblem(profile);
     if (room === 'week') return weekProblem(profile.sport, profile);
-    return room === 'health' ? healthProblem(health, profile.sex) : null;
+    return part ? healthProblem(health, questionsIn(part, profile.sex)) : null;
   };
 
   // A message goes away once the member answers.
@@ -141,11 +144,7 @@ function Questions({ saved }: { saved: Account }) {
   const next = (event: FormEvent) => {
     event.preventDefault();
     const problem = problemHere();
-    if (problem) {
-      setIncomplete(problem);
-      // The question may lie under the message or above the screen.
-      return requestAnimationFrame(() => document.querySelector('.questions__body .yes-no:not(:has(:checked))')?.scrollIntoView({ block: 'center' }));
-    }
+    if (problem) return setIncomplete(problem);
     if (step < steps.length - 1) return goTo(step + 1);
     setIncomplete(null);
     submit();
@@ -156,9 +155,9 @@ function Questions({ saved }: { saved: Account }) {
       <title>{`${title}, Trupi365`}</title>
       <div className="questions__light" key={room} aria-hidden="true" />
       <form className="questions__form" onSubmit={next}>
-        <div className="step-bars" aria-hidden="true">{steps.map((item, i) => <span key={item.room} className={i <= step ? 'is-done' : undefined} />)}</div>
+        <div className="step-bars" aria-hidden="true">{steps.map((_, i) => <span key={i} className={i <= step ? 'is-done' : undefined} />)}</div>
         <p className="visually-hidden" ref={headingRef} tabIndex={-1}>{t('Hapi {n} nga {count}', { n: step + 1, count: steps.length })}</p>
-        <div className={`questions__body questions__body--${room}`} key={room}>
+        <div className={`questions__body questions__body--${room}`} key={step}>
           {room === 'you' && <YouStep value={profile} onChange={change} birthYear={birthYear} onBirthYear={setBirthYear} guess={ageGuess} />}
           {room === 'you' && <SportLine value={profile} onChange={change} />}
           {room === 'you' && mustAgree && <AgreeToTerms checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />}
@@ -167,11 +166,7 @@ function Questions({ saved }: { saved: Account }) {
           {room === 'experience' && <ExperienceStep value={profile} onChange={change} />}
           {room === 'place' && <PlaceStep value={profile} onChange={change} />}
           {room === 'week' && <WeekStep sport={profile.sport} value={profile} onChange={change} />}
-          {room === 'health' && (
-            <HealthStep sex={profile.sex} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))}>
-              {!saved.health && <button type="button" className="button button--quiet" disabled={skip.busy} onClick={() => skip.submit()}>{t('Vazhdo pa u përgjigjur')}</button>}
-            </HealthStep>
-          )}
+          {room === 'health' && <HealthStep sex={profile.sex} part={part} value={health} onChange={(changes) => setHealth((h) => ({ ...h, ...changes }))} />}
         </div>
         {/* The buttons stay in one place on every step. */}
         <div className="questions__foot">
@@ -180,6 +175,7 @@ function Questions({ saved }: { saved: Account }) {
             {step > 0 && <button type="button" className="button button--quiet button--big" onClick={() => goTo(step - 1)}>{t('Mbrapa')}</button>}
             {step === 0 && saved.profile && <Link className="button button--quiet button--big" to="/java-ime">{t('Mbyll')}</Link>}
             {room === 'body' && <button type="button" className="button button--quiet button--big" onClick={() => { setBody(bodyText(null)); goTo(step + 1); }}>{t('Kalo')}</button>}
+            {part && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>{t('Kalo')}</button>}
             <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? t('Vazhdo') : busy ? t('Po ruhet…') : t('Ruaje dhe shiko javën')}</button>
           </div>
         </div>

@@ -130,8 +130,8 @@ export function healthDraft(health: SavedHealth | null, savedSex: Profile['sex']
 
 export const questionsFor = (sex: Profile['sex'] | null) => healthQuestions.filter((q) => !('onlyWomen' in q) || sex === 'f');
 
-export function healthProblem({ answers }: HealthDraft, sex: Profile['sex'] | null): string | null {
-  return questionsFor(sex).some((q) => answers[q.key] === undefined) ? t('Përgjigju të gjitha pyetjeve me Po ose Jo.') : null;
+export function healthProblem({ answers }: HealthDraft, questions: ReturnType<typeof questionsFor>): string | null {
+  return questions.some((q) => answers[q.key] === undefined) ? t('Përgjigju të gjitha pyetjeve me Po ose Jo.') : null;
 }
 
 /** What is saved. Questions that are not asked count as no. */
@@ -141,14 +141,26 @@ export function healthAnswers({ answers, sore }: HealthDraft, sex: Profile['sex'
   return { ...complete, questions_version: HEALTH_VERSION, sore_areas: sore };
 }
 
-/** The health questions with the consent box. */
-export function HealthFields({ sex, value, onChange }: Props<HealthDraft> & { sex: Profile['sex'] | null }) {
+/** The questions about health come in parts, so that each fits on one screen without scrolling. */
+export type HealthPart = 'first' | 'second' | 'sore';
+
+export function questionsIn(part: HealthPart, sex: Profile['sex'] | null) {
+  const asked = questionsFor(sex);
+  const half = Math.ceil(asked.length / 2);
+  return part === 'first' ? asked.slice(0, half) : part === 'second' ? asked.slice(half) : [];
+}
+
+/** The health questions with the consent box. All of them, or one part. */
+export function HealthFields({ sex, value, onChange, part }: Props<HealthDraft> & { sex: Profile['sex'] | null; part?: HealthPart }) {
+  const questions = part ? questionsIn(part, sex) : questionsFor(sex);
+  const list = questions.map((q) => (
+    <YesNo key={q.key} name={q.key} legend={q.text} value={value.answers[q.key]} onChange={(answer) => onChange({ answers: { ...value.answers, [q.key]: answer } })} />
+  ));
+  if (part && part !== 'sore') return list;
   return (
     <>
       <p>{t('Anëtarët e tjerë nuk i shohin dot këto përgjigje. Na duhen për të të thënë nëse duhet të flasësh me mjekun para se të fillosh, dhe për t\'i hequr nga programi ushtrimet që ngarkojnë pjesët ku ke dhimbje.')}</p>
-      {questionsFor(sex).map((q) => (
-        <YesNo key={q.key} name={q.key} legend={q.text} value={value.answers[q.key]} onChange={(answer) => onChange({ answers: { ...value.answers, [q.key]: answer } })} />
-      ))}
+      {list}
       <MultiChoice label={t('Ku ke dhimbje ose lëndim?')} hint={t('Nëse askund, lëre bosh.')} options={soreAreas} values={value.sore} onChange={(sore) => onChange({ sore })} />
       <Checkbox required><Rich text="Pajtohem që Trupi365 t'i ruajë këto të dhëna për shëndetin tim dhe t'i përdorë për programin tim dhe për këshillat e ushqimit dhe të gjumit. Mund t'i fshij kur të dua. <a>Lexo më shumë</a>" tags={{ a: <Link to="/privatesia" target="_blank" /> }} /></Checkbox>
     </>

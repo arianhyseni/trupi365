@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { equipmentOptions, goals, healthQuestions, levels, type Goal, type Profile, type ProfileAnswers, type Sport } from '../account/options';
 import plate from '../assets/bar/plate.webp';
 import bands from '../assets/places/bands.webp';
@@ -19,7 +19,7 @@ import { DayChoice } from './DayChoice';
 import { Field } from './FormParts';
 import { HeightTape, Nudge } from './HeightTape';
 import { MinutesDial } from './MinutesDial';
-import { HealthFields, TrainedLately, chosenDays, questionsFor, toggleDay, type HealthDraft } from './ProfileFields';
+import { HealthFields, TrainedLately, chosenDays, questionsFor, toggleDay, type HealthDraft, type HealthPart } from './ProfileFields';
 import { Tape } from './Tape';
 
 /*
@@ -216,7 +216,7 @@ export function WeekStep({ sport, split, value, onChange }: Props<Pick<ProfileAn
 }
 
 /** Calm and plain on purpose: a list, without pictures. */
-export function HealthStep({ sex, value, onChange, children }: Props<HealthDraft> & { sex: ProfileAnswers['sex'] | null; children?: ReactNode }) {
+export function HealthStep({ sex, value, onChange, part }: Props<HealthDraft> & { sex: ProfileAnswers['sex'] | null; part?: HealthPart }) {
   const asked = questionsFor(sex);
   const answered = asked.filter((q) => value.answers[q.key] !== undefined).length;
   return (
@@ -228,8 +228,7 @@ export function HealthStep({ sex, value, onChange, children }: Props<HealthDraft
           <text x="29" y="30">{answered}/{asked.length}</text>
         </svg>
       </div>
-      {children}
-      <HealthFields sex={sex} value={value} onChange={onChange} />
+      <HealthFields sex={sex} value={value} onChange={onChange} part={part} />
     </>
   );
 }

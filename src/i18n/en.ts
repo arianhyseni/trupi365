@@ -209,7 +209,6 @@ const questions = {
   'Viti i lindjes': 'Year of birth',
   'Nga mosha që zgjodhe, {age} vjeç.': 'From the age you chose, {age}.',
   'Ruaje dhe shiko javën': 'Save and see my week',
-  'Vazhdo pa u përgjigjur': 'Continue without answering',
   'Gjinia': 'Gender',
   'Gjatësia (cm)': 'Height (cm)',
   'Pesha (kg)': 'Weight (kg)',

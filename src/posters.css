@@ -1,7 +1,7 @@
 /* Every page has a color of its own: its tab in the menu, its poster and the page below it. */
 
 /* Colors. --pc is the page, --pd its darker end and --pt a light one for its icon. Anything with data-colors borrows them from another page. */
-:is(:root[data-page='week'], [data-colors='week']) { --pc: #0a6bd1; --pd: #06407f; --pt: #8fd0ff; }
+:is(:root[data-page='week'], [data-colors='week']) { --pc: #2b3038; --pd: #15181d; --pt: #c6d3e4; }
 :is(:root[data-page='calendar'], [data-colors='calendar']) { --pc: #6f22e2; --pd: #3b0f86; --pt: #cbb0ff; }
 :is(:root[data-page='progress'], [data-colors='progress']) { --pc: #077a3e; --pd: #04502a; --pt: #6fe3a2; }
 :is(:root[data-page='exercises'], [data-colors='exercises']) { --pc: #4a5a70; --pd: #2b3645; --pt: #c6d3e4; }
@@ -32,7 +32,7 @@
 :root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) {
   --bg: oklch(0.155 0.032 var(--ph)); --card: oklch(0.225 0.05 var(--ph)); --tint: oklch(0.275 0.06 var(--ph)); --glow: oklch(0.33 0.085 var(--ph)); --line: oklch(0.31 0.05 var(--ph)); --edge: oklch(0.4 0.07 var(--ph));
 }
-:root[data-page='week'] { --ph: 253; }
+:root[data-page='week'] { --bg: #0b0d11; --card: #191d24; --tint: #242931; --glow: #30363f; --line: #2c313a; --edge: #434a55; }
 :root[data-page='calendar'] { --ph: 300; }
 :root[data-page='progress'] { --ph: 156; }
 :root[data-page='food'] { --ph: 200; }
@@ -223,7 +223,12 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 
 /* "Java ime": the day as one large word, the body, and the week as columns behind it */
 .my-week { padding-block: 0; }
-.week-poster { height: 700px; --strip: 92px; }
+.week-poster {
+  /* The columns of the week: rest, training, and the chosen day. */
+  --rest: #1b1f26; --rest-up: #252a32; --rest-ink: #c3cbd6; --train: #2f3641; --train-up: #323a46; --train-top: #434d5b; --lit: #dfe7f0; --lit-low: #4b5665; --lit-high: #465161; --on-lit: #14181f; --glass: rgb(8 10 14 / 0.74);
+  /* The days stay in sight above the bar at the bottom. */
+  height: clamp(540px, calc(100svh - var(--header) - var(--dock)), 700px); --strip: 92px; --do: 74px;
+}
 .week-poster__say { position: absolute; z-index: 2; inset: 20px var(--side) calc(var(--strip) + 14px); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
 .week-poster__say > * { pointer-events: none; }
 .week-poster__say .poster__hero { margin: 10px 0 12px -3px; text-wrap: balance; }
@@ -233,35 +238,39 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster__do { width: 100%; margin-top: auto; text-align: left; }
 .week-poster__do > * { pointer-events: auto; }
 .week-poster__do .start { margin: 0; }
-.week-poster__do p { color: #fff; text-shadow: 0 1px 8px var(--pd); }
+/* It stands on its own ground, because the light column of the chosen day passes behind it. */
+.week-poster__done { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 10px 14px; border-radius: 12px; background: var(--glass); color: #fff; line-height: 1.35; }
+.week-poster__done svg { flex: none; }
+.week-poster__do p { width: fit-content; padding: 6px 12px; border-radius: 12px; background: var(--glass); color: #fff; font-size: var(--t-small); line-height: 1.35; }
 .week-poster .my-week__body { position: absolute; z-index: 1; inset: 96px 0 calc(var(--strip) + 6px) 64px; display: block; }
 .week-poster .muscle-map { height: 100%; }
 .week-poster .muscle-map::before { inset: 0; }
 .week-poster .heat-key { display: none; }
-.week-poster .heat-title { position: absolute; z-index: 2; right: 10px; bottom: 8px; margin: 0; padding: 5px 12px; border-radius: 12px; background: rgb(3 24 52 / 0.72); color: #fff; font-size: var(--t-small); pointer-events: none; }
-.week-poster .muscle-map__turn { top: 48px; right: 12px; background: rgb(3 24 52 / 0.72); }
-.week-poster .muscle-map__hint { inset: auto auto 8px -48px; width: 104px; padding: 6px 10px; border-radius: 12px; background: rgb(3 24 52 / 0.72); color: #fff; }
+.week-poster .heat-title { position: absolute; z-index: 2; right: 10px; bottom: 8px; margin: 0; padding: 5px 12px; border-radius: 12px; background: var(--glass); color: #fff; font-size: var(--t-small); pointer-events: none; }
+.week-poster .muscle-map__turn { top: 48px; right: 12px; background: var(--glass); }
+.week-poster .muscle-map__hint { inset: auto 10px 46px auto; width: 104px; padding: 6px 10px; border-radius: 12px; background: var(--glass); color: #fff; }
 .week-poster .muscle-map__hint svg { width: 36px; margin-bottom: 2px; }
-.week-poster:has(.week-poster__do > *) .my-week__body { bottom: calc(var(--strip) + 74px); }
+.week-poster:has(.week-poster__do > *) .my-week__body { bottom: calc(var(--strip) + var(--do)); }
+.week-poster:has(.week-poster__do p) { --do: 136px; }
 .week-poster .muscle-map__hint svg { stroke: #fff; }
 .week-poster .muscle-map__note { top: 118px; left: -48px; color: #fff; }
 .week-poster .muscle-map__note ~ .muscle-map__hint { top: auto; }
 .week-poster .muscle-map__stage { height: 100%; }
-.week-poster__switch { position: absolute; z-index: 3; left: var(--side); top: 306px; display: grid; gap: 6px; width: 104px; }
-.week-poster__switch .choice__options { display: grid; gap: 0; padding: 4px; border-radius: 16px; background: rgb(3 24 52 / 0.72); }
+.week-poster__switch { position: absolute; z-index: 3; left: var(--side); bottom: calc(var(--strip) + var(--do) + 8px); display: grid; gap: 6px; width: 104px; }
+.week-poster__switch .choice__options { display: grid; gap: 0; padding: 4px; border-radius: 16px; background: var(--glass); }
 .week-poster__switch :is(.choice button, .week-poster__all) { min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: #fff; font-size: var(--t-small); font-weight: 600; }
-.week-poster__switch button.week-poster__all { background: rgb(3 24 52 / 0.72); }
-.week-poster__switch button[aria-pressed='true'], .week-poster__switch button.week-poster__all[aria-pressed='true'] { background: #fff; color: #04264c; }
+.week-poster__switch button.week-poster__all { background: var(--glass); }
+.week-poster__switch button[aria-pressed='true'], .week-poster__switch button.week-poster__all[aria-pressed='true'] { background: #fff; color: var(--on-lit); }
 /* The strip of days. Behind the body, each of them grows into a column: high for training, lower for rest. */
 .week-poster .day-columns { position: absolute; inset: auto 0 0; align-items: stretch; max-width: none; height: var(--strip); margin: 0; }
-.week-poster .day-columns button, .week-poster .day-columns button[data-training='true'], .week-poster .day-columns button[aria-pressed='true'], .week-poster .day-columns button[data-training='true'][aria-pressed='true'] { --top: transparent; --bottom: #063c7a; position: static; height: auto; margin: 0; padding: 10px 0 12px; border-radius: 0; background: #063c7a; color: #cfe6ff; box-shadow: inset -1px 0 0 #0a6bd1; transition: background 0.25s; justify-content: center; gap: 6px; }
-.week-poster .day-columns button[data-training='true'] { --bottom: #074f9f; background: #074f9f; color: #fff; }
-.week-poster .day-columns button:is([aria-pressed='true'], [data-training='true'][aria-pressed='true']), .week-poster .day-columns[data-all='true'] button[data-training='true'] { --bottom: #9ed7ff; background: #9ed7ff; color: #04264c; }
+.week-poster .day-columns button, .week-poster .day-columns button[data-training='true'], .week-poster .day-columns button[aria-pressed='true'], .week-poster .day-columns button[data-training='true'][aria-pressed='true'] { --top: transparent; --bottom: var(--rest); position: static; height: auto; margin: 0; padding: 10px 0 12px; border-radius: 0; background: var(--rest); color: var(--rest-ink); box-shadow: inset -1px 0 0 var(--pc); transition: background 0.25s; justify-content: center; gap: 6px; }
+.week-poster .day-columns button[data-training='true'] { --bottom: var(--train); background: var(--train); color: #fff; }
+.week-poster .day-columns button:is([aria-pressed='true'], [data-training='true'][aria-pressed='true']), .week-poster .day-columns[data-all='true'] button[data-training='true'] { --bottom: var(--lit); background: var(--lit); color: var(--on-lit); }
 .week-poster .day-columns button { position: relative !important; }
-.week-poster .day-columns button::before { content: ''; position: absolute; z-index: -1; inset: auto 0 100%; height: 250px; border-inline: 1px solid var(--pc); border-radius: 14px 14px 0 0; background: #0a60bc; transform-origin: bottom; animation: column-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.week-poster .day-columns button[data-training='true']::before { height: 470px; background: linear-gradient(#0f7de8, #0a5cb5); }
-.week-poster .day-columns button[aria-pressed='true']::before { height: 340px; background: linear-gradient(#1b84ea 25%, #9ed7ff); }
-.week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { height: 520px; background: linear-gradient(#117ae2 50%, #9ed7ff); }
+.week-poster .day-columns button::before { content: ''; position: absolute; z-index: -1; inset: auto 0 100%; height: 250px; border-inline: 1px solid var(--pc); border-radius: 14px 14px 0 0; background: var(--rest-up); transform-origin: bottom; animation: column-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.week-poster .day-columns button[data-training='true']::before { height: 470px; background: linear-gradient(var(--train-top), var(--train-up)); }
+.week-poster .day-columns button[aria-pressed='true']::before { height: 340px; background: linear-gradient(var(--lit-low) 25%, var(--lit)); }
+.week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { height: 520px; background: linear-gradient(var(--lit-high) 50%, var(--lit)); }
 .week-poster .day-columns b { font-size: 17px; }
 .week-poster .day-columns svg { width: 24px; }
 .week-poster .day-columns [data-state='rest'] { width: 20px; margin: 2px 0; }
@@ -314,10 +323,10 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .week-poster__do { width: min(340px, 32vw); }
   .week-poster .my-week__body { inset: 14px 0 calc(var(--strip) + 8px) !important; width: 460px; margin-inline: auto; }
   .week-poster .muscle-map__turn { top: 26px; right: 0; }
-  .week-poster .muscle-map__hint { inset: auto auto 20px -40px; }
+  .week-poster .muscle-map__hint { inset: auto auto 20px -40px !important; }
   .week-poster .muscle-map__note { top: 210px; right: -130px; left: auto; width: 140px; }
   .week-poster .heat-title { right: -50px; bottom: 20px; }
-  .week-poster__switch { top: 40px; right: var(--side); left: auto; width: auto; justify-items: end; }
+  .week-poster__switch { top: 40px; bottom: auto; right: var(--side); left: auto; width: auto; justify-items: end; }
   .week-poster__switch .choice__options { display: flex; }
   .week-poster__switch :is(.choice button, .week-poster__all) { padding-inline: 20px; font-size: var(--t-body); }
   .week-poster .day-columns button, .week-poster .day-columns button[data-training='true'], .week-poster .day-columns button[aria-pressed='true'], .week-poster .day-columns button[data-training='true'][aria-pressed='true'] { flex-direction: row; justify-content: space-between; padding: 0 clamp(12px, 1.7vw, 24px) 6px; }
@@ -327,7 +336,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .week-poster .day-columns svg { width: 30px; }
   .week-poster .day-columns button::before { border-radius: 22px 22px 0 0; }
   .week-poster .day-columns [aria-current]::after { bottom: 9px; }
-  .week-poster .day-columns button:not([aria-pressed='true']):hover { background: #0a63c4; color: #fff; }
+  .week-poster .day-columns button:not([aria-pressed='true']):hover { background: var(--train-up); color: #fff; }
   .week-part { padding-block: 24px 56px; }
   .week-tiles { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr); gap: 16px; align-items: start; }
   .week-day { padding: 24px; }
@@ -703,4 +712,17 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 @media (min-width: 900px) {
   .example-day ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .example-day img { height: 230px; }
+}
+
+/* On a short phone the week still ends above the bar. */
+@media (max-width: 899px) and (max-height: 640px) {
+  .week-poster { --strip: 76px; height: clamp(420px, calc(100svh - var(--header) - var(--dock)), 540px); }
+  .week-poster:has(.week-poster__do p) { --do: 74px; }
+  .week-poster__do p, .week-poster .muscle-map__hint, .week-poster__say:has([data-long='true']) > p { display: none; }
+  .week-poster__say { inset-block: 12px calc(var(--strip) + 10px); }
+  .week-poster__say .poster__hero { margin-block: 6px 8px; font-size: 40px; }
+  .week-poster__say .poster__hero[data-long='true'] { font-size: 34px; }
+  .week-poster__switch :is(.choice button, .week-poster__all) { min-height: 38px; }
+  .week-poster .my-week__body { top: 70px; }
+  .week-poster .day-columns.day-columns button:nth-child(n) { padding-block: 5px 8px; }
 }

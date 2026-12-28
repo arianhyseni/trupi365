@@ -135,7 +135,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, details, summary
           <p><Icon name={complete ? 'check' : 'calendar'} />{complete ? t('Java e plotë') : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days: Math.min(done.size, days.length), daysPerWeek: days.length })}</p>
           <div className="week-poster__do my-week__day">
             {children}
-            {selected && (finished ? <p className="week-poster__done"><Icon name="check" />{complete ? t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.') : t('E kryer')}</p> : start?.(selected))}
+            {selected && (finished ? <div className="week-poster__done"><Icon name="check" />{complete ? t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.') : t('E kryer')}</div> : start?.(selected))}
           </div>
         </div>
         <div className="my-week__body">
