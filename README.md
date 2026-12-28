@@ -80,6 +80,12 @@ Google Play asks for two public addresses: the privacy policy (`/en/privacy`) an
 
 Supabase holds the accounts. `supabase/migrations` has the tables and access rules, and `supabase/tests` checks that members can only reach their own rows. Run new migrations in the SQL Editor of the trupi365 project before pushing code that needs them.
 
+### Two-step sign-in
+
+Every member can turn it on under "Profili im": a code from an app on their phone after the password or Google (`src/components/SecondStep.tsx`). The sign-in then has the status `code` in `AuthProvider` until the code is right. The database holds it too: `second_step_done()` refuses a session without the code, in a restrictive policy on every table with rows of members and in the functions that pass by the policies. A new table needs that policy, and a test fails without it.
+
+A member who lost the phone writes to us from their own address, and the super admin presses "Hiq hapin e dytë" beside the member. When the super admin loses the phone, run this in the SQL Editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'THE ADDRESS')`.
+
 ### Admin panel
 
 Everyone in the `admins` table sees "Admin" in the menu. Every admin function in the database checks the role itself and writes changes to `admin_log`. Health answers are never shown there. The super admin can also delete members and choose other admins.
@@ -92,7 +98,7 @@ select id, 'super' from auth.users where email = 'THE ADDRESS' and email_confirm
 on conflict (user_id) do update set role = 'super';
 ```
 
-Admins sign in with a second step: a code from an app on their phone (`src/components/SecondStep.tsx`). `my_admin_role()` is null until the session has it (`aal2`), so every admin function, the files of "Njohuritë" and the Edge Functions stay closed. `my_admin_account()` gives the role before the code, only so the page can ask for it. When someone loses their phone, delete their factor in the SQL Editor, and they connect a new one at the next sign-in: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'THE ADDRESS')`.
+Admins must turn on the second step at sign-in (see below). `my_admin_role()` is null until the session has it (`aal2`), so every admin function, the files of "Njohuritë" and the Edge Functions stay closed. `my_admin_account()` gives the role before the code, only so the page can ask them to connect a phone.
 
 Every table that members write to has a limit of rows for each member (`limit_own_rows`). Give a new table one too.
 

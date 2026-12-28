@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { linkTo } from '../i18n/address';
 import { formatDate } from '../lib/date';
 import { AdminIcon, type AdminIconName } from './AdminIcon';
-import { deleteMember, loadMember, setAdmin, setBlocked, type MemberDetail } from './data';
+import { deleteMember, loadMember, removeSecondStep, setAdmin, setBlocked, type MemberDetail } from './data';
 import { formatDay } from './format';
 import { BackToList, Initial, Role, SportPicture, State, trainingOf } from './Parts';
 import { useLoad } from './useLoad';
@@ -68,10 +68,11 @@ export function MemberDetails({ id, isSuper, onChange }: { id: string; isSuper: 
   );
 }
 
-type Action = 'password' | 'block' | 'unblock' | 'make_admin' | 'remove_admin' | 'delete';
+type Action = 'password' | 'second_step' | 'block' | 'unblock' | 'make_admin' | 'remove_admin' | 'delete';
 
 const texts: Record<Action, { icon: AdminIconName; button: string; question: string; note: string; yes: string }> = {
   password: { icon: 'key', button: t('Dërgo email për fjalëkalim të ri'), question: t('T\'i dërgojmë anëtarit email për fjalëkalim të ri?'), note: t('Fjalëkalimi i tanishëm punon derisa ta ndryshojë.'), yes: t('Po, dërgoje') },
+  second_step: { icon: 'key', button: t('Hiq hapin e dytë'), question: t('T\'ia heqim hapin e dytë të hyrjes?'), note: t('Vetëm kur anëtari e ka humbur telefonin dhe e ka kërkuar nga email-i i vet. Pastaj hyn pa kod.'), yes: t('Po, hiqe') },
   block: { icon: 'lock', button: t('Blloko'), question: t('Ta bllokojmë këtë llogari?'), note: t('Anëtari nuk mund të hyjë më. Nëse është i hyrë tani, kjo mund të zgjasë deri në një orë. Të dhënat ruhen.'), yes: t('Po, bllokoje') },
   unblock: { icon: 'unlock', button: t('Zhblloko'), question: t('Ta zhbllokojmë këtë llogari?'), note: t('Anëtari mund të hyjë përsëri me të njëjtat të dhëna.'), yes: t('Po, zhbllokoje') },
   make_admin: { icon: 'admin', button: t('Bëje admin'), question: t('Ta bëjmë admin?'), note: t('Do t\'i shohë të gjithë anëtarët dhe mund t\'i bllokojë, t\'i ndryshojë ushtrimet dhe njoftimin.'), yes: t('Po, bëje admin') },
@@ -89,6 +90,9 @@ function Actions({ member, isSuper, reload, onDeleted }: { member: MemberDetail;
       const { error } = await supabase.auth.resetPasswordForEmail(member.email!, { redirectTo: linkTo('/fjalekalim-i-ri') });
       if (error) throw error;
       setDone(t('Email-i u dërgua.'));
+    } else if (asked === 'second_step') {
+      await removeSecondStep(member.id);
+      setDone(t('Hapi i dytë u hoq.'));
     } else if (asked === 'delete') {
       await deleteMember(member.id);
       navigate('/admin/anetaret', { replace: true });
@@ -107,6 +111,7 @@ function Actions({ member, isSuper, reload, onDeleted }: { member: MemberDetail;
   // The database refuses the same things. An admin loses the role before being blocked or deleted.
   const actions: Action[] = [
     ...(member.email ? ['password' as const] : []),
+    ...(isSuper && member.second_step ? ['second_step' as const] : []),
     ...(!member.role ? [member.blocked ? 'unblock' as const : 'block' as const] : []),
     ...(isSuper && !member.role && member.confirmed && !member.blocked ? ['make_admin' as const] : []),
     ...(isSuper && member.role === 'admin' ? ['remove_admin' as const] : []),

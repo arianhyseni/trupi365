@@ -45,6 +45,8 @@ export interface MemberDetail {
   created_at: string;
   confirmed: boolean;
   blocked: boolean;
+  /** Signs in with a code from the phone too. */
+  second_step: boolean;
   role: AdminRole | null;
   profile: {
     first_name: string;
@@ -69,7 +71,7 @@ export interface AdminRow {
 }
 
 export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
-  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'build_idea' | 'texts' | 'answer';
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'build_idea' | 'texts' | 'answer' | 'remove_second_step';
 
 export interface LogRow {
   id: number;
@@ -124,6 +126,7 @@ export const loadWorkouts = (from: string | null, to: string | null, firstRow: n
 
 export const loadMember = (member: string) => call<MemberDetail | null>('admin_member', { member });
 export const setBlocked = (member: string, blocked: boolean) => call<void>('admin_set_blocked', { member, blocked });
+export const removeSecondStep = (member: string) => call<void>('admin_remove_second_step', { member });
 export const deleteMember = (member: string) => call<void>('admin_delete_member', { member });
 export const setAdmin = (member: string, makeAdmin: boolean) => call<void>('admin_set_admin', { member, make_admin: makeAdmin });
 export interface ConversationPage {

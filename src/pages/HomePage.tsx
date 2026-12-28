@@ -20,7 +20,7 @@ const ProgramPreview = lazyPart(() => import('../components/ProgramPreview').the
 /** The first page is for visitors. Members open their week instead. */
 export function HomePage() {
   const { status } = useAuth();
-  if (status === 'in') return <Navigate to="/java-ime" replace />;
+  if (status === 'in' || status === 'code') return <Navigate to="/java-ime" replace />;
   // Someone who was signed in here most likely still is, so the first page doesn't flash by.
   if (status === 'loading' && hasSavedSession()) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return <VisitorPage />;

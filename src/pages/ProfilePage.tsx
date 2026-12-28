@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { deleteHealth, resetAnswers, saveHealth, updateProfile } from '../account/data';
 import { goals, labelOf, levels, soreAreas, sports, type Person, type Profile, type SavedHealth, type Sport } from '../account/options';
+import { turnOffSecondStep, useSecondStep } from '../account/secondStep';
 import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
@@ -16,6 +17,7 @@ import { EditForm } from '../components/EditForm';
 import { FormError, FormPage } from '../components/FormParts';
 import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Face } from '../components/Face';
+import { ConnectPhone } from '../components/SecondStep';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
@@ -33,7 +35,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'njesia' | 'rifillimi';
+type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'dyhapa' | 'njesia' | 'rifillimi';
 
 /** The window of each part: the question on top, and the background of its topic. */
 const windows: Record<Part, { title: string; room: Room; className?: string }> = {
@@ -47,6 +49,7 @@ const windows: Record<Part, { title: string; room: Room; className?: string }> =
   java: { title: t('Cilat ditë ke?'), room: 'week', className: 'sheet--part sheet--tall sheet--two' },
   shendeti: { title: t('Shëndeti'), room: 'health', className: 'sheet--part' },
   llogaria: { title: t('Llogaria'), room: 'account' },
+  dyhapa: { title: t('Hyrja në dy hapa'), room: 'account' },
   njesia: { title: t('Peshat'), room: 'account' },
   rifillimi: { title: t('Fillo nga e para'), room: 'account' },
 };
@@ -62,6 +65,7 @@ export function ProfilePage() {
   useSportColor(picked ?? account?.profile?.sport);
   useRoom('account');
   const unit = useUnit();
+  const secondStep = useSecondStep();
   if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
@@ -98,6 +102,12 @@ export function ProfilePage() {
           </button>
         </li>
         <li>
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpen('dyhapa')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6Z" /><path d="m9 11.8 2.2 2.2 4-4.2" /></svg>
+            {t('Hyrja në dy hapa')}{secondStep.on !== null && `: ${(secondStep.on ? t('Ndezur') : t('Fikur')).toLowerCase()}`}
+          </button>
+        </li>
+        <li>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen('njesia')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10" /></svg>
             {t('Peshat')}: {unit}
@@ -122,6 +132,7 @@ export function ProfilePage() {
           {open === 'java' && <WeekForm {...part} />}
           {open === 'shendeti' && <Health {...part} health={health} />}
           {open === 'llogaria' && <AccountActions />}
+          {open === 'dyhapa' && <SecondStepPart {...secondStep} />}
           {open === 'njesia' && <div className="part-choice"><Choice label={t('Peshat e ushtrimeve')} options={unitOptions} value={unit} onChange={keepUnit} /><p className="muted">{t('Pesha e trupit mbetet në kilogramë. Zgjedhja vlen në këtë pajisje.')}</p></div>}
           {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
@@ -415,6 +426,42 @@ function Reset({ profile, close }: { profile: Profile; close: () => void }) {
       </ConfirmBox>
       <FormError message={error} />
     </>
+  );
+}
+
+/** Turns the code from the phone at sign-in on or off. */
+function SecondStepPart({ on, error, reload }: ReturnType<typeof useSecondStep>) {
+  const [asking, setAsking] = useState(false);
+  const off = useSubmit(async () => {
+    await turnOffSecondStep();
+    await reload();
+    setAsking(false);
+  });
+  if (on === null) return error ? <><FormError message={error} /><button type="button" className="button button--quiet" onClick={reload}>{t('Provo përsëri')}</button></> : <p role="status">{t('Po hapet…')}</p>;
+  if (!on) {
+    return (
+      <div className="second-step-part">
+        <ConnectPhone onDone={reload}>
+          <p>{t('Pas fjalëkalimit ose Google, faqja kërkon edhe një kod nga telefoni yt. Kush ta merr fjalëkalimin, nuk hyn dot.')}</p>
+        </ConnectPhone>
+      </div>
+    );
+  }
+  return (
+    <div className="second-step-part">
+      {asking ? (
+        <ConfirmBox label={t('Fik hyrjen në dy hapa')} no={t('Jo, mbaje')} yes={off.busy ? t('Po fiket…') : t('Po, fike')} danger busy={off.busy} onNo={() => setAsking(false)} onYes={() => off.submit()}>
+          <Rich text="<b>Ta fikim hapin e dytë?</b> Do të hysh përsëri pa kod nga telefoni." />
+        </ConfirmBox>
+      ) : (
+        <>
+          <p role="status"><Rich text="<b>Është ndezur.</b> Sa herë që hyn, të kërkojmë kodin nga telefoni. Në pajisjet e tjera duhet të hysh përsëri." /></p>
+          <p className="muted">{t('Po ndërron telefon? Fike këtu dhe ndize përsëri me telefonin e ri, para se ta heqësh të vjetrin.')}</p>
+          <div className="form__buttons"><button type="button" className="button button--quiet" onClick={() => setAsking(true)}>{t('Fike')}</button></div>
+        </>
+      )}
+      <FormError message={off.error} />
+    </div>
   );
 }
 

@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   weak_password: t('Zgjidh një fjalëkalim më të fortë, me të paktën 8 shenja.'),
   same_password: t('Fjalëkalimi i ri duhet të jetë ndryshe nga i vjetri.'),
   mfa_verification_failed: t('Kodi nuk është i saktë. Shkruaj kodin që shfaqet tani në aplikacion.'),
+  insufficient_aal: t('Dil, hyr përsëri dhe shkruaj kodin nga telefoni.'),
   signup_disabled: t('Regjistrimi nuk është hapur ende.'),
 };
 

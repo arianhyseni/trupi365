@@ -38,7 +38,7 @@ export function PrivacyPage() {
       <Responsible />
       <h2>{t('Çfarë ruajmë')}</h2>
       <ul>
-        <li><Rich text="<b>Llogarinë:</b> email-in, gjuhën dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /></li>
+        <li><Rich text="<b>Llogarinë:</b> email-in, gjuhën dhe fjalëkalimin. Fjalëkalimi ruhet i koduar, ne nuk mund ta lexojmë. Nëse hyn me Google, prej tij marrim email-in, emrin dhe foton e profilit, jo fjalëkalimin." /> {t('Nëse e ndez hyrjen në dy hapa, ruajmë edhe çelësin që e lidh me telefonin tënd.')}</li>
         <li><Rich text={'<b>Foton:</b> cilën nga fotot tona zgjedh te "Profili im". Nuk është foto e jotja.'} /></li>
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>

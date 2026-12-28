@@ -2,10 +2,13 @@ import type { User } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { lang } from '../i18n';
+import { CodePage } from '../components/CodePage';
+import { owesCode } from './secondStep';
 import { supabase } from './supabase';
 import { t } from '../i18n';
 
-type Auth = { status: 'loading' | 'out'; user: null } | { status: 'in'; user: User };
+/** With 'code', the password was right and the code from the phone is still missing. */
+type Auth = { status: 'loading' | 'out' | 'code'; user: null } | { status: 'in'; user: User };
 
 const AuthContext = createContext<Auth>({ status: 'loading', user: null });
 
@@ -17,7 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Fires once with the saved session, then on every sign-in and sign-out.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAuth(session ? { status: 'in', user: session.user } : { status: 'out', user: null });
+      if (session && owesCode(session)) setAuth({ status: 'code', user: null });
+      else setAuth(session ? { status: 'in', user: session.user } : { status: 'out', user: null });
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -33,11 +37,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext value={auth}>{children}</AuthContext>;
 }
 
-/** Sends visitors to the sign-in page, and back again afterwards. */
+/** Sends visitors to the sign-in page, and back again afterwards. Asks for the code from the phone where one is needed. */
 export function MembersOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const { pathname, hash } = useLocation();
   if (status === 'loading') return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (status === 'out') return <Navigate to="/hyr" replace state={{ from: pathname, linkFailed: hash.includes('error') }} />;
+  if (status === 'code') return <CodePage />;
   return children;
 }
