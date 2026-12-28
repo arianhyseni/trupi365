@@ -54,7 +54,7 @@ function VisitorPage() {
       <section className="section gutter">
         <div className="container preview">
           <DayBar days={days} onChange={setDays} />
-          <Suspense><ProgramPreview key={days.join()} age={age} days={days} /></Suspense>
+          <Suspense><ProgramPreview age={age} days={days} /></Suspense>
         </div>
       </section>
 

@@ -115,7 +115,8 @@ const health = {
 // First page
 const firstPage = {
   'Kështu duket programi yt': 'This is what your program looks like',
-  'Shembull: fitnes, {age} vjeç, fillestar, në palestër': 'Example: fitness, {age} years old, beginner, at the gym',
+  'Shembull: fitnes, {age} vjeç, {level}, në palestër': 'Example: fitness, {age} years old, {level}, at the gym',
+  'Në Fitnes ka 22 ndarje të javës, sipas ditëve dhe përvojës. Nëse nuk di cilën, e zgjedhim ne.': 'Fitness has 22 ways to split your week, depending on your days and experience. If you don\'t know which, we choose for you.',
   'Programi yt i stërvitjes, në shqip dhe falas': 'Your training program, free of charge',
   'Edhe {count} {count:tjetër|të tjera}, me figurë që lëviz për secilin ushtrim.': 'And {count} more, with a moving figure for each exercise.',
   'Shëno këtë kuti për të vazhduar.': 'Tick this box to go on.',
