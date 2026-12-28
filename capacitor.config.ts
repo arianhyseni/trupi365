@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
   plugins: {
     // Until the page says which version it shows (src/lib/phone.ts), the bars of the phone lie on the dark menu, so their signs are white.
     SystemBars: { style: 'DARK' },
+    // The sign of our reminders on top of the screen.
+    LocalNotifications: { smallIcon: 'ic_reminder', iconColor: '#F2701D' },
     // Only Google is used. This leaves the Facebook SDK, which follows people, out of the app.
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
   },

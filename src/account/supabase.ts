@@ -1,10 +1,15 @@
 import { createClient, isAuthApiError } from '@supabase/supabase-js';
+import { inApp } from '../lib/app';
 import { databaseUrl, publishableKey } from './database';
+import { phoneFetch, phoneStorage } from './offline';
+
+const ask: typeof fetch = inApp ? phoneFetch : (input, init) => fetch(input, init);
 
 export const supabase = createClient(databaseUrl, publishableKey, {
+  ...(inApp && { auth: { storage: phoneStorage } }),
   global: {
     fetch: async (input, init) => {
-      const answer = await fetch(input, init);
+      const answer = await ask(input, init);
       if (answer.status === 403 && (await answer.clone().text()).includes('"second_step"')) void askAgain();
       return answer;
     },

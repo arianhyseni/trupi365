@@ -3,7 +3,11 @@ import { Browser } from '@capacitor/browser';
 import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { fromEnglish } from '../i18n/address';
+import { forgetCopies } from '../account/offline';
+import { supabase } from '../account/supabase';
+import { lang } from '../i18n';
+import { addressIn, fromEnglish } from '../i18n/address';
+import { clearReminders, onReminderTap } from './phoneReminders';
 import { readTheme } from './theme';
 
 // What the phone app does differently from the website. Only that build loads this file.
@@ -19,6 +23,22 @@ export function startPhone() {
   document.addEventListener('click', openBeside);
   colorBars();
   window.addEventListener('trupi365:theme', colorBars);
+  void onReminderTap(openWeek);
+  supabase.auth.onAuthStateChange((event) => {
+    if (event !== 'SIGNED_OUT') return;
+    void forgetCopies();
+    void clearReminders();
+  });
+}
+
+const pageNow = () => {
+  const { pathname } = location;
+  return /^\/en(\/|$)/.test(pathname) ? fromEnglish({ pathname, search: '', hash: '' }).pathname : pathname;
+};
+
+/** From the first page only: someone in the middle of something stays there. */
+function openWeek() {
+  if (pageNow() === '/') location.replace(addressIn(lang, { ...location, pathname: '/java-ime', search: '', hash: '' }));
 }
 
 /** The back button of the phone closes what lies over the page first, then goes back a page. */
@@ -26,9 +46,7 @@ function goBack(canGoBack: boolean) {
   const over = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
   if (over) return over.close();
   if (document.querySelector('.more[data-open="true"]')) return void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-  const { pathname } = location;
-  const page = /^\/en(\/|$)/.test(pathname) ? fromEnglish({ pathname, search: '', hash: '' }).pathname : pathname;
-  if (canGoBack && !homes.includes(page)) history.back();
+  if (canGoBack && !homes.includes(pageNow())) history.back();
   else void App.minimizeApp();
 }
 

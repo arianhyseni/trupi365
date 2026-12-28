@@ -85,6 +85,7 @@ export function PrivacyPage() {
       <p>{t('Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.')}</p>
       <h2>{t('Çfarë ruan shfletuesi yt')}</h2>
       <p>{t('Hyrjen në llogari, gjuhën, pamjen e çelët ose të errët, fjalët e faqes, stërvitjen e hapur, testin e pambaruar derisa ta mbyllësh faqen, a e ke lënë testin për më vonë, ndryshimet e paruajtura të programit tënd, zërin e orës, pushimin mes serive, kilogramë ose paund, dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
+      <p><Rich text="<b>Aplikacioni për telefon</b> ruan edhe një kopje të të dhënave të tua në telefon, që të punojë pa internet, stërvitjet që presin të dërgohen dhe orën e kujtesës. Kopja fshihet kur del nga llogaria." /></p>
       <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
       <h2>{t('Sa gjatë i ruajmë')}</h2>
       <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>

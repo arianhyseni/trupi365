@@ -19,8 +19,7 @@ export const partsOf = (iso: string) => {
   return { year, month: month - 1, day };
 };
 
-export const todayIso = () => {
-  const now = new Date();
+export const todayIso = (now = new Date()) => {
   return toIso(now.getFullYear(), now.getMonth(), now.getDate());
 };
 

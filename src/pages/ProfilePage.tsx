@@ -18,6 +18,7 @@ import { FormError, FormPage } from '../components/FormParts';
 import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Face } from '../components/Face';
 import { ConnectPhone } from '../components/SecondStep';
+import { ReminderForm, reminderText } from '../components/Reminders';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
@@ -25,6 +26,7 @@ import { avatarAgeOf, avatarAges, avatarsFor } from '../data/avatars';
 import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
 import { sportLooks } from '../data/sportLooks';
+import { inApp } from '../lib/app';
 import { BIRTH_YEAR_PROBLEM, bodyText, readBirthYear, readBody } from '../lib/body';
 import { formatDate } from '../lib/date';
 import { formatNumber } from '../lib/text';
@@ -35,7 +37,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'dyhapa' | 'njesia' | 'rifillimi';
+type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'dyhapa' | 'njesia' | 'kujtesa' | 'rifillimi';
 
 /** The window of each part: the question on top, and the background of its topic. */
 const windows: Record<Part, { title: string; room: Room; className?: string }> = {
@@ -51,6 +53,7 @@ const windows: Record<Part, { title: string; room: Room; className?: string }> =
   llogaria: { title: t('Llogaria'), room: 'account' },
   dyhapa: { title: t('Hyrja në dy hapa'), room: 'account' },
   njesia: { title: t('Peshat'), room: 'account' },
+  kujtesa: { title: t('Kujtesa për stërvitje'), room: 'account' },
   rifillimi: { title: t('Fillo nga e para'), room: 'account' },
 };
 
@@ -65,6 +68,7 @@ export function ProfilePage() {
   useSportColor(picked ?? account?.profile?.sport);
   useRoom('account');
   const unit = useUnit();
+  const { user } = useAuth();
   const secondStep = useSecondStep();
   if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -107,6 +111,14 @@ export function ProfilePage() {
             {t('Hyrja në dy hapa')}{secondStep.on !== null && `: ${(secondStep.on ? t('Ndezur') : t('Fikur')).toLowerCase()}`}
           </button>
         </li>
+        {inApp && user && (
+          <li>
+            <button type="button" aria-haspopup="dialog" onClick={() => setOpen('kujtesa')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4" /></svg>
+              {t('Kujtesa për stërvitje')}: {reminderText(user.id)}
+            </button>
+          </li>
+        )}
         <li>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen('njesia')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10" /></svg>
@@ -134,6 +146,7 @@ export function ProfilePage() {
           {open === 'llogaria' && <AccountActions />}
           {open === 'dyhapa' && <SecondStepPart {...secondStep} />}
           {open === 'njesia' && <div className="part-choice"><Choice label={t('Peshat e ushtrimeve')} options={unitOptions} value={unit} onChange={keepUnit} /><p className="muted">{t('Pesha e trupit mbetet në kilogramë. Zgjedhja vlen në këtë pajisje.')}</p></div>}
+          {open === 'kujtesa' && <ReminderForm close={close} />}
           {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
       )}
