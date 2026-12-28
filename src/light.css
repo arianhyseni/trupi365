@@ -1,5 +1,5 @@
 /* The light version of the site. The dark one is in the other files, and this one only changes its colors.
-   The switch in the menu sets data-theme on <html>, see lib/theme.ts. */
+   public/theme.js sets data-theme on <html>. A new color that is not a variable needs its light one here too. */
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #fff;
@@ -27,6 +27,7 @@
 [data-theme='light'] [data-colors='progress'] { --pt: #077a3e; }
 [data-theme='light'] [data-colors='food'] { --pt: #00747c; }
 [data-theme='light'] [data-colors='sleep'] { --pt: #2a24a4; }
+:root[data-theme='light'][data-page='timer'] { --ph: 12; }
 :root[data-theme='light'][data-page] {
   --black: #fff; --foot: var(--bg);
   --bg: #fff; --card: oklch(0.965 0.016 var(--ph, 250)); --tint: oklch(0.935 0.028 var(--ph, 250)); --glow: oklch(0.905 0.045 var(--ph, 250)); --line: oklch(0.89 0.025 var(--ph, 250)); --edge: oklch(0.82 0.04 var(--ph, 250));
@@ -89,7 +90,6 @@
 [data-theme='light'] .site-footer__pages a { color: #151b24; }
 [data-theme='light'] .site-footer__pages a:hover { background: #e4e9f0; }
 [data-theme='light'] .site-footer__about .icon { color: #c8402f; }
-[data-theme='light'] .site-footer__chat { color: #fff; }
 [data-theme='light'] .site-footer__end { background: #e6ebf2; }
 
 /* Posters and picture tiles */
@@ -145,7 +145,7 @@
 
 /* Profili im */
 [data-theme='light'] :is(.tile, .profile .button, .profile__rows :is(a, button), .profile__person u) { box-shadow: 0 1px 2px rgb(30 40 60 / 0.14), 0 6px 18px rgb(30 40 60 / 0.07); }
-[data-theme='light'] .profile .button { --top: #fff; --bottom: #edf1f6; }
+[data-theme='light'] .profile .button:not(.button--accent, .button--danger) { --top: #fff; --bottom: #edf1f6; }
 [data-theme='light'] .profile .button:hover, [data-theme='light'] .tile:hover { filter: brightness(0.97); }
 [data-theme='light'] .tile--sporti { background: radial-gradient(54% 90% at 76% 52%, oklch(0.84 0.09 var(--h)), transparent), oklch(0.95 0.02 var(--h)); }
 [data-theme='light'] .tile--vendi .tile__value { color: #fff; }
@@ -169,27 +169,86 @@
 [data-theme='light'] .gate__door { --card: #fff; --box: #7d8a9b; --tint: #e8edf3; --glow: #d9e0e9; background: linear-gradient(#fff, #f3f6fa); }
 [data-theme='light'] .gate__door .field :is(label, .icon) { color: #4a5767; }
 
-/* The other look that the user can choose: posters are pale too, and the color is in the letters. */
-[data-theme='light'][data-posters='pale']:not([data-page='timer']) { --pale: oklch(0.945 0.035 var(--ph, 250)); }
-[data-theme='light'][data-posters='pale']:is([data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) .poster--page { background: linear-gradient(120deg, var(--pale) 45%, oklch(0.87 0.075 var(--ph))); --on-pc: #151b24; color: #151b24; }
-[data-theme='light'][data-posters='pale'] .poster--page::before { display: none; }
-[data-theme='light'][data-posters='pale']:not([data-page='week'], [data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='legal'], [data-page='account'], [data-page='join']) :is(.poster__hero, .poster--page > h1:only-of-type:not(:has(~ .poster__hero))) { color: var(--pc); }
-[data-theme='light'][data-posters='pale'] :is(.progress__goal, .streak) { background: #ffffffc4; color: #151b24; }
-[data-theme='light'][data-posters='pale'] .progress__goal p { color: #37424f; }
+/* Posters are pale too, and the color of the page is in the large number. */
+[data-theme='light'] { --pale: oklch(0.945 0.035 var(--ph, 250)); }
+[data-theme='light']:is([data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='chat']) .poster--page { background: linear-gradient(120deg, var(--pale) 45%, oklch(0.87 0.075 var(--ph))); --on-pc: #151b24; color: #151b24; }
+[data-theme='light'] .poster--page::before { display: none; }
+[data-theme='light']:not([data-page='week'], [data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='legal'], [data-page='account'], [data-page='join']) :is(.poster__hero, .poster--page > h1:only-of-type:not(:has(~ .poster__hero))) { color: var(--pc); }
+[data-theme='light'] :is(.progress__goal, .streak) { background: #ffffffc4; color: #151b24; }
+[data-theme='light'] .progress__goal p { color: #37424f; }
 /* Gjumi in the first light of the morning */
-[data-theme='light'][data-posters='pale'] .sleep__poster { background: radial-gradient(1100px 640px at 50% 96%, #fff 0, #dcdcff 34%, #c9caff 66%, #e6e6ff 100%); --on-pc: #14125a; color: #14125a; }
-[data-theme='light'][data-posters='pale'] .sleep__poster::before { display: none; }
-[data-theme='light'][data-posters='pale'] .sleep__poster::after { background: #e6e6ff; }
-[data-theme='light'][data-posters='pale'] .sleep__nights button, [data-theme='light'][data-posters='pale'] .sleep__nights small { color: #14125a; }
-[data-theme='light'][data-posters='pale'] .sleep__nights i { background: linear-gradient(#a8a5f5, #3a34bd); }
-[data-theme='light'][data-posters='pale'] .sleep__nights .is-empty { border-color: #8b88dd; background: none; }
-[data-theme='light'][data-posters='pale'] .sleep-dial > svg path { stroke: #b5b3f2; }
-[data-theme='light'][data-posters='pale'] .sleep-dial > svg .sleep-dial__night { stroke: #3a34bd; }
-[data-theme='light'][data-posters='pale'] .sleep-dial line { stroke: #6f6bd0; }
-[data-theme='light'][data-posters='pale'] .sleep-dial__hand p { color: #14125a; }
-[data-theme='light'][data-posters='pale'] .sleep__do .button--quiet { background: #3a34bd; }
+[data-theme='light'] .sleep__poster { background: radial-gradient(1100px 640px at 50% 96%, #fff 0, #dcdcff 34%, #c9caff 66%, #e6e6ff 100%); --on-pc: #14125a; color: #14125a; }
+[data-theme='light'] .sleep__poster::before { display: none; }
+[data-theme='light'] .sleep__poster::after { background: #e6e6ff; }
+[data-theme='light'] .sleep__nights button, [data-theme='light'] .sleep__nights small { color: #14125a; }
+[data-theme='light'] .sleep__nights i { background: linear-gradient(#a8a5f5, #3a34bd); }
+[data-theme='light'] .sleep__nights .is-empty { border-color: #8b88dd; background: none; }
+[data-theme='light'] .sleep-dial > svg path { stroke: #b5b3f2; }
+[data-theme='light'] .sleep-dial > svg .sleep-dial__night { stroke: #3a34bd; }
+[data-theme='light'] .sleep-dial line { stroke: #6f6bd0; }
+[data-theme='light'] .sleep-dial__hand p { color: #14125a; }
+[data-theme='light'] .sleep__do .button--quiet { background: #3a34bd; }
 /* Viti */
-[data-theme='light'][data-posters='pale'] .year, [data-theme='light'][data-posters='pale'] .year .year__poster { --trained: #a81a94; --short: #e58ad6; --rest: #edcfe8; --ahead: #f7e6f4; --main: #a81a94; --on-main: #fff; }
-[data-theme='light'][data-posters='pale'] .year__poster { background: linear-gradient(165deg, #fdf1fb, #f5d3ef); --on-pc: #2b0a26; color: #2b0a26; }
-[data-theme='light'][data-posters='pale'] .year__months i { --ahead: #f0d5eb; }
-[data-theme='light'][data-posters='pale'] .year__count b { color: #a81a94; }
+[data-theme='light'] .year, [data-theme='light'] .year .year__poster { --trained: #a81a94; --short: #e58ad6; --rest: #edcfe8; --ahead: #f7e6f4; --main: #a81a94; --on-main: #fff; }
+[data-theme='light'] .year__poster { background: linear-gradient(165deg, #fdf1fb, #f5d3ef); --on-pc: #2b0a26; color: #2b0a26; }
+[data-theme='light'] .year__months i { --ahead: #f0d5eb; }
+[data-theme='light'] .year__count b { color: #a81a94; }
+
+/* Tabata */
+[data-theme='light'][data-page='timer'] main { background: radial-gradient(900px 700px at 25% 30%, #fff, #ffeef1 55%, #ffdfe5); }
+
+/* Marks and warnings */
+[data-theme='light'] .is-high { --mark: oklch(0.52 0.19 25); }
+[data-theme='light'] .is-middle { --mark: oklch(0.52 0.11 80); }
+[data-theme='light'] .is-low { --mark: oklch(0.5 0.07 240); }
+[data-theme='light'] .is-fine { --mark: oklch(0.5 0.13 155); }
+[data-theme='light'] .seal .seal__words { fill: oklch(0.5 0.13 155); }
+[data-theme='light'] :is(.own small.add__fills, .add__fills) { color: oklch(0.46 0.12 155); }
+[data-theme='light'] :is(.workout__line.is-wrong, .sets__problem, .tape.is-wrong input, .tape.is-wrong input::placeholder) { color: #b3261e; }
+[data-theme='light'] :is(.sets__row input[aria-invalid], .sets__kg.is-wrong) { border-color: #b3261e; }
+[data-theme='light'] .tag--warn { border-color: #c2500f; color: #9a3c07; }
+[data-theme='light'] .change-step__say p[data-warn='true'] { color: #9a3c07; }
+[data-theme='light'] .lesson__go .button { box-shadow: 0 6px 20px rgb(30 40 60 / 0.25); }
+
+/* The program after the questions */
+[data-theme='light'] [data-room='program'], [data-theme='light'][data-room='program'] { --l: 0.955; --c: 0.01; --light: radial-gradient(90% 46% at 66% 42%, oklch(0.9 0.045 var(--h)), transparent); }
+[data-theme='light'] .split-day img:not(.is-all) { background: oklch(0.9 0.02 255); }
+
+/* The admin panel */
+:root[data-theme='light'][data-page='admin'] { --bg: #f1f3f6; --card: #fff; --tint: #eef1f4; --glow: #e2e6eb; --line: #e1e5ea; --edge: #ccd3db; --box: #79838f; --ink: #15191e; --soft: #505a65; --main: #20262d; --link: #20262d; --on-main: #fff; }
+[data-theme='light'] .admin { --well: #f6f7f9; --good: #23804f; --wait: #b87414; --off: #74859c; --bad: #c4383f; --new: #0d7ea8; }
+[data-theme='light'] .admin :is(.adm-side, .adm-top, .adm-dock) { background: #fff; border-color: #e1e5ea; }
+[data-theme='light'] .adm-top { box-shadow: 0 1px 0 #e1e5ea; }
+[data-theme='light'] .admin :is(.adm-dock [aria-current], .adm-dock [data-current='true'], .adm-side .adm-link[aria-current]) { background: #e6eaef; color: #15191e; }
+[data-theme='light'] .admin .adm-side .adm-link:hover { background: #f1f3f6; }
+[data-theme='light'] .adm-new { color: #fff; }
+[data-theme='light'] .adm-object { background: #dfe4ea; }
+[data-theme='light'] .adm-picture { background: radial-gradient(circle at 50% 42%, #d3e4ee, #eaeff3 72%); }
+[data-theme='light'] .adm-pictures .adm-object { background: linear-gradient(200deg, #dfe4ea, #b9c2cc); }
+[data-theme='light'] .adm-mark { color: #6a747f; }
+[data-theme='light'] :is(.adm-mark[data-good='true'], .adm-actions > p:not(:empty), .adm-save > p, .admin .tag--good) { color: #1b6b41; }
+[data-theme='light'] .adm-actions [data-action='delete'] { color: #a8262d; }
+[data-theme='light'] .adm-bar { background: #dfe4ea; }
+[data-theme='light'] .adm-switch input:not(:checked) { background: #8a949f; }
+[data-theme='light'] .adm-announcement__state[data-on='true'] { background: #dcf3e6; }
+[data-theme='light'] .adm-announcement__state[data-on='true'] .icon { color: #1b6b41; }
+[data-theme='light'] .adm-preview { background: #e6eaef; }
+/* The phone in it shows the dark site. */
+[data-theme='light'] .adm-phone { --ink: #f3f5f7; --soft: #b3bac3; color: #f3f5f7; }
+[data-theme='light'] :is(.adm-rows a[aria-current], .adm-exercises > li:has(a[aria-current])) { background: #e2e6eb; }
+[data-theme='light'] .admin a.button--accent { color: #fff; }
+[data-theme='light'] :is(.adm-places a, .adm-pictures > div) { --ink: #fff; --soft: #e6eaef; color: #fff; }
+[data-theme='light'] .weigh { background: oklch(0.91 0.014 250); }
+
+/* Pictures that lead to a page have a pale ground too. */
+[data-theme='light'] :is(.more__tile, .pic, .site-footer__chat):is([data-colors='calendar'], [data-colors='progress'], [data-colors='food'], [data-colors='sleep'], [data-colors='year'], [data-colors='timer'], [data-colors='travel'], [data-colors='chat']) { --on-pc: #151b24; --from: color-mix(in oklab, var(--pc) 15%, #fff); --to: color-mix(in oklab, var(--pc) 36%, #fff); background: linear-gradient(150deg, var(--from), var(--to)); color: var(--on-pc); }
+[data-theme='light'] .pic[data-colors]::after { background: linear-gradient(transparent, color-mix(in oklab, var(--to, var(--pd)) 90%, transparent) 72%); }
+[data-theme='light'] .site-footer__chat { --ink: #151b24; }
+[data-theme='light'] .site-footer__chat .button { background: var(--pc); color: #fff; }
+/* The open tab keeps its full color down to the page. */
+[data-theme='light'] :is(.menu, .dock) > * { --join: var(--pc); }
+[data-theme='light'] .menu > :hover { color: var(--on-pc); }
+[data-theme='light'] .menu > .tab-more:hover { background: #edf1f6; color: #151b24; }
+/* Dark letters would get lost on the dark plate, so the words stay beside it. */
+@media (min-width: 900px) { [data-theme='light'] .food__poster .poster__hero { max-width: 7.6em; font-size: min(76px, 4.7vw); } }
+[data-theme='light'] .poster .cal__year, [data-theme='light'] .poster .cal__year:hover { background: rgb(255 255 255 / 0.72); color: #2a0c5c; }

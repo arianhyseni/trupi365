@@ -2,25 +2,23 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'dark' | 'light';
 
-const KEY = 'trupi365.theme';
-const listeners = new Set<() => void>();
-
+/** The theme on the page. public/theme.js sets it before the app starts, and keeps it like the phone until the member chooses. */
 export const readTheme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 /** Colors the whole page, and this browser remembers it. */
 export function chooseTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem(KEY, theme);
+    localStorage.setItem('trupi365.theme', theme);
   } catch {
     // The browser blocks storage, so the choice lasts until the page closes.
   }
-  listeners.forEach((listener) => listener());
+  window.dispatchEvent(new CustomEvent('trupi365:choose-theme', { detail: theme }));
 }
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => { listeners.delete(listener); };
-};
+function subscribe(listener: () => void) {
+  window.addEventListener('trupi365:theme', listener);
+  return () => window.removeEventListener('trupi365:theme', listener);
+}
 
+/** For what is drawn on a canvas, which CSS cannot color. */
 export const useTheme = () => useSyncExternalStore(subscribe, readTheme);

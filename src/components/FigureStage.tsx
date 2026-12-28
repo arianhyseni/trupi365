@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Figure, FigureJoints } from '../data/figures';
 import { positionAt, repSeconds, type Phase } from '../lib/movement';
+import { useTheme, type Theme } from '../lib/theme';
 
 const FRAME = { width: 440, height: 550, perRow: 8 };
 
 type Point = [number, number];
 
 /** Body lines, the angles that matter, then the joints on top. */
-function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: number, blend: number) {
+function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: number, blend: number, theme: Theme) {
   const from = joints.frames[frame];
   const to = joints.frames[Math.min(frame + 1, joints.frames.length - 1)];
   const at = (joint: number): Point => {
@@ -18,8 +19,7 @@ function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: nu
   // Figures seen from the front show both sides, so their lines are finer.
   const frontView = joints.lines.length > 2;
 
-  const onLight = document.documentElement.dataset.theme === 'light';
-  const [line, ring, inside] = onLight ? ['13, 38, 62', '#0d263e', '#fff'] : ['232, 242, 250', '#fff', '#07151f'];
+  const [line, ring, inside] = theme === 'light' ? ['13, 38, 62', '#0d263e', '#fff'] : ['232, 242, 250', '#fff', '#07151f'];
   c.lineCap = c.lineJoin = 'round';
   const drawLines = (lines: number[][], width: number, alpha: number) => {
     c.strokeStyle = `rgba(${line}, ${alpha})`;
@@ -56,7 +56,7 @@ function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: nu
   drawPoints(joints.lines, frontView ? 6.5 : 8.5);
 }
 
-function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: FigureJoints, depth: number, sharp?: boolean) {
+function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: FigureJoints, depth: number, theme: Theme, sharp?: boolean) {
   const c = canvas.getContext('2d');
   if (!c) return;
   const exact = depth * (joints.frames.length - 1);
@@ -82,7 +82,7 @@ function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: 
     c.globalCompositeOperation = 'source-over';
   }
   c.globalAlpha = 1;
-  drawJoints(c, joints, frame, blend);
+  drawJoints(c, joints, frame, blend, theme);
 }
 
 export type LoadedFigure = { sheet: HTMLImageElement; joints: FigureJoints };
@@ -149,10 +149,11 @@ export function useMovement(figure: Figure): Movement {
 export function FigureStage({ figure, movement, label }: { figure: Figure; movement: Pick<Movement, 'sheet' | 'joints' | 'depth'>; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { sheet, joints, depth } = movement;
+  const theme = useTheme();
 
   useEffect(() => {
-    if (sheet && joints && canvasRef.current) drawFigure(canvasRef.current, sheet, joints, depth, figure.sharp);
-  }, [sheet, joints, depth, figure.sharp]);
+    if (sheet && joints && canvasRef.current) drawFigure(canvasRef.current, sheet, joints, depth, theme, figure.sharp);
+  }, [sheet, joints, depth, theme, figure.sharp]);
 
   return (
     <div className="movement__stage" role="img" aria-label={label}>

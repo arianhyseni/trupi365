@@ -4,6 +4,7 @@ import idsUrl from '../assets/body/ids.webp?url';
 import surfaceUrl from '../assets/body/surface.webp?url';
 import type { Muscle, MuscleLevels, Sex } from '../data/muscles';
 import { bodyParts, readBody } from './bodyFile';
+import { readTheme } from './theme';
 
 const VERTEX = `#version 300 es
 layout(location=0) in vec3 aPosition;
@@ -185,7 +186,7 @@ export async function openBody3d(canvas: HTMLCanvasElement, sex: Sex): Promise<B
     paint(levels, picked) {
       const hue = Number(getComputedStyle(canvas).getPropertyValue('--h'));
       // On a light page, what is not trained is light too.
-      const pale = document.documentElement.dataset.theme === 'light' ? 0.2 : 0;
+      const pale = readTheme() === 'light' ? 0.2 : 0;
       const colors = new Float32Array(19 * 4);
       colors.set(light(0.4 + pale, 0.03, hue), 0);
       bodyParts.forEach((muscle, i) => {

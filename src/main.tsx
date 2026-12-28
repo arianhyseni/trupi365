@@ -2,10 +2,6 @@ import '@fontsource-variable/geologica/crsv.css';
 import './styles.css';
 import './posters.css';
 import './light.css';
-// MOCK
-document.documentElement.dataset.theme = localStorage.getItem('trupi365.theme') ?? 'dark';
-document.documentElement.dataset.posters = localStorage.getItem('posters') ?? '';
-
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, unstable_HistoryRouter as HistoryRouter } from 'react-router';

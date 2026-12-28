@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { muscleNames, type Muscle, type MuscleLevels, type Sex } from '../data/muscles';
 import type { Body3d } from '../lib/body3d';
+import { useTheme } from '../lib/theme';
 import { BodyMap } from './BodyMap';
 import { t } from '../i18n';
 
@@ -125,7 +126,8 @@ export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
     };
   }, [sex]);
 
-  useEffect(() => repaint(), [levels, picked, focused]);
+  const theme = useTheme();
+  useEffect(() => repaint(), [levels, picked, focused, theme]);
   // The colour of the sport fades in, and the body takes it over at the end.
   useEffect(() => {
     const faded = (e: TransitionEvent) => {
