@@ -69,11 +69,13 @@ function Records({ workouts }: { workouts: SavedWorkout[] }) {
   const today = todayIso();
   const [all, setAll] = useState(false);
   const exercises = exerciseHistories(workouts);
-  const weeks = weekTotals(workouts, today);
+  // A week that has only begun would look like a fall, so it waits until it is over.
+  const every = weekTotals(workouts, today);
+  const weeks = every.length > 2 ? every.slice(0, -1) : every;
   const lifts = weeks.some((w) => w.kg > 0);
   return (
     <>
-      <Poster title={t('Rekordet')} image={medal} hero={exercises.length} className="report__poster" size={[250, 430]} out={[20, -20]}>
+      <Poster title={t('Rekordet')} image={medal} hero={exercises.length} className="report__poster" size={[180, 330]} out={[-4, 40]}>
         <p>{t('ushtrime të shënuara')}</p>
         <BackToProgress />
       </Poster>
@@ -220,7 +222,10 @@ export const MusclesPage = () => <Report title={t('Muskujt')}>{(workouts, profil
 function Muscles({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['sex'] }) {
   const today = todayIso();
   // A week that has just begun says little, so the one before it comes first then.
-  const [period, setPeriod] = useState<Period>(() => (periodOf(workouts, 'now', today).workouts.length ? 'now' : periodOf(workouts, 'last', today).workouts.length ? 'last' : 'month'));
+  const [period, setPeriod] = useState<Period>(() => {
+    const [now, last] = [periodOf(workouts, 'now', today).workouts.length, periodOf(workouts, 'last', today).workouts.length];
+    return now && now >= last ? 'now' : last ? 'last' : 'month';
+  });
   const { workouts: own, weeks } = periodOf(workouts, period, today);
   const worked = own.flatMap((w) => w.exercises).flatMap(workedSets);
   const balance = balanceOf(own, weeks);
@@ -245,7 +250,8 @@ function Muscles({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['s
             <PanelTitle title={t('Baraspesha')} note={period === 'month' ? t('mesatarisht në javë') : undefined} />
             <Beam left={[t('Shtytje'), push]} right={[t('Tërheqje'), pull]} />
             <Beam left={[t('Pjesa e sipërme'), balance.upper]} right={[t('Pjesa e poshtme'), balance.lower]} />
-            {uneven && <p className="report__hint">{t('{push} seri shtytje, vetëm {pull} tërheqje', { push, pull })}. {t('Supet kërkojnë të dyja.')}</p>}
+            {/* This week can still even out. */}
+            {uneven && period !== 'now' && <p className="report__hint">{t('{push} seri shtytje, vetëm {pull} tërheqje', { push, pull })}. {t('Supet kërkojnë të dyja.')}</p>}
           </div>
         </div>
       )}
@@ -290,7 +296,7 @@ function OneMonth({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['
   ];
   return (
     <>
-      <Poster title={`${name(first)} ${partsOf(first).year}`} image={calendar} hero={month.workouts.length} className="report__poster" size={[330, 560]} out={[110, 60]}>
+      <Poster title={`${name(first)} ${partsOf(first).year}`} image={calendar} hero={month.workouts.length} className="report__poster" size={[250, 480]} out={[118, 20]}>
         <p>{t('stërvitje në muaj')}</p>
         <div className="report__months">
           <BackToProgress />
