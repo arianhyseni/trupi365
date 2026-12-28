@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
+import plate from '../assets/bar/plate.webp';
 import program from '../assets/objects/program.webp';
 import stopwatch from '../assets/objects/stopwatch.webp';
 import suitcase from '../assets/objects/suitcase.webp';
@@ -41,7 +42,9 @@ import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { splitOf } from '../data/splits';
 import { todayIso } from '../lib/date';
 import { aerobicsWeek, fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from '../lib/week';
-import { copyOfWeek, ownWeek } from '../lib/ownProgram';
+import { ownWeek } from '../lib/ownProgram';
+import { withEdits } from '../lib/programEdits';
+import { copyOfWeek } from '../lib/siteWeek';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
@@ -99,6 +102,9 @@ export function MyWeekPage() {
     </>
   );
 }
+
+/** The way back to the step where the member changes the exercises of the site's program. */
+const ChangeExercises = () => <PicLink colors="own" image={plate} size={170} label={t('Ushtrimet')} title={t('Ndërro ose shto')} to="/fillimi/programi" state={{ step: 'change' }} />;
 
 const titleOf = (profile: Profile) => t('Java jote, {first_name}', { first_name: profile.first_name });
 
@@ -163,11 +169,11 @@ interface OwnWeek extends Account {
 
 function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts();
-  const [type, setType] = useState<'low' | 'hi-lo'>('low');
+  const [type, setType] = useState<'low' | 'hi-lo'>(profile.jumps ? 'hi-lo' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildAerobicsProgram(profile, health, { today: todayIso(), workouts: history.workouts });
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
   const { stage, hiLo } = program;
   const lesson = (type === 'hi-lo' && hiLo) || program.class;
   const days = profile.days_per_week;
@@ -185,7 +191,7 @@ function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: Own
           ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: lesson.minutes })}</p>
           : <ClassPlan lesson={lesson} floor={workout.exercises.filter((e) => e.sets > 0)} />)}
         summary={<WeekSummary minutes={weeklyMinutes(lesson, days)} advice={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)} />}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{lesson.floor.length > 0 && <ChangeExercises />}{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
@@ -200,11 +206,11 @@ function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: Own
 
 function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts();
-  const [type, setType] = useState<'low' | 'plus'>('low');
+  const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history.workouts });
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
   const { stage, base, jumps, strength } = program;
   const lesson = (type === 'plus' && jumps) || program.class;
   const rest = restChoices(profile, health, history.workouts);
@@ -212,13 +218,13 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
     <>
       <ProgramNotices profile={profile} health={health} />
       <WeekView
-        sex={profile.sex} days={trainingDaysOf(profile)} workouts={hiitWeek(lesson, strength, trainingDaysOf(profile))} cardio={cardioAdvice(stage, profile)} rest={rest}
+        sex={profile.sex} days={trainingDaysOf(profile)} workouts={withEdits(hiitWeek(lesson, strength, trainingDaysOf(profile)), [profile, health, { today: todayIso(), workouts: history.workouts }])} cardio={cardioAdvice(stage, profile)} rest={rest}
         advice={(workout) => (isHiit(workout) ? hiitEffort(lesson.effort) : isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => (isWalk(workout) ? null : isHiit(workout)
           ? <ClassLink to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`} />
           : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
-        title={titleOf(profile)} trained={history.workouts} pads={<><PicLink colors="timer" image={stopwatch} size={200} title={t('Kohëmatësi Tabata')} to="/kohematesi" /><DayPads travel /></>} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<><PicLink colors="timer" image={stopwatch} size={200} title={t('Kohëmatësi Tabata')} to="/kohematesi" /><DayPads travel /></>} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{strength.length > 0 && <ChangeExercises />}{settings}</>}
         notes={<>
           {strength.length > 0 && stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
           {base && <p>{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
@@ -233,22 +239,22 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
 
 function FunctionalWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts();
-  const [type, setType] = useState<'low' | 'plus'>('low');
+  const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildFunctionalProgram(profile, health, { today: todayIso(), workouts: history.workouts });
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
   const { stage, jumps } = program;
   const rest = restChoices(profile, health, history.workouts);
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
       <WeekView
-        sex={profile.sex} days={trainingDaysOf(profile)} workouts={functionalWeek((type === 'plus' && jumps) || program.workouts, profile.days_per_week)} cardio={cardioAdvice(stage, profile)} rest={rest}
+        sex={profile.sex} days={trainingDaysOf(profile)} workouts={withEdits(functionalWeek((type === 'plus' && jumps) || program.workouts, profile.days_per_week), [profile, health, { today: todayIso(), workouts: history.workouts }])} cardio={cardioAdvice(stage, profile)} rest={rest}
         advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
         details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : <FunctionalPlan workout={workout} />)}
-        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} /><ChangeExercises />{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
@@ -312,18 +318,18 @@ function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnW
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
   const program = buildFitnessProgram(profile, health, training);
-  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} reload={reload} />;
+  if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
   const stage = stageOf(profile, health, training);
   const { name, info } = splitOf(program.split);
   const rest = restChoices(profile, health, history.workouts);
   return (
     <>
       <ProgramNotices profile={profile} health={health} />
-      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={fitnessWeek(program.workouts, profile.days_per_week)} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
+      <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={withEdits(fitnessWeek(program.workouts, profile.days_per_week), [profile, health, training])} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         details={(workout) => (isWalk(workout) ? <p>{t('Ec shpejt {minutes} minuta.', { minutes: profile.minutes })}</p> : undefined)}
         cardio={cardioAdvice(stage, profile)} rest={rest} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
         title={titleOf(profile)} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />}
-        settings={<><ChangeDays profile={profile} reload={reload} /><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} />{settings}</>}
+        settings={<><ChangeDays profile={profile} reload={reload} /><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} /><ChangeExercises />{settings}</>}
         notes={<>
           <p><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
@@ -377,8 +383,8 @@ function MadeWeek({ profile, health, own, settings }: OwnWeek) {
 }
 
 /** Explains why there is no program, and what the member can do. */
-function NoProgram({ status, health, reload }: { status: Exclude<Program['status'], 'ready'>; health: SavedHealth | null; reload: () => Promise<void> }) {
-  if (status === 'doctor') return <DoctorCheck reload={reload} />;
+function NoProgram({ status, health }: { status: Exclude<Program['status'], 'ready'>; health: SavedHealth | null }) {
+  if (status === 'doctor') return <DoctorCheck />;
   return (
     <div className="notice">
       {status === 'pregnancy' ? (
@@ -391,12 +397,13 @@ function NoProgram({ status, health, reload }: { status: Exclude<Program['status
   );
 }
 
-function DoctorCheck({ reload }: { reload: () => Promise<void> }) {
+function DoctorCheck() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { busy, error, submit } = useSubmit(async () => {
     if (!user) return;
     await confirmDoctorAgreed(user.id);
-    await reload();
+    navigate('/fillimi/programi');
   });
   return (
     <>

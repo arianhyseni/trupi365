@@ -1,17 +1,17 @@
-import type { Profile } from '../account/options';
+import type { Profile, ProgramEdit } from '../account/options';
 import {
   CHANGE_WEEKS, COMBINATION_MINUTES, COMBINATION_STEPS, FLOOR_REST, MORE_MINUTES, MORE_SPEED, MOST_FLOOR_SETS, SHORT_STRETCH_SECONDS, SLOW_SPEED, START_MINUTES, STEP_BEATS, STRETCH_SECONDS, WARM_UP_SPEED,
   GET_READY_SECONDS, classParts, combinationCount, floorExercises, highSteps, lowSteps, shortStretches, speeds, steps, stretches,
   type ClassMinutes, type HighStepId, type LowStepId, type Parts, type StepId,
 } from '../data/aerobicsProgram';
-import { LOW_IMPACT_BMI, cardio, programExercises, seniorRest } from '../data/fitnessProgram';
+import { LOW_IMPACT_BMI, cardio, programExercises, seniorRest, slotChoices } from '../data/fitnessProgram';
 import type { DaysPerWeek } from '../data/plans';
 import { amountText, secondsFor, stageOf, suits, withDose, type ProgramItem, type Stage, walkingPace } from './program';
 import type { Training } from './progress';
 import { isClass } from './training';
 import { t } from '../i18n';
 
-type Member = Parameters<typeof stageOf>[0] & Pick<Profile, 'height_cm' | 'weight_kg'>;
+type Member = Parameters<typeof stageOf>[0] & Pick<Profile, 'height_cm' | 'weight_kg'> & Partial<Pick<Profile, 'program_edits'>>;
 type Health = NonNullable<Parameters<typeof stageOf>[1]>;
 
 export interface AerobicsClass {
@@ -40,7 +40,11 @@ export function buildAerobicsProgram(profile: Member, health: Health | null, tra
   if (health?.pregnancy) return { status: 'pregnancy' };
   if (health?.needs_doctor && !health.doctor_agreed) return { status: 'doctor' };
   const stage = stageOf(profile, health, training);
-  return { status: 'ready', stage, class: classFor(stage, false), hiLo: mayJump(profile, stage) ? classFor(stage, true) : null };
+  return { status: 'ready', stage, class: withFloorEdits(classFor(stage, false)), hiLo: mayJump(profile, stage) ? withFloorEdits(classFor(stage, true)) : null };
+
+  function withFloorEdits(lesson: AerobicsClass): AerobicsClass {
+    return { ...lesson, floor: editedFloor(lesson.floor, profile.program_edits ?? [], stage) };
+  }
 }
 
 /** Jumps need regular training, joints without pain, an age under 65 and a BMI under 30. */
@@ -149,6 +153,25 @@ export function floorFor(stage: Stage, minutes: number): ProgramItem[] {
       const more = items.map((item) => (item.id === id && item.sets === sets - 1 ? { ...item, sets } : item));
       if (total(more) <= seconds) items = more;
     }
+  }
+  return items;
+}
+
+/** The floor exercises that can take the place of one in this class. */
+export const floorChoices = ({ slot, sets, rest }: Pick<ProgramItem, 'slot' | 'sets' | 'rest'>, used: string[], stage: Stage): ProgramItem[] =>
+  [...new Set([...floorExercises, ...slotChoices.brace])].filter((id) => suits(id, stage) && !used.includes(id)).map((id) => ({ ...withDose({ id, slot }, sets, stage), rest }));
+
+/** What the edits of the program call the floor part, with and without jumps. */
+export const FLOOR = 'aerobics';
+
+/** The floor part with the exercises the member chose. */
+function editedFloor(floor: ProgramItem[], edits: ProgramEdit[], stage: Stage): ProgramItem[] {
+  const items = [...floor];
+  for (const edit of edits) {
+    if (edit.workout !== FLOOR || !('at' in edit)) continue;
+    const at = edit.at[1];
+    const chosen = items[at] && floorChoices(items[at], items.map((item) => item.id), stage).find(({ id }) => id === edit.to);
+    if (chosen) items[at] = chosen;
   }
   return items;
 }

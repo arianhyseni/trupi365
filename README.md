@@ -85,6 +85,12 @@ Every member has a `member_number` from the database. It picks among equally goo
 
 `src/data/splits.ts` holds the ways to divide a Fitnes week, with the workouts for each number of days. `profiles.split` keeps what a member chose, and is empty while they follow the suggestion. A chosen split that no longer fits the member gives way to the suggested one. A workout with its own `dose` (heavy, light or medium) needs a name that no other kind of day has, because past weights are matched by that name.
 
+### The first look at the program
+
+After the questions, `/fillimi/programi` asks how the days are split (or whether to jump, for classes and functional training), shows the program with its reasons, and asks whether the member likes it. "Ushtrimet" on "Java ime" opens the last step again.
+
+What the member replaces, takes out or adds is kept in `profiles.program_edits`, and `src/lib/programEdits.ts` puts it on top of the program each time it is built. So the program goes on adapting, unlike a copy in "Programi im". A change is kept by its workout and its place there, not by the exercise, and one that no longer suits the member is left out. The name of the workout is part of it, so changes made in one split wait there when the member chooses another. The floor part of an aerobics class gets its changes in `src/lib/aerobics.ts`, because the class is played from it.
+
 ### Sleep
 
 Sleep notes (`sleep_notes`) need a row in `sleep_consent`, and deleting that row deletes every note. No admin function reads them, and the privacy page says so: change both together. Times are the member's own clock, without a time zone. The advice rules are in `src/lib/sleep.ts`, and the page shows only the first one that fits.

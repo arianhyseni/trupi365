@@ -1,0 +1,125 @@
+/* The steps after the questions: the split, the program and its exercises. Each one fits on one screen, as the questions do.
+   The same graphite as "Java ime", because all of this is the program. */
+[data-room='program'] { --l: 0.21; --c: 0.014; --r: 255; --light: radial-gradient(90% 46% at 66% 42%, oklch(0.34 0.045 var(--h)), transparent); --foot: oklch(0.21 0.014 255); }
+.program-steps { overflow-x: clip; }
+.program-steps .questions__form { height: 100dvh; }
+.program-steps .questions__body { min-height: 0; }
+.program-steps .still, .sheet--picks .still { position: relative; background: none; }
+.program-steps .still img, .sheet--picks .still img { position: absolute; inset: 0; }
+
+/* The split */
+.who-splits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+:is(.who-splits, .split-list, .day-tabs) button { min-height: 50px; padding: 6px 10px; border-radius: 15px; background: var(--card); line-height: 1.2; transition: background 0.2s, scale 0.3s; }
+:is(.who-splits, .split-list, .day-tabs) button:active { scale: 0.97; }
+:is(.who-splits, .split-list, .day-tabs) button[aria-pressed='true'] { background: var(--main); color: var(--on-main); font-weight: 600; }
+.split-show { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.split-show h2 { font-size: 24px; }
+.split-show p { margin-top: 6px; color: var(--soft); }
+.split-days { display: grid; gap: 6px; width: 100%; }
+.split-day { --tall: clamp(150px, 27dvh, 236px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; border-radius: 20px; background: linear-gradient(var(--glow), var(--card)); overflow: hidden; animation: row-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.split-day b { position: relative; z-index: 1; }
+.split-day span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--tall); font-size: var(--t-small); }
+.split-day img { width: min(100%, 72px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: oklch(0.17 0.012 255); }
+.split-day .is-all { width: 100%; height: var(--tall); aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: 50% 0; background: none; }
+.split-day[data-rest='true'] { background: var(--card); color: var(--soft); }
+@keyframes row-up { from { opacity: 0; translate: 0 18px; } }
+/* Smaller, to make room for the names. */
+[data-small='true'].split-show { gap: 10px; }
+[data-small='true'] .split-day { --tall: clamp(54px, 11dvh, 96px); gap: 6px; padding-block: 8px; border-radius: 16px; }
+[data-small='true'] .split-day span { flex-flow: row wrap; gap: 4px; }
+[data-small='true'] .split-day img:not(.is-all) { width: 42px; }
+[data-small='true'] h2 { font-size: var(--t-head); }
+[data-small='true'] p { min-height: 2.7em; margin-top: 2px; font-size: var(--t-small); line-height: 1.35; }
+.split-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.split-list button { min-height: 44px; padding: 4px 10px; font-size: var(--t-small); }
+
+.jumps { flex: 1; display: grid; gap: 10px; }
+.jumps button { display: flex; align-items: center; gap: 14px; padding: 12px; border: 2px solid transparent; border-radius: 24px; background: linear-gradient(120deg, var(--glow), var(--card)); text-align: left; }
+.jumps button[aria-pressed='true'] { border-color: var(--main); }
+.jumps .still { width: 130px; height: 100%; max-height: 210px; }
+.jumps b { display: block; font-size: 22px; font-weight: 600; }
+
+/* The program */
+.program-step { position: relative; }
+.program-step__top { position: relative; z-index: 2; }
+.program-step__top h1 { font-size: clamp(27px, 5dvh, 36px); font-weight: 650; }
+.program-step__top p { margin-top: 4px; color: var(--main); font-weight: 550; }
+/* The body is a picture here, so it runs past the edge and has no controls. */
+.program-step__body { position: absolute; inset: 70px -56px 0 34%; }
+.program-step__body :is(.muscle-map, .muscle-map__stage) { height: 100%; }
+.program-step__body :is(.heat-key, .heat-title, .muscle-map__hint, .muscle-map__turn) { display: none; }
+.program-why { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 1.5dvh, 14px); width: 56%; pointer-events: none; }
+.program-why li { display: flex; align-items: center; gap: 12px; animation: why-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.program-why img { flex: none; width: 58px; height: clamp(46px, 8.6dvh, 62px); object-fit: contain; }
+.program-why img[data-wide='true'] { height: 44px; border-radius: 12px; object-fit: cover; }
+.program-why span { font-size: var(--t-small); line-height: 1.25; color: var(--soft); text-shadow: 0 0 10px var(--bg); }
+.program-why b { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
+@keyframes why-in { from { opacity: 0; translate: -24px 0; } }
+
+/* Does the member like it? */
+.questions .change-step { gap: 8px; }
+.day-tabs { display: grid; gap: 6px; }
+.day-tabs button { min-height: 46px; padding-inline: 4px; font-size: 15px; }
+.change-step__say { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.change-step__say p { flex: none; font-size: var(--t-small); color: var(--soft); }
+.change-step__say p[data-warn='true'] { color: #ffb27d; font-weight: 550; }
+.move-rows { flex: 1; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+.move-rows li { flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-height: 0; max-height: 78px; padding: 0 6px 0 4px; border-radius: 16px; background: var(--card); animation: row-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.move-rows:has(li:nth-child(-n + 4):last-child) li { max-height: 104px; }
+.move-rows li[data-new='true'] { box-shadow: inset 0 0 0 2px var(--main); }
+.move-rows .still { width: 52px; height: 100%; }
+.move-rows li > span:nth-child(2) { flex: 1; display: grid; }
+.move-rows b { font-size: 15px; line-height: 1.12; }
+.move-rows .english-name, .picks .english-name { margin-top: 1px; font-size: 13px; line-height: 1.15; }
+.move-rows i { font-style: normal; font-size: 13.5px; line-height: 1.2; white-space: nowrap; color: var(--soft); }
+/* Low rows have the sets beside the name, and only one language. */
+.move-rows[data-many='true'] .english-name { display: none; }
+.move-rows[data-many='true'] li > span:nth-child(2) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.move-rows[data-many='true'] b { font-size: 14px; line-height: 1.05; }
+.move-rows .button { min-height: 0; height: calc(100% - 6px); max-height: 48px; padding-inline: 10px; border-radius: 12px; font-size: var(--t-small); background: var(--glow); }
+.add-move { min-height: 44px; }
+.change-step__note { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: var(--t-small); line-height: 1.3; color: var(--soft); }
+.change-step__note .button { min-height: 44px; color: var(--ink); }
+
+/* The window with other exercises */
+.sheet--picks { max-height: 96dvh; }
+.sheet--picks .sheet__top { padding-bottom: 6px; }
+.sheet--picks .muted { font-style: normal; }
+.sheet--picks .sheet__body > p { margin-top: 10px; }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.picks button { display: flex; align-items: center; gap: 8px; min-height: 76px; padding: 6px 8px 6px 4px; border-radius: 16px; background: var(--tint); font-size: var(--t-small); font-weight: 500; line-height: 1.15; text-align: left; animation: row-up 0.35s both; }
+.picks button:hover { background: var(--glow); }
+.picks .still { width: 48px; height: 62px; }
+.picks small { font-weight: 350; }
+.picks__more { width: 100%; margin-top: 8px; }
+.picks__remove { width: 100%; margin-top: 8px; background: #7c2320; color: #fff; }
+.pick-areas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pick-areas button { display: grid; justify-items: center; gap: 4px; padding: 4px 0; }
+.pick-areas img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--bg); }
+.pick-areas small { font-size: 13px; letter-spacing: -0.03em; }
+.pick-areas button[aria-pressed='true'] img { box-shadow: 0 0 0 3px var(--main); }
+.pick-areas button[aria-pressed='true'] small { color: var(--main); font-weight: 600; }
+
+@media (max-width: 380px) {
+  .move-rows b, .move-rows[data-many='true'] b { font-size: 13.5px; letter-spacing: -0.02em; }
+  .move-rows .still { width: 40px; }
+  .move-rows li, .move-rows[data-many='true'] li > span:nth-child(2) { gap: 6px; }
+  .move-rows .button { padding-inline: 8px; }
+  .pick-areas small { font-size: 12px; letter-spacing: -0.05em; }
+}
+@media (max-height: 780px) { .move-rows:has(li:nth-child(5)) .english-name { display: none; } }
+@media (max-height: 700px) {
+  .questions .choose-step { gap: 7px; }
+  .choose-step:has(.split-list) h1 { font-size: 22px; }
+  .choose-step:has(.split-list) .who-splits button { min-height: 42px; }
+  [data-small='true'] .split-day { --tall: 52px; padding-block: 5px; }
+  .split-list { gap: 5px; }
+  .split-list button { min-height: 40px; }
+}
+@media (max-height: 640px) {
+  .change-step__say h2 { font-size: 17px; }
+  :is(.day-tabs, .who-splits) button { min-height: 44px; }
+  .picks button { min-height: 62px; }
+  .move-rows .english-name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .split-day, .program-why li, .move-rows li, .picks button { animation: none; } }

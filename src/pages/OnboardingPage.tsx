@@ -34,7 +34,7 @@ type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileA
 
 const emptyProfile: ProfileDraft = {
   first_name: '', avatar: null, sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner', trained_lately: null,
-  place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20, push_start: null,
+  place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20, jumps: false, program_edits: [], push_start: null,
 };
 
 /** The goal, week and health questions. Members who come back find their earlier answers. */
@@ -100,13 +100,13 @@ function Questions({ saved }: { saved: Account }) {
   const { busy, error, submit } = useSubmit(async () => {
     await storeProfile();
     await saveHealth(healthAnswers(health, profile.sex));
-    navigate('/java-ime', { replace: true });
+    navigate('/fillimi/programi', { replace: true });
   });
 
   // Health answers need free consent, so the week also works without them.
   const skip = useSubmit(async () => {
     await storeProfile();
-    navigate('/java-ime', { replace: true });
+    navigate('/fillimi/programi', { replace: true });
   });
 
   // Moves the reader to the top of each new step.
@@ -171,7 +171,7 @@ function Questions({ saved }: { saved: Account }) {
             {step === 0 && saved.profile && <Link className="button button--quiet button--big" to="/java-ime">{t('Mbyll')}</Link>}
             {room === 'body' && <button type="button" className="button button--quiet button--big" onClick={() => { setBody(bodyText(null)); goTo(step + 1); }}>{t('Kalo')}</button>}
             {part && !saved.health && <button type="button" className="button button--quiet button--big" disabled={skip.busy} onClick={() => skip.submit()}>{t('Kalo')}</button>}
-            <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? t('Vazhdo') : busy ? t('Po ruhet…') : t('Ruaje dhe shiko javën')}</button>
+            <button className="button button--accent button--big" disabled={busy}>{step < steps.length - 1 ? t('Vazhdo') : busy ? t('Po ruhet…') : t('Ruaje dhe shiko programin')}</button>
           </div>
         </div>
       </form>

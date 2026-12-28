@@ -212,6 +212,17 @@ it('rejects values that the forms do not offer', async () => {
     await expect(as(ANA, `update public.profiles set ${change}`)).rejects.toThrow(/check constraint/);
 });
 
+it('keeps what a member changed in the program, within limits', async () => {
+  const saved = async (user: string) => (await as(user, 'select program_edits, jumps from public.profiles')).rows[0];
+  expect(await saved(ANA)).toEqual({ program_edits: [], jumps: false });
+  const edits = [{ workout: 'Trup i plotë A', at: ['squat', 0], from: 'gobletSquat', to: null }, { workout: 'Trup i plotë A', add: 'plank' }];
+  await as(ANA, `update public.profiles set program_edits = '${JSON.stringify(edits)}', jumps = true`);
+  expect(await saved(ANA)).toEqual({ program_edits: edits, jumps: true });
+  expect(await saved(BESA)).toEqual({ program_edits: [], jumps: false });
+  for (const wrong of ['{}', '"x"', JSON.stringify(Array(101).fill(1)), JSON.stringify(['x'.repeat(20_000)])])
+    await expect(as(ANA, `update public.profiles set program_edits = '${wrong}'`)).rejects.toThrow(/check constraint/);
+});
+
 it('deletes the account with all its data, and only that account', async () => {
   await as(ANA, saveWorkout('A'));
   await as(ANA, 'select public.delete_my_account()');

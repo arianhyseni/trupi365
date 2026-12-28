@@ -1,6 +1,6 @@
 import { hasFitnessProgram, type Profile, type SavedHealth } from '../account/options';
 import { exercises, type Exercise, type ExerciseId } from '../data/exercises';
-import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
+import { programExercises, type ProgramExercise, type Slot } from '../data/fitnessProgram';
 import { library, programSlug } from '../data/library';
 import { libraryId, programIdOf, programLogging } from '../data/logging';
 import { plans, workoutName, workouts, type DaysPerWeek, type FewDays, type Place } from '../data/plans';
@@ -24,6 +24,8 @@ export interface WeekExercise extends WorkoutSets {
   dose: string;
   /** How it is trained and written down. */
   plan: ExercisePlan;
+  /** Its place in the program of the site, or what the member added. Only for exercises that the member can change. */
+  spot?: [Slot, number] | { added: string };
 }
 
 /** One workout, ready to show. */
@@ -35,6 +37,8 @@ export interface WeekWorkout {
   exercises: WeekExercise[];
   /** Minutes for as many rounds as possible. */
   timed?: number;
+  /** The whole workout in minutes, and what of it is before and after the exercises. Not for walks and the sample week. */
+  time?: { minutes: number; warmUp: number; coolDown: number };
 }
 
 /** The sample week has no approved rest times. Members can change the rest while it runs. */
@@ -84,11 +88,11 @@ export function programPlan(item: ProgramItem): ExercisePlan {
   };
 }
 
-const introOf = (minutes: number, { warmUp, coolDown }: Pick<ProgramWorkout, 'warmUp' | 'coolDown'>) => t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', {
+export const introOf = ({ minutes, warmUp, coolDown }: NonNullable<WeekWorkout['time']>) => t('Rreth {workout} minuta, bashkë me {extra}. Ngrohu me lëvizje të lehta dhe një seri të lehtë.', {
   workout: minutes, extra: coolDown ? t('ngrohjen ({warmUp}\u00a0min) dhe zgjatjen në fund ({coolDown}\u00a0min)', { warmUp, coolDown }) : t('ngrohjen ({warmUp}\u00a0min)', { warmUp }),
 });
 
-function weekExercise(item: ProgramItem, circuit: boolean): WeekExercise {
+export function weekExercise(item: ProgramItem, circuit: boolean): WeekExercise {
   const exercise: ProgramExercise = programExercises[item.id];
   return {
     name: exercise.name,
@@ -104,25 +108,27 @@ function weekExercise(item: ProgramItem, circuit: boolean): WeekExercise {
 
 export function programWeek(program: ProgramWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
-    const { circuit, items } = workout;
-    const intro = [introOf(workoutMinutes(workout), workout)];
+    const { circuit, items, warmUp, coolDown } = workout;
+    const time = { minutes: workoutMinutes(workout), warmUp, coolDown };
+    const intro = [introOf(time)];
     if (circuit) intro.push(t('Bëji ushtrimet radhazi, me {rest} sekonda pushim pas secilit. Përsërite rrethin {sets} herë.', { rest: items[0].rest, sets: items[0].sets }));
-    return { name: workoutName(workout.name), circuit, intro, exercises: items.map((item) => weekExercise(item, circuit)) };
+    return { name: workoutName(workout.name), circuit, intro, time, exercises: items.map((item) => weekExercise(item, circuit)) };
   });
 }
 
 /** Functional training: big exercises first, then rounds. */
 export function functionalWorkouts(program: FunctionalWorkout[]): WeekWorkout[] {
   return program.map((workout) => {
-    const { name, minutes, strength, round, timed } = workout;
+    const { name, minutes, warmUp, coolDown, strength, round, timed } = workout;
+    const time = { minutes, warmUp, coolDown };
     const [{ rest, sets }] = round;
-    const intro = [introOf(minutes, workout)];
+    const intro = [introOf(time)];
     if (strength.length) intro.push(t('Bëji të gjitha seritë e forcës, pastaj rrethin.'));
     intro.push(timed
       ? t('Rrethi sot është me kohë: bëj sa më shumë rrethe të mira në {timed} minuta. Pusho kur të duhet dhe mos e prish teknikën.', { timed })
       : t('Bëji ushtrimet e rrethit radhazi, me {rest} sekonda pushim pas secilit dhe {between} sekonda mes rretheve. Përsërite {sets} herë.', { rest, between: roundRest(round), sets }));
     return {
-      name: workoutName(name), circuit: false, intro, ...(timed && { timed }),
+      name: workoutName(name), circuit: false, intro, time, ...(timed && { timed }),
       exercises: [
         ...strength.map((item) => weekExercise(item, false)),
         ...round.map((item) => {
@@ -155,7 +161,7 @@ export const hiitPlans = ({ parts, rounds, floor }: HiitClass): ExercisePlan[] =
 
 export const hiitName = ({ jumps }: Pick<HiitClass, 'jumps'>) => (jumps ? t('Orë HIIT me kërcime') : t('Orë HIIT'));
 
-const floorExercise = (item: ProgramItem): WeekExercise => {
+export const floorExercise = (item: ProgramItem): WeekExercise => {
   const { name, main, helping }: ProgramExercise = programExercises[item.id];
   return { name, link: linkTo(programSlug(item.id)), dose: `${item.sets} × ${amountText(item)}`, sets: item.sets, main, helping, plan: programPlan(item) };
 };
@@ -177,7 +183,7 @@ export function hiitWeek(lesson: HiitClass, strength: ProgramWorkout[], days: nu
   const times = new Map<MoveId, number>();
   for (const id of lesson.rounds.flat()) times.set(id, (times.get(id) ?? 0) + 1);
   const hiit: WeekWorkout = {
-    name: hiitName(lesson), circuit: false, intro: [],
+    name: hiitName(lesson), circuit: false, intro: [], time: { ...lesson.parts, minutes: lesson.minutes },
     exercises: [
       ...[...times].map(([id, sets]): WeekExercise => {
         const { name, main, helping, step }: Move = moves[id];
@@ -206,9 +212,10 @@ export function aerobicsWeek(lesson: AerobicsClass, days: DaysPerWeek): WeekWork
     name: className(lesson),
     circuit: false,
     intro: [],
+    time: { ...lesson.parts, minutes: lesson.minutes },
     exercises: [
       { name: aerobics.name, link: '', dose: aerobics.target, sets: 0, ...aerobicsMuscles, plan: aerobics },
-      ...lesson.floor.map(floorExercise),
+      ...lesson.floor.map((item, i): WeekExercise => ({ ...floorExercise(item), spot: [item.slot, i] })),
     ],
   };
   const week = Array.from({ length: classDays(days) }, () => workout);
