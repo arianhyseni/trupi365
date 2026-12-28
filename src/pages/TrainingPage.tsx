@@ -13,6 +13,7 @@ import { FormError, FormPage } from '../components/FormParts';
 import { HoldButton } from '../components/HoldButton';
 import { Pad, padIcons } from '../components/Pad';
 import { RecordNote } from '../components/RecordNote';
+import { Rhythm } from '../components/Rhythm';
 import { Rich } from '../components/Rich';
 import { SetRing } from '../components/SetRing';
 import { Sheet } from '../components/Sheet';
@@ -22,7 +23,7 @@ import { Tape } from '../components/Tape';
 import { Tour, useTour } from '../components/Tour';
 import { NoteSheet, PlatesSheet, SetSheet, SupersetSheet, ToolsSheet, WarmUpSheet, WorkoutSettings, type Tool } from '../components/WorkoutTools';
 import type { ProgramExerciseId } from '../data/fitnessProgram';
-import { FIGURE_HUE } from '../data/figures';
+import { FIGURE_HUE, figures } from '../data/figures';
 import { isCardio } from '../data/ownExtras';
 import { isTravel, workoutName } from '../data/plans';
 import { doseOf } from '../data/splits';
@@ -208,6 +209,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   const training = { today: draft.date, workouts: history ?? [] };
   const results = comparable(training.workouts, draft.name, profile?.goal);
   const stage = profile ? stageOf(profile, account.health, training) : null;
+  const figure = figures[exercise.id];
   const { advice } = exercise;
   const change = !advice && exercise.range && exercise.kind === 'weight' ? weightChange({ ...training, workouts: results }, exercise.id, exercise.range, stage?.careful ?? true) : null;
   const beginner = !stage || stage.level === 'beginner';
@@ -434,6 +436,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
             {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
+          {figure?.first && <div className="sheet__rhythm"><h3>{t('Ritmi dhe frymëmarrja')}</h3><Rhythm figure={figure} /></div>}
           {advice?.why && <p>{advice.kg && <b>{t('Sot provo {suggested}.', { suggested: weightText(advice.kg) })}</b>} {advice.why}</p>}
           {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
           {workout.intro.map((line) => <p key={line}>{line}</p>)}

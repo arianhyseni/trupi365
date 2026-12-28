@@ -777,6 +777,11 @@ const figures = {
   'Lëkund': 'Swing',
   'Afrohu': 'Lean in',
   'Me ritëm': 'On the beat',
+  'Ritmi dhe frymëmarrja': 'Rhythm and breathing',
+  '{least}–{most} sekonda': '{least}–{most} seconds',
+  'Nxirr frymën': 'Breathe out',
+  'Merr frymë': 'Breathe in',
+  'Pa vrull, dhe mos e mbaj frymën.': 'No swinging, and don’t hold your breath.',
 };
 
 // Goblet squat page
