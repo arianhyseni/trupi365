@@ -1,4 +1,5 @@
 import { lang } from '../i18n';
+import { newNonce } from './nonce';
 import { supabase } from './supabase';
 
 // Public by design: Google only accepts this ID from the addresses listed in its console.
@@ -37,11 +38,10 @@ export async function drawGoogleButton(parent: HTMLElement, text: 'signin_with' 
 async function start(): Promise<GoogleId> {
   await loadScript('https://accounts.google.com/gsi/client');
   const google = window.google!.accounts.id;
-  // Google signs the hashed value into its answer and Supabase compares it, so a stolen answer can't be reused.
-  const nonce = crypto.randomUUID();
+  const { nonce, hashed } = await newNonce();
   google.initialize({
     client_id: googleClientId,
-    nonce: await sha256(nonce),
+    nonce: hashed,
     callback: ({ credential }) => onToken?.(async () => {
       const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: credential, nonce });
       if (error) throw error;
@@ -59,9 +59,4 @@ function loadScript(src: string) {
     script.onerror = () => { script.remove(); reject(new Error(`Could not load ${src}`)); };
     document.head.append(script);
   });
-}
-
-async function sha256(text: string) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }

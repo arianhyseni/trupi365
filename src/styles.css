@@ -280,6 +280,7 @@ img { max-width: none; }
 /* Google draws its own light button. Without color-scheme its frame gets white corners on our dark page. */
 .google { display: grid; gap: 18px; margin-top: 28px; }
 .google__button { display: grid; justify-items: center; min-height: 44px; color-scheme: light; }
+.google__phone { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: 1px solid #747775; border-radius: 24px; background: #fff; color: #1f1f1f; font-size: var(--t-small); font-weight: 550; }
 .google > .muted { text-align: center; }
 .google > [role='alert']:empty { display: none; }
 .google__or { display: flex; align-items: center; gap: 14px; font-size: var(--t-small); color: var(--soft); }

@@ -70,8 +70,8 @@ function useMemberParts(pathname: string) {
 // These hold the moving figures, so they load only when someone opens them.
 const ExercisesPage = lazyPart(() => import('./pages/ExercisesPage').then((page) => page.ExercisesPage));
 const ExercisePage = lazyPart(() => import('./pages/ExercisePage').then((page) => page.ExercisePage));
-// Only admins open this.
-const AdminPages = lazyPart(() => import('./admin/AdminPages').then((page) => page.AdminPages));
+// Only admins open this, and only on the website.
+const AdminPages = import.meta.env.MODE === 'app' ? NotFoundPage : lazyPart(() => import('./admin/AdminPages').then((page) => page.AdminPages));
 const ProgramsPage = lazyPart(() => import('./pages/ProgramsPage').then((page) => page.ProgramsPage));
 const MyExercisesPage = lazyPart(() => import('./pages/MyExercisesPage').then((page) => page.MyExercisesPage));
 const PowerliftingPage = lazyPart(() => import('./pages/PowerliftingPage').then((page) => page.PowerliftingPage));

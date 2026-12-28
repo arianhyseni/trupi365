@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark from public/favicon.svg, small enough that no launcher cuts it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.56" android:scaleY="0.56" android:translateX="26" android:translateY="26">
+        <path android:fillColor="#F1F5F9" android:pathData="M52.4 3.3L89.1 24.6L70.1 35.6L52.4 25.3Z" />
+        <path android:fillColor="#F1F5F9" android:pathData="M91.5 28.7L91.5 71.2L72.5 60.2L72.5 39.7ZM89.1 75.3L52.4 96.6L52.4 74.6L70.1 64.3ZM47.6 96.6L10.8 75.3L29.8 64.3L47.6 74.6ZM8.4 71.2L8.4 28.7L27.4 39.7L27.4 60.2ZM10.8 24.6L47.6 3.3L47.6 25.3L29.8 35.6Z" />
+    </group>
+</vector>

@@ -175,6 +175,8 @@ const account = {
   'Të paktën {min} shenja.': 'At least {min} characters.',
   'Jam 18 vjeç ose më shumë dhe pranoj <a>kushtet</a>. Kam lexuar <a2>si ruhen të dhënat e mia</a2>.': 'I am 18 or older and accept the <a>terms</a>. I have read <a2>how my data is kept</a2>.',
   'Po hyn me Google…': 'Signing in with Google…',
+  'Hyr me Google': 'Sign in with Google',
+  'Regjistrohu me Google': 'Sign up with Google',
   'ose me email': 'or with email',
   'Lidhja nga email-i ka skaduar ose është përdorur. Provo të hysh me fjalëkalimin tënd.': 'The link in the email has expired or was already used. Try signing in with your password.',
   'Po hyn…': 'Signing in…',

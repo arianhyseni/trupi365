@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { drawGoogleButton, googleClientId } from '../account/google';
 import { errorMessage } from '../account/messages';
 import { FormError } from './FormParts';
+import { PhoneGoogleButton } from './PhoneGoogleButton';
 import { t } from '../i18n';
+import { inApp } from '../lib/app';
 
 /** Google's button above an email form. Without it (blocked or offline), the email form still works. */
-export function GoogleButton({ text }: { text: 'signin_with' | 'signup_with' }) {
+export const GoogleButton = inApp ? PhoneGoogleButton : WebsiteButton;
+
+function WebsiteButton({ text }: { text: 'signin_with' | 'signup_with' }) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(!googleClientId);
   const [busy, setBusy] = useState(false);

@@ -19,6 +19,8 @@ function start() {
   );
 }
 
+if (import.meta.env.MODE === 'app') void import('./lib/phone').then((phone) => phone.startPhone());
+
 // Sign-in is saved per address, so everyone uses the one without www.
 if (location.hostname.startsWith('www.')) location.replace(location.href.replace('//www.', '//'));
 // Links in emails and old bookmarks have the Albanian address.
