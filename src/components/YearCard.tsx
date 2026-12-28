@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { partsOf } from '../lib/date';
 import type { YearDay, YearSummary } from '../lib/year';
-import { cardFacts, drawYearCard, pictureOf } from '../lib/yearCard';
+import { cardFacts, cardLines, drawYearCard, pictureOf } from '../lib/yearCard';
 import { FormError } from './FormParts';
 import { Sheet } from './Sheet';
 import { t } from '../i18n';
@@ -49,9 +49,9 @@ export function YearCard({ days, summary, onClose }: { days: YearDay[]; summary:
   return (
     <Sheet title={t('Viti im')} onClose={onClose}>
       <div className="year-card">
-        <canvas ref={canvas} role="img" aria-label={t('Foto me vitin tënd: {workouts}.', { workouts: cardFacts(summary).map(({ value, label }) => `${value} ${label}`).join(', ') })} />
+        <canvas ref={canvas} role="img" aria-label={t('Foto me vitin tënd: {workouts}.', { workouts: [...cardFacts(summary).map(({ value, label }) => `${value} ${label}`), ...cardLines(summary)].join(', ') })} />
         <div>
-          <p>{t('Në foto janë vetëm stërvitjet, koha dhe muaji më i fortë.')}</p>
+          <p>{t('Në foto janë vetëm stërvitjet, koha, muaji më i fortë, pesha e ngritur dhe ushtrimet më të shpeshta.')}</p>
           <FormError message={failed ? t('Fotoja nuk u bë. Provo përsëri.') : null} />
           <div className="form__buttons">
             {mayShare && <button type="button" className="button button--accent" disabled={!picture} onClick={share}>{t('Shpërndaje')}</button>}

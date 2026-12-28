@@ -106,9 +106,15 @@ Members choose one of 40 drawn people on "Profili im". `profiles.avatar` keeps w
 
 The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
 
+### Records, reports and measurements
+
+`src/lib/records.ts` says what a record is: more weight, else more repetitions with this weight or more, else more seconds. The first workout with an exercise breaks none. The estimated maximum comes from sets of up to 12 repetitions. Repetitions for each side count twice in the total weight, and the weight counts the way the member typed it. `src/lib/reports.ts` has the weeks, months and the balance of push and pull, which uses the trainer's rule in `src/lib/pushPull.ts`. The pages are in `src/pages/ReportPages.tsx`.
+
+Body measurements (`measurements`) need a row in `measurement_consent`, and deleting that row deletes every one. No admin function reads them and no program uses them, and the privacy page says so: change both together.
+
 ### The year
 
-The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
+The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. It names the weight lifted and two exercises. Keep the member's own weight, measurements, health and sleep off it.
 
 ### Review of a member's own program
 

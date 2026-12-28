@@ -711,3 +711,34 @@ it('deletes the messages with the account', async () => {
   await as(ANA, 'select public.delete_my_account()');
   expect((await db.query('select id from public.messages')).rows).toEqual([]);
 });
+
+it('takes measurements only after the member agrees, keeps them private, and deletes them with the consent', async () => {
+  const save = (cm: number, part = 'waist') => `insert into public.measurements (part, measured_on, cm) values ('${part}', '2026-12-28', ${cm})
+    on conflict (user_id, part, measured_on) do update set part = excluded.part, measured_on = excluded.measured_on, cm = excluded.cm`;
+  const agree = (user: string) => `insert into public.measurement_consent (user_id) values ('${user}')`;
+  const all = 'select part, cm::float from public.measurements order by part';
+  await expect(as(ANA, save(82))).rejects.toThrow(/foreign key/);
+  await expect(as(BESA, agree(ANA))).rejects.toThrow(/row-level security/);
+  await as(ANA, agree(ANA));
+  await as(ANA, save(82));
+  await as(ANA, save(81.5));
+  await as(ANA, save(98, 'hips'));
+  expect((await as(ANA, all)).rows).toEqual([{ part: 'hips', cm: 98 }, { part: 'waist', cm: 81.5 }]);
+  for (const wrong of [save(5), save(300), save(40, 'nose')]) await expect(as(ANA, wrong)).rejects.toThrow(/check/);
+
+  expect((await as(BESA, all)).rows).toEqual([]);
+  await as(BESA, 'update public.measurements set cm = 60');
+  await as(BESA, 'delete from public.measurements');
+  await as(BESA, 'delete from public.measurement_consent');
+  expect((await as(ANA, all)).rows).toHaveLength(2);
+  await expect(as(ANA, `update public.measurements set user_id = '${BESA}'`)).rejects.toThrow(/permission denied/);
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+
+  await as(ANA, 'delete from public.measurement_consent');
+  expect((await db.query('select * from public.measurements')).rows).toEqual([]);
+
+  await as(ANA, agree(ANA));
+  await as(ANA, save(82));
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select * from public.measurement_consent')).rows).toEqual([]);
+});

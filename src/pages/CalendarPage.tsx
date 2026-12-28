@@ -116,6 +116,7 @@ function History({ workouts, start, children }: { workouts: SavedWorkout[]; star
           })}
           {inMonth.length === 0 && <li className="muted">{t('Asnjë stërvitje e shënuar në këtë muaj.')}</li>}
         </ul>
+        <Link className="button button--quiet cal__report" to={month === partsOf(today).month && year === partsOf(today).year ? '/progresi/muaji' : `/progresi/muaji?muaji=${first.slice(0, 7)}`}><Icon name="progress" />{t('Raporti i muajit')}</Link>
         <div className="cal__more">
           <Link className="button" data-colors="year" to="/viti"><Icon name="year" />{t('Viti')}: {inYear}</Link>
           <Link className="button button--accent" to="/kalendari/shto"><Icon name="plus" />{t('Shto stërvitje')}</Link>

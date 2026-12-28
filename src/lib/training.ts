@@ -7,7 +7,13 @@ import { formatNumber } from './text';
 
 /** Results are saved as numbers and typed as text. */
 export type Field = 'kg' | 'reps' | 'seconds' | 'meters';
-export type LoggedSet = Partial<Record<Field, number>>;
+/** Without one it is a normal set. drop: right after another one, with less weight. failure: until no repetition was left. */
+export type SetType = 'drop' | 'failure';
+export interface LoggedSet extends Partial<Record<Field, number>> {
+  type?: SetType;
+  /** How hard it was, from 6 to 10. With 10, no repetition was left. */
+  rpe?: number;
+}
 
 export type Feeling = 'easy' | 'right' | 'hard';
 
@@ -17,7 +23,13 @@ export interface LoggedExercise {
   name: string;
   kind: LogKind;
   perSide: boolean;
+  /** Never empty. All of them count for totals, records and the next weight. */
   sets: LoggedSet[];
+  /** Kept apart, because they never count. */
+  warmUps?: LoggedSet[];
+  note?: string;
+  /** Exercises with the same number were done in turns. */
+  superset?: number;
   /** The exercises of a class, which has only its time as a result. Classes saved before 28 December 2026 don't have them. */
   moves?: string[];
 }
@@ -31,6 +43,12 @@ export interface SavedWorkout {
   exercises: LoggedExercise[];
   /** How it felt. Asked after classes and after workouts of a personal program. */
   feeling?: Feeling | null;
+  /** The diary, in the member's own words. */
+  note?: string | null;
+  /** From 1, not at all, to 5, very. */
+  tiredness?: number | null;
+  /** How rested the member was before the workout, from 1 to 5. */
+  recovery?: number | null;
 }
 
 /** How an exercise of the week is trained and written down. */

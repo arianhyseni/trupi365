@@ -7,6 +7,7 @@ import type { SplitId } from '../data/splits';
 import { lang, t } from '../i18n';
 import { MOST_OWN_EXERCISES, isFast, loadOf, mayAdd, meantFor, minutesOf, missingEquipment, muscleWork, ownAmount, ownLibrary, ownMinutes, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
 import type { Stage } from './program';
+import { isPush, isUneven } from './pushPull';
 import { formatNumber } from './text';
 import { LOW_SETS, setsPerMuscle } from './volume';
 
@@ -287,11 +288,10 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
   }
   const pushSets = (now: OwnDay[]) => allOf(now).reduce((sum, e) => {
     const { main } = infoOf(e.id);
-    const pushes = main.includes('chest') || (main.includes('deltoids') && ['weight', 'body'].includes(loadOf(e.id)));
-    return sum + (pushes ? e.sets : 0);
+    return sum + (isPush(e.id, main) ? e.sets : 0);
   }, 0);
   const pullSets = (now: OwnDay[]) => mainSets(allOf(now), 'upper-back');
-  const evenly = (now: OwnDay[]) => pushSets(now) < HARD_DAY || pushSets(now) <= 2 * pullSets(now);
+  const evenly = (now: OwnDay[]) => !isUneven(pushSets(now), pullSets(now));
   if (!none.includes('upper-back') && !evenly(days) && add(days, 'upper-back', [], false)) {
     const { text, fix } = fill(['upper-back'], evenly, false);
     say({ id: 'push', check: 'balance', severity: 'middle', title: t('{push} seri shtytje, vetëm {pull} tërheqje', { push: pushSets(days), pull: pullSets(days) }), why: `${t('Supet kërkojnë të dyja.')} ${text}`, fix });
