@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDate } from '../lib/date';
 import { daysBetween } from '../lib/goal';
 
 export interface Point {
@@ -57,7 +58,7 @@ export function LineChart({ points, label, text, when }: Props) {
               setPicked(Math.min(last, Math.max(0, at + way)));
             }}
           />
-          <p className="chart__ends" aria-hidden="true"><span>{when(points[0].date)}</span><span>{when(points[last].date)}</span></p>
+          <p className="chart__ends" aria-hidden="true"><span>{formatDate(points[0].date)}</span><span>{formatDate(points[last].date)}</span></p>
         </div>
       )}
     </div>

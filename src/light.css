@@ -257,3 +257,12 @@
 [data-theme='light'] .exercise-hero .accent-text { color: #07508f; }
 [data-theme='light'] .pic small { color: var(--on-pc); }
 [data-theme='light'] .adm-pictures > div::before { background: linear-gradient(0deg, rgb(8 9 11 / 0.92) 30%, transparent); }
+
+/* Reports: gold, teal, violet and blue tiles get a pale ground, and the note of a record a golden one. */
+[data-theme='light'] .progress__pics .pic:nth-child(1) { --pc: #f6e3ad; --pd: #ecd08a; --to: #ecd08a; --on-pc: #3a2b00; }
+[data-theme='light'] .progress__pics .pic:nth-child(2) { --pc: #c4ebe6; --pd: #9fdad3; --to: #9fdad3; --on-pc: #06322e; }
+[data-theme='light'] .progress__pics .pic:nth-child(3) { --pc: #ddd2f8; --pd: #c5b4f0; --to: #c5b4f0; --on-pc: #24105a; }
+[data-theme='light'] .progress__pics .pic:nth-child(4) { --pc: #cbe1f6; --pd: #a9cdee; --to: #a9cdee; --on-pc: #0b2c4c; }
+[data-theme='light'] .report__poster .button { background: rgb(255 255 255 / 0.75); color: var(--on-pc); }
+[data-theme='light'] .record { background: linear-gradient(120deg, #fbeec4, #f1d88f); color: #2e2200; }
+[data-theme='light'] .record :is(small, span) { color: #5c4300; }

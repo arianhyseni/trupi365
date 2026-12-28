@@ -1896,6 +1896,7 @@ const records = {
   '{weight} të ngritura': '{weight} lifted',
   'Masat e trupit': 'Body measurements',
   'Masat e trupit, Trupi365': 'Body measurements, Trupi365',
+  'Rreth vitheve': 'Hips',
   'Krahu': 'Arm',
   'Kofsha': 'Thigh',
   'Pulpa': 'Calf',

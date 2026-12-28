@@ -73,7 +73,7 @@ function Measures({ all, reload }: { all: Measurement[]; reload: () => Promise<v
   return (
     <section className="report">
       <title>{t('Masat e trupit, Trupi365')}</title>
-      <Poster title={t('Masat e trupit')} image={tape} className="report__poster" size={[300, 520]} out={[70, 20]}>
+      <Poster title={t('Masat e trupit')} image={tape} className="report__poster measured__poster" size={[230, 480]} out={[66, 20]}>
         <p>{t('Çdo 2 deri 4 javë mjafton')}</p>
         <BackToProgress />
       </Poster>
