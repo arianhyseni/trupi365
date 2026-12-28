@@ -16,7 +16,7 @@ export interface TapeScale {
 }
 
 /** The numbers of a target such as "8–12", "10" or "40 s". */
-function goalOf({ range, target }: DraftExercise): [number, number] | undefined {
+export function goalOf({ range, target }: Pick<DraftExercise, 'range' | 'target'>): [number, number] | undefined {
   if (range) return [range[0], range[1]];
   const match = /^(\d+)(?:–(\d+))?/.exec(target);
   return match ? [Number(match[1]), Number(match[2] ?? match[1])] : undefined;

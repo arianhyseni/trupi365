@@ -7,6 +7,7 @@ import { lang, t } from '../i18n';
 import { formatDate, todayIso } from '../lib/date';
 import { newDraft, type ExercisePlan } from '../lib/training';
 import { readUnit } from '../lib/units';
+import { withLightSet } from '../lib/warmUp';
 import type { WeekWorkout } from '../lib/week';
 import { Pic } from './Pic';
 
@@ -15,7 +16,7 @@ function useStart(userId: string | undefined) {
   const navigate = useNavigate();
   return ({ intro, ...workout }: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed'> & { plans: ExercisePlan[] }) => {
     if (!userId) return;
-    if (!readOpenWorkout(userId)) keepOpenWorkout(userId, { draft: newDraft(workout, todayIso()), unit: readUnit(), lang, intro, startedAt: Date.now(), current: 0, rest: null });
+    if (!readOpenWorkout(userId)) keepOpenWorkout(userId, { draft: withLightSet(newDraft(workout, todayIso())), unit: readUnit(), lang, intro, startedAt: Date.now(), current: 0, rest: null });
     navigate('/stervitja');
   };
 }

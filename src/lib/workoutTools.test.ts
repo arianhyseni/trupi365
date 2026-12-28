@@ -11,7 +11,7 @@ import {
   type Draft, type ExercisePlan, type SavedWorkout,
 } from './training';
 import { keepUnit, toKg, toShown, weightText } from './units';
-import { asDraftSets, warmUpFor } from './warmUp';
+import { asDraftSets, lightSetFor, lightSetWaits, moveLightSet, warmUpFor, withLightSet, withoutLightSet } from './warmUp';
 import { changedWeight } from './weights';
 
 const plan = (change: Partial<ExercisePlan> = {}): ExercisePlan => ({
@@ -51,6 +51,38 @@ describe('warm-ups', () => {
     const d = draft(plan());
     const exercise = tickSet(withWarmUps(d.exercises[0], asDraftSets([{ weight: 20, reps: 10 }])), 0, { kg: '20', reps: '10' });
     expect(toSaved({ ...d, exercises: [exercise] }, 5).exercises).toEqual([]);
+  });
+});
+
+describe('the light set', () => {
+  const pushUp = () => plan({ id: 'pushUp', kind: 'reps' });
+  const waits = (d: Draft) => d.exercises.map(lightSetWaits);
+  it('uses the first warm-up step with more repetitions than the plan', () => {
+    const of = (id: string, range: [number, number], kg: number | null) => lightSetFor({ id, range, target: '' }, kg);
+    expect(of('bench', [5, 6], 100)).toEqual({ weight: 20, reps: 10 });
+    expect(of('gobletSquat', [8, 12], 20)).toEqual({ weight: 8, reps: 15 });
+    expect(of('gobletSquat', [12, 15], 20)).toEqual({ weight: 8, reps: 15 });
+    // The empty bar is not light next to this weight, so it keeps its own repetitions.
+    expect(of('bench', [8, 12], 25)).toEqual({ weight: 20, reps: 10 });
+    expect(of('bench', [8, 12], 20)).toBeNull();
+    expect(of('bench', [8, 12], null)).toEqual({ reps: 15 });
+  });
+  it('comes once, before the first exercise that needs a weight, and never in rounds', () => {
+    expect(waits(withLightSet(draft(pushUp(), plan({ id: 'pullUp', optionalWeight: true }), plan(), plan({ id: 'rdl' }))))).toEqual([false, false, true, false]);
+    expect(waits(withLightSet({ ...draft(plan()), circuit: true }))).toEqual([false]);
+    expect(waits(withLightSet(draft(plan({ circuit: { roundRest: 60 } }))))).toEqual([false]);
+  });
+  it('can be skipped, and gives way to the full warm-up', () => {
+    const [exercise] = withLightSet(draft(plan())).exercises;
+    expect(exercise.sets).toHaveLength(4);
+    expect(withoutLightSet(exercise).sets).toHaveLength(3);
+    expect(withWarmUps(exercise, asDraftSets(warmUpFor('bench', 100))).sets.filter((s) => s.light)).toEqual([]);
+  });
+  it('moves when its exercise is swapped or taken out, but does not come back after a skip', () => {
+    const before = withLightSet(draft(plan(), plan({ id: 'rdl' })));
+    expect(waits(moveLightSet(before, { ...before, exercises: before.exercises.slice(1) }))).toEqual([true]);
+    const skipped = { ...before, exercises: before.exercises.map(withoutLightSet) };
+    expect(waits(moveLightSet(skipped, { ...skipped, exercises: skipped.exercises.slice(1) }))).toEqual([false]);
   });
 });
 

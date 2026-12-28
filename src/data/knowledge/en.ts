@@ -3,6 +3,7 @@ import { CHANGE_WEEKS, COMBINATION_STEPS, MORE_MINUTES, START_MINUTES, STEP_BEAT
 import { FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MUSCLE_MOST_SETS, SENIOR_AGE, SMALL_WEEKLY_SETS, afterBirthReps, cardio, gentleReps, lighter, seniorRest, setsByLevel, weightSteps } from '../fitnessProgram';
 import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
+import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
 import type { knowledge as albanian } from './sq';
@@ -99,6 +100,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
     } },
     warmUp: { title: 'Warm-up and stretching', rules: {
       warmUp: 'The warm-up is easy movement and lighter sets.',
+      light: `Before the first exercise with a weight comes one light set: the first warm-up step, about ${warmUpSteps[0].percent}% of the working weight or the empty bar, with ${lightSetReps.more} repetitions more than the top of the plan, up to ${lightSetReps.most}. Not for workouts in rounds. The member can skip it.`,
       stretching: 'Long stretches come at the end, 10–30 seconds each, on 2–3 days a week.',
     } },
     hiit: { title: 'HIIT', rules: {
