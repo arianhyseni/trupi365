@@ -1,3 +1,4 @@
+import type { Slot } from '../data/fitnessProgram';
 import type { Sex } from '../data/muscles';
 import type { DaysPerWeek, Place } from '../data/plans';
 import type { SplitId } from '../data/splits';
@@ -81,6 +82,15 @@ export type Minutes = (typeof minuteOptions)[number]['value'];
 export type HealthQuestion = (typeof healthQuestions)[number]['key'];
 export type SoreArea = (typeof soreAreas)[number]['value'];
 
+/**
+ * A change the member made to the program of the site. It is kept by its place and not by its exercise, so the rest of the program goes on changing.
+ * `workout` is the name of the workout in the code, or 'aerobics' for the floor part of a class.
+ */
+export type ProgramEdit =
+  /** The place is the kind of exercise and the how manieth of that kind in the workout, from 0. Without `to`, the exercise is taken out. */
+  | { workout: string; at: [Slot, number]; from: string; to: string | null }
+  | { workout: string; add: string };
+
 export interface Profile {
   /** Given by the database, different for everyone. It decides which of the equally good exercises the member gets. */
   member_number: number;
@@ -112,6 +122,10 @@ export interface Profile {
   /** How the workouts are split over the week, from data/splits.ts. Empty while the member keeps the suggested one. Only for Fitnes. */
   split: SplitId | null;
   minutes: Minutes;
+  /** The class or workouts with jumps, for sports and members that may have them. */
+  jumps: boolean;
+  /** What the member changed in the program of the site. */
+  program_edits: ProgramEdit[];
   /** The kind of push-up the program starts with, from the optional test. Empty for members who did not do it. */
   push_start: PushStart | null;
 }

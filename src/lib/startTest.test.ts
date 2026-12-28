@@ -10,7 +10,7 @@ import { isTestDue, levelsOf, outcomeOf, pushStartOf, testChoice, waistOf, type 
 const today = '2026-12-27';
 const arta: Profile = {
   member_number: 7, first_name: 'Arta', avatar: null, sex: 'f', birth_year: 1992, height_cm: 168, weight_kg: 64, sport: 'fitness', goal: 'muscle', target_date: null, target_weight_kg: null, level: 'middle',
-  trained_lately: true, program_from: '2026-12-01', place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, push_start: null,
+  trained_lately: true, program_from: '2026-12-01', place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 45, jumps: false, program_edits: [], push_start: null,
 };
 const answers = (change: Partial<SavedHealth> = {}): SavedHealth => ({
   heart_condition: false, chest_pain: false, dizziness: false, joint_problem: false, heart_medicine: false, pregnancy: false, recent_birth: false, other_reason: false,

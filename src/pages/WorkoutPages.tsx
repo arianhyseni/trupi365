@@ -16,6 +16,7 @@ import { comparable } from '../lib/travel';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { ownWeekInUse } from '../lib/ownProgram';
+import { withEdits } from '../lib/programEdits';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
 import { ExerciseName } from '../components/ExerciseName';
 import { t } from '../i18n';
@@ -50,8 +51,9 @@ export function AddWorkoutPage() {
   if (!account.profile) return <Navigate to="/fillimi" replace />;
 
   // Some weeks repeat a workout.
-  const own = ownWeekInUse(account.own, account.profile, account.health, { today: todayIso(), workouts: history.workouts });
-  const workouts = (own?.workouts.length ? own.workouts : memberWorkouts(account.profile, account.health, history.workouts)).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
+  const training = { today: todayIso(), workouts: history.workouts };
+  const own = ownWeekInUse(account.own, account.profile, account.health, training);
+  const workouts = (own?.workouts.length ? own.workouts : withEdits(memberWorkouts(account.profile, account.health, history.workouts), [account.profile, account.health, training])).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
   if (!workouts.length) {
     return (
       <FormPage title={title}>

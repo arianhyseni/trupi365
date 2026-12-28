@@ -29,6 +29,7 @@ const partNames: Record<Part, string> = {
   choices: t('Sportet, synimet dhe zgjedhjet'),
   health: t('Pyetjet e shëndetit'),
   myWeek: t('Java ime'),
+  yourProgram: t('Programi yt'),
   workoutNames: t('Emrat e stërvitjeve'),
   splits: t('Ndarja e stërvitjeve'),
   training: t('Gjatë stërvitjes'),
