@@ -6,9 +6,11 @@ import { useWorkouts } from '../account/workouts';
 import { ClassPlayer } from '../components/ClassPlayer';
 import { FormError, FormPage } from '../components/FormParts';
 import { steps } from '../data/aerobicsProgram';
+import { extraClassNames } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
 import { buildAerobicsProgram, timeline, type AerobicsClass } from '../lib/aerobics';
 import { todayIso } from '../lib/date';
+import { extraAerobics } from '../lib/restDay';
 import { TRAVEL_CLASS } from '../lib/travel';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
@@ -24,6 +26,10 @@ export function AerobicsPage() {
   const problem = error ?? history.error;
   if (problem) return <FormPage title={t('Orë aerobie')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  if (account.profile && params.has('shtese')) {
+    const lesson = extraAerobics(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
+    return lesson ? <Class lesson={lesson} sex={account.profile.sex} name={t(extraClassNames.aerobics)} /> : <Navigate to="/java-ime" replace />;
+  }
   if (account.profile?.sport !== 'aerobics') return <Navigate to="/java-ime" replace />;
   const profile = params.get('minuta') === String(TRAVEL_CLASS) ? { ...account.profile, minutes: TRAVEL_CLASS } as const : account.profile;
   const program = buildAerobicsProgram(profile, account.health, { today: todayIso(), workouts: history.workouts });
@@ -34,13 +40,13 @@ export function AerobicsPage() {
 
 const partNames = { warmUp: t('Ngrohje'), aerobics: t('Aerobi'), floor: t('Pilates dhe forcë'), coolDown: t('Qetësim dhe zgjatje') };
 
-function Class({ lesson, sex }: { lesson: AerobicsClass; sex: Profile['sex'] }) {
+function Class({ lesson, sex, name }: { lesson: AerobicsClass; sex: Profile['sex']; /** For a class on a rest day. */ name?: string }) {
   // The lesson does not change while the page is open.
   const segments = useMemo(() => timeline(lesson), [lesson.hiLo]);
   const [aerobics, floor] = classPlans(lesson);
   return (
     <ClassPlayer
-      name={className(lesson)} segments={segments} partNames={partNames} sex={sex} hue={sportLooks.aerobics.hue}
+      name={name ?? className(lesson)} segments={segments} partNames={partNames} sex={sex} hue={sportLooks.aerobics.hue}
       groups={lesson.combinations.map((combination) => combination.map((id) => ({ id, name: steps[id].name })))}
       log={[{ plan: aerobics, parts: ['warmUp', 'aerobics'] }, ...(floor ? [{ plan: floor, parts: ['floor' as const] }] : [])]}
     />

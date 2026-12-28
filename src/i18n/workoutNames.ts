@@ -79,6 +79,8 @@ export const workoutNames = {
   'Stërvitje gati: supet': 'Ready workout: shoulders',
   'Stërvitje gati: krahët': 'Ready workout: arms',
   'Stërvitje gati: gjithë trupi': 'Ready workout: full body',
+  'Orë aerobie shtesë': 'Extra aerobics class',
+  'Orë HIIT shtesë': 'Extra HIIT class',
 };
 
 /** True for the Albanian name of a workout and for its English one. */
