@@ -2,7 +2,7 @@ import type { Muscle } from './muscles';
 
 /**
  * Other words that people type for the same thing, in both languages. They are only searched, never shown,
- * so words that the site itself doesn't use are welcome here. They are written without ë and ç, as the search drops them.
+ * so words that the site itself doesn't use are welcome here. They are written without marks, as the search drops them.
  */
 export const muscleWords: Record<Muscle, string> = {
   gluteal: 'vithe prapanice glutes gluteal butt booty',
