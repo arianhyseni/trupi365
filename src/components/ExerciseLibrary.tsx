@@ -16,7 +16,7 @@ import { Poster } from './Poster';
 import { ReadyWorkoutCard } from './ReadyWorkoutCard';
 import { t } from '../i18n';
 
-const countText = (count: number) => t('{count} ushtrime', { count });
+const countText = (count: number) => (count === 1 ? t('1 ushtrim') : t('{count} ushtrime', { count }));
 
 /** First the parts of the body, then the exercises of the chosen one. The choice is in the address, so the back button works. */
 export function ExerciseLibrary() {

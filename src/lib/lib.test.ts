@@ -68,6 +68,37 @@ describe('search', () => {
   it('finds an exercise by its English name', () => {
     expect(searchExercises(library, 'deadlift').map((e) => e.slug)).toContain(exercises.dead.slug);
   });
+  const found = (query: string) => searchExercises(library, query).map((e) => e.english);
+  it.each(['tbar', 't bar', 'T-bar', 'T BAR ROW', 'tbarrow', 'tbar rows'])('finds the T-bar row by "%s"', (query) => {
+    expect(found(query)).toEqual(['T-bar row']);
+  });
+  it('ignores hyphens, spaces and endings', () => {
+    expect(found('pushups')).toEqual(found('push up'));
+    expect(found('lat pull down')[0]).toBe('Lat pulldown');
+    expect(found('supeve')).toContain('Overhead press');
+  });
+  it('forgives small mistakes, but only in words it does not know', () => {
+    expect(found('dumbel curl')[0]).toBe('Dumbbell curl');
+    expect(found('dedlift')).toEqual(found('deadlift'));
+    expect(found('terhekje')).toEqual(found('tërheqje'));
+    expect(found('row')).not.toContain('Narrow-stance squat');
+    expect(found('xyzq')).toEqual([]);
+  });
+  it('finds by muscle, equipment and other words, in both languages', () => {
+    expect(found('chest')[0]).toBe('Chest press machine');
+    expect(found('ushtrime për gjoks')).toEqual(found('gjoks'));
+    expect(found('biceps me kabllo')[0]).toBe('Cable curl');
+    expect(found('sklek')[0]).toBe('Push-up');
+    expect(found('aparat').sort()).toEqual(found('pajisje').sort());
+    expect(found('pa pajisje')).toEqual(found('no equipment'));
+    expect(found('pajisje')).not.toContain('Burpee');
+  });
+  it('puts the exercise with that name first', () => {
+    for (const { id, name, english } of library) {
+      expect(searchExercises(library, english)[0].id, english).toBe(id);
+      expect(searchExercises(library, name)[0].id, name).toBe(id);
+    }
+  });
   it('has a part of the body for every exercise, and every part has exercises', () => {
     const parts = bodyAreas.map((area) => exercisesOfArea(library, area));
     expect(parts.filter((part) => part.length === 0)).toEqual([]);
