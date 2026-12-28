@@ -24,6 +24,8 @@ Sign in with Google uses Google's own button (`src/account/google.ts`) and hands
 
 A workout in progress is kept in the browser (`src/account/workouts.ts`) and goes to the database when the member finishes it. A guided class is kept the same way for six hours (`src/account/openClass.ts`). Moving figures are listed in `src/data/figures.ts`. Exercises that are only in the library are in `src/data/moreExercises.ts`, and each names one of the movement speeds in `src/data/motions.ts`. Cardio such as the treadmill has minutes instead of sets (`isCardio` in `src/data/ownExtras.ts`): it colors the body but never counts as sets.
 
+The exercise search is the same on `/ushtrimet`, in "Shto ushtrime" and in the admin panel (`src/lib/search.ts`). Other words for an exercise, muscle or equipment go in `src/data/searchWords.ts`. They are only searched, never shown.
+
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
 ## Rest days
