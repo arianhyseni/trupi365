@@ -17,6 +17,10 @@ interface Props {
   added: string[];
   /** Muscles that the program trains too little so far. */
   missing: Set<Muscle>;
+  /** The most exercises that fit in the workout. */
+  most?: number;
+  /** Exercises that can't be taken out here. */
+  fixed?: string[];
   stage: Stage;
   health: SavedHealth | null;
   onToggle: (id: string) => void;
@@ -26,7 +30,7 @@ interface Props {
 const areas = bodyAreas.filter((a) => a.muscles.length);
 
 /** Adds exercises to a workout, by part of the body or by name. */
-export function AddExercises({ added, missing: lacking, stage, health, onToggle, onClose }: Props) {
+export function AddExercises({ added, missing: lacking, most = MOST_OWN_EXERCISES, fixed = [], stage, health, onToggle, onClose }: Props) {
   const [area, setArea] = useState(areas[0]);
   const [query, setQuery] = useState('');
   const inputId = useId();
@@ -42,10 +46,10 @@ export function AddExercises({ added, missing: lacking, stage, health, onToggle,
   });
   // First what the member can do right away, and of that what the program lacks.
   listed.sort((a, b) => a.later - b.later);
-  const full = added.length >= MOST_OWN_EXERCISES;
+  const full = added.length >= most;
 
   return (
-    <Sheet title={t('Shto ushtrime')} subtitle={<span className="muted" role="status">{t('U shtuan {count} nga {most} ushtrime', { count: added.length, most: MOST_OWN_EXERCISES })}</span>} className="sheet--add" onClose={onClose}>
+    <Sheet title={t('Shto ushtrime')} subtitle={<span className="muted" role="status">{t('U shtuan {count} nga {most} ushtrime', { count: added.length, most })}</span>} className="sheet--add" onClose={onClose}>
       <div className="field">
         <label className="visually-hidden" htmlFor={inputId}>{t('Kërko ushtrim ose muskul')}</label>
         <input id={inputId} type="search" value={query} placeholder={t('Kërko ushtrim ose muskul')} onChange={(e) => setQuery(e.target.value)} />
@@ -70,7 +74,7 @@ export function AddExercises({ added, missing: lacking, stage, health, onToggle,
                 {missing && <small>{t('Duhet: {equipment}', { equipment: missing })}</small>}
                 {from && <small>{t('Për nivelin: {level}', { level: labelOf(levels, from).toLowerCase() })}</small>}
               </span>
-              <button type="button" aria-pressed={on} aria-label={t('Shto: {name}', { name: exercise.name })} disabled={!on && full} onClick={() => onToggle(exercise.id)}>{on ? '✓' : '+'}</button>
+              <button type="button" aria-pressed={on} aria-label={t('Shto: {name}', { name: exercise.name })} disabled={on ? fixed.includes(exercise.id) : full} onClick={() => onToggle(exercise.id)}>{on ? '✓' : '+'}</button>
             </li>
           );
         })}

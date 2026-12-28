@@ -1,0 +1,111 @@
+import { useState, type FormEvent } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useAccount } from '../account/useAccount';
+import { useSubmit } from '../account/useSubmit';
+import { deleteWorkout, saveWorkout } from '../account/workouts';
+import { ConfirmBox } from '../components/ConfirmBox';
+import { DateField } from '../components/DateField';
+import { ExerciseStill } from '../components/ExerciseStill';
+import { FormError, FormPage } from '../components/FormParts';
+import { Rich } from '../components/Rich';
+import { Tape } from '../components/Tape';
+import { FARTHEST_ACTIVITY, LONGEST_ACTIVITY, activities, activityOf, type Activity } from '../data/activities';
+import { nameToSave, workoutName } from '../data/plans';
+import { todayIso } from '../lib/date';
+import type { TapeScale } from '../lib/tape';
+import { formatNumber } from '../lib/text';
+import type { SavedWorkout } from '../lib/training';
+import { useRoom } from '../lib/useRoom';
+import { useSportColor } from '../lib/useSportColor';
+import { t } from '../i18n';
+
+const FIRST_DAY = '2000-01-01';
+const MINUTES: TapeScale = { step: 5, min: 5, max: LONGEST_ACTIVITY, long: 6, start: 30 };
+const KM: TapeScale = { step: 0.5, min: 0.5, max: FARTHEST_ACTIVITY / 1000, long: 4, start: 3 };
+
+/** The number someone typed, up to a limit, or null. */
+function read(text: string, most: number, decimals: boolean): number | null {
+  if (!(decimals ? /^\d{1,3}([.,]\d{1,2})?$/ : /^\d{1,3}$/).test(text.trim())) return null;
+  const value = Number(text.replace(',', '.'));
+  return value > 0 && value <= most ? value : null;
+}
+
+/** A walk, a run or anything else that is not a workout with sets. */
+export function ActivityPage() {
+  const { account } = useAccount();
+  const [params] = useSearchParams();
+  const [picked, setPicked] = useState<Activity | null>(null);
+  useSportColor(account?.profile?.sport);
+  useRoom('calendar');
+  const asked = params.get('data') ?? '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
+  if (picked) return <ActivityForm key={picked.id} activity={picked} date={date} onBack={() => setPicked(null)} />;
+  return (
+    <FormPage title={t('Shto aktivitet')}>
+      <ul className="activities">
+        {activities.map((a) => <li key={a.id}><button type="button" onClick={() => setPicked(a)}><ExerciseStill id={a.like} /><b>{workoutName(a.name)}</b></button></li>)}
+      </ul>
+    </FormPage>
+  );
+}
+
+/** Opens a saved activity again. */
+export function EditActivity({ saved }: { saved: SavedWorkout }) {
+  const activity = activityOf(saved.exercises[0]?.id ?? '');
+  return activity ? <ActivityForm activity={activity} date={saved.performed_on} saved={saved} /> : <Navigate to="/kalendari" replace />;
+}
+
+function ActivityForm({ activity, date: first, saved, onBack }: { activity: Activity; date: string; saved?: SavedWorkout; onBack?: () => void }) {
+  const navigate = useNavigate();
+  const [id] = useState(() => saved?.id ?? crypto.randomUUID());
+  const before = saved?.exercises[0].sets[0];
+  const [date, setDate] = useState<string | null>(first);
+  const [minutes, setMinutes] = useState(saved ? String(Math.round((before?.seconds ?? 0) / 60)) : '');
+  const [km, setKm] = useState(before?.meters ? formatNumber(before.meters / 1000) : '');
+  const [wrong, setWrong] = useState<'minutes' | 'km' | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const name = workoutName(activity.name);
+  const [time, far] = [read(minutes, LONGEST_ACTIVITY, false), read(km, FARTHEST_ACTIVITY / 1000, true)];
+
+  const save = useSubmit(async () => {
+    if (!date || time === null) return;
+    const set = { seconds: time * 60, ...(far !== null && { meters: Math.round(far * 1000) }) };
+    await saveWorkout({ id, name: nameToSave(name), performed_on: date, minutes: time, exercises: [{ id: activity.id, name, kind: 'clock', perSide: false, sets: [set] }] });
+    navigate('/kalendari', { state: { saved: name, month: date } });
+  });
+  const remove = useSubmit(async () => {
+    await deleteWorkout(id);
+    navigate('/kalendari', { replace: true, state: { month: first } });
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const missing = time === null ? 'minutes' : km.trim() && far === null ? 'km' : null;
+    setWrong(missing);
+    if (!missing) save.submit();
+  };
+
+  return (
+    <FormPage title={name}>
+      <form className="form activity" onSubmit={submit}>
+        <ExerciseStill id={activity.like} />
+        <div className="weigh"><Tape scale={MINUTES} text={minutes} value={time} unit={t('min')} label={t('Minuta')} format={String} inputMode="numeric" wrong={wrong === 'minutes'} onChange={(text) => { setMinutes(text); setWrong(null); }} /></div>
+        {activity.distance && (
+          <div className="weigh"><Tape scale={KM} text={km} value={far} unit="km" label={t('Kilometra, nëse i di')} format={formatNumber} inputMode="decimal" wrong={wrong === 'km'} onChange={(text) => { setKm(text); setWrong(null); }} /></div>
+        )}
+        <DateField label={t('Data')} min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
+        <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? t('Po ruhet…') : t('Ruaj')}</button>
+        <FormError message={wrong ? (wrong === 'km' ? t('Shkruaji kilometrat, p.sh. 5,2, ose lëri bosh.') : t('Rrëshqit te minutat e tua.')) : save.error} />
+      </form>
+      {onBack && <button type="button" className="button button--quiet" onClick={onBack}>{t('Zgjidh tjetër')}</button>}
+      {saved && (deleting ? (
+        <ConfirmBox label={t('Fshi aktivitetin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
+          <Rich text="<b>Ta fshijmë këtë aktivitet?</b> Kjo nuk kthehet mbrapa." />
+        </ConfirmBox>
+      ) : (
+        <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi aktivitetin')}</button>
+      ))}
+      <FormError message={remove.error} />
+      {saved && <p><Link className="button button--quiet button--small" to="/kalendari">{t('Kthehu te kalendari')}</Link></p>}
+    </FormPage>
+  );
+}

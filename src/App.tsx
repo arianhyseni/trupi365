@@ -33,6 +33,8 @@ const memberParts = {
   year: () => import('./pages/YearPage'),
   chat: () => import('./pages/MessagesPage'),
   workouts: () => import('./pages/WorkoutPages'),
+  summary: () => import('./pages/SummaryPage'),
+  activity: () => import('./pages/ActivityPage'),
 };
 const MyWeekPage = lazyPart(() => memberParts.week().then((page) => page.MyWeekPage));
 const OnboardingPage = lazyPart(() => memberParts.questions().then((page) => page.OnboardingPage));
@@ -51,6 +53,8 @@ const YearPage = lazyPart(() => memberParts.year().then((page) => page.YearPage)
 const MessagesPage = lazyPart(() => memberParts.chat().then((page) => page.MessagesPage));
 const AddWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.AddWorkoutPage));
 const EditWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.EditWorkoutPage));
+const SummaryPage = lazyPart(() => memberParts.summary().then((page) => page.SummaryPage));
+const ActivityPage = lazyPart(() => memberParts.activity().then((page) => page.ActivityPage));
 
 /** Loads the pages of members while nothing else goes on: when someone is signed in here, or is about to sign in. */
 function useMemberParts(pathname: string) {
@@ -133,6 +137,8 @@ export function App() {
               <Route path="/ora-e-aerobise" element={<MembersOnly><AerobicsPage /></MembersOnly>} />
               <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
               <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
+              <Route path="/kalendari/aktivitet" element={<MembersOnly><ActivityPage /></MembersOnly>} />
+              <Route path="/kalendari/:id/permbledhja" element={<MembersOnly><SummaryPage /></MembersOnly>} />
               <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
               <Route path="/viti" element={<MembersOnly><YearPage /></MembersOnly>} />
               <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />

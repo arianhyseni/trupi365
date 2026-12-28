@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import plate from '../assets/bar/plate.webp';
+import mat from '../assets/sports/other-alone.webp';
 import program from '../assets/objects/program.webp';
 import stopwatch from '../assets/objects/stopwatch.webp';
 import suitcase from '../assets/objects/suitcase.webp';
@@ -11,7 +12,7 @@ import { errorMessage } from '../account/messages';
 import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
-import { StartButton } from '../components/StartButton';
+import { FreeWorkoutPic, StartButton } from '../components/StartButton';
 import { TestOffer } from '../components/TestOffer';
 import { useSubmit } from '../account/useSubmit';
 import { Announcement } from '../components/Announcement';
@@ -128,6 +129,8 @@ function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (
 /** Sleep and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
 const DayPads = ({ travel }: { travel?: boolean }) => (
   <>
+    <FreeWorkoutPic />
+    <PicLink colors="calendar" image={mat} size={200} label={t('Shëno')} title={t('Ecje, vrapim ose tjetër')} to="/kalendari/aktivitet" />
     <SleepPad />
     {travel && <PicLink colors="travel" image={suitcase} size={220} label={t('Pak kohë')} title={t('Udhëtoj ose kam pak kohë')} to="/udhetim" />}
     <MessagesPad />

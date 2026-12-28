@@ -30,3 +30,6 @@ export const sexOptions = [
   { value: 'f', label: t('Grua') },
   { value: 'm', label: t('Burrë') },
 ] as const;
+
+/** How the weights of exercises are shown. */
+export const unitOptions = [{ value: 'kg', label: t('Kilogramë') }, { value: 'lb', label: t('Paund (lb)') }] as const;

@@ -7,20 +7,25 @@ import { Choice } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { FormError, FormPage } from '../components/FormParts';
+import { padIcons } from '../components/Pad';
 import { SetTable } from '../components/SetTable';
 import { isCardio } from '../data/ownExtras';
+import { isActivity } from '../data/activities';
 import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
-import { doneSets, draftOf, lastTime, newDraft, toSaved, type Draft, type SavedWorkout } from '../lib/training';
+import { doneSets, draftOf, lastLogged, newDraft, toSaved, type Draft, type DraftExercise, type SavedWorkout } from '../lib/training';
 import { comparable } from '../lib/travel';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { ownWeekInUse } from '../lib/ownProgram';
 import { withEdits } from '../lib/programEdits';
 import { memberWorkouts, type WeekWorkout } from '../lib/week';
+import { ExerciseStill } from '../components/ExerciseStill';
+import { NoteSheet } from '../components/WorkoutTools';
 import { ExerciseName } from '../components/ExerciseName';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
+import { EditActivity } from './ActivityPage';
 
 const FIRST_DAY = '2000-01-01';
 
@@ -34,6 +39,7 @@ export function EditWorkoutPage() {
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;
+  if (isActivity(workout.name)) return <EditActivity key={workout.id} saved={workout} />;
   return <WorkoutForm key={workout.id} title={workoutName(workout.name)} start={draftOf(workout)} saved={workout} history={workouts} />;
 }
 
@@ -54,18 +60,20 @@ export function AddWorkoutPage() {
   const training = { today: todayIso(), workouts: history.workouts };
   const own = ownWeekInUse(account.own, account.profile, account.health, training);
   const workouts = (own?.workouts.length ? own.workouts : withEdits(memberWorkouts(account.profile, account.health, history.workouts), [account.profile, account.health, training])).filter((w, i, all) => all.findIndex((o) => o.name === w.name) === i);
+  const asked = params.get('data') ?? '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
+  const activity = <Link className="button button--quiet add-activity" to={`/kalendari/aktivitet?data=${date}`}><ExerciseStill id="treadmillWalk" />{t('Ecje, vrapim ose tjetër')}</Link>;
   if (!workouts.length) {
     return (
       <FormPage title={title}>
         <p className="lead">{t('Tani nuk ke program, prandaj nuk ka çfarë të shtosh. Arsyeja është te java jote.')}</p>
         <p><Link className="button button--quiet" to="/java-ime">{t('Hap javën time')}</Link></p>
+        {activity}
       </FormPage>
     );
   }
-  const asked = params.get('data') ?? '';
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
   const choice = <Choice label={t('Cila stërvitje?')} options={workouts.map((w, value) => ({ value, label: w.name }))} value={picked} onChange={setPicked} />;
-  if (picked === null) return <FormPage title={title}><div className="form">{choice}</div></FormPage>;
+  if (picked === null) return <FormPage title={title}><div className="form">{choice}{activity}</div></FormPage>;
   return <NewWorkout key={picked} title={title} workout={workouts[picked]} date={date} history={history.workouts}>{choice}</NewWorkout>;
 }
 
@@ -90,11 +98,15 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
   const [date, setDate] = useState<string | null>(start.date);
   const [deleting, setDeleting] = useState(false);
   const [empty, setEmpty] = useState(false);
+  /** The exercise whose note is open. */
+  const [noting, setNoting] = useState<number | null>(null);
+  const last = (exerciseId: string) => lastLogged(comparable(history, draft.name), { id: draft.id, date: date ?? draft.date }, exerciseId);
+  const change = (at: number, part: Partial<DraftExercise>) => setDraft({ ...draft, exercises: draft.exercises.map((e, n) => (n === at ? { ...e, ...part } : e)) });
 
   const save = useSubmit(async () => {
     if (!date) return;
     await saveWorkout(toSaved({ ...draft, date }, saved?.minutes ?? null));
-    navigate('/kalendari', { state: { saved: workoutName(draft.name), month: date } });
+    navigate(`/kalendari/${draft.id}/permbledhja`, { replace: true, state: { saved: true } });
   });
   const remove = useSubmit(async () => {
     if (!saved) return;
@@ -121,14 +133,16 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
             <p className="muted">{[exercise.target && (isCardio(exercise.id) ? exercise.target : `${start.exercises[i].sets.length} × ${exercise.target}`), exercise.perSide && t('Për çdo anë')].filter(Boolean).join('. ')}</p>
             <SetTable
               exercise={exercise}
-              last={lastTime(comparable(history, draft.name), { id: draft.id, date: date ?? draft.date }, exercise.id)}
-              onChange={(sets) => setDraft({ ...draft, exercises: draft.exercises.map((e, n) => (n === i ? { ...e, sets } : e)) })}
+              last={last(exercise.id)?.sets}
+              onChange={(sets) => change(i, { sets })}
             />
+            <button type="button" className="logged__note" aria-haspopup="dialog" onClick={() => setNoting(i)}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.pen} /></svg><span>{exercise.note || t('Shto shënim')}</span></button>
           </section>
         ))}
         <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? t('Po ruhet…') : t('Ruaje stërvitjen')}</button>
         <FormError message={empty ? t('Shëno së paku një seri.') : save.error} />
       </form>
+      {noting !== null && <NoteSheet exercise={draft.exercises[noting]} before={last(draft.exercises[noting].id)?.note} onChange={(note) => change(noting, { note: note || undefined })} onClose={() => setNoting(null)} />}
       {saved && (deleting ? (
         <ConfirmBox label={t('Fshi stërvitjen')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
           <Rich text="<b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa." />

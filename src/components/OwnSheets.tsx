@@ -30,11 +30,13 @@ interface DoseProps {
   onChange: (exercise: OwnExercise) => void;
   onMove: (by: 1 | -1) => void;
   onRemove: () => void;
+  /** Opens the choice of a superset. Missing when there is nothing to put together. */
+  onSuperset?: () => void;
   onClose: () => void;
 }
 
 /** Sets, repetitions, rest and place of one exercise. */
-export function DoseSheet({ exercise, suggested, at, count, onChange, onMove, onRemove, onClose }: DoseProps) {
+export function DoseSheet({ exercise, suggested, at, count, onChange, onMove, onRemove, onSuperset, onClose }: DoseProps) {
   const { id, sets, amount, rest } = exercise;
   const [low, high = low] = amount;
   const cardio = isCardio(id);
@@ -58,6 +60,7 @@ export function DoseSheet({ exercise, suggested, at, count, onChange, onMove, on
         <button type="button" className="button button--quiet" disabled={at === count - 1} onClick={() => onMove(1)}>{t('Më poshtë')}</button>
         <button type="button" className="button button--quiet" onClick={onRemove}>{t('Hiqe')}</button>
       </div>
+      {onSuperset && <button type="button" className="button button--quiet own__superset" aria-haspopup="dialog" onClick={onSuperset}>{exercise.superset === undefined ? t('Bëje superseri') : t('Ndrysho superserinë')}</button>}
       <button type="button" className="button button--accent button--big own__done" onClick={onClose}>{t('Në rregull')}</button>
     </Sheet>
   );

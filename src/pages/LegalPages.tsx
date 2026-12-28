@@ -43,7 +43,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Trupin:</b> gjininë, vitin e lindjes, dhe gjatësinë e peshën nëse i shkruan. Për peshën ruajmë edhe datën e çdo shënimi dhe peshën që synon." /></li>
         <li><Rich text="<b>Stërvitjen:</b> sportin, emrin, qëllimin, përvojën, a je stërvitur rregullisht në 3 muajt e fundit, vendin, pajisjet, ditët dhe minutat që zgjedh." /></li>
         <li><Rich text="<b>Programin tënd:</b> ushtrimet që ndërron, heq ose shton, dhe a i do kërcimet. Nëse bën një vetë, edhe ditët, emrat, seritë dhe pushimet që zgjedh." /></li>
-        <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon dhe sa e rëndë ishte stërvitja. Prej tyre llogarisim rekordet, raportet dhe vitin tënd." /></li>
+        <li><Rich text="<b>Stërvitjet e bëra:</b> datën, kohëzgjatjen, ushtrimet, rezultatin e çdo serie që shënon, sa e rëndë ishte stërvitja, dhe nëse i shkruan, shënimet, energjinë dhe lodhjen. Edhe ecjet, vrapimet e të tjera që shton vetë: kohën dhe kilometrat. Prej tyre llogarisim rekordet, raportet dhe vitin tënd." /></li>
         <li><Rich text="<b>Shëndetin:</b> përgjigjet Po ose Jo, edhe për shtatzëninë dhe lindjen, pjesët e trupit ku ke dhimbje dhe konfirmimin tënd se mjeku është pajtuar. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Testin:</b> nëse e bën, datën, sa pompa, ulje dhe sekonda bëre, masën e belit dhe pulsin. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Masat e trupit:</b> nëse i shënon, sa centimetra janë beli, vithet, gjoksi, krahu, kofsha dhe pulpa, dhe datën. I ruajmë vetëm nëse pajtohesh." /></li>
@@ -84,7 +84,7 @@ export function PrivacyPage() {
       </ul>
       <p>{t('Disa prej tyre janë në SHBA ose kanë punonjës jashtë Evropës. Për këtë kanë kontrata mbrojtëse (klauzolat standarde të BE-së). Të dhënat ua japim edhe autoriteteve, vetëm kur na e kërkon ligji.')}</p>
       <h2>{t('Çfarë ruan shfletuesi yt')}</h2>
-      <p>{t('Hyrjen në llogari, gjuhën, pamjen e çelët ose të errët, fjalët e faqes, stërvitjen e hapur, testin e pambaruar derisa ta mbyllësh faqen, a e ke lënë testin për më vonë, ndryshimet e paruajtura të programit tënd, zërin e orës dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
+      <p>{t('Hyrjen në llogari, gjuhën, pamjen e çelët ose të errët, fjalët e faqes, stërvitjen e hapur, testin e pambaruar derisa ta mbyllësh faqen, a e ke lënë testin për më vonë, ndryshimet e paruajtura të programit tënd, zërin e orës, pushimin mes serive, kilogramë ose paund, dhe nëse e ke kthyer trupin me rrëshqitje. Të gjitha duhen që faqja të punojë. Nuk përdorim cookie për reklama ose për të të ndjekur. Butoni i Google mund t\'i vendosë cookie-t e veta.')}</p>
       <p>{t('Mosha dhe sporti që zgjedh në faqen e parë mbeten në adresën e faqes derisa të regjistrohesh. Nëse regjistrohesh me email, i ruajmë te llogaria jote, që t\'i plotësojmë te pyetjet e para edhe në një pajisje tjetër.')}</p>
       <h2>{t('Sa gjatë i ruajmë')}</h2>
       <p>{t('Derisa t\'i fshish vetë ose ta fshish llogarinë. Atëherë hiqen menjëherë nga baza. Regjistrat teknikë të Supabase fshihen pas rreth një dite. Nëse llogarinë ta fshin një administrator, na mbetet vetëm data dhe një numër pa emër e pa email.')}</p>

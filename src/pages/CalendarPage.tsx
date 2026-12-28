@@ -9,10 +9,11 @@ import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
 import { feelingNames } from '../data/aerobicsProgram';
+import { isActivity } from '../data/activities';
 import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
 import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, weekdayOf } from '../lib/date';
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
-import { isClass, type SavedWorkout } from '../lib/training';
+import { distanceText, isClass, type SavedWorkout } from '../lib/training';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { daysToTrain } from '../lib/ownProgram';
@@ -108,9 +109,12 @@ function History({ workouts, start, children }: { workouts: SavedWorkout[]; star
                 <span>
                   <b>{workoutName(w.name)}</b>
                   <small>{weekdays[weekdayOf(w.performed_on)]}, {formatDate(w.performed_on)}</small>
-                  <small>{[isExtra(w.name) && t('Shtesë'), !isClass(w) && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), sets > 0 && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
+                  <small>{[isExtra(w.name) && t('Shtesë'), !isClass(w) && !isActivity(w.name) && (w.exercises.length === 1 ? t('1 ushtrim') : t('{exercises} ushtrime', { exercises: w.exercises.length })), sets > 0 && t('{sets} seri', { sets }), w.feeling && feelingNames[w.feeling], isActivity(w.name) && w.exercises[0]?.sets[0]?.meters && distanceText(w.exercises[0].sets[0].meters), w.minutes && `${w.minutes}\u00a0min`].filter(Boolean).join(', ')}</small>
                 </span>
-                <Link className="button button--quiet button--small" to={`/kalendari/${w.id}`} aria-label={t('Ndrysho {name}, {performed_on}', { name: workoutName(w.name), performed_on: formatDate(w.performed_on) })}><Icon name="edit" />{t('Ndrysho')}</Link>
+                <div>
+                  <Link className="button button--quiet button--small" to={`/kalendari/${w.id}/permbledhja`} aria-label={t('Hape stërvitjen: {name}, {date}', { name: workoutName(w.name), date: formatDate(w.performed_on) })}>{t('Hape')}</Link>
+                  <Link className="button button--quiet button--small" to={`/kalendari/${w.id}`} aria-label={t('Ndrysho {name}, {performed_on}', { name: workoutName(w.name), performed_on: formatDate(w.performed_on) })}><Icon name="edit" />{t('Ndrysho')}</Link>
+                </div>
               </li>
             );
           })}

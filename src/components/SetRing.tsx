@@ -5,7 +5,7 @@ const RADIUS = 78;
 const at = (degrees: number) => [RADIUS * Math.sin((degrees * Math.PI) / 180), -RADIUS * Math.cos((degrees * Math.PI) / 180)].map((n) => n.toFixed(2)).join(' ');
 
 interface Props {
-  sets: { done: boolean }[];
+  sets: { done: boolean; type?: string }[];
   /** The set on the tapes. */
   row: number;
   nameOf: (row: number) => string;
@@ -33,7 +33,7 @@ export function SetRing({ sets, row, nameOf, onPick, rest, children }: Props) {
               onPick(i);
             };
             return (
-              <g key={i} role="button" tabIndex={0} aria-label={nameOf(i)} aria-pressed={i === row} data-done={set.done} onClick={() => onPick(i)} onKeyDown={press}>
+              <g key={i} role="button" tabIndex={0} aria-label={nameOf(i)} aria-pressed={i === row} data-done={set.done} data-type={set.type} onClick={() => onPick(i)} onKeyDown={press}>
                 <path className="set-ring__touch" d={line} />
                 <path d={line} />
                 {/* Fills while someone holds the button. */}

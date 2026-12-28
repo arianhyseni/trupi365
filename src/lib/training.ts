@@ -233,6 +233,20 @@ export function readSet({ kind, optionalWeight }: Pick<DraftExercise, 'kind' | '
 export const tickSet = (exercise: DraftExercise, index: number, shown: SetTexts): DraftExercise =>
   ({ ...exercise, sets: exercise.sets.map((set, i) => (i === index ? { ...set, ...shown, done: true } : set)) });
 
+/** Whether a set could be taken out: at least one that counts has to stay. */
+export const mayRemoveSet = (exercise: DraftExercise, set: DraftSet) => set.type === 'warmup' || workingSets(exercise).length > 1;
+/** Changes the kind of a set. Warm-ups stand first, and one set always counts. */
+export function withSet(exercise: DraftExercise, index: number, change: Pick<DraftSet, 'type' | 'rpe'>): { exercise: DraftExercise; index: number } {
+  const changed: DraftSet = { ...exercise.sets[index], ...change };
+  const sets = exercise.sets.map((s, i) => (i === index ? changed : s));
+  const ordered = [...sets.filter((s) => s.type === 'warmup'), ...sets.filter((s) => s.type !== 'warmup')];
+  if (ordered.every((s) => s.type === 'warmup')) ordered.push({ done: false });
+  return { exercise: { ...exercise, sets: ordered }, index: ordered.indexOf(changed) };
+}
+/** Puts new warm-ups in place of the ones that nobody did yet. */
+export const withWarmUps = (exercise: DraftExercise, warmUps: DraftSet[]): DraftExercise =>
+  ({ ...exercise, sets: [...exercise.sets.filter((s) => s.type === 'warmup' && s.done), ...warmUps, ...workingSets(exercise)] });
+
 /** Only ticked sets are saved, and only exercises that have one besides warm-ups. */
 export function toSaved(draft: Draft, minutes: number | null): SavedWorkout {
   const exercises = draft.exercises.map((exercise): LoggedExercise => {
