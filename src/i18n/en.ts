@@ -1327,6 +1327,14 @@ const knowledge = {
   'Ecja në javën e parë, për rënie në peshë': 'Walking in the first week, to lose weight',
   'Sa minuta ecje shtohen çdo javë': 'Minutes of walking added each week',
   'Synimi i ecjes në javë': 'Weekly walking goal',
+  'Shkarko njohuritë': 'Download the knowledge',
+  'njohurite': 'knowledge',
+  'Për ta lexuar': 'To read',
+  'Hapet në çdo shfletues dhe mund të printohet': 'Opens in any browser and can be printed',
+  'Për një faqe tjetër': 'For another site',
+  'Të njëjtat njohuri si të dhëna (JSON)': 'The same knowledge as data (JSON)',
+  'U shkarkua: {name}. E gjen te shkarkimet e pajisjes.': 'Downloaded: {name}. You find it in the downloads of your device.',
+  'Të gjitha rregullat e stërvitjes dhe propozimet e miratuara, me arsyet dhe burimet.': 'All training rules and the approved proposals, with their reasons and sources.',
 };
 
 // Aerobics

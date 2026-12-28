@@ -172,6 +172,8 @@ The super admin approves, changes or declines each one, and can take it back. Th
 
 `src/lib/programChanges.ts` puts the approved changes on top of the rules in the code. Rules for pain, pregnancy, the weeks after a birth and ages from 65 are only changed in the code. Write titles and reasons in Albanian and in own words, with the page of the source in `origin`, and never copy text from books.
 
+"Shkarko njohuritë" on the same page saves the rules in the code and the approved proposals in one file (`src/admin/knowledgeFile.ts`): a page to read, or JSON for another site. The rules in words are in `src/data/knowledge`, one file for each language, with the numbers read from the code. When a rule changes, change its words there too. In the JSON, ids stay the same. Raise `VERSION` when a site that reads it has to change.
+
 ## Hosting
 
 Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.jsonc`. Every push to `main` goes live. Until launch, `public/_headers` keeps the site out of search engines.

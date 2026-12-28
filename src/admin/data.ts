@@ -190,6 +190,8 @@ export type Proposal = {
   reason: string;
   audience: string;
   origin: string;
+  /** The source it was read from. Null when that was deleted, or was never on the page. */
+  source_id: string | null;
   status: ProposalStatus;
   comment: string | null;
   decided_at: string | null;
