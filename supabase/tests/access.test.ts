@@ -532,26 +532,74 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
   await db.exec('delete from public.proposals; delete from public.knowledge_readings');
 });
 
-it('keeps an own program private, and resetting the answers only stops using it', async () => {
-  const save = (days: string) => `insert into public.own_programs (days, in_use) values ('${days}', true)
-    on conflict (user_id) do update set days = excluded.days, in_use = excluded.in_use`;
-  const all = 'select days, in_use from public.own_programs';
-  await as(ANA, save('[]'));
-  await as(ANA, save('[{"day": 0}]'));
-  await as(BESA, 'update public.own_programs set in_use = false');
+it('keeps several own programs private, with one in use at most, and resetting the answers only stops using it', async () => {
+  const add = (name: string, days = '[]') => `insert into public.own_programs (name, days) values ('${name}', '${days}') returning id`;
+  const idOf = async (user: string, sql: string) => ((await as(user, sql)).rows[0] as { id: string }).id;
+  const all = 'select name, in_use, started_on::text from public.own_programs order by name';
+  const use = (id: string | null, day = '2027-01-11') => `select public.use_own_program(${id ? `'${id}'` : 'null'}, '${day}')`;
+  const a = await idOf(ANA, add('A', '[{"day": 0}]'));
+  const b = await idOf(ANA, add('B'));
+  await as(ANA, use(a));
+  await as(ANA, use(b, '2027-01-12'));
+  expect((await as(ANA, all)).rows).toEqual([{ name: 'A', in_use: false, started_on: '2027-01-11' }, { name: 'B', in_use: true, started_on: '2027-01-12' }]);
+  // Going back does not begin the plan again.
+  await as(ANA, use(a, '2027-02-01'));
+  expect((await as(ANA, all)).rows).toEqual([{ name: 'A', in_use: true, started_on: '2027-01-11' }, { name: 'B', in_use: false, started_on: '2027-01-12' }]);
+  await expect(as(ANA, `update public.own_programs set in_use = true where id = '${b}'`)).rejects.toThrow(/own_programs_one_in_use/);
+
+  // Nobody reaches the programs of someone else.
+  await expect(as(BESA, use(a))).rejects.toThrow(/No such program/);
+  await as(BESA, `update public.own_programs set name = 'x'`);
   await as(BESA, 'delete from public.own_programs');
+  await as(BESA, use(null));
   expect((await as(BESA, all)).rows).toEqual([]);
-  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: true }]);
+  expect((await as(ANA, all)).rows).toHaveLength(2);
+  expect((await as(ANA, all)).rows[0]).toMatchObject({ in_use: true });
 
   await as(ANA, 'select public.reset_my_answers()');
-  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: false }]);
+  expect((await as(ANA, all)).rows.map((r) => (r as { in_use: boolean }).in_use)).toEqual([false, false]);
+  await as(ANA, use(null));
 
   await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(null, use(null))).rejects.toThrow(/permission denied/);
   await expect(as(ANA, `insert into public.own_programs (user_id, days) values ('${BESA}', '[]')`)).rejects.toThrow(/permission denied/);
-  await expect(as(BESA, save('{}'))).rejects.toThrow(/check/);
-  await expect(as(BESA, save('[1,2,3,4,5,6,7,8]'))).rejects.toThrow(/check/);
+  await expect(as(BESA, add('C', '{}'))).rejects.toThrow(/check/);
+  await expect(as(BESA, add('C', '[1,2,3,4,5,6,7,8]'))).rejects.toThrow(/check/);
+  await expect(as(BESA, `insert into public.own_programs (days, plan) values ('[]', '[]')`)).rejects.toThrow(/check/);
+  await expect(as(BESA, `insert into public.own_programs (days) select '[]'::jsonb from generate_series(1, 31)`)).rejects.toThrow(/Too many rows/);
   await as(ANA, 'delete from public.own_programs');
   expect((await as(ANA, all)).rows).toEqual([]);
+});
+
+it('keeps maxima, the competition and own exercises private', async () => {
+  const mine = 'mine-00000000-0000-0000-0000-000000000001';
+  const own = `insert into public.own_exercises (id, name, kind, tool, per_side, main, helping, hidden) values ('${mine}', 'Tërheqje', 'weight', 'dumbbell', false, '{upper-back}', '{}', false)
+    on conflict (user_id, id) do update set id = excluded.id, name = excluded.name, hidden = true`;
+  const write = [
+    `insert into public.lift_maxes (exercise, kg) values ('bench', 82.5) on conflict (user_id, exercise) do update set exercise = excluded.exercise, kg = excluded.kg`,
+    `insert into public.competitions (held_on, attempts) values ('2027-05-01', '{}') on conflict (user_id) do update set held_on = excluded.held_on, attempts = excluded.attempts`,
+    own,
+  ];
+  const tables = ['lift_maxes', 'competitions', 'own_exercises'];
+  for (const sql of write) { await as(ANA, sql); await as(ANA, sql); }
+  // Two members may have an exercise with the same id.
+  await as(BESA, own);
+  await as(BESA, `update public.own_exercises set name = 'Tjetër'`);
+  expect((await as(ANA, 'select name, hidden from public.own_exercises')).rows).toEqual([{ name: 'Tërheqje', hidden: true }]);
+  for (const table of ['lift_maxes', 'competitions']) {
+    expect((await as(BESA, `select * from public.${table}`)).rows).toEqual([]);
+    await as(BESA, `delete from public.${table}`);
+  }
+  for (const table of tables) {
+    expect((await as(ANA, `select * from public.${table}`)).rows).toHaveLength(1);
+    await expect(as(null, `select * from public.${table}`)).rejects.toThrow(/permission denied/);
+  }
+  // Taking an exercise out only hides it.
+  await expect(as(ANA, 'delete from public.own_exercises')).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, own.replace(mine, 'bench'))).rejects.toThrow(/check/);
+  await expect(as(ANA, `insert into public.lift_maxes (user_id, exercise, kg) values ('${BESA}', 'bench', 50)`)).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, `insert into public.lift_maxes (exercise, kg) values ('squat', 0)`)).rejects.toThrow(/check/);
+  await db.exec(tables.map((table) => `delete from public.${table};`).join(''));
 });
 
 it('takes sleep notes only after the member agrees, keeps them private, and deletes them with the consent', async () => {

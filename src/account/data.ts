@@ -2,7 +2,11 @@ import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './opti
 import { loadProgramChanges } from './programChanges';
 import { rememberMember } from './member';
 import { supabase } from './supabase';
-import { readOwnDays, type OwnDay, type OwnProgram } from '../lib/ownProgram';
+import { loadMemberExercises } from './memberExercises';
+import { todayIso } from '../lib/date';
+import { readPlan } from '../lib/ownPlan';
+import { readOwnDays, type OwnProgram } from '../lib/ownProgram';
+import type { Competition } from '../lib/powerlifting';
 import { withAllowedDays } from '../lib/trainingDays';
 
 const PROFILE_COLUMNS = 'member_number, first_name, avatar, sex, birth_year, height_cm, weight_kg, sport, goal, target_date, target_weight_kg, level, trained_lately, program_from, place, equipment, days_per_week, training_days, split, minutes, jumps, program_edits, push_start';
@@ -12,26 +16,35 @@ const HEALTH_COLUMNS =
 export interface Account {
   profile: Profile | null;
   health: SavedHealth | null;
-  /** The program the member made. */
+  /** The programs the member made, by folder and name. */
+  programs: OwnProgram[];
+  /** The one they train with now, or null with the program of the site. */
   own: OwnProgram | null;
+  /** The heaviest weight for one repetition by exercise, as the member typed it. */
+  maxes: Record<string, number>;
   /** The day of the last test, yyyy-mm-dd. */
   lastTest: string | null;
 }
 
 export async function loadAccount(): Promise<Account> {
-  const [profile, health, own, test] = await Promise.all([
+  const [profile, health, programs, maxes, test] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).maybeSingle().overrideTypes<Profile, { merge: false }>(),
     supabase.from('health_answers').select(HEALTH_COLUMNS).maybeSingle().overrideTypes<SavedHealth, { merge: false }>(),
-    supabase.from('own_programs').select('days, in_use').maybeSingle().overrideTypes<OwnProgram, { merge: false }>(),
+    supabase.from('own_programs').select('id, name, folder, days, plan, started_on, in_use').order('folder').order('name').order('id').overrideTypes<OwnProgram[], { merge: false }>(),
+    supabase.from('lift_maxes').select('exercise, kg').overrideTypes<{ exercise: string; kg: number }[], { merge: false }>(),
     supabase.from('fitness_tests').select('taken_on').order('taken_on', { ascending: false }).limit(1).maybeSingle(),
     loadProgramChanges(),
+    loadMemberExercises(),
   ]);
   if (profile.error) throw profile.error;
   if (health.error) throw health.error;
-  if (own.error) throw own.error;
+  if (programs.error) throw programs.error;
+  if (maxes.error) throw maxes.error;
   if (test.error) throw test.error;
   rememberMember(profile.data);
-  return { profile: profile.data && withAllowedDays(profile.data), health: health.data, own: own.data && { ...own.data, days: readOwnDays(own.data.days) }, lastTest: test.data?.taken_on ?? null };
+  const kgs = Object.fromEntries(maxes.data.map((m) => [m.exercise, Number(m.kg)]));
+  const own = programs.data.map((p) => ({ ...p, days: readOwnDays(p.days), plan: readPlan(p.plan), maxes: kgs }));
+  return { profile: profile.data && withAllowedDays(profile.data), health: health.data, programs: own, own: own.find((p) => p.in_use) ?? null, maxes: kgs, lastTest: test.data?.taken_on ?? null };
 }
 
 // The database fills in whose row it is, so user_id is never sent.
@@ -58,20 +71,42 @@ export async function confirmDoctorAgreed(userId: string) {
   if (error) throw error;
 }
 
-/** Saves the program the member made, and they train with it from now on. */
-export async function saveOwnProgram(days: OwnDay[]) {
-  const { error } = await supabase.from('own_programs').upsert({ days, in_use: true }, { onConflict: 'user_id' });
+/** Saves one of the member's programs and gives back its id. Without an id it is a new one. */
+export async function saveOwnProgram(id: string | null, program: Partial<Pick<OwnProgram, 'name' | 'folder' | 'days' | 'plan' | 'started_on'>>): Promise<string> {
+  const table = supabase.from('own_programs');
+  const { data, error } = await (id ? table.update(program).eq('id', id) : table.insert(program)).select('id').single();
+  if (error) throw error;
+  return data.id as string;
+}
+
+/** Trains with one of the member's programs from now on, or with the one of the site when it is null. */
+export async function trainWith(program: string | null) {
+  const { error } = await supabase.rpc('use_own_program', { program, today: todayIso() });
   if (error) throw error;
 }
 
-/** Changes between the member's own program and the one of the site. */
-export async function switchProgram(userId: string, in_use: boolean) {
-  const { error } = await supabase.from('own_programs').update({ in_use }).eq('user_id', userId);
+export async function deleteOwnProgram(id: string) {
+  const { error } = await supabase.from('own_programs').delete().eq('id', id);
   if (error) throw error;
 }
 
-export async function deleteOwnProgram(userId: string) {
-  const { error } = await supabase.from('own_programs').delete().eq('user_id', userId);
+/** Null goes back to the estimate from the workouts. */
+export async function saveMax(exercise: string, kg: number | null) {
+  const table = supabase.from('lift_maxes');
+  const { error } = await (kg === null ? table.delete().eq('exercise', exercise) : table.upsert({ exercise, kg }, { onConflict: 'user_id,exercise' }));
+  if (error) throw error;
+}
+
+export async function loadCompetition(): Promise<Competition | null> {
+  const { data, error } = await supabase.from('competitions').select('held_on, attempts').maybeSingle().overrideTypes<Competition, { merge: false }>();
+  if (error) throw error;
+  return data;
+}
+
+/** Null takes the competition out. */
+export async function saveCompetition(userId: string, competition: Competition | null) {
+  const table = supabase.from('competitions');
+  const { error } = await (competition ? table.upsert(competition, { onConflict: 'user_id' }) : table.delete().eq('user_id', userId));
   if (error) throw error;
 }
 

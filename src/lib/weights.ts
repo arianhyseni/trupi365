@@ -1,6 +1,7 @@
 import { lighter, programExercises, weightSteps, type ProgramExercise } from '../data/fitnessProgram';
 import { musclesOf } from '../data/logging';
 import type { Muscle } from '../data/muscles';
+import { memberExercise } from '../data/memberExercises';
 import { ownExtra } from '../data/ownExtras';
 import { readyExtra } from '../data/readyWorkouts';
 import type { WeightChange } from './progress';
@@ -32,7 +33,7 @@ export function toolOf(exerciseId: string): Tool {
   const exercise = (programExercises as Record<string, ProgramExercise>)[exerciseId];
   if (exercise?.barbell) return 'barbell';
   if (exerciseId === 'kettlebellSwing') return 'dumbbell';
-  const own = ownExtra(exerciseId)?.tool;
+  const own = memberExercise(exerciseId)?.tool ?? ownExtra(exerciseId)?.tool;
   if (own) return own;
   if (readyExtra(exerciseId)?.machine) return 'machine';
   // Loaded exercises that only a gym has are done on a machine or a cable.
@@ -68,6 +69,18 @@ function existingWeights(exerciseId: string): number[] {
 }
 /** The heaviest one that is not above this weight. */
 export const roundedDown = (exerciseId: string, weight: number): number | undefined => existingWeights(exerciseId).filter((w) => w <= weight).at(-1);
+
+/** The same in kilograms. Null when even the lightest one is too heavy. */
+export function existingKg(exerciseId: string, kg: number): number | null {
+  // A little more, because pounds are rounded on the way.
+  const found = roundedDown(exerciseId, toShown(kg) + 0.01);
+  return found === undefined ? null : toKg(found);
+}
+/** A fixed step more, or the next weight that exists after it. */
+export function raisedKg(exerciseId: string, kg: number, step: number): number {
+  const wanted = toShown(kg) + toShown(step);
+  return toKg(existingWeights(exerciseId).find((w) => w >= wanted - 0.01) ?? wanted);
+}
 
 /** The weight to use now, in kilograms and rounded to one that exists. Null when there is no lighter one. */
 export function changedWeight(exerciseId: string, kg: number, change: WeightChange, beginner: boolean): number | null {

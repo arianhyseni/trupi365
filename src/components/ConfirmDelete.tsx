@@ -1,6 +1,6 @@
 import { deleteAccount } from '../account/data';
 import { keepOpenClass } from '../account/openClass';
-import { keepOwnDraft } from '../account/ownDraft';
+import { forgetOwnDrafts } from '../account/ownDraft';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout } from '../account/workouts';
 import { t } from '../i18n';
@@ -19,7 +19,7 @@ export function ConfirmDelete({ userId, onNo, onDeleted }: Props) {
   const { busy, error, submit } = useSubmit(async () => {
     await deleteAccount();
     keepOpenWorkout(userId, null);
-    keepOwnDraft(userId, null);
+    forgetOwnDrafts(userId);
     keepOpenClass(userId, null);
     onDeleted();
   });

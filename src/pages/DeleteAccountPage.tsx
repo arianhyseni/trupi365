@@ -55,7 +55,7 @@ export function DeleteAccountPage() {
           <li>{t('Llogaria: email-i, fjalëkalimi dhe lidhja me Google.')}</li>
           <li>{t('Profili: emri, fotoja, gjinia, viti i lindjes, gjatësia, pesha dhe përgjigjet për stërvitjen.')}</li>
           <li>{t('Përgjigjet për shëndetin, testet, masat e trupit dhe shënimet e gjumit.')}</li>
-          <li>{t('Programi yt, kalendari, stërvitjet e bëra, shënimet e tyre dhe progresi.')}</li>
+          <li>{t('Programet, ushtrimet e tua, gara, kalendari, stërvitjet e bëra, shënimet e tyre dhe progresi.')}</li>
           <li>{t('Biseda me ne te "Na shkruaj".')}</li>
         </ul>
         <h2>{t('Çfarë mbetet dhe sa gjatë')}</h2>

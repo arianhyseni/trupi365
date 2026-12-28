@@ -5,7 +5,7 @@ import { trackedMuscles, type Muscle, type TrackedMuscle } from '../data/muscles
 import { weekdays } from '../data/plans';
 import type { SplitId } from '../data/splits';
 import { lang, t } from '../i18n';
-import { MOST_OWN_EXERCISES, isFast, loadOf, mayAdd, meantFor, minutesOf, missingEquipment, muscleWork, ownAmount, ownLibrary, ownMinutes, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
+import { MOST_OWN_EXERCISES, infoOf, isFast, loadOf, mayAdd, meantFor, minutesOf, missingEquipment, muscleWork, ownAmount, ownLibrary, ownMinutes, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from './ownProgram';
 import type { Stage } from './program';
 import { isPush, isUneven } from './pushPull';
 import { formatNumber } from './text';
@@ -65,8 +65,6 @@ const MOST_ADDED = 4;
 const OVER_TIME = 4 / 3;
 /** Splits the trainer approved with some muscles only once a week. */
 const onceAWeek: (SplitId | null)[] = ['pushPullLegs', 'fourParts', 'mainLift', 'oneMuscle'];
-const byId = new Map(ownLibrary.map((e) => [e.id, e]));
-const infoOf = (id: string) => byId.get(id)!;
 /** With the English name too, for those who know the exercise by that one. */
 function bothNames(id: string): string {
   const { name, english } = infoOf(id);
@@ -340,6 +338,8 @@ function allRemarks(days: OwnDay[], stage: Stage, health: SavedHealth | null, sp
   const replace = (from: OwnExercise[], to: (e: OwnExercise) => OwnExercise) => days.map((d) => ({ ...d, exercises: d.exercises.map((e) => (from.includes(e) ? to(e) : e)) }));
   const nameOrCount = (exercises: OwnExercise[]) => (exercises.length === 1 ? infoOf(exercises[0].id).name : t('{count} ushtrime', { count: exercises.length }));
   const off = all.filter((e) => {
+    // With a percentage or a fixed increase, the repetitions belong to the weight.
+    if (e.rule?.kind === 'percent' || e.rule?.kind === 'linear') return false;
     const [low, high] = suggestedDose(e.id, stage).amount;
     return high !== undefined && e.amount.length === 2 && (e.amount[0] - high >= FAR_REPS || low - e.amount[1] >= FAR_REPS);
   });

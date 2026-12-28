@@ -643,7 +643,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 
 /* Own program */
 .own .week { margin-bottom: 16px; }
-.own__rows img { border-radius: 12px; background: linear-gradient(150deg, var(--glow), var(--tint)); }
+.own__rows .still, .add__list .still { width: 48px; height: 60px; border-radius: 12px; }
 .own__save { bottom: var(--dock); }
 
 @media (min-width: 900px) {
@@ -673,6 +673,122 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .year__columns { grid-template-columns: 6fr 5fr; gap: 36px 5vw; }
 }
 @media (min-width: 1200px) { .library__areas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* The programs a member makes: list, weeks of a plan, own exercises and powerlifting */
+:root { --phase-base: #3f9ec4; --phase-muscle: #46a86b; --phase-strength: #e07a2f; --phase-peak: #d8434f; --phase-easy: #8b97a8; }
+[data-kind='base'] { --phase: var(--phase-base); }
+[data-kind='muscle'] { --phase: var(--phase-muscle); }
+[data-kind='strength'] { --phase: var(--phase-strength); }
+[data-kind='peak'] { --phase: var(--phase-peak); }
+[data-kind='easy'] { --phase: var(--phase-easy); }
+.plan-strip { display: flex; gap: 6px; width: 100%; }
+.plan-strip > span { flex: var(--weeks) 1 0; min-width: 0; }
+.plan-strip > span > span { display: flex; gap: 2px; }
+.plan-strip i { flex: 1; height: 12px; border-radius: 4px; background: var(--phase); }
+.plan-strip:has([data-now='true'], [data-on='true']) i { opacity: 0.38; }
+.plan-strip:has([data-now='true'], [data-on='true']) i[data-on='true'] { opacity: 1; }
+.plan-strip i[data-now='true'] { opacity: 1 !important; height: 18px; margin-block: -3px; box-shadow: 0 0 0 2px var(--ink); }
+.plan-strip small { display: block; margin-top: 7px; overflow: hidden; font-size: var(--t-small); font-weight: 400; line-height: 1.2; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
+.programs__list { display: grid; gap: 12px; }
+.programs section { margin-top: 28px; }
+.programs__folder, .programs__new { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: var(--t-head); }
+.programs__folder svg { width: 26px; height: 26px; fill: none; stroke: var(--pt); stroke-width: 3.5; stroke-linejoin: round; }
+.programs__new { margin-top: 36px; }
+.program-card { display: grid; align-content: start; gap: 14px; padding: 18px; border: 2px solid transparent; border-radius: 22px; background: var(--card); }
+.program-card[data-used='true'] { border-color: var(--main); }
+.program-card b { display: block; font-size: var(--t-title); line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.program-card > div > small { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--soft); }
+.program-card__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.program-card__days i { padding-block: 6px; border-radius: 10px; background: var(--tint); font-size: var(--t-small); font-style: normal; line-height: 1.2; text-align: center; color: var(--soft); }
+.program-card__days i[data-on='true'] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.program-card__do { display: flex; align-items: center; gap: 8px; }
+.program-card__do > :not(.program-card__more) { flex: 1; min-width: 0; padding-inline: 10px; }
+.program-card__do > .program-card__used { flex: none; padding-inline: 0 6px; }
+.program-card > [role='alert']:empty { position: absolute; }
+.program-card__used { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; font-weight: 600; color: var(--link); }
+.program-card__more { flex: none; width: 52px; padding: 0; }
+.program-card__more svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
+.program-more { display: grid; }
+.program-more button { display: flex; align-items: center; gap: 14px; min-height: 56px; border-top: 1px solid var(--line); font-weight: 500; text-align: left; }
+.program-more button:first-child { border-top: 0; }
+.program-more button:hover { color: var(--link); }
+:is(.program-more, .own__rename) svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.poster .own__rename { gap: 10px; margin-top: 14px; min-height: 46px; padding-inline: 16px; }
+.own__dose .own__rule { color: var(--link); font-weight: 550; }
+.plan .plan-strip { margin-top: 16px; }
+.plan > .choice { margin-top: 14px; }
+.plan > .checkbox { margin-top: 16px; }
+.plan__phases { margin-top: 12px; }
+.plan__phases li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
+.plan__phases .stepper { grid-template-columns: 46px 34px 46px; }
+.plan__phases .stepper > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plan__phases .stepper button { height: 46px; }
+.plan__phase { position: relative; min-height: 60px; padding: 8px 0 8px 18px; text-align: left; }
+.plan__phase::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 7px; border-radius: 4px; background: var(--phase); }
+.plan__phase b { display: block; font-weight: 550; line-height: 1.25; }
+.plan__phase:hover b { color: var(--link); }
+.plan__ready { display: grid; gap: 10px; margin-top: 16px; }
+.plan__ready button { padding: 14px 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--tint); text-align: left; }
+.plan__ready button:hover { background: var(--glow); }
+.plan__ready b { font-weight: 550; }
+.plan__ready button > small { float: right; }
+.plan__ready .plan-strip { margin-top: 12px; }
+.plan-now { display: block; width: 100%; margin-bottom: 12px; padding: 16px 20px; border-radius: 22px; background: var(--card); text-align: left; }
+.plan-now:hover { background: var(--glow); }
+.plan-now > b { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 12px; font-size: var(--t-head); }
+.plan-now > b small { font-size: var(--t-small); font-weight: 500; color: var(--soft); }
+.sheet .plan-strip { margin-block: 6px 16px; }
+.sheet--rule .sheet__body, .max-field { display: grid; gap: 12px; }
+.max-field p { min-height: 24px; }
+.max-field .button { justify-self: start; }
+:root :is(.sheet--rule, .max-field) .weigh { margin: 0; padding: 0; background: none; }
+.sheet--rule .choice__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sheet--rule .choice ~ .choice .choice__options { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); }
+.sheet--rule .choice__options button { min-height: 52px; padding: 6px 8px; line-height: 1.2; }
+.sheet--rule[open] { max-height: 94dvh; }
+.sheet--rule .sheet__top p { font-style: normal; }
+.power .sheet .own__done { margin-top: 18px; }
+.power .sheet .stepper { grid-template-columns: minmax(0, 1fr) 52px 96px 52px; }
+:is(.sheet--rule, .max-field) .weigh .tape { margin: 0; }
+.sheet:has(.steppers) .checkbox { margin-block: 8px 12px; }
+.add__own { width: 100%; margin-top: 14px; }
+.still .still__area { filter: none; object-fit: cover; scale: 1; }
+.my-exercises__list { margin-bottom: 20px; }
+.my-exercises__list li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.my-exercises__list b, .power__lifts b { display: block; font-weight: 550; line-height: 1.25; }
+.my-exercises__list small, .power__lifts small { font-size: var(--t-small); font-weight: 400; color: var(--soft); }
+.my-exercises .form { max-width: 760px; }
+.power__columns { display: grid; gap: 16px; align-items: start; }
+.power .poster__hero { font-size: min(64px, 17vw); }
+.power h2 { font-size: var(--t-title); letter-spacing: -0.02em; }
+.power__lifts { margin: 8px 0 16px; }
+.power__lifts li { border-bottom: 1px solid var(--line); }
+.power__lifts button { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding-block: 10px; text-align: left; }
+.power__lifts .still { width: 64px; height: 72px; }
+.power__lifts button:hover b { color: var(--link); }
+.power__lifts strong { font-size: var(--t-title); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.power__plan { display: grid; gap: 14px; margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--tint); }
+.power__day > p { margin-top: 14px; }
+.power h3 { margin-top: 24px; font-size: var(--t-head); }
+.attempts { display: grid; gap: 8px; margin-top: 10px; }
+.attempts > div { display: grid; grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; }
+.attempts > div > span:first-child { font-size: var(--t-small); font-weight: 550; line-height: 1.2; }
+.attempts__none { grid-column: 2 / -1; }
+.attempts button { position: relative; width: 100%; min-height: 60px; border: 2px solid var(--edge); border-radius: 16px; background: var(--tint); font-size: var(--t-head); font-variant-numeric: tabular-nums; }
+.attempts button:hover { background: var(--glow); }
+.attempts button b { font-weight: 600; }
+.attempts .icon { display: block; width: 20px; height: 20px; margin: 2px auto 0; }
+.attempts [data-result='good'] { border-color: #2f9e62; background: #14653a; color: #fff; }
+.attempts [data-result='miss'] { border-color: #c4392f; background: #7c1d17; color: #fff; }
+.power__total { font-size: var(--t-head); font-weight: 650; }
+@media (min-width: 900px) {
+  .programs__list { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  .programs .pics { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .power .poster__hero { font-size: 104px; }
+  .sheet--rule { max-width: 680px; }
+  .sheet--rule .choice:first-child .choice__options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .power__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* The Tabata timer, in the red of its stopwatch */
 :root[data-page='timer'] { --bg: #1a040b; --card: #4a0c1f; --tint: rgb(255 255 255 / 0.12); --glow: rgb(255 255 255 / 0.22); --line: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.3); --soft: #ffd3dd; }

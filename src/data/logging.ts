@@ -1,6 +1,7 @@
 import { activityOf } from './activities';
 import { exercises, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
+import { memberExercise } from './memberExercises';
 import { moreExercises } from './moreExercises';
 import type { Muscle } from './muscles';
 
@@ -37,5 +38,5 @@ export function musclesOf(id: string): { main: Muscle[]; helping: Muscle[] } | u
   type Muscles = Record<string, { main: Muscle[]; helping: Muscle[] }>;
   const like = activityOf(id)?.like;
   if (like) return musclesOf(like);
-  return (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
+  return memberExercise(id) ?? (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
 }

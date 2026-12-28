@@ -72,6 +72,9 @@ const ExercisesPage = lazyPart(() => import('./pages/ExercisesPage').then((page)
 const ExercisePage = lazyPart(() => import('./pages/ExercisePage').then((page) => page.ExercisePage));
 // Only admins open this.
 const AdminPages = lazyPart(() => import('./admin/AdminPages').then((page) => page.AdminPages));
+const ProgramsPage = lazyPart(() => import('./pages/ProgramsPage').then((page) => page.ProgramsPage));
+const MyExercisesPage = lazyPart(() => import('./pages/MyExercisesPage').then((page) => page.MyExercisesPage));
+const PowerliftingPage = lazyPart(() => import('./pages/PowerliftingPage').then((page) => page.PowerliftingPage));
 const OwnProgramPage = lazyPart(() => import('./pages/OwnProgramPage').then((page) => page.OwnProgramPage));
 const TravelPage = lazyPart(() => import('./pages/TravelPage').then((page) => page.TravelPage));
 const HiitPage = lazyPart(() => import('./pages/HiitPage').then((page) => page.HiitPage));
@@ -125,7 +128,10 @@ export function App() {
               <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
               <Route path="/fillimi/programi" element={<MembersOnly><YourProgramPage /></MembersOnly>} />
               <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
-              <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
+              <Route path="/programi-im" element={<MembersOnly><ProgramsPage /></MembersOnly>} />
+              <Route path="/programi-im/ushtrimet" element={<MembersOnly><MyExercisesPage /></MembersOnly>} />
+              <Route path="/programi-im/:id" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
+              <Route path="/forca" element={<MembersOnly><PowerliftingPage /></MembersOnly>} />
               <Route path="/gjumi" element={<MembersOnly><SleepPage /></MembersOnly>} />
               <Route path="/ushqimi" element={<MembersOnly><NutritionPage /></MembersOnly>} />
               <Route path="/mesazhet" element={<MembersOnly><MessagesPage /></MembersOnly>} />

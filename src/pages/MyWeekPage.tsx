@@ -7,8 +7,7 @@ import program from '../assets/objects/program.webp';
 import stopwatch from '../assets/objects/stopwatch.webp';
 import suitcase from '../assets/objects/suitcase.webp';
 import { sportLooks } from '../data/sportLooks';
-import { confirmDoctorAgreed, switchProgram, type Account } from '../account/data';
-import { errorMessage } from '../account/messages';
+import { confirmDoctorAgreed, type Account } from '../account/data';
 import { HEALTH_VERSION, hasFitnessProgram, labelOf, soreAreas, sports, type Profile, type SavedHealth } from '../account/options';
 import { useWorkouts } from '../account/workouts';
 import { useAccount } from '../account/useAccount';
@@ -26,9 +25,9 @@ import { HiitPlan } from '../components/HiitPlan';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
 import { MessagesPad } from '../components/MessagesPad';
 import { padIcons } from '../components/Pad';
-import { Pic, PicLink } from '../components/Pic';
+import { PlanNow } from '../components/PlanNow';
+import { PicLink } from '../components/Pic';
 import { Poster } from '../components/Poster';
-import { Sheet } from '../components/Sheet';
 import { restChoices } from '../components/RestDay';
 import { SleepPad } from '../components/SleepPad';
 import { WeekView } from '../components/WeekView';
@@ -43,63 +42,43 @@ import { AEROBICS_EFFORT, SENIOR_AEROBICS } from '../data/aerobicsProgram';
 import { splitOf } from '../data/splits';
 import { todayIso } from '../lib/date';
 import { aerobicsWeek, fitnessWeek, functionalWeek, hiitWeek, isHiit, mayTrain, sampleWeek, type WeekWorkout } from '../lib/week';
-import { ownWeek } from '../lib/ownProgram';
+import { ownWeek, programName, type OwnProgram } from '../lib/ownProgram';
 import { withEdits } from '../lib/programEdits';
-import { copyOfWeek } from '../lib/siteWeek';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 export function MyWeekPage() {
-  const { user } = useAuth();
   const { account, error, reload } = useAccount();
-  const [picked, setPicked] = useState<'site' | 'own' | null>(null);
-  const [switchError, setSwitchError] = useState<string | null>(null);
   useSportColor(account?.profile?.sport);
   // The sport chosen on the first page, on its way to the questions.
   const { state } = useLocation();
   if (error) return <FormPage title={t('Java ime')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
-  const { profile, health, own, lastTest } = account;
+  const { profile, health, own, programs, lastTest } = account;
   if (!profile) return <Navigate to="/fillimi" replace state={state} />;
 
   // Someone who has to ask a doctor first sees that, not a program of their own.
   const mayHaveOwn = mayTrain(health);
-  const chosen = mayHaveOwn ? picked ?? (own?.in_use ? 'own' : 'site') : 'site';
-  const choose = async (next: 'site' | 'own') => {
-    setPicked(next);
-    setSwitchError(null);
-    if (!own || own.in_use === (next === 'own')) return;
-    try {
-      await switchProgram(user!.id, next === 'own');
-      await reload();
-    } catch (e) {
-      setPicked(null);
-      setSwitchError(errorMessage(e));
-    }
-  };
   const settings = (
     <>
-      {mayHaveOwn && <ChangeProgram value={chosen} onChange={choose} />}
+      {mayHaveOwn && <PicLink colors="own" image={program} size={240} label={t('Programi')} title={own ? programName(own) : 'Trupi365'} to="/programi-im" />}
       <PicLink colors="week" image={sportLooks[profile.sport ?? 'fitness'].alone} size={230} label={t('Sporti')} title={profile.sport ? labelOf(sports, profile.sport) : t('Zgjidh një sport.')} to="/profili#sporti" />
     </>
   );
   /** For members without a program of their own, also a way to it that needs no search. */
-  const make = mayHaveOwn && !own?.days.length && chosen === 'site' && (
-    <button type="button" className="button button--quiet make-own" onClick={() => { void choose('own'); window.scrollTo({ top: 0, behavior: 'instant' }); }}>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.plus} /></svg>{t('Krijo programin tim')}
-    </button>
+  const make = mayHaveOwn && !programs.length && (
+    <Link className="button button--quiet make-own" to="/programi-im"><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.plus} /></svg>{t('Krijo programin tim')}</Link>
   );
-  const week = { profile, health, own, lastTest, reload, settings, make };
+  const week = { ...account, profile, lastTest, reload, settings, make };
 
   return (
     <>
       <title>{t('Java ime, Trupi365')}</title>
       <Announcement />
       {!profile.sport && <Notice><p><Rich text="<b>Nuk ke zgjedhur ende sport.</b> <a>Zgjidh sportin</a>" tags={{ a: <Link to="/fillimi" state={state} /> }} /></p></Notice>}
-      <div className="gutter"><div className="container"><FormError message={switchError} /></div></div>
-      {chosen === 'own' ? <MadeWeek {...week} /> : hasFitnessProgram(profile.sport) ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : profile.sport === 'crossfit' ? <FunctionalWeek {...week} /> : <SampleWeek {...week} />}
+      {own && mayHaveOwn ? <MadeWeek {...week} own={own} /> : hasFitnessProgram(profile.sport) ? <FitnessWeek {...week} /> : profile.sport === 'aerobics' ? <AerobicsWeek {...week} /> : profile.sport === 'hiit' ? <HiitWeek {...week} /> : profile.sport === 'crossfit' ? <FunctionalWeek {...week} /> : <SampleWeek {...week} />}
     </>
   );
 }
@@ -108,23 +87,6 @@ export function MyWeekPage() {
 const ChangeExercises = () => <PicLink colors="own" image={plate} size={170} label={t('Ushtrimet')} title={t('Ndërro ose shto')} to="/fillimi/programi" state={{ step: 'change' }} />;
 
 const titleOf = (profile: Profile) => t('Java jote, {first_name}', { first_name: profile.first_name });
-
-/** The choice between the program of the site and the member's own. */
-function ChangeProgram({ value, onChange }: { value: 'site' | 'own'; onChange: (value: 'site' | 'own') => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Pic colors="own" image={program} size={240} label={t('Programi')} title={value === 'own' ? t('Programi im') : 'Trupi365'} aria-haspopup="dialog" onClick={() => setOpen(true)} />
-      {open && (
-        <Sheet title={t('Programi')} onClose={() => setOpen(false)}>
-          <div className="programs">
-            <Choice label={t('Programi')} hideLabel options={[{ value: 'site', label: 'Trupi365' }, { value: 'own', label: t('Programi im') }]} value={value} onChange={(next) => { setOpen(false); onChange(next); }} />
-          </div>
-        </Sheet>
-      )}
-    </>
-  );
-}
 
 /** Sleep and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
 const DayPads = ({ travel }: { travel?: boolean }) => (
@@ -346,28 +308,16 @@ function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnW
   );
 }
 
-/** The program the member made, or how to begin one. */
-function MadeWeek({ profile, health, own, settings }: OwnWeek) {
+/** The program the member made. */
+function MadeWeek({ profile, health, own, reload, settings }: OwnWeek & { own: OwnProgram }) {
   const history = useWorkouts();
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
   const stage = stageOf(profile, health, training);
-  if (!own?.days.length) {
-    const copy = copyOfWeek(profile, health, training);
-    return (
-      <PlainWeek profile={profile} title={t('Krijo programin tim')} settings={settings}>
-          <p className="muted">{t('Zgjidh vetë ditët, ushtrimet dhe seritë. Programi i Trupi365 mbetet aty dhe mund të kthehesh kur të duash.')}</p>
-          <div className="begin">
-            {copy.length > 0 && <Link to="/programi-im" state={{ days: copy }}><b>{t('Nis nga programi im i tanishëm')}</b><span>{t('Kopjohet, pastaj ndrysho çfarë të duash.')}</span></Link>}
-            <Link to="/programi-im"><b>{t('Nis nga e para')}</b><span>{t('Zgjidh një ditë dhe shto ushtrimet.')}</span></Link>
-          </div>
-      </PlainWeek>
-    );
-  }
   const rest = restChoices(profile, health, history.workouts);
   const { days, workouts, leftOut } = ownWeek(own, stage, health);
-  const change = <><PicLink colors="own" image={program} size={240} label={t('Ushtrimet')} title={t('Ndrysho programin tim')} to="/programi-im" />{settings}</>;
+  const change = <><PicLink colors="own" image={program} size={240} label={t('Ushtrimet')} title={t('Ndrysho programin tim')} to={`/programi-im/${own.id}`} />{settings}</>;
   const notices = (
     <>
       {!health && <NoHealthAnswers />}
@@ -379,7 +329,7 @@ function MadeWeek({ profile, health, own, settings }: OwnWeek) {
     <>
       {notices}
       <WeekView own sex={profile.sex} days={days} workouts={workouts} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} rest={rest} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads />} settings={change}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads />} settings={change} make={<PlanNow own={own} careful={stage.careful} reload={reload} />}
       />
     </>
   );

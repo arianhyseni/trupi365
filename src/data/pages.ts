@@ -19,7 +19,7 @@ export const pages = {
   food: { page: 'food', name: t('Ushqimi'), to: '/ushqimi', icon: 'food' },
   sleep: { page: 'sleep', name: t('Gjumi'), to: '/gjumi', icon: 'moon' },
   year: { page: 'year', name: t('Viti'), to: '/viti', icon: 'year' },
-  own: { page: 'own', name: t('Programi im'), to: '/programi-im', icon: 'program' },
+  own: { page: 'own', name: t('Programet e mia'), to: '/programi-im', icon: 'program' },
   timer: { page: 'timer', name: t('Tabata'), to: '/kohematesi', icon: 'timer' },
   travel: { page: 'travel', name: t('Pak kohë'), to: '/udhetim', icon: 'travel' },
   test: { page: 'test', name: t('Testi'), to: '/testi', icon: 'test' },
@@ -31,7 +31,7 @@ export const pages = {
 
 /** Pages whose address is not in the list above. */
 const others: Record<string, PageName> = {
-  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/admin': 'admin',
+  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/admin': 'admin', '/forca': 'own',
   '/konfirmo': 'account', '/harrova-fjalekalimin': 'account', '/fjalekalim-i-ri': 'account',
   '/privatesia': 'legal', '/kushtet': 'legal', '/fshi-llogarine': 'legal',
 };

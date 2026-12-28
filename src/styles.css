@@ -705,13 +705,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .profile .sheet .button--accent { --top: #d4601a; --bottom: #b0460b; }
 .profile .sheet .button--danger { --top: #c4392f; --bottom: #a01d16; }
 .profile .button:active { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35); translate: 0 2px; }
-/* The program a member makes */
-.programs .choice__options { display: grid; grid-template-columns: 1fr 1fr; }
-.begin { display: grid; gap: 12px; margin-top: 20px; }
-.begin a { padding: 20px; border: 1px solid var(--edge); border-radius: 22px; background: var(--tint); color: var(--ink); text-decoration: none; }
-.begin a:hover { background: var(--glow); }
-.begin b { display: block; font-size: var(--t-head); line-height: 1.25; }
-.begin span { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--soft); }
+/* The programs a member makes */
 .own__columns { display: grid; gap: 24px; }
 .own__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .own__top p { margin-top: 6px; }
@@ -720,7 +714,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .own__rows li, .add__list li { display: grid; align-items: center; gap: 12px; padding-block: 10px; }
 .own__rows li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .own__rows li + li, .add__list li { border-top: 1px solid var(--line); }
-.own__rows img, .add__list img { width: 48px; height: 60px; object-fit: contain; }
 .own__rows b, .add__list b { font-weight: 500; line-height: 1.25; }
 .own small { font-size: var(--t-small); font-weight: 400; color: var(--soft); }
 .own__flag { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--t-small); line-height: 1.25; color: var(--mark); }
@@ -1087,8 +1080,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 :is(.sheet--workout, .activity) .weigh .tape { margin: 4px 0 0; }
 .sheet--workout .weigh { background: none; }
 .tool__says { margin-top: 10px; }
-.own__superset { width: 100%; margin-block: 0 12px; }
-.sheet:has(.own__superset) { max-height: 94dvh; }
+.own__more { display: flex; gap: 8px; margin-block: 0 12px; }
+.own__more .button { flex: 1; min-height: 58px; flex-direction: column; min-width: 0; padding-inline: 10px; line-height: 1.25; }
+.own__more small { font-size: var(--t-small); font-weight: 400; color: var(--soft); }
+.sheet:has(.own__more) { max-height: 94dvh; }
 .own__with { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--link); }
 .sheet--workout .pads { gap: 18px 8px; }
 .effort .choice__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }

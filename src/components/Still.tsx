@@ -1,4 +1,11 @@
 import { figures } from '../data/figures';
+import { bodyAreas } from '../data/bodyAreas';
+import { memberExercise } from '../data/memberExercises';
 
-/** A small picture of an exercise. Exercises without one leave the square empty. */
-export const Still = ({ id }: { id: string }) => (figures[id] ? <img src={figures[id].still} alt="" width="440" height="550" loading="lazy" /> : null);
+/** A small picture of an exercise. One that a member added shows the part of the body it trains. Others without a picture leave the square empty. */
+export function Still({ id }: { id: string }) {
+  if (figures[id]) return <img src={figures[id].still} alt="" width="440" height="550" loading="lazy" />;
+  const own = memberExercise(id);
+  const area = own && bodyAreas.find((a) => a.muscles.includes(own.main[0]));
+  return area ? <img className="still__area" src={area.image} alt="" width="360" height="360" loading="lazy" /> : null;
+}

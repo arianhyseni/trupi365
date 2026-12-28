@@ -4,6 +4,7 @@ import { inUnit, type Draft, type SavedWorkout } from '../lib/training';
 import { readUnit, type Unit } from '../lib/units';
 import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
+import { loadMemberExercises } from './memberExercises';
 import { loadProgramChanges } from './programChanges';
 import { supabase } from './supabase';
 
@@ -28,7 +29,7 @@ async function loadAllRows(): Promise<SavedWorkout[]> {
 }
 
 async function loadWorkouts(): Promise<SavedWorkout[]> {
-  const [workouts] = await Promise.all([loadAllRows(), loadProgramChanges()]);
+  const [workouts] = await Promise.all([loadAllRows(), loadProgramChanges(), loadMemberExercises()]);
   return workouts;
 }
 
