@@ -8,6 +8,7 @@ import { ExerciseNames } from '../components/ExerciseName';
 import { FigurePlayer } from '../components/FigurePlayer';
 import { exerciseDetails, type ExerciseDetail } from '../data/exerciseDetails';
 import { groupNames } from '../data/exercises';
+import { exerciseSteps } from '../data/exerciseSteps';
 import { figures } from '../data/figures';
 import { library, type LibraryExercise } from '../data/library';
 import { levelsOf, type Sex } from '../data/muscles';
@@ -33,10 +34,11 @@ export function ExercisePage() {
     return moved ? <Navigate to={`/ushtrimet/${moved.slug}`} replace /> : <NotFoundPage />;
   }
   const edit = edits.get(exercise.id);
-  return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={stepLines(edit)} />;
+  const edited = stepLines(edit);
+  return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={edited.length > 0 ? edited : exerciseSteps[exercise.id] ?? []} />;
 }
 
-/** Every exercise shows its movement and muscles. Some also have written details, or steps from the admin panel. */
+/** Every exercise shows its movement and muscles. Steps from the admin panel replace the written ones. */
 function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; detail?: ExerciseDetail; steps: string[] }) {
   const [sex, setSex] = useState<Sex>('f');
   // The moving figures are drawn in the fitness color.

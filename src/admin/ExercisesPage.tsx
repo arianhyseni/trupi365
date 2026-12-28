@@ -5,6 +5,8 @@ import { useSubmit } from '../account/useSubmit';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, Field, FormError } from '../components/FormParts';
 import { exerciseDetails } from '../data/exerciseDetails';
+import { steps as englishTexts } from '../data/steps/en';
+import { steps as albanianTexts } from '../data/steps/sq';
 import { library, type LibraryExercise } from '../data/library';
 import { lang } from '../i18n';
 import { withEdit } from '../lib/exerciseEdit';
@@ -156,10 +158,10 @@ function OneExercise({ id }: { id: string }) {
 function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?: ExerciseEdit; reload: () => Promise<void> }) {
   const [name, setName] = useState(wordingOf(exercise.original));
   const [english, setEnglish] = useState(edit?.english ?? exercise.english);
-  // The steps in the code are known here only in the language of the page.
+  // The steps in exerciseDetails are known here only in the language of the page.
   const written = exerciseDetails[exercise.slug]?.steps.map((s) => `${s.title}. ${s.text}`).join('\n') ?? '';
-  const writtenAlbanian = lang === 'sq' ? written : '';
-  const writtenEnglish = lang === 'en' ? written : '';
+  const writtenAlbanian = albanianTexts[exercise.id]?.join('\n') ?? (lang === 'sq' ? written : '');
+  const writtenEnglish = englishTexts[exercise.id]?.join('\n') ?? (lang === 'en' ? written : '');
   const [steps, setSteps] = useState(edit?.steps ?? writtenAlbanian);
   const [englishSteps, setEnglishSteps] = useState(edit?.english_steps ?? writtenEnglish);
   const [hidden, setHidden] = useState(edit?.hidden ?? false);
