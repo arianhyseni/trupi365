@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { inApp } from '../lib/app';
 import { partsOf } from '../lib/date';
 import type { YearDay, YearSummary } from '../lib/year';
 import { cardFacts, drawYearCard, pictureOf } from '../lib/yearCard';
@@ -7,7 +8,7 @@ import { Sheet } from './Sheet';
 import { t } from '../i18n';
 
 /** Known before the picture is ready, so the buttons don't change place. */
-const maySharePictures = () => typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] });
+const maySharePictures = () => inApp || (typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
 
 /** The picture of the year, made on this device. It only leaves it when the member shares or saves it. */
 export function YearCard({ days, summary, onClose }: { days: YearDay[]; summary: YearSummary; onClose: () => void }) {
@@ -31,6 +32,7 @@ export function YearCard({ days, summary, onClose }: { days: YearDay[]; summary:
   }, [days, summary, year]);
 
   const share = async () => {
+    if (import.meta.env.MODE === 'app') return (await import('../lib/phone')).sharePicture(picture!);
     try {
       await navigator.share({ files: [picture!] });
     } catch (error) {
@@ -55,7 +57,8 @@ export function YearCard({ days, summary, onClose }: { days: YearDay[]; summary:
           <FormError message={failed ? t('Fotoja nuk u bë. Provo përsëri.') : null} />
           <div className="form__buttons">
             {mayShare && <button type="button" className="button button--accent" disabled={!picture} onClick={share}>{t('Shpërndaje')}</button>}
-            <button type="button" className={mayShare ? 'button button--quiet' : 'button button--accent'} disabled={!picture} onClick={save}>{t('Ruaje foton')}</button>
+            {/* The share window of the phone also saves. */}
+            {!inApp && <button type="button" className={mayShare ? 'button button--quiet' : 'button button--accent'} disabled={!picture} onClick={save}>{t('Ruaje foton')}</button>}
           </div>
         </div>
       </div>
