@@ -39,6 +39,8 @@ const header = {
   'Më shumë': 'More',
   'Ushtrimet': 'Exercises',
   'Kushtet': 'Terms',
+  'Pamja e çelët': 'Light version',
+  'Pamja e errët': 'Dark version',
   'Privatësia': 'Privacy',
   'Faqet': 'Pages',
   'ushtrime': 'exercises',

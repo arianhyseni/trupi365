@@ -18,20 +18,22 @@ function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: nu
   // Figures seen from the front show both sides, so their lines are finer.
   const frontView = joints.lines.length > 2;
 
+  const onLight = document.documentElement.dataset.theme === 'light';
+  const [line, ring, inside] = onLight ? ['13, 38, 62', '#0d263e', '#fff'] : ['232, 242, 250', '#fff', '#07151f'];
   c.lineCap = c.lineJoin = 'round';
   const drawLines = (lines: number[][], width: number, alpha: number) => {
-    c.strokeStyle = `rgba(232, 242, 250, ${alpha})`;
+    c.strokeStyle = `rgba(${line}, ${alpha})`;
     c.lineWidth = width;
-    for (const line of lines) {
+    for (const joined of lines) {
       c.beginPath();
-      line.forEach((joint) => c.lineTo(...at(joint)));
+      joined.forEach((joint) => c.lineTo(...at(joint)));
       c.stroke();
     }
   };
   drawLines(joints.farLines, 3, 0.5);
   drawLines(joints.lines, frontView ? 3.5 : 4.5, 0.88);
 
-  c.strokeStyle = '#fff';
+  c.strokeStyle = ring;
   c.lineWidth = 3;
   for (const [center, a, b] of joints.arcs) {
     const p = at(center);
@@ -40,7 +42,7 @@ function drawJoints(c: CanvasRenderingContext2D, joints: FigureJoints, frame: nu
     c.stroke();
   }
 
-  c.fillStyle = '#07151f';
+  c.fillStyle = inside;
   const drawPoints = (lines: number[][], radius: number) => {
     c.lineWidth = radius / 1.9;
     for (const joint of new Set(lines.flat())) {
