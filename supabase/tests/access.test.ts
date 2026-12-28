@@ -95,6 +95,20 @@ it('keeps workouts private to the member who did them', async () => {
   expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([]);
 });
 
+it('keeps the diary of a workout', async () => {
+  await as(ANA, saveWorkout('A'));
+  const write = (values: string) => as(ANA, `update public.workouts set ${values} where id = '${WORKOUT}'`);
+  await write(`note = 'Mirë', tiredness = 4, recovery = 2`);
+  await expect(write('tiredness = 6')).rejects.toThrow(/check constraint/);
+  await expect(write('recovery = 0')).rejects.toThrow(/check constraint/);
+  await expect(write(`note = '${'x'.repeat(1001)}'`)).rejects.toThrow(/check constraint/);
+  // Changing the sets later leaves the diary as it is.
+  await as(ANA, saveWorkout('B'));
+  expect((await as(ANA, 'select name, note, tiredness, recovery from public.workouts')).rows).toEqual([{ name: 'B', note: 'Mirë', tiredness: 4, recovery: 2 }]);
+  expect((await as(BESA, 'select note from public.workouts')).rows).toEqual([]);
+  await as(ANA, 'delete from public.workouts');
+});
+
 it('rejects workouts that are not a list or are far too long', async () => {
   await expect(as(ANA, saveWorkout('A', '{}'))).rejects.toThrow(/check constraint/);
   await expect(as(ANA, saveWorkout('A', JSON.stringify(['x'.repeat(60000)])))).rejects.toThrow(/check constraint/);
@@ -242,6 +256,7 @@ const adminCalls = [
   `admin_set_admin('${ANA}', true)`, 'admin_list_admins()', saveExercise, 'admin_announcement()', `admin_save_announcement('X', '', true, null)`, 'admin_list_log()', 'admin_workouts()',
   `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
+  'admin_start_build(1)', `admin_save_build(1, 'live')`,
   'admin_conversations()', `admin_conversation('${BESA}')`, `admin_answer('${BESA}', gen_random_uuid(), 'X')`,
 ];
 
@@ -518,26 +533,116 @@ it('lets only the super admin start a reading, inside the monthly limit, and sav
   await db.exec('delete from public.proposals; delete from public.knowledge_readings');
 });
 
-it('keeps an own program private, and resetting the answers only stops using it', async () => {
-  const save = (days: string) => `insert into public.own_programs (days, in_use) values ('${days}', true)
-    on conflict (user_id) do update set days = excluded.days, in_use = excluded.in_use`;
-  const all = 'select days, in_use from public.own_programs';
-  await as(ANA, save('[]'));
-  await as(ANA, save('[{"day": 0}]'));
-  await as(BESA, 'update public.own_programs set in_use = false');
+it('lets only the super admin have an accepted idea built, once at a time, until it is live', async () => {
+  await makeAdmin(ANA, 'super');
+  await makeAdmin(BESA, 'admin');
+  const id = await propose('option', null);
+  const rule = await propose('rule', { rule: 'rest.strength', value: 180 });
+  const start = (user = ANA, idea = id) => call(user, `admin_start_build(${idea})`);
+  const save = (values: string, user = ANA) => call(user, `admin_save_build(${id}, ${values})`);
+  const now = async () => (await call(ANA, 'admin_knowledge()')).proposals.find((p: { id: number }) => p.id === id);
+  const chat = 'https://claude.ai/code/session_1';
+
+  expect(await start()).toBeNull();
+  for (const proposal of [id, rule]) await call(ANA, `admin_decide_proposal(${proposal}, 'approved')`);
+  await expect(start(BESA)).rejects.toThrow(/Not allowed/);
+  await expect(save(`'live'`, BESA)).rejects.toThrow(/Not allowed/);
+  expect(await start(ANA, rule)).toBeNull();
+  // Nothing can be live that was never started.
+  await save(`'live', pr => 7`);
+  expect(await now()).toMatchObject({ built_at: null, build_pr: null });
+
+  expect(await start()).toMatchObject({ id, title: 'T', reason: 'R', audience: 'A' });
+  expect(await start()).toBeNull();
+  await expect(save(`'started', 'https://example.com'`)).rejects.toThrow(/check constraint/);
+  await save(`'started', '${chat}'`);
+  await call(ANA, `admin_decide_proposal(${id}, 'open')`);
+  expect(await now()).toMatchObject({ status: 'approved', build_url: chat });
+
+  await save(`'stopped'`);
+  expect(await now()).toMatchObject({ build_started_at: null, build_url: null });
+  expect(await start()).toMatchObject({ id });
+  await db.exec(`update public.proposals set build_started_at = now() - interval '7 hours' where id = ${id}`);
+  expect(await start()).toMatchObject({ id });
+  await save(`'ready', pr => 7`);
+  await db.exec(`update public.proposals set build_started_at = now() - interval '7 hours' where id = ${id}`);
+  expect(await start()).toBeNull();
+  expect(await now()).toMatchObject({ build_pr: 7, built_at: null });
+  await save(`'live', pr => 7`);
+  expect((await now()).built_at).not.toBeNull();
+  await save(`'stopped'`);
+  expect((await now()).built_at).not.toBeNull();
+  await db.exec('delete from public.proposals');
+});
+
+it('keeps several own programs private, with one in use at most, and resetting the answers only stops using it', async () => {
+  const add = (name: string, days = '[]') => `insert into public.own_programs (name, days) values ('${name}', '${days}') returning id`;
+  const idOf = async (user: string, sql: string) => ((await as(user, sql)).rows[0] as { id: string }).id;
+  const all = 'select name, in_use, started_on::text from public.own_programs order by name';
+  const use = (id: string | null, day = '2027-01-11') => `select public.use_own_program(${id ? `'${id}'` : 'null'}, '${day}')`;
+  const a = await idOf(ANA, add('A', '[{"day": 0}]'));
+  const b = await idOf(ANA, add('B'));
+  await as(ANA, use(a));
+  await as(ANA, use(b, '2027-01-12'));
+  expect((await as(ANA, all)).rows).toEqual([{ name: 'A', in_use: false, started_on: '2027-01-11' }, { name: 'B', in_use: true, started_on: '2027-01-12' }]);
+  // Going back does not begin the plan again.
+  await as(ANA, use(a, '2027-02-01'));
+  expect((await as(ANA, all)).rows).toEqual([{ name: 'A', in_use: true, started_on: '2027-01-11' }, { name: 'B', in_use: false, started_on: '2027-01-12' }]);
+  await expect(as(ANA, `update public.own_programs set in_use = true where id = '${b}'`)).rejects.toThrow(/own_programs_one_in_use/);
+
+  // Nobody reaches the programs of someone else.
+  await expect(as(BESA, use(a))).rejects.toThrow(/No such program/);
+  await as(BESA, `update public.own_programs set name = 'x'`);
   await as(BESA, 'delete from public.own_programs');
+  await as(BESA, use(null));
   expect((await as(BESA, all)).rows).toEqual([]);
-  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: true }]);
+  expect((await as(ANA, all)).rows).toHaveLength(2);
+  expect((await as(ANA, all)).rows[0]).toMatchObject({ in_use: true });
 
   await as(ANA, 'select public.reset_my_answers()');
-  expect((await as(ANA, all)).rows).toEqual([{ days: [{ day: 0 }], in_use: false }]);
+  expect((await as(ANA, all)).rows.map((r) => (r as { in_use: boolean }).in_use)).toEqual([false, false]);
+  await as(ANA, use(null));
 
   await expect(as(null, all)).rejects.toThrow(/permission denied/);
+  await expect(as(null, use(null))).rejects.toThrow(/permission denied/);
   await expect(as(ANA, `insert into public.own_programs (user_id, days) values ('${BESA}', '[]')`)).rejects.toThrow(/permission denied/);
-  await expect(as(BESA, save('{}'))).rejects.toThrow(/check/);
-  await expect(as(BESA, save('[1,2,3,4,5,6,7,8]'))).rejects.toThrow(/check/);
+  await expect(as(BESA, add('C', '{}'))).rejects.toThrow(/check/);
+  await expect(as(BESA, add('C', '[1,2,3,4,5,6,7,8]'))).rejects.toThrow(/check/);
+  await expect(as(BESA, `insert into public.own_programs (days, plan) values ('[]', '[]')`)).rejects.toThrow(/check/);
+  await expect(as(BESA, `insert into public.own_programs (days) select '[]'::jsonb from generate_series(1, 31)`)).rejects.toThrow(/Too many rows/);
   await as(ANA, 'delete from public.own_programs');
   expect((await as(ANA, all)).rows).toEqual([]);
+});
+
+it('keeps maxima, the competition and own exercises private', async () => {
+  const mine = 'mine-00000000-0000-0000-0000-000000000001';
+  const own = `insert into public.own_exercises (id, name, kind, tool, per_side, main, helping, hidden) values ('${mine}', 'Tërheqje', 'weight', 'dumbbell', false, '{upper-back}', '{}', false)
+    on conflict (user_id, id) do update set id = excluded.id, name = excluded.name, hidden = true`;
+  const write = [
+    `insert into public.lift_maxes (exercise, kg) values ('bench', 82.5) on conflict (user_id, exercise) do update set exercise = excluded.exercise, kg = excluded.kg`,
+    `insert into public.competitions (held_on, attempts) values ('2027-05-01', '{}') on conflict (user_id) do update set held_on = excluded.held_on, attempts = excluded.attempts`,
+    own,
+  ];
+  const tables = ['lift_maxes', 'competitions', 'own_exercises'];
+  for (const sql of write) { await as(ANA, sql); await as(ANA, sql); }
+  // Two members may have an exercise with the same id.
+  await as(BESA, own);
+  await as(BESA, `update public.own_exercises set name = 'Tjetër'`);
+  expect((await as(ANA, 'select name, hidden from public.own_exercises')).rows).toEqual([{ name: 'Tërheqje', hidden: true }]);
+  for (const table of ['lift_maxes', 'competitions']) {
+    expect((await as(BESA, `select * from public.${table}`)).rows).toEqual([]);
+    await as(BESA, `delete from public.${table}`);
+  }
+  for (const table of tables) {
+    expect((await as(ANA, `select * from public.${table}`)).rows).toHaveLength(1);
+    await expect(as(null, `select * from public.${table}`)).rejects.toThrow(/permission denied/);
+  }
+  // Taking an exercise out only hides it.
+  await expect(as(ANA, 'delete from public.own_exercises')).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, own.replace(mine, 'bench'))).rejects.toThrow(/check/);
+  await expect(as(ANA, `insert into public.lift_maxes (user_id, exercise, kg) values ('${BESA}', 'bench', 50)`)).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, `insert into public.lift_maxes (exercise, kg) values ('squat', 0)`)).rejects.toThrow(/check/);
+  await db.exec(tables.map((table) => `delete from public.${table};`).join(''));
 });
 
 it('takes sleep notes only after the member agrees, keeps them private, and deletes them with the consent', async () => {
@@ -710,4 +815,35 @@ it('deletes the messages with the account', async () => {
   await as(ANA, send(M1, 'Hi'));
   await as(ANA, 'select public.delete_my_account()');
   expect((await db.query('select id from public.messages')).rows).toEqual([]);
+});
+
+it('takes measurements only after the member agrees, keeps them private, and deletes them with the consent', async () => {
+  const save = (cm: number, part = 'waist') => `insert into public.measurements (part, measured_on, cm) values ('${part}', '2026-12-28', ${cm})
+    on conflict (user_id, part, measured_on) do update set part = excluded.part, measured_on = excluded.measured_on, cm = excluded.cm`;
+  const agree = (user: string) => `insert into public.measurement_consent (user_id) values ('${user}')`;
+  const all = 'select part, cm::float from public.measurements order by part';
+  await expect(as(ANA, save(82))).rejects.toThrow(/foreign key/);
+  await expect(as(BESA, agree(ANA))).rejects.toThrow(/row-level security/);
+  await as(ANA, agree(ANA));
+  await as(ANA, save(82));
+  await as(ANA, save(81.5));
+  await as(ANA, save(98, 'hips'));
+  expect((await as(ANA, all)).rows).toEqual([{ part: 'hips', cm: 98 }, { part: 'waist', cm: 81.5 }]);
+  for (const wrong of [save(5), save(300), save(40, 'nose')]) await expect(as(ANA, wrong)).rejects.toThrow(/check/);
+
+  expect((await as(BESA, all)).rows).toEqual([]);
+  await as(BESA, 'update public.measurements set cm = 60');
+  await as(BESA, 'delete from public.measurements');
+  await as(BESA, 'delete from public.measurement_consent');
+  expect((await as(ANA, all)).rows).toHaveLength(2);
+  await expect(as(ANA, `update public.measurements set user_id = '${BESA}'`)).rejects.toThrow(/permission denied/);
+  await expect(as(null, all)).rejects.toThrow(/permission denied/);
+
+  await as(ANA, 'delete from public.measurement_consent');
+  expect((await db.query('select * from public.measurements')).rows).toEqual([]);
+
+  await as(ANA, agree(ANA));
+  await as(ANA, save(82));
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select * from public.measurement_consent')).rows).toEqual([]);
 });

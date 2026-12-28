@@ -81,6 +81,17 @@ export const workoutNames = {
   'Stërvitje gati: gjithë trupi': 'Ready workout: full body',
   'Orë aerobie shtesë': 'Extra aerobics class',
   'Orë HIIT shtesë': 'Extra HIIT class',
+  'Stërvitje e lirë': 'Free workout',
+  'Ecje': 'Walking',
+  'Ecje me ritëm të ndryshuar': 'Walk with faster minutes',
+  'Vrapim': 'Running',
+  'Biçikletë': 'Cycling',
+  'Ecje në mal': 'Hiking',
+  'Kërcim me litar': 'Jump rope',
+  'Vallëzim': 'Dancing',
+  'Futboll': 'Football',
+  'Joga': 'Yoga',
+  'Aktivitet tjetër': 'Other activity',
 };
 
 /** True for the Albanian name of a workout and for its English one. */

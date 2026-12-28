@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { soreAreas } from '../account/options';
 import { reloadProgramChanges } from '../account/programChanges';
 import { errorMessage } from '../account/messages';
@@ -8,12 +8,17 @@ import { Field, FormError } from '../components/FormParts';
 import { Sheet } from '../components/Sheet';
 import { library } from '../data/library';
 import { fitsRule, programRules, ruleText, type Rule } from '../data/programRules';
+import { todayIso } from '../lib/date';
 import { problemOf } from '../lib/programChanges';
 import { AdminPage } from './AdminPages';
+import { canBuild, followBuilds, isStuck, startBuild, stepOf, type BuildProblem, type BuildStep } from './building';
 import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type ReadingProblem, type Source } from './data';
-import { formatDay } from './format';
-import { Nothing } from './Parts';
-import { checkReadings, startReading } from './reading';
+import { AdminIcon } from './AdminIcon';
+import { download } from './download';
+import { formatDay, formatMoment } from './format';
+import { Nothing, State, type Tone } from './Parts';
+import { checkReadings, startReading, type Pages } from './reading';
+import { Cancelled } from './upload';
 import { useLoad } from './useLoad';
 import { t } from '../i18n';
 
@@ -40,6 +45,23 @@ const problems: Record<ReadingProblem, string> = {
 const isReading = ({ reading }: Source) => reading?.finished === false;
 const CHECK_EVERY = 60_000;
 
+/** GitHub answers 60 times an hour. */
+const FOLLOW_EVERY = 120_000;
+
+const buildProblems: Record<BuildProblem, string> = {
+  limit: t('Claude ka arritur kufirin për tani. Provoje pas një ore.'),
+  key: t('Butoni nuk e nis dot Claude. Shkruaji te projekti, p.sh. "Ndërto nr. 7".'),
+  unsure: t('Nuk erdhi përgjigje. Shiko te projekti nëse Claude ka nisur.'),
+  failed: t('Nuk u nis. Provoje përsëri.'),
+};
+/** What happens with an accepted idea, in the order of the list: what needs the super admin comes first. */
+const buildSteps: { step: BuildStep; title: string; tone: Tone; state: string }[] = [
+  { step: 'ready', title: t('Gati, presin po-në tënde'), tone: 'new', state: t('Gati') },
+  { step: 'building', title: t('Po ndërtohen'), tone: 'wait', state: t('Po ndërtohet') },
+  { step: 'waiting', title: t('Presin të ndërtohen'), tone: 'off', state: t('Pret') },
+  { step: 'live', title: t('Janë në faqe'), tone: 'good', state: t('Në faqe') },
+];
+
 export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   // The cards show the numbers that count now, so the approved changes come first.
   const { data, error, reload } = useLoad(async () => {
@@ -63,7 +85,36 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     return () => { gone = true; clearInterval(timer); };
   }, [isSuper, reading, reload]);
 
+  // Whether the button can start Claude, and how far the ideas are.
+  const [canStart, setCanStart] = useState(false);
+  useEffect(() => {
+    if (isSuper) void canBuild().then(setCanStart);
+  }, [isSuper]);
+  const latest = useRef<Proposal[]>([]);
+  latest.current = data?.proposals ?? [];
+  const building = latest.current.some((p) => ['building', 'ready'].includes(stepOf(p)));
+  useEffect(() => {
+    if (!isSuper || !building) return;
+    let gone = false;
+    // Without an answer from GitHub, the page shows what it knew.
+    const follow = async () => {
+      const changed = await followBuilds(latest.current).catch(() => false);
+      if (changed && !gone) await reload();
+    };
+    void follow();
+    const timer = setInterval(follow, FOLLOW_EVERY);
+    return () => { gone = true; clearInterval(timer); };
+  }, [isSuper, building, reload]);
+
   const [message, setMessage] = useState('');
+  // Says it when a source was read while the page was open.
+  const wasReading = useRef<string[]>([]);
+  useEffect(() => {
+    if (!data) return;
+    const ready = data.sources.filter((s) => wasReading.current.includes(s.id) && s.read_at);
+    wasReading.current = data.sources.filter(isReading).map((s) => s.id);
+    if (ready.length) setMessage(ready.map(({ title, proposals }) => t('Claude e lexoi "{title}": {n} {n:propozim|propozime}.', { title, n: proposals })).join(' '));
+  }, [data]);
   // It floats over the page, so it goes away by itself.
   useEffect(() => {
     if (!message) return;
@@ -72,13 +123,16 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
   }, [message]);
   const done = async (text: string) => { await reload(); setMessage(text); };
 
+  const [saving, setSaving] = useState(false);
   // A long book is cut into parts here first, which takes a moment.
   const [sending, setSending] = useState<string[]>([]);
+  const [pages, setPages] = useState<Record<string, Pages>>({});
+  useKeepOpen(sending.length > 0);
   const [failed, setFailed] = useState<Record<string, string>>({});
   const read = async (sources: Source[]) => {
     setSending((ids) => [...ids, ...sources.map((s) => s.id)]);
     for (const source of sources) {
-      const problem = await startReading(source).then((found) => (found ? problems[found] : ''), errorMessage);
+      const problem = await startReading(source, (now) => setPages((all) => ({ ...all, [source.id]: now }))).then((found) => (found ? problems[found] : ''), errorMessage);
       setFailed((all) => ({ ...all, [source.id]: problem }));
       await reload();
       setSending((ids) => ids.filter((id) => id !== source.id));
@@ -88,7 +142,7 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     if (!automatic) return done(t('U ruajt. Tani shkruaji Claude te projekti: "Lexo burimet e reja".'));
     const before = new Set(data?.sources.map((s) => s.id));
     const { sources } = await loadKnowledge();
-    await done(t('U ruajt. Claude po e lexon. Kjo zgjat zakonisht deri në një orë, dhe mund ta mbyllësh faqen kur të shkruajë "Po lexohet".'));
+    await done(t('U ruajt. Tani po përgatitet për lexim.'));
     void read(sources.filter((s) => !before.has(s.id) && !s.read_at));
   };
 
@@ -100,21 +154,25 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     { title: t('Ide të reja për faqen'), about: t('Pasi t’i pranosh, duhen ndërtuar.'), list: open.filter((p) => p.kind === 'option') },
     { title: t('Me shënimin tënd'), about: t('Shkruaji Claude te projekti: "Rregullo propozimet me shënim".'), list: all.filter((p) => p.status === 'commented') },
   ].filter(({ list }) => list.length > 0);
-  const toBuild = (p: Proposal) => p.kind === 'option' && !p.built_at;
+  const ideas = all.filter((p) => p.kind === 'option' && p.status === 'approved');
   const decided = [
-    { title: (count: number) => t('Për t’u ndërtuar: {count}', { count }), about: t('Zgjidh një dhe shkruaji Claude te projekti, p.sh. "Ndërto nr. 7".'), list: all.filter((p) => p.status === 'approved' && toBuild(p)) },
-    { title: (count: number) => t('Vlejnë tani: {count}', { count }), about: null, list: all.filter((p) => p.status === 'approved' && !toBuild(p)) },
-    { title: (count: number) => t('Nuk u pranuan: {count}', { count }), about: null, list: all.filter((p) => p.status === 'declined') },
+    { title: (count: number) => t('Vlejnë tani: {count}', { count }), list: all.filter((p) => p.status === 'approved' && p.kind !== 'option') },
+    { title: (count: number) => t('Nuk u pranuan: {count}', { count }), list: all.filter((p) => p.status === 'declined') },
   ].filter(({ list }) => list.length > 0);
 
   return (
-    <AdminPage title={t('Njohuritë')} more={automatic && data && t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })} error={error} loading={!data}>
+    <AdminPage title={t('Njohuritë')} more={data && (
+      <>
+        {automatic && <span>{t('Leximi këtë muaj: ${spent} nga ${limit}.', { spent: data.spent.toFixed(2), limit: data.limit })}</span>}
+        <button type="button" className="button button--quiet button--small" onClick={() => setSaving(true)}><AdminIcon name="down" />{t('Shkarko njohuritë')}</button>
+      </>
+    )} error={error} loading={!data}>
       <p className="knowledge__message" role="status">{message}</p>
       <div className="adm-split adm-split--knowledge">
         <div>
           <section className="adm-panel">
             <h2>{isSuper ? t('Presin vendimin tënd: {count}', { count: open.length }) : t('Presin vendimin e super adminit: {count}', { count: open.length })}</h2>
-            {waiting.length === 0 && <Nothing icon="idea">{t('Asnjë propozim i ri. Shto një burim.')}</Nothing>}
+            {waiting.length === 0 && (ideas.length > 0 ? <p className="muted">{t('Asnjë propozim i ri. Shto një burim.')}</p> : <Nothing icon="idea">{t('Asnjë propozim i ri. Shto një burim.')}</Nothing>)}
             {isSuper && <AcceptAdvice proposals={open} onDone={done} />}
             {waiting.map(({ title, about, list }) => (
               <div key={title} className="knowledge__group">
@@ -124,13 +182,27 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
               </div>
             ))}
           </section>
+          {ideas.length > 0 && (
+            <section className="adm-panel">
+              <h2>{t('Idetë e pranuara')}</h2>
+              <p className="muted">{canStart ? t('Shtyp "Ndërtoje" dhe Claude nis punën. Asgjë nuk del në faqe pa po-në tënde.') : t('Për të nisur një, shkruaji Claude te projekti, p.sh. "Ndërto nr. 7".')}</p>
+              {buildSteps.map(({ step, title, tone, state }) => {
+                const list = ideas.filter((p) => stepOf(p) === step);
+                return list.length > 0 && (
+                  <div key={step} className="knowledge__group">
+                    <h3>{title}: {list.length}</h3>
+                    <ul className="day-list">{list.map((p) => <Idea key={p.id} proposal={p} step={step} state={<State tone={tone}>{state}</State>} canStart={canStart} isSuper={isSuper} onDone={done} />)}</ul>
+                  </div>
+                );
+              })}
+            </section>
+          )}
           {decided.length > 0 && (
             <section className="adm-panel">
               <h2>{t('Të vendosura')}</h2>
-              {decided.map(({ title, about, list }) => (
+              {decided.map(({ title, list }) => (
                 <details key={list[0].id} className="knowledge__decided">
                   <summary>{title(list.length)}</summary>
-                  {about && <p className="muted">{about}</p>}
                   <ul className="day-list">{list.map((p) => <Decided key={p.id} proposal={p} isSuper={isSuper} onDone={done} />)}</ul>
                 </details>
               ))}
@@ -144,11 +216,101 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
           <h2>{t('Burimet')}</h2>
           {data?.sources.length === 0 && <p className="muted">{t('Ende asnjë burim.')}</p>}
           <ul className="day-list">{data?.sources.map((s) => (
-            <SourceRow key={s.id} source={s} sending={sending.includes(s.id)} problem={failed[s.id] || (s.reading?.error ? problems[s.reading.error] : null)} onRead={automatic ? () => read([s]) : undefined} onDeleted={() => done('')} />
+            <SourceRow key={s.id} source={s} sending={sending.includes(s.id)} pages={pages[s.id]} problem={failed[s.id] || (s.reading?.error ? problems[s.reading.error] : null)} onRead={automatic ? () => read([s]) : undefined} onDeleted={() => done('')} />
           ))}</ul>
         </section>
       </div>
+      {saving && <SaveKnowledge onClose={() => setSaving(false)} />}
     </AdminPage>
+  );
+}
+
+const fileKinds = {
+  page: { icon: 'book', name: t('Për ta lexuar'), about: t('Hapet në çdo shfletues dhe mund të printohet') },
+  json: { icon: 'open', name: t('Për një faqe tjetër'), about: t('Të njëjtat njohuri si të dhëna (JSON)') },
+} as const;
+
+/** One file with the rules in the code and the approved proposals together. */
+function SaveKnowledge({ onClose }: { onClose: () => void }) {
+  const kind = useRef<keyof typeof fileKinds>('page');
+  const [saved, setSaved] = useState('');
+  const { busy, error, submit } = useSubmit(async () => {
+    setSaved('');
+    // The newest decisions count, also when another admin made them. The rules in words are only loaded here.
+    const [{ knowledgeJson, knowledgePage }, { proposals, sources }] = await Promise.all([import('./knowledgeFile'), loadKnowledge(), reloadProgramChanges()]);
+    const today = todayIso();
+    const asPage = kind.current === 'page';
+    const name = `trupi365-${t('njohurite')}-${today}.${asPage ? 'html' : 'json'}`;
+    download(name, (asPage ? knowledgePage : knowledgeJson)({ proposals, sources, today }), asPage ? 'text/html' : 'application/json');
+    setSaved(t('U shkarkua: {name}. E gjen te shkarkimet e pajisjes.', { name }));
+  });
+  return (
+    <Sheet title={t('Shkarko njohuritë')} onClose={onClose}>
+      <p>{t('Të gjitha rregullat e stërvitjes dhe propozimet e miratuara, me arsyet dhe burimet.')}</p>
+      <div className="knowledge__add knowledge__save">
+        {(Object.keys(fileKinds) as (keyof typeof fileKinds)[]).map((id) => (
+          <button key={id} type="button" disabled={busy} onClick={() => { kind.current = id; submit(); }}>
+            <AdminIcon name={fileKinds[id].icon} />
+            <span><b>{fileKinds[id].name}</b><small>{fileKinds[id].about}</small></span>
+          </button>
+        ))}
+      </div>
+      <p role="status">{busy ? t('Po shkarkohet…') : saved}</p>
+      <FormError message={error} />
+    </Sheet>
+  );
+}
+
+interface Upload {
+  id: string;
+  file: File;
+  step: 'waiting' | 'sending' | 'failed';
+  /** Bytes. */
+  sent: number;
+  stop: AbortController;
+}
+const newUpload = (file: File): Upload => ({ id: crypto.randomUUID(), file, step: 'waiting', sent: 0, stop: new AbortController() });
+
+/** Asks before the tab is closed while something is still being sent from this computer. */
+function useKeepOpen(busy: boolean) {
+  useEffect(() => {
+    if (!busy) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [busy]);
+}
+
+const megabytes = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
+
+/** A bar with what is happening above it. Without a value, nobody knows how much is left, and the bar only shows that it goes on. */
+function Progress({ label, value, note }: { label: string; value?: number; note: string }) {
+  const percent = value === undefined ? undefined : Math.floor(value * 100);
+  return (
+    <div className="knowledge__progress">
+      <p><b>{label}</b>{percent !== undefined && <span>{percent}%</span>}</p>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={percent === undefined ? undefined : { width: `${percent}%` }} /></div>
+      <small>{note}</small>
+    </div>
+  );
+}
+
+function UploadRow({ upload: { file, step, sent }, canRetry, onCancel, onRetry }: { upload: Upload; canRetry: boolean; onCancel: () => void; onRetry: () => void }) {
+  const all = megabytes(file.size);
+  const sentAll = sent >= file.size;
+  return (
+    <li>
+      <b>{file.name}</b>
+      {step === 'waiting' && <small>{t('Pret radhën. {all} MB.', { all })}</small>}
+      {step === 'sending' && (sentAll
+        ? <Progress label={t('Po ruhet…')} note={t('Skedari mbërriti. Edhe një çast.')} />
+        : <Progress label={t('Po ngarkohet…')} value={sent / file.size} note={t('{sent} nga {all} MB. Mos e mbyll faqen.', { sent: megabytes(sent), all })} />)}
+      {step === 'failed' && <FormError message={t('Nuk u ngarkua. Kontrollo internetin dhe provo përsëri.')} />}
+      <span className="knowledge__row-buttons">
+        {step === 'failed' && <button type="button" className="button button--accent" disabled={!canRetry} aria-label={t('Provo përsëri: {name}', { name: file.name })} onClick={onRetry}>{t('Provo përsëri')}</button>}
+        {!(step === 'sending' && sentAll) && <button type="button" className="button button--quiet" aria-label={t('Anulo: {name}', { name: file.name })} onClick={onCancel}>{t('Anulo')}</button>}
+      </span>
+    </li>
   );
 }
 
@@ -156,11 +318,35 @@ function AddSource({ onDone }: { onDone: () => Promise<void> }) {
   const input = useRef<HTMLInputElement>(null);
   const [writing, setWriting] = useState<'link' | 'note' | null>(null);
   const [tooBig, setTooBig] = useState<string | null>(null);
-  const chosen = useRef<File[]>([]);
-  const { busy, error, submit } = useSubmit(async () => {
-    for (const file of chosen.current) await addFile(file);
-    await onDone();
-  });
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const busy = uploads.some((u) => u.step === 'waiting' || u.step === 'sending');
+  useKeepOpen(busy);
+
+  const change = (id: string, values: Partial<Upload>) => setUploads((all) => all.map((u) => (u.id === id ? { ...u, ...values } : u)));
+  const remove = (id: string) => setUploads((all) => all.filter((u) => u.id !== id));
+  /** One after the other. A file that fails doesn't stop the rest. */
+  const send = async (list: Upload[]) => {
+    let saved = 0;
+    for (const { id, file, stop } of list) {
+      if (stop.signal.aborted) continue;
+      change(id, { step: 'sending' });
+      try {
+        await addFile(file, (sent) => change(id, { sent }), stop.signal);
+        saved += 1;
+        remove(id);
+      } catch (e) {
+        if (e instanceof Cancelled) remove(id);
+        else change(id, { step: 'failed' });
+      }
+    }
+    if (saved > 0) await onDone();
+  };
+  const cancel = ({ id, stop }: Upload) => { stop.abort(); remove(id); };
+  const retry = ({ id, file }: Upload) => {
+    const again = newUpload(file);
+    setUploads((all) => all.map((u) => (u.id === id ? again : u)));
+    void send([again]);
+  };
 
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = [...(event.target.files ?? [])];
@@ -169,12 +355,13 @@ function AddSource({ onDone }: { onDone: () => Promise<void> }) {
     const big = picked.find((f) => f.size > MAX_FILE_MB * 1024 * 1024);
     setTooBig(big ? t('Skedari "{name}" është më i madh se {mb} MB. Ndaje në pjesë, ose vendose te Google Drive dhe shto lidhjen.', { name: big.name, mb: MAX_FILE_MB }) : null);
     if (big || !picked.length) return;
-    chosen.current = picked;
-    submit();
+    const list = picked.map(newUpload);
+    setUploads((all) => [...all, ...list]);
+    void send(list);
   };
 
   const buttons = [
-    { kind: 'file', about: busy ? t('Po ngarkohet…') : t('Libër PDF, dokument ose foto'), press: () => input.current?.click() },
+    { kind: 'file', about: t('Libër PDF, dokument ose foto'), press: () => input.current?.click() },
     { kind: 'link', about: t('Artikull, faqe ose Google Drive'), press: () => setWriting('link') },
     { kind: 'note', about: t('Shkruaj çfarë di nga përvoja'), press: () => setWriting('note') },
   ] as const;
@@ -190,7 +377,8 @@ function AddSource({ onDone }: { onDone: () => Promise<void> }) {
         ))}
       </div>
       <input ref={input} type="file" hidden multiple accept=".pdf,.doc,.docx,.txt,.md,.epub,.ppt,.pptx,.xls,.xlsx,image/*" onChange={choose} />
-      <FormError message={tooBig ?? error} />
+      <FormError message={tooBig} />
+      {uploads.length > 0 && <ul className="knowledge__uploads">{uploads.map((u) => <UploadRow key={u.id} upload={u} canRetry={!busy} onCancel={() => cancel(u)} onRetry={() => retry(u)} />)}</ul>}
       {writing && <WriteSource kind={writing} onClose={() => setWriting(null)} onDone={async () => { setWriting(null); await onDone(); }} />}
     </>
   );
@@ -347,7 +535,7 @@ function AcceptAdvice({ proposals, onDone }: { proposals: Proposal[]; onDone: (m
   );
 }
 
-const yesText = (p: Proposal) => (p.kind === 'option' ? t('U pranua. E gjen te "Për t’u ndërtuar".') : t('U miratua. Vlen për programet nga hapja tjetër e faqes.'));
+const yesText = (p: Proposal) => (p.kind === 'option' ? t('U pranua. E gjen te "Idetë e pranuara".') : t('U miratua. Vlen për programet nga hapja tjetër e faqes.'));
 
 function ChangeNumber({ id, rule, value, onDone }: { id: number; rule: Rule; value: number | readonly number[]; onDone: () => Promise<void> }) {
   const one = typeof value === 'number';
@@ -396,6 +584,47 @@ function Comment({ id, saved, onDone, onClose }: { id: number; saved: string; on
   );
 }
 
+interface IdeaProps extends ProposalProps { step: BuildStep; state: ReactNode; canStart: boolean }
+
+/** An accepted idea, with the one thing the super admin can do with it now. */
+function Idea({ proposal: p, step, state, canStart, isSuper, onDone }: IdeaProps) {
+  const [problem, setProblem] = useState<BuildProblem>();
+  const start = useSubmit(async () => {
+    const found = await startBuild(p.id);
+    setProblem(found);
+    await onDone(found ? '' : t('U nis. Claude po e ndërton në një bisedë të re te projekti.'));
+  });
+  const undo = useSubmit(async () => {
+    await decideProposal(p.id, 'open');
+    await onDone(t('U kthye te propozimet që presin.'));
+  });
+  const about = {
+    waiting: p.reason,
+    building: p.build_started_at && t('Nisi më {moment}. Claude të shkruan kur të jetë gati.', { moment: formatMoment(p.build_started_at) }),
+    ready: t('Shikoje te biseda dhe thuaj po ose çfarë duhet ndryshuar.'),
+    live: p.built_at && t('Që nga {day}.', { day: formatDay(p.built_at) }),
+  }[step];
+  const stuck = isStuck(p);
+  const busy = start.busy || undo.busy;
+  return (
+    <li className="knowledge__idea">
+      <span>
+        <b><span className="knowledge__number">{numberOf(p)}</span> {p.title}</b>
+        <small>{stuck ? t('Claude nuk ka dërguar gjë ende. Shiko bisedën, ose nise përsëri.') : about}</small>
+        <FormError message={start.error ?? undo.error ?? (problem ? buildProblems[problem] : null)} />
+      </span>
+      {state}
+      {isSuper && step !== 'live' && (
+        <span className="knowledge__row-buttons">
+          {canStart && (step === 'waiting' || stuck) && <button type="button" className="button button--accent" disabled={busy} aria-label={t('Ndërtoje: {name}', { name: p.title })} onClick={() => start.submit()}>{start.busy ? t('Po niset…') : stuck ? t('Nise përsëri') : t('Ndërtoje')}</button>}
+          {p.build_url && <a className={step === 'ready' ? 'button button--accent' : 'button button--quiet'} href={p.build_url} target="_blank" rel="noreferrer" aria-label={t('Hap bisedën: {name}', { name: p.title })}>{t('Hap bisedën')}</a>}
+          {step === 'waiting' && <button type="button" className="button button--quiet" disabled={busy} aria-label={t('Ktheje prapa: {name}', { name: p.title })} onClick={() => undo.submit()}>{t('Ktheje prapa')}</button>}
+        </span>
+      )}
+    </li>
+  );
+}
+
 function Decided({ proposal: p, isSuper, onDone }: ProposalProps) {
   const { busy, error, submit } = useSubmit(async () => {
     await decideProposal(p.id, 'open');
@@ -414,9 +643,16 @@ function Decided({ proposal: p, isSuper, onDone }: ProposalProps) {
   );
 }
 
-interface SourceProps { source: Source; sending: boolean; problem: string | null; onRead?: () => void; onDeleted: () => Promise<void> }
+/** Claude reads the parts of a book in any order and tells nothing until the end, so only the time is known. */
+function readingFor(start: string): string {
+  const minutes = Math.floor((Date.now() - Date.parse(start)) / 60_000);
+  const since = minutes < 1 ? t('Sapo nisi.') : minutes < 60 ? t('Nisi para {minutes} min.', { minutes }) : t('Nisi më {moment}.', { moment: formatMoment(start) });
+  return `${since} ${t('Zgjat zakonisht deri në një orë. Mund ta mbyllësh faqen.')}`;
+}
 
-function SourceRow({ source, sending, problem, onRead, onDeleted }: SourceProps) {
+interface SourceProps { source: Source; sending: boolean; pages?: Pages; problem: string | null; onRead?: () => void; onDeleted: () => Promise<void> }
+
+function SourceRow({ source, sending, pages, problem, onRead, onDeleted }: SourceProps) {
   const { kind, title, url, body, file_path, created_at, read_at, proposals } = source;
   const busy = sending || isReading(source);
   const [open, setOpen] = useState(false);
@@ -440,7 +676,7 @@ function SourceRow({ source, sending, problem, onRead, onDeleted }: SourceProps)
         <b>{title}</b>
         <small>{[sourceKinds[kind], formatDay(created_at), read_at && t('{n} {n:propozim|propozime}', { n: proposals })].filter(Boolean).join('. ')}</small>
       </span>
-      <span className={read_at ? 'tag tag--good' : busy ? 'tag' : 'tag tag--warn'}>{read_at ? t('U lexua') : sending ? t('Po dërgohet…') : busy ? t('Po lexohet') : t('Pret leximin')}</span>
+      {!busy && <span className={read_at ? 'tag tag--good' : 'tag tag--warn'}>{read_at ? t('U lexua') : t('Pret leximin')}</span>}
       <span className="knowledge__row-buttons">
         {onRead && !read_at && !busy && <button type="button" className="button button--accent" aria-label={t('Lexo: {name}', { name: title })} onClick={onRead}>{t('Lexoje')}</button>}
         {kind === 'link'
@@ -449,6 +685,10 @@ function SourceRow({ source, sending, problem, onRead, onDeleted }: SourceProps)
         {!busy && <button type="button" className="button button--quiet" aria-label={t('Fshi: {name}', { name: title })} onClick={() => setAsking(true)}>{t('Fshi')}</button>}
       </span>
       <FormError message={show.error ?? (busy ? null : problem)} />
+      {sending && (pages && pages.done < pages.all
+        ? <Progress label={t('Po përgatitet për lexim')} value={pages.done / pages.all} note={t('Faqja {done} nga {all}. Mos e mbyll faqen.', { ...pages })} />
+        : <Progress label={t('Po i dërgohet Claude')} note={t('Zgjat pak. Mos e mbyll faqen.')} />)}
+      {!sending && isReading(source) && <Progress label={t('Claude po e lexon')} note={readingFor(source.reading!.started_at)} />}
       {open && <Sheet title={title} onClose={() => setOpen(false)}><p className="knowledge__note">{body}</p></Sheet>}
       {asking && (
         <Sheet title={t('Fshi burimin')} onClose={() => setAsking(false)}>

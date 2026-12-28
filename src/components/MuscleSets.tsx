@@ -19,15 +19,17 @@ interface Props {
   exercises: WorkoutSets[];
   /** Names the muscles with little work. Not for a personal program, because members can't change that one. */
   pointOut: boolean;
+  /** The time that the sets are from. */
+  note?: string;
 }
 
 /** The weekly sets of every muscle, as bars. */
-export function MuscleSets({ exercises, pointOut }: Props) {
+export function MuscleSets({ exercises, pointOut, note = t('gjithë java') }: Props) {
   const overview = weeklyOverview(exercises);
   const forgotten = overview.filter((m) => m.sets < LOW_SETS).map((m) => m.name.toLowerCase());
   return (
     <>
-      <PanelTitle title={t('Seri për muskul')} note={t('gjithë java')} />
+      <PanelTitle title={t('Seri për muskul')} note={note} />
       <ul className="muscle-bars">
         {overview.map((m) => (
           <li key={m.id} className={m.sets < LOW_SETS ? 'is-low' : undefined}>
@@ -35,7 +37,7 @@ export function MuscleSets({ exercises, pointOut }: Props) {
             <span className="muscle-bars__track" aria-hidden="true">
               <span style={{ width: `${Math.min(100, (m.sets / FULL_BAR) * 100)}%` }} />
             </span>
-            <b>{formatNumber(m.sets)}</b>
+            <b>{formatNumber(Math.round(m.sets * 2) / 2)}</b>
           </li>
         ))}
       </ul>

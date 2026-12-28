@@ -29,9 +29,17 @@ The exercise search is the same on `/ushtrimet`, in "Shto ushtrime" and in the a
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
+## Rhythm and breathing
+
+Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`). Members don't see seconds, because the trainer says nobody follows them. `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
+
 ## Rest days
 
 "Java ime" offers two or three things for a day without a workout (`src/lib/restDay.ts`, shown by `src/components/RestDay.tsx`). The trainer approved the rules on 28 December 2026, so ask before changing them. Classes started there are saved under the names in `extraClassNames`, and never count as a planned workout.
+
+### A walk with faster minutes
+
+The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
 
 ## Languages
 
@@ -49,6 +57,10 @@ Classes and the starting test play the kind of sound the member chose under "Zë
 ## Help balloons
 
 New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.
+
+## The first day at the gym
+
+`/dita-e-pare` tells beginners what to bring and where to start. "Java ime" offers it to beginners who train at the gym, until their first saved workout (`src/lib/firstDay.ts`). The warm-up minutes and the advice on the first weight come from the program, so they change with it.
 
 ## Swimming
 
@@ -116,15 +128,38 @@ Members choose one of 40 drawn people on "Profili im". `profiles.avatar` keeps w
 
 The page `/progresi` reads the saved workouts and the weight notes (`weight_notes`, one a day at most). `src/lib/goal.ts` has its rules: who may aim for a weight, the lowest one, and how an exercise is compared from week to week. Two triggers keep `profiles.weight_kg` the same as the newest note, so a weight typed on "Profili im" is a note too. No admin function reads the notes or the target weight, and the privacy page says so: change both together.
 
+### Records, reports and measurements
+
+In `workouts.exercises`, `sets` holds only the sets that count, so nothing else has to filter them. Warm-ups are next to them in `warmUps`. A set may have a `type` (`drop` or `failure`) and an `rpe` from 6 to 10, and an exercise a `note` and a `superset` number that it shares with its partners. A drop set never lowers the next weight. Weights are always saved in kilograms: `src/lib/units.ts` turns them into pounds for members who chose them, on the device only. The rest clock (`src/lib/restChoice.ts`) is kept on the device too. The words, tiredness and energy a member adds on the summary page are the columns `note`, `tiredness` and `recovery`. No admin function returns them, and the privacy page says so: change both together.
+
+Walks, runs and the other activities in `src/data/activities.ts` are saved as a workout with one exercise of the kind `clock`, with `seconds` and maybe `meters`. They come on top of the week and never take the place of a planned workout. The warm-up steps are in `src/lib/warmUp.ts`, with the one light set that each planned workout puts before its first exercise with a weight (`light` on the set, whose weight follows the working weight until it is ticked), and the plates in `src/lib/plates.ts`.
+
+`src/lib/records.ts` says what a record is: more weight, else more repetitions with this weight or more, else more seconds. The first workout with an exercise breaks none. The estimated maximum comes from sets of up to 12 repetitions. Repetitions for each side count twice in the total weight, and the weight counts the way the member typed it. `src/lib/reports.ts` has the weeks, months and the balance of push and pull, which uses the trainer's rule in `src/lib/pushPull.ts`. The pages are in `src/pages/ReportPages.tsx`.
+
+Body measurements (`measurements`) need a row in `measurement_consent`, and deleting that row deletes every one. No admin function reads them and no program uses them, and the privacy page says so: change both together.
+
 ### The year
 
-The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. Keep weight, health and sleep off that picture.
+The page `/viti` draws the year as the number 365, one square for each day, from the saved workouts alone. `src/lib/year.ts` has its rules: the order of the squares, the extra one in a leap year, the colors and the strongest month. It has a button for every year with a saved workout. From December members can share a picture of it, also of earlier years, which `src/lib/yearCard.ts` draws in the browser. It names the weight lifted and two exercises. Keep the member's own weight, measurements, health and sleep off it.
+
+### Members' own programs
+
+`/programi-im` lists the member's programs by folder. At most one is in use (a unique index sees to it), and `use_own_program` switches. A program is one row of `own_programs`:
+
+- `days`: the workouts. An exercise can have a `rule` for how it gets harder (`src/lib/ownRules.ts`): a fixed increase, a percentage of the maximum, a few more repetitions, or nothing. Without a rule, the site suggests the weight as in its own programs.
+- `plan`: phases of some weeks each (`src/lib/ownPlan.ts`), counted by Mondays from `started_on`, and `turns` for workouts that take turns, as in 5×5 (`src/lib/ownTemplates.ts`).
+
+`ownWeek` works out the week of today from both, and puts the weight of a rule in `advice` of the exercise, which the workout page then shows in place of its usual suggestion. Members who start gently, from 65 or with a doctor's yes never get heavy phases or more sets.
+
+`lift_maxes` has the maxima the member typed. Without one, the best set of the last 12 weeks gives an estimate. `/forca` has the total of the three lifts, the competition (`competitions`) with its attempts, and the plan until then (`src/lib/powerlifting.ts`).
+
+`own_exercises` has the exercises a member added. Their ids begin with `mine-`, and `src/data/memberExercises.ts` holds them once loaded, so names, muscles and weights are found like those of the library. Taking one out only hides it, because old workouts still need it.
 
 ### Review of a member's own program
 
 Members choose from the whole library. Exercises that the site's own programs don't use have their type, level, painful areas and who should not see them in `src/data/ownExtras.ts`, which the trainer approved. A new exercise in the library needs a row there, or `ownProgram.test.ts` fails.
 
-While a member builds "Programi im", `src/lib/review.ts` checks it in the browser against fixed rules, without AI: sets, balance, recovery, level and health, reps and rest, time and order. Every limit is a named number at the top of that file. A remark is high, middle or low and always has a button that fixes it, and `review.test.ts` checks that those buttons lead from any program to the A. The site's own programs must never get a high remark, so run that test after changing a rule or a program. Saving is always possible; a high remark only asks once more. Nothing of the review is stored.
+While a member builds a program, `src/lib/review.ts` checks it in the browser against fixed rules, without AI: sets, balance, recovery, level and health, reps and rest, time and order. Every limit is a named number at the top of that file. A remark is high, middle or low and always has a button that fixes it, and `review.test.ts` checks that those buttons lead from any program to the A. The site's own programs must never get a high remark, so run that test after changing a rule or a program. Saving is always possible; a high remark only asks once more. Nothing of the review is stored.
 
 ### The order of the week
 
@@ -151,13 +186,17 @@ On "Njohuritë" (`/admin/njohurite`) admins add files, links and notes. There ar
 - By itself: the Edge Function `supabase/functions/read-sources` sends the source to Claude as a message batch, paid with the trainer's own API key in the function secret `ANTHROPIC_API_KEY`. It starts when the super admin adds a source. The page asks every minute whether it is done, and also when it is opened later. `reading_limit()` in the database is the most it may cost in a calendar month. Books are cut into parts of 150 pages in the browser. The function is not part of the build: after a change, paste the file into the function `read-sources` in the Supabase dashboard and deploy it, with "Verify JWT" on.
 - By hand, when that secret is missing or the money has run out: Claude reads the new sources when the trainer asks in the project, adds its proposals in the SQL Editor, and sets `read_at` of the source.
 
-The super admin approves, changes or declines each one, and can take it back. The number on the page is the `id` of the proposal. Fill in `advice` (`yes` or `no`) and `advice_why` too: the page shows them, and the super admin can accept all advice at once. When an accepted option goes live, set its `built_at`, so it leaves the list to be built.
+The super admin approves, changes or declines each one, and can take it back. The number on the page is the `id` of the proposal. Fill in `advice` (`yes` or `no`) and `advice_why` too: the page shows them, and the super admin can accept all advice at once.
+
+An accepted option has to be built. The super admin presses "Ndërtoje" beside it: the Edge Function `supabase/functions/build-idea` starts a scheduled task of the project on claude.ai, which opens a new conversation there and builds the idea. The function needs the secrets `BUILD_FIRE_URL` and `BUILD_FIRE_TOKEN`, from the API trigger of that task, and is deployed by hand like `read-sources`. Without them the page says to ask in the project. The page follows the work on GitHub (`src/admin/building.ts`): put `<!-- trupi365-idea: 28 -->`, with the number of the idea, in the description of the pull request that finishes it. Once that is merged, the page sets `built_at`. For an idea that was not started with the button, set `built_at` by hand.
 
 - `kind = 'rule'`, `change = {"rule": "rest.strength", "value": 180}`: a number from `src/data/programRules.ts`, or two for repetitions. Numbers outside its limits are ignored.
 - `kind = 'exercise'`, `change = {"exercise": "weightedPlank", "beside": ["plank"], "load": "hold", "needs": ["gym"], "avoid": ["back"]}`: an exercise from `src/data/moreExercises.ts` that some members get instead of the ones in `beside`. Always fill in `avoid`, the painful areas that rule it out.
 - `kind = 'option'`, no `change`: something new for the site, which still has to be built.
 
 `src/lib/programChanges.ts` puts the approved changes on top of the rules in the code. Rules for pain, pregnancy, the weeks after a birth and ages from 65 are only changed in the code. Write titles and reasons in Albanian and in own words, with the page of the source in `origin`, and never copy text from books.
+
+"Shkarko njohuritë" on the same page saves the rules in the code and the approved proposals in one file (`src/admin/knowledgeFile.ts`): a page to read, or JSON for another site. The rules in words are in `src/data/knowledge`, one file for each language, with the numbers read from the code. When a rule changes, change its words there too. In the JSON, ids stay the same. Raise `VERSION` when a site that reads it has to change.
 
 ## Hosting
 
@@ -166,7 +205,7 @@ Cloudflare Workers serves the built files on trupi365.com, set up in `wrangler.j
 An update replaces the built files, and pages that are still open ask for the old ones. Three things keep them from going blank:
 
 - `worker/index.ts` answers "not found" for a missing file under `/assets/`. Without it, Cloudflare sends the home page in its place, and the browser keeps that for a year.
-- `public/reload.js` opens the page again, a few times at most, when a file it starts with is missing. Its two texts are in the file itself.
+- `public/reload.js` opens the page again, a few times at most, when a file it starts with is missing, the English texts included. Its two texts are in the file itself.
 - `lazyPart` does the same, once a minute at most, for parts that load later. Use it instead of React's `lazy`. When a part still does not open, `PageProblem` shows a message.
 
 A tab that stays open keeps running the old version. `useNewVersion` looks for a newer one when someone comes back to the tab or changes page, and loads it with the next change of page, so nothing half filled in is lost.

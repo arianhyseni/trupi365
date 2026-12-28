@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import program from '../assets/objects/program.webp';
 import { Poster } from '../components/Poster';
-import { deleteOwnProgram, saveOwnProgram } from '../account/data';
-import { keepOwnDraft, readOwnDraft } from '../account/ownDraft';
+import { deleteOwnProgram, saveMax, saveOwnProgram, trainWith } from '../account/data';
+import { errorMessage } from '../account/messages';
+import { keepOwnDraft, readOwnDraft, type OwnDraft } from '../account/ownDraft';
 import type { Profile, SavedHealth } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
@@ -14,71 +15,97 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { ExerciseName } from '../components/ExerciseName';
 import { FormError, FormPage } from '../components/FormParts';
 import { MuscleSets } from '../components/MuscleSets';
+import { ExerciseStill } from '../components/ExerciseStill';
 import { DoseSheet, NameSheet } from '../components/OwnSheets';
+import { padIcons } from '../components/Pad';
+import { PlanCard, ProgramNameSheet, RuleSheet } from '../components/PlanSheets';
+import { Sheet } from '../components/Sheet';
+import { SupersetSheet } from '../components/WorkoutTools';
 import { Mark, ProgramReview, Seal, verdictTitle } from '../components/ProgramReview';
 import { Rich } from '../components/Rich';
-import { figures } from '../data/figures';
 import { isCardio } from '../data/ownExtras';
 import { shortWeekdays, weekdays } from '../data/plans';
 import { todayIso } from '../lib/date';
-import { isPerSide, mayAdd, minutesOf, moveDay, muscleWork, ownDose, ownLibrary, ownLimits, ownMinutes, ownName, suggestedDose, withMinutes, type OwnDay, type OwnExercise } from '../lib/ownProgram';
+import { partnersOf, withoutLonely } from '../lib/superset';
+import { hasRepeats, infoOf, isPerSide, loggingOf, mayAdd, minutesOf, moveDay, muscleWork, ownDose, ownLimits, ownMinutes, ownName, programName, suggestedDose, withMinutes, withSameNames, type OwnDay, type OwnExercise, type OwnProgram } from '../lib/ownProgram';
+import { ruleText } from '../lib/ownRules';
 import { stageOf, type Stage } from '../lib/program';
 import { checks, missingMuscles, reviewOwn } from '../lib/review';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
 import { t } from '../i18n';
 
-const byId = new Map(ownLibrary.map((e) => [e.id, e]));
+/** The address of a program that is not saved yet. */
+export const NEW_PROGRAM = 'i-ri';
+const empty: OwnDraft = { name: '', folder: '', days: [], plan: null, started_on: null };
 
 export function OwnProgramPage() {
   const { account, error } = useAccount();
   const history = useWorkouts();
+  const { id } = useParams();
   useSportColor(account?.profile?.sport);
   const problem = error ?? history.error;
   if (problem) return <FormPage title={t('Programi im')}><FormError message={problem} /></FormPage>;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
-  const { profile, health, own } = account;
+  const { profile, health, programs, maxes } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;
   if (!mayTrain(health)) return <Navigate to="/java-ime" replace />;
-  return <Builder profile={profile} health={health} saved={own?.days ?? null} stage={stageOf(profile, health, { today: todayIso(), workouts: history.workouts })} />;
+  const saved = programs.find((p) => p.id === id);
+  if (!saved && id !== NEW_PROGRAM) return <Navigate to="/programi-im" replace />;
+  return <Builder key={id} {...{ profile, health, programs, maxes }} saved={saved ?? null} stage={stageOf(profile, health, { today: todayIso(), workouts: history.workouts })} />;
 }
+
+/** The folders the member already has, by name. */
+export const foldersOf = (programs: OwnProgram[]) => [...new Set(programs.map((p) => p.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
 const showReview = () => document.getElementById('review')?.scrollIntoView({ block: 'start' });
 
 interface Props {
   profile: Profile;
   health: SavedHealth | null;
-  /** Null when there is no own program yet. */
-  saved: OwnDay[] | null;
+  /** Null for a new one. */
+  saved: OwnProgram | null;
+  programs: OwnProgram[];
+  maxes: Record<string, number>;
   stage: Stage;
 }
 
-function Builder({ profile, health, saved, stage }: Props) {
+function Builder({ profile, health, saved, programs, stage, ...props }: Props) {
   const userId = useUserId();
   const navigate = useNavigate();
-  const { state } = useLocation() as { state: { days?: OwnDay[] } | null };
-  // A copy of the current week is only the start of a new program.
-  const [kept] = useState(() => readOwnDraft(userId));
-  const [days, setDays] = useState<OwnDay[]>(kept ?? (saved?.length ? saved : state?.days ?? []));
+  const id = saved?.id ?? null;
+  const { state } = useLocation() as { state: { template?: Partial<OwnDraft> } | null };
+  // A template is only the start of a new program. Changes that were already made to it come first.
+  const [kept] = useState(() => readOwnDraft(userId, id));
+  const [draft, setDraft] = useState<OwnDraft>(() => kept ?? saved ?? { ...empty, ...state?.template });
+  const { days, plan } = draft;
   const [changed, setChanged] = useState(kept !== null);
+  const [maxes, setMaxes] = useState(props.maxes);
+  const [maxError, setMaxError] = useState<string | null>(null);
   const [day, setDay] = useState(() => (days.length ? Math.min(...days.map((d) => d.day)) : 0));
-  const [open, setOpen] = useState<'add' | 'name' | { dose: string } | null>(null);
+  const [open, setOpen] = useState<'add' | 'name' | 'program' | { dose: string } | { rule: string } | { superset: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [empty, setEmpty] = useState(false);
+  const [nothing, setNothing] = useState(false);
+  /** The new program that was just saved, until the member says whether to use it now. */
+  const [made, setMade] = useState<string | null>(null);
   /** Asks once more before saving a program with a serious remark. */
   const [asking, setAsking] = useState(false);
   /** The program before the last fix. */
   const [before, setBefore] = useState<OwnDay[] | null>(null);
   const close = () => setOpen(null);
 
+  const keep = (part: Partial<OwnDraft>) => {
+    const next = { ...draft, ...part };
+    setDraft(next);
+    setChanged(true);
+    keepOwnDraft(userId, id, { name: next.name, folder: next.folder, days: next.days, plan: next.plan, started_on: next.started_on });
+  };
   const change = (next: OwnDay[]) => {
     const filled = next.filter((d) => d.exercises.length);
-    setDays(filled);
-    setChanged(true);
-    setEmpty(false);
+    keep({ days: plan?.turns ? withSameNames(filled, days) : filled });
+    setNothing(false);
     setAsking(false);
     setBefore(null);
-    keepOwnDraft(userId, filled);
   };
   const fix = (next: OwnDay[]) => {
     change(next);
@@ -87,31 +114,52 @@ function Builder({ profile, health, saved, stage }: Props) {
   const workout = days.find((d) => d.day === day);
   const exercises = workout?.exercises ?? [];
   const setExercises = (next: OwnExercise[]) =>
-    change(workout ? days.map((d) => (d === workout ? { ...d, exercises: next } : d)) : [...days, { day, name: '', exercises: next }]);
+    change(workout ? days.map((d) => (d === workout ? { ...d, exercises: withoutLonely(next) } : d)) : [...days, { day, name: '', exercises: next }]);
 
-  const leave = () => {
-    keepOwnDraft(userId, null);
-    navigate('/java-ime');
+  const leave = (to = '/programi-im') => {
+    keepOwnDraft(userId, id, null);
+    navigate(to);
   };
   const save = useSubmit(async () => {
-    await saveOwnProgram([...days].sort((a, b) => a.day - b.day));
-    leave();
+    const began = draft.started_on;
+    const sorted = [...days].sort((a, b) => a.day - b.day);
+    // The weeks count from now when a program in use gets its first plan.
+    const started_on = saved?.in_use && plan?.phases.length && (!began || !saved.plan?.phases.length) ? todayIso() : began;
+    const savedId = await saveOwnProgram(id, { name: draft.name, folder: draft.folder, days: sorted, plan, started_on });
+    keepOwnDraft(userId, id, null);
+    if (saved) return leave(saved.in_use ? '/java-ime' : undefined);
+    if (programs.some((p) => p.in_use)) return setMade(savedId);
+    await trainWith(savedId);
+    leave('/java-ime');
+  });
+  const use = useSubmit(async () => {
+    await trainWith(made);
+    navigate('/java-ime');
   });
   const remove = useSubmit(async () => {
-    await deleteOwnProgram(userId);
+    await deleteOwnProgram(id!);
     leave();
   });
 
-  const dosed = typeof open === 'object' && open ? exercises.find((e) => e.id === open.dose) : undefined;
+  const dosed = typeof open === 'object' && open && 'dose' in open ? exercises.find((e) => e.id === open.dose) : undefined;
+  const ruled = typeof open === 'object' && open && 'rule' in open ? exercises.find((e) => e.id === open.rule) : undefined;
+  /** A maximum belongs to the member, not to this program, so it is saved as soon as its window closes. */
+  const closeRule = () => {
+    close();
+    if (!ruled || maxes[ruled.id] === props.maxes[ruled.id]) return;
+    setMaxError(null);
+    saveMax(ruled.id, maxes[ruled.id] ?? null).catch((e) => setMaxError(errorMessage(e)));
+  };
   const remarks = useMemo(() => (days.length ? reviewOwn(days, stage, health, profile.split) : null), [days, stage, health, profile.split]);
   const serious = remarks?.some((r) => r.severity === 'high') ?? false;
   const week = days.flatMap((d) => d.exercises).map(muscleWork);
 
   return (
     <section className="own">
-      <title>{t('Programi im, Trupi365')}</title>
-      <Poster title={t('Programi im')} image={program} size={[300, 620]} out={[90, -40]}>
-        <p>{days.length ? t('{count} ditë', { count: days.length }) : t('Zgjidh ditën dhe shto ushtrime')}</p>
+      <title>{t('{name}, Trupi365', { name: programName(draft) })}</title>
+      <Poster title={programName(draft)} image={program} size={[300, 620]} out={[90, -40]}>
+        <p>{days.length ? t('{count} ditë', { count: days.length }) : t('Zgjidh ditën dhe shto ushtrime')}{draft.folder && ` · ${draft.folder}`}</p>
+        <button type="button" className="button button--quiet own__rename" aria-haspopup="dialog" onClick={() => setOpen('program')}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.pen} /></svg>{t('Emri dhe dosja')}</button>
       </Poster>
       <div className="week-part">
         <div className="week week--days" role="group" aria-label={t('Zgjidh ditën')}>
@@ -135,16 +183,17 @@ function Builder({ profile, health, saved, stage }: Props) {
             <ul className="own__rows">
               {exercises.map((e) => {
                 const remark = remarks?.find((r) => r.exercises?.includes(e.id) && (r.day === undefined || r.day === day));
-                const name = byId.get(e.id)!.name;
+                const name = infoOf(e.id).name;
                 const cardio = isCardio(e.id);
                 const count = cardio ? minutesOf(e) : e.sets;
                 const [least, most] = cardio ? ownLimits.minutes : ownLimits.sets;
                 const setCount = (n: number) => setExercises(exercises.map((x) => (x === e ? (cardio ? withMinutes(e, n) : { ...e, sets: n }) : x)));
                 return (
                   <li key={e.id}>
-                    {figures[e.id] ? <img src={figures[e.id]!.still} alt="" width="440" height="550" /> : <span />}
+                    <ExerciseStill id={e.id} />
                     <span>
                       <b><ExerciseName id={e.id} name={name} /></b>
+                      {e.superset !== undefined && <small className="own__with">{t('Superseri me {names}.', { names: partnersOf(exercises, e).map((o) => infoOf(o.id).name).join(', ') })}</small>}
                       {remark && <span className={`own__flag is-${remark.severity}`}><Mark kind={remark.severity} />{mayAdd(e.id, stage, health) ? checks[remark.check] : t('Nuk i përshtatet përgjigjeve të tua për shëndetin')}</span>}
                     </span>
                     <span className="own__sets">
@@ -152,6 +201,7 @@ function Builder({ profile, health, saved, stage }: Props) {
                       <button type="button" className="own__dose" aria-haspopup="dialog" onClick={() => setOpen({ dose: e.id })}>
                         {ownDose(e)}
                         <small>{cardio ? t('pa ndalesë') : t(isPerSide(e.id) ? 'për çdo anë, pushim {rest} s' : 'pushim {rest} s', { rest: e.rest })}</small>
+                        {e.rule && <small className="own__rule">{ruleText(e.rule, loggingOf(e.id).kind === 'weight')}</small>}
                         <span className="visually-hidden">{t('Ndrysho')}: {name}</span>
                       </button>
                       <button type="button" aria-label={cardio ? t('{name}, një minutë më shumë', { name }) : t('{name}, një seri më shumë', { name })} disabled={count >= most} onClick={() => setCount(count + 1)}>+</button>
@@ -163,6 +213,7 @@ function Builder({ profile, health, saved, stage }: Props) {
             <button type="button" className="button button--quiet own__add" aria-haspopup="dialog" onClick={() => setOpen('add')}>{t('Shto ushtrime')}</button>
           </div>
           <div className="own__side">
+            {days.length > 0 && <PlanCard plan={plan} stage={stage} repeats={hasRepeats(days)} percents={days.some((d) => d.exercises.some((e) => e.rule?.kind === 'percent'))} onChange={(next) => keep({ plan: next })} />}
             <ProgramReview remarks={remarks} onFix={fix} onUndo={before ? () => change(before) : undefined} />
             {days.length > 0 && <div className="card"><MuscleSets exercises={week} pointOut={false} /></div>}
           </div>
@@ -179,11 +230,11 @@ function Builder({ profile, health, saved, stage }: Props) {
                 <Seal remarks={remarks} small />
                 <span>{remarks ? verdictTitle(remarks) : t('Vlerësimi')}{remarks && <small>{remarks.length ? t('{count} vërejtje', { count: remarks.length }) : t('Nota A')}</small>}</span>
               </button>
-              <button type="button" className="button button--accent button--big" disabled={save.busy} onClick={() => (!days.length ? setEmpty(true) : serious ? setAsking(true) : save.submit())}>{save.busy ? t('Po ruhet…') : t('Ruaj programin')}</button>
+              <button type="button" className="button button--accent button--big" disabled={save.busy} onClick={() => (!days.length ? setNothing(true) : serious ? setAsking(true) : save.submit())}>{save.busy ? t('Po ruhet…') : t('Ruaj programin')}</button>
             </>
           )}
         </div>
-        <FormError message={empty ? t('Shto së paku një ushtrim.') : save.error ?? remove.error} />
+        <FormError message={nothing ? t('Shto së paku një ushtrim.') : save.error ?? remove.error ?? maxError} />
         {deleting ? (
           <ConfirmBox label={t('Fshije programin tim')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
             <Rich text="<b>Ta fshijmë programin tënd?</b> Stërvitjet e bëra mbeten te kalendari." />
@@ -191,7 +242,7 @@ function Builder({ profile, health, saved, stage }: Props) {
         ) : (
           <div className="own__end">
             {changed && <p className="muted">{t('Ndryshimet nuk janë ruajtur ende.')}</p>}
-            {changed && <button type="button" className="button button--quiet" onClick={leave}>{t('Hidhi ndryshimet')}</button>}
+            {changed && <button type="button" className="button button--quiet" onClick={() => leave()}>{t('Hidhi ndryshimet')}</button>}
             {saved && <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshije programin tim')}</button>}
           </div>
         )}
@@ -213,12 +264,40 @@ function Builder({ profile, health, saved, stage }: Props) {
             setExercises(next);
           }}
           onRemove={() => { setExercises(exercises.filter((e) => e !== dosed)); close(); }}
+          onRule={isCardio(dosed.id) ? undefined : () => setOpen({ rule: dosed.id })}
+          onSuperset={!isCardio(dosed.id) && exercises.filter((e) => !isCardio(e.id)).length > 1 ? () => setOpen({ superset: dosed.id }) : undefined}
+        />
+      )}
+      {ruled && (
+        <RuleSheet
+          exercise={ruled} max={maxes[ruled.id] ?? null} stage={stage} onClose={closeRule}
+          onChange={(rule) => setExercises(exercises.map((e) => { if (e !== ruled) return e; const { rule: _, ...rest } = e; return rule ? { ...rest, rule } : rest; }))}
+          onMax={(kg) => setMaxes(({ [ruled.id]: _, ...rest }) => (kg === null ? rest : { ...rest, [ruled.id]: kg }))}
+        />
+      )}
+      {open === 'program' && (
+        <ProgramNameSheet name={draft.name} folder={draft.folder} folders={foldersOf(programs)} onClose={close} onSave={(name, folder) => { keep({ name, folder }); close(); }} />
+      )}
+      {made && (
+        <Sheet title={t('Programi u ruajt')} keepOpen onClose={() => navigate('/programi-im')}>
+          <p>{t('Dëshiron të stërvitesh me të tani?')}</p>
+          <FormError message={use.error} />
+          <div className="form__buttons">
+            <button type="button" className="button button--quiet" onClick={() => navigate('/programi-im')}>{t('Më vonë')}</button>
+            <button type="button" className="button button--accent" disabled={use.busy} onClick={() => use.submit()}>{t('Përdore tani')}</button>
+          </div>
+        </Sheet>
+      )}
+      {typeof open === 'object' && open && 'superset' in open && (
+        <SupersetSheet
+          exercises={exercises.filter((e) => !isCardio(e.id)).map((e) => ({ ...e, name: infoOf(e.id).name }))} id={open.superset} onClose={close}
+          onChange={(next) => setExercises(exercises.map((e) => { const { superset: _, ...rest } = e; const superset = next.find((n) => n.id === e.id)?.superset; return superset === undefined ? rest : { ...rest, superset }; }))}
         />
       )}
       {open === 'name' && workout && (
         <NameSheet
           workout={workout} onClose={close}
-          onSave={(name, to) => { change(moveDay(days.map((d) => (d === workout ? { ...d, name } : d)), day, to)); setDay(to); close(); }}
+          onSave={(name, to) => { change(moveDay(days.map((d) => (d === workout || (plan?.turns && workout.name && d.name === workout.name) ? { ...d, name } : d)), day, to)); setDay(to); close(); }}
           onRemove={() => { setExercises([]); close(); }}
         />
       )}

@@ -106,7 +106,7 @@ describe('own program', () => {
   });
 
   it('is only used while it is chosen, and never without the doctor', () => {
-    const own = { days: [legs], in_use: true };
+    const own = { id: '1', name: '', folder: '', days: [legs], plan: null, started_on: null, in_use: true, maxes: {} };
     expect(ownWeekInUse(own, arta, health(), training)?.days).toEqual([0]);
     expect(ownWeekInUse({ ...own, in_use: false }, arta, health(), training)).toBeNull();
     expect(ownWeekInUse(own, arta, health({ pregnancy: true }), training)).toBeNull();

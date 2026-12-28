@@ -25,18 +25,27 @@ const memberParts = {
   questions: () => import('./pages/OnboardingPage'),
   calendar: () => import('./pages/CalendarPage'),
   progress: () => import('./pages/ProgressPage'),
+  reports: () => import('./pages/ReportPages'),
+  measurements: () => import('./pages/MeasurementsPage'),
   profile: () => import('./pages/ProfilePage'),
   food: () => import('./pages/NutritionPage'),
   sleep: () => import('./pages/SleepPage'),
   year: () => import('./pages/YearPage'),
   chat: () => import('./pages/MessagesPage'),
   workouts: () => import('./pages/WorkoutPages'),
+  summary: () => import('./pages/SummaryPage'),
+  activity: () => import('./pages/ActivityPage'),
 };
 const MyWeekPage = lazyPart(() => memberParts.week().then((page) => page.MyWeekPage));
 const OnboardingPage = lazyPart(() => memberParts.questions().then((page) => page.OnboardingPage));
 const YourProgramPage = lazyPart(() => memberParts.program().then((page) => page.YourProgramPage));
 const CalendarPage = lazyPart(() => memberParts.calendar().then((page) => page.CalendarPage));
 const ProgressPage = lazyPart(() => memberParts.progress().then((page) => page.ProgressPage));
+const RecordsPage = lazyPart(() => memberParts.reports().then((page) => page.RecordsPage));
+const ExerciseHistoryPage = lazyPart(() => memberParts.reports().then((page) => page.ExerciseHistoryPage));
+const MusclesPage = lazyPart(() => memberParts.reports().then((page) => page.MusclesPage));
+const MonthPage = lazyPart(() => memberParts.reports().then((page) => page.MonthPage));
+const MeasurementsPage = lazyPart(() => memberParts.measurements().then((page) => page.MeasurementsPage));
 const ProfilePage = lazyPart(() => memberParts.profile().then((page) => page.ProfilePage));
 const NutritionPage = lazyPart(() => memberParts.food().then((page) => page.NutritionPage));
 const SleepPage = lazyPart(() => memberParts.sleep().then((page) => page.SleepPage));
@@ -44,6 +53,8 @@ const YearPage = lazyPart(() => memberParts.year().then((page) => page.YearPage)
 const MessagesPage = lazyPart(() => memberParts.chat().then((page) => page.MessagesPage));
 const AddWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.AddWorkoutPage));
 const EditWorkoutPage = lazyPart(() => memberParts.workouts().then((page) => page.EditWorkoutPage));
+const SummaryPage = lazyPart(() => memberParts.summary().then((page) => page.SummaryPage));
+const ActivityPage = lazyPart(() => memberParts.activity().then((page) => page.ActivityPage));
 
 /** Loads the pages of members while nothing else goes on: when someone is signed in here, or is about to sign in. */
 function useMemberParts(pathname: string) {
@@ -61,9 +72,14 @@ const ExercisesPage = lazyPart(() => import('./pages/ExercisesPage').then((page)
 const ExercisePage = lazyPart(() => import('./pages/ExercisePage').then((page) => page.ExercisePage));
 // Only admins open this, and only on the website.
 const AdminPages = import.meta.env.MODE === 'app' ? NotFoundPage : lazyPart(() => import('./admin/AdminPages').then((page) => page.AdminPages));
+const ProgramsPage = lazyPart(() => import('./pages/ProgramsPage').then((page) => page.ProgramsPage));
+const MyExercisesPage = lazyPart(() => import('./pages/MyExercisesPage').then((page) => page.MyExercisesPage));
+const PowerliftingPage = lazyPart(() => import('./pages/PowerliftingPage').then((page) => page.PowerliftingPage));
 const OwnProgramPage = lazyPart(() => import('./pages/OwnProgramPage').then((page) => page.OwnProgramPage));
 const TravelPage = lazyPart(() => import('./pages/TravelPage').then((page) => page.TravelPage));
+const FirstDayPage = lazyPart(() => import('./pages/FirstDayPage').then((page) => page.FirstDayPage));
 const HiitPage = lazyPart(() => import('./pages/HiitPage').then((page) => page.HiitPage));
+const WalkPage = lazyPart(() => import('./pages/WalkPage').then((page) => page.WalkPage));
 const TimerPage = lazyPart(() => import('./pages/TimerPage').then((page) => page.TimerPage));
 const AerobicsPage = lazyPart(() => import('./pages/AerobicsPage').then((page) => page.AerobicsPage));
 const TestPage = lazyPart(() => import('./pages/TestPage').then((page) => page.TestPage));
@@ -114,21 +130,33 @@ export function App() {
               <Route path="/fillimi" element={<MembersOnly><OnboardingPage /></MembersOnly>} />
               <Route path="/fillimi/programi" element={<MembersOnly><YourProgramPage /></MembersOnly>} />
               <Route path="/java-ime" element={<MembersOnly><MyWeekPage /></MembersOnly>} />
-              <Route path="/programi-im" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
+              <Route path="/programi-im" element={<MembersOnly><ProgramsPage /></MembersOnly>} />
+              <Route path="/programi-im/ushtrimet" element={<MembersOnly><MyExercisesPage /></MembersOnly>} />
+              <Route path="/programi-im/:id" element={<MembersOnly><OwnProgramPage /></MembersOnly>} />
+              <Route path="/forca" element={<MembersOnly><PowerliftingPage /></MembersOnly>} />
               <Route path="/gjumi" element={<MembersOnly><SleepPage /></MembersOnly>} />
               <Route path="/ushqimi" element={<MembersOnly><NutritionPage /></MembersOnly>} />
               <Route path="/mesazhet" element={<MembersOnly><MessagesPage /></MembersOnly>} />
               <Route path="/profili" element={<MembersOnly><ProfilePage /></MembersOnly>} />
               <Route path="/stervitja" element={<MembersOnly><TrainingPage /></MembersOnly>} />
               <Route path="/udhetim" element={<MembersOnly><TravelPage /></MembersOnly>} />
+              <Route path="/dita-e-pare" element={<MembersOnly><FirstDayPage /></MembersOnly>} />
               <Route path="/ora-hiit" element={<MembersOnly><HiitPage /></MembersOnly>} />
+              <Route path="/ecja" element={<MembersOnly><WalkPage /></MembersOnly>} />
               <Route path="/kohematesi" element={<MembersOnly><TimerPage /></MembersOnly>} />
               <Route path="/ora-e-aerobise" element={<MembersOnly><AerobicsPage /></MembersOnly>} />
               <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
               <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
+              <Route path="/kalendari/aktivitet" element={<MembersOnly><ActivityPage /></MembersOnly>} />
+              <Route path="/kalendari/:id/permbledhja" element={<MembersOnly><SummaryPage /></MembersOnly>} />
               <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
               <Route path="/viti" element={<MembersOnly><YearPage /></MembersOnly>} />
               <Route path="/progresi" element={<MembersOnly><ProgressPage /></MembersOnly>} />
+              <Route path="/progresi/rekordet" element={<MembersOnly><RecordsPage /></MembersOnly>} />
+              <Route path="/progresi/ushtrimi/:id" element={<MembersOnly><ExerciseHistoryPage /></MembersOnly>} />
+              <Route path="/progresi/muskujt" element={<MembersOnly><MusclesPage /></MembersOnly>} />
+              <Route path="/progresi/muaji" element={<MembersOnly><MonthPage /></MembersOnly>} />
+              <Route path="/progresi/masat" element={<MembersOnly><MeasurementsPage /></MembersOnly>} />
               <Route path="/testi" element={<MembersOnly><TestPage /></MembersOnly>} />
               <Route path="/admin/*" element={<MembersOnly><AdminPages /></MembersOnly>} />
               <Route path="/privatesia" element={<PrivacyPage />} />

@@ -54,6 +54,11 @@ export class Beat {
     for (const [at, accent] of SAMPLE) this.play(from + at, accent);
   }
 
+  /** Lets the sound start when the browser held it back. Call from a tap. */
+  wake() {
+    if (this.context?.state === 'suspended') void this.context.resume();
+  }
+
   /** Silences what was already planned. */
   stop() {
     this.output?.disconnect();

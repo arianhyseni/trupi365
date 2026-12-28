@@ -34,8 +34,8 @@ it('has no Albanian letters in English', () => {
 it('has an English text for everything written in Albanian on the pages', () => {
   const src = new URL('../', import.meta.url);
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
-    // Exercise names have their English name next to them, and the steps have a file for each language.
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n[\\/](en|workoutNames)\.ts|data[\\/](steps[\\/]sq|exercises|moreExercises|fitnessProgram)\.ts/.test(file));
+    // Exercise names have their English name next to them, and the steps and rules have a file for each language.
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|i18n[\\/](en|workoutNames)\.ts|data[\\/]((steps|knowledge)[\\/]sq|exercises|moreExercises|fitnessProgram)\.ts/.test(file));
   const known = texts.map(([albanian]) => albanian).sort((a, b) => b.length - a.length);
   for (const file of files) {
     let code = readFileSync(new URL(file, src), 'utf8').replaceAll("\\'", "'").replaceAll('\\u00a0', '\u00a0');

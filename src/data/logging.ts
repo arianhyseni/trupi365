@@ -1,5 +1,7 @@
+import { activityOf } from './activities';
 import { exercises, type ExerciseId } from './exercises';
 import { programExercises, type ProgramExercise, type ProgramExerciseId } from './fitnessProgram';
+import { memberExercise } from './memberExercises';
 import { moreExercises } from './moreExercises';
 import type { Muscle } from './muscles';
 
@@ -34,5 +36,7 @@ export const programIdOf = (id: ExerciseId): ProgramExerciseId | undefined => by
 /** The muscles of a saved exercise. Undefined when the exercise no longer exists. */
 export function musclesOf(id: string): { main: Muscle[]; helping: Muscle[] } | undefined {
   type Muscles = Record<string, { main: Muscle[]; helping: Muscle[] }>;
-  return (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
+  const like = activityOf(id)?.like;
+  if (like) return musclesOf(like);
+  return memberExercise(id) ?? (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
 }

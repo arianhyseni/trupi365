@@ -9,11 +9,13 @@ import { YearCard } from '../components/YearCard';
 import { weekdays, workoutName } from '../data/plans';
 import { formatDate, monthNames, todayIso, weekdayOf } from '../lib/date';
 import type { SavedWorkout } from '../lib/training';
+import { totalNumber, useUnit } from '../lib/units';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { GRID, mayShareYear, spotsOf, summaryOf, yearDays, yearsOf, type DayKind, type Spot, type YearDay } from '../lib/year';
 import { labelOf } from '../lib/yearCard';
 import { t } from '../i18n';
+import { TopList } from './ReportPages';
 
 /** The year as the number 365, with one square for each day. */
 export function YearPage() {
@@ -75,6 +77,7 @@ function Year({ year, today, workouts }: { year: number; today: string; workouts
   // The last workout says more than an empty day.
   const [day, setDay] = useState(() => (days.findLastIndex((d) => d.workouts.length > 0) + 1) || now);
   const [sharing, setSharing] = useState(false);
+  const unit = useUnit();
 
   const { date, workouts: done } = days[day - 1];
   const spot = spots[day - 1];
@@ -129,6 +132,8 @@ function Year({ year, today, workouts }: { year: number; today: string; workouts
               </li>
             ))}
           </ul>
+          {summary.kg > 0 && <p className="year__kg"><b>{totalNumber(summary.kg)}<small> {unit}</small></b><span>{t('të ngritura në vitin {year}', { year })}</span></p>}
+          {summary.top.length > 0 && <div className="year__top"><h2>{t('Ushtrimet më të shpeshta')}</h2><TopList top={summary.top} /></div>}
           <ul className="year__key">
             {(Object.keys(kindNames) as DayKind[]).filter((kind) => kind !== 'ahead' || now < days.length).map((kind) => <li key={kind}><i data-kind={kind} />{kindNames[kind]}</li>)}
           </ul>

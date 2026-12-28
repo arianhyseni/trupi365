@@ -1,4 +1,5 @@
 import { isClock, parseField, type DraftExercise, type Field } from './training';
+import { readUnit } from './units';
 import { lightestWeight, weightStep } from './weights';
 
 /** How the measuring tape of one field is divided. */
@@ -15,7 +16,7 @@ export interface TapeScale {
 }
 
 /** The numbers of a target such as "8–12", "10" or "40 s". */
-function goalOf({ range, target }: DraftExercise): [number, number] | undefined {
+export function goalOf({ range, target }: Pick<DraftExercise, 'range' | 'target'>): [number, number] | undefined {
   if (range) return [range[0], range[1]];
   const match = /^(\d+)(?:–(\d+))?/.exec(target);
   return match ? [Number(match[1]), Number(match[2] ?? match[1])] : undefined;
@@ -25,7 +26,7 @@ export function tapeScale(exercise: DraftExercise, field: Field): TapeScale {
   const { id, kind, optionalWeight } = exercise;
   if (field === 'kg') {
     const step = weightStep(id);
-    return { step, min: optionalWeight ? 0 : step, max: 500, long: 4, start: optionalWeight ? 0 : lightestWeight(id) };
+    return { step, min: optionalWeight ? 0 : step, max: readUnit() === 'lb' ? 1100 : 500, long: step === 1 ? 5 : 4, start: optionalWeight ? 0 : lightestWeight(id) };
   }
   if (field === 'meters') return { step: 25, min: 25, max: 5000, long: 4, start: 100, goal: goalOf(exercise) };
   if (kind === 'clock') return { step: 30, min: 30, max: 5400, long: 10, start: 600 };
