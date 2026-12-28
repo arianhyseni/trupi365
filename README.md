@@ -29,6 +29,10 @@ The exercise search is the same on `/ushtrimet`, in "Shto ushtrime" and in the a
 
 An exercise gets its own page when it has an entry in `src/data/exerciseDetails.ts`.
 
+## Rhythm and breathing
+
+Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`). Members don't see seconds, because the trainer says nobody follows them. `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
+
 ## Rest days
 
 "Java ime" offers two or three things for a day without a workout (`src/lib/restDay.ts`, shown by `src/components/RestDay.tsx`). The trainer approved the rules on 28 December 2026, so ask before changing them. Classes started there are saved under the names in `extraClassNames`, and never count as a planned workout.
