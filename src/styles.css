@@ -953,9 +953,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Lowering takes longer, so it is wider. */
 .rhythm li[data-half='lower'] { flex: 6; }
 .rhythm li[data-on='true'] { border-color: var(--main); }
-.rhythm b { font-size: var(--t-head); font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.rhythm__breath { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.rhythm__breath svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--main); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.rhythm b { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.rhythm b svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--main); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .rhythm p { margin-top: 10px; font-size: var(--t-small); color: var(--soft); }
 .sheet--workout .rhythm { max-width: none; margin-top: 8px; }
 .sheet--workout h3 { font-size: var(--t-small); font-weight: 400; color: var(--soft); }

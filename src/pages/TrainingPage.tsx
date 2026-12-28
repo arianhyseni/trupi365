@@ -436,7 +436,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
             {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
-          {figure?.first && <div className="sheet__rhythm"><h3>{t('Ritmi dhe frymëmarrja')}</h3><Rhythm figure={figure} /></div>}
+          {figure?.first && <div className="sheet__rhythm"><h3>{t('Frymëmarrja')}</h3><Rhythm figure={figure} /></div>}
           {advice?.why && <p>{advice.kg && <b>{t('Sot provo {suggested}.', { suggested: weightText(advice.kg) })}</b>} {advice.why}</p>}
           {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
           {workout.intro.map((line) => <p key={line}>{line}</p>)}

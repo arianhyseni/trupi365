@@ -1,6 +1,6 @@
 import type { Phase, Tempo } from '../lib/movement';
 
-/** Seconds for the two halves of a repetition with a weight. From an idea that the trainer accepted, so ask before changing them. */
+/** Seconds for the two halves of a repetition with a weight. Only the figures use them, members don't see them. From an idea that the trainer accepted, so ask before changing them. */
 export const liftRhythm = { lift: [1, 2], lower: [3, 4] } as const;
 
 /** The two halves of a repetition: the weight goes up, or it comes back. */

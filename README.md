@@ -31,7 +31,7 @@ An exercise gets its own page when it has an entry in `src/data/exerciseDetails.
 
 ## Rhythm and breathing
 
-Exercises lifted with a weight show how fast to lift and lower it, and when to breathe (`src/components/Rhythm.tsx`). `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
+Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`). Members don't see seconds, because the trainer says nobody follows them. `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
 
 ## Rest days
 
