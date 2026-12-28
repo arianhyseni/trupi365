@@ -9,7 +9,7 @@ const pages = {
   anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log', njohurite: 'knowledge', fjalet: 'words', mesazhet: 'messages',
 };
 /** Names in the ?query. */
-const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle' };
+const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle', shtese: 'extra' };
 /** Parts of a page, after the #. */
 const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account', pjese: 'part' };
 

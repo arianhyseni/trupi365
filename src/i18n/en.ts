@@ -1860,6 +1860,7 @@ const travel = {
 
 // Words in the admin panel
 const texts = {
+  'Ditët e pushimit': 'Rest days',
   'Ballonat e ndihmës': 'Help balloons',
   'Fjalët': 'Words',
   '1 tekst': '1 text',
@@ -2131,11 +2132,50 @@ const tour = {
   'Të mban ritmin, që të mos e shikosh ekranin gjithë kohën.': 'It keeps the rhythm, so you do not have to watch the screen all the time.',
 };
 
+// Choices for a day without a workout
+const restDay = {
+  'Nëse do, zgjidh një:': 'If you like, choose one:',
+  'Shumë lehtë': 'Very easy',
+  'Lodhje mesatare': 'Moderate',
+  'I fortë': 'Hard',
+  'Mund të flasësh dhe të këndosh. Në fund je më i freskët se në fillim.': 'You can talk and sing. You finish fresher than you started.',
+  'Mund të flasësh, por jo të këndosh.': 'You can talk, but not sing.',
+  'Mund të thuash vetëm disa fjalë pa marrë frymë.': 'You can say only a few words before you need a breath.',
+  'Shto pak nga pak: më së shumti 10% më gjatë se vrapimi yt më i gjatë i 30 ditëve të fundit.': 'Add a little at a time: at most 10% longer than your longest run of the last 30 days.',
+  'Vetëm një herë në javë. Minutat e forta vlejnë dyfish.': 'Only once a week. Hard minutes count double.',
+  'Vetëm një herë në javë.': 'Only once a week.',
+  'Pushim aktiv': 'Active rest',
+  'Zgjidh çfarë të pëlqen: ecje, biçikletë ose not, nëse di të notosh.': 'Choose what you like: a walk, a bike ride or a swim, if you can swim.',
+  'Zgjidh çfarë të pëlqen: ecje ose biçikletë.': 'Choose what you like: a walk or a bike ride.',
+  'Ecje e lehtë': 'Easy walk',
+  'Ec me ritmin tënd, më mirë jashtë.': 'Walk at your own pace, outside if you can.',
+  'Biçikletë e lehtë': 'Easy bike ride',
+  'Rrugë e sheshtë ose biçikletë fitnesi, me pak rezistencë.': 'A flat road, or an exercise bike with little resistance.',
+  'Not i lehtë': 'Easy swim',
+  'Vetëm nëse di të notosh. Pusho sa herë të duash.': 'Only if you can swim. Rest as often as you like.',
+  'Rreth 100 hapa në minutë. Mund ta ndash në disa pjesë gjatë ditës.': 'About 100 steps a minute. You can split it into parts during the day.',
+  'Ecje dhe vrapim': 'Walk and run',
+  'Vrapo ngadalë 1 minutë, pastaj ec 2 minuta. Përsërite.': 'Run slowly for 1 minute, then walk for 2 minutes. Repeat.',
+  'Vrapim': 'Run',
+  'Biçikletë': 'Bike ride',
+  'Jashtë ose në palestër, me ritëm të njëjtë.': 'Outside or at the gym, at a steady pace.',
+  'Vrapim i fortë': 'Hard run',
+  'Ngrohu 5 minuta me vrap të lehtë.': 'Warm up for 5 minutes with an easy run.',
+  'Biçikletë e fortë': 'Hard bike ride',
+  'Ngrohu 5 minuta lehtë.': 'Warm up easily for 5 minutes.',
+  'Aerobi pa kërcime': 'Aerobics without jumps',
+  'Orë e gatshme me hapa të thjeshtë. Faqja të udhëheq hap pas hapi.': 'A ready class with simple steps. The page leads you through it.',
+  'Orë e gatshme me punë të shkurtër dhe pushime.': 'A ready class with short work and rests.',
+  'Ora hapet në ditën e saj.': 'The class opens on its day.',
+  'Orë aerobie shtesë': 'Extra aerobics class',
+  'Orë HIIT shtesë': 'Extra HIIT class',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, yourProgram, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages, tour,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, ownProgram, sleep, nutrition, goalPage, startTest, messages, tour, restDay,
 };
 
 export const en = {
@@ -2176,5 +2216,6 @@ export const en = {
   ...startTest,
   ...messages,
   ...tour,
+  ...restDay,
   ...swimming,
 };
