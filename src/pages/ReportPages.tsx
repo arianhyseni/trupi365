@@ -71,7 +71,7 @@ function Records({ workouts }: { workouts: SavedWorkout[] }) {
   const exercises = exerciseHistories(workouts);
   // A week that has only begun would look like a fall, so it waits until it is over.
   const every = weekTotals(workouts, today);
-  const weeks = every.length > 2 ? every.slice(0, -1) : every;
+  const weeks = every.length > 1 ? every.slice(0, -1) : every;
   const lifts = weeks.some((w) => w.kg > 0);
   return (
     <>
