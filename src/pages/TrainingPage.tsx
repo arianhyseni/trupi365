@@ -318,7 +318,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
       cardio ? `${exercise.target}.` : circuit ? t('Raundi {n} nga {sets}.', count) : t('Seria {n} nga {sets}.', count),
       onRing.type && typeWords[onRing.type],
       onRing.done && onRing.rpe && `RPE ${onRing.rpe}.`,
-      partners.length > 0 && t('Superseri me {names}.', { names: partners.map((e) => exerciseName(e.id, e.name)).join(', ') }),
+      partners.length > 0 && t('Superseri me {names}.', { names: partners.map((e) => exerciseName(e.id, e.name).replace(/ \([^)]*\)$/, '')).join(', ') }),
     ].filter(Boolean);
     const where = says.join(' ');
     if (says.length > 1) return where;

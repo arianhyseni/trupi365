@@ -239,6 +239,8 @@
 [data-theme='light'] .admin a.button--accent { color: #fff; }
 [data-theme='light'] :is(.adm-places a, .adm-pictures > div) { --ink: #fff; --soft: #e6eaef; color: #fff; }
 [data-theme='light'] .weigh { background: oklch(0.91 0.014 250); }
+[data-theme='light'] .sheet--workout .weigh { background: none; }
+[data-theme='light'] .activity .weigh { background: var(--card); }
 
 /* Pictures that lead to a page have a pale ground too. */
 [data-theme='light'] :is(.more__tile, .pic, .site-footer__chat):is([data-colors='calendar'], [data-colors='progress'], [data-colors='food'], [data-colors='sleep'], [data-colors='year'], [data-colors='timer'], [data-colors='travel'], [data-colors='chat']) { --on-pc: #151b24; --from: color-mix(in oklab, var(--pc) 15%, #fff); --to: color-mix(in oklab, var(--pc) 36%, #fff); background: linear-gradient(150deg, var(--from), var(--to)); color: var(--on-pc); }

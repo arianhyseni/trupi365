@@ -64,7 +64,7 @@ function Summary({ workout, history, sex, justSaved }: { workout: SavedWorkout; 
   return (
     <section className="summary">
       <title>{`${name}, Trupi365`}</title>
-      <Poster title={justSaved ? t('Bravo, u ruajt!') : name} image={justSaved ? medal : calendar} className="summary__poster" size={[230, 380]} out={[30, 0]}>
+      <Poster title={justSaved ? t('Bravo, u ruajt!') : name} image={justSaved ? medal : calendar} className="summary__poster" size={[190, 380]} out={[62, 0]}>
         <p>{justSaved && `${name}, `}{formatDate(workout.performed_on)}</p>
         <ul className="summary__numbers">{numbers.map(([value, unit]) => <li key={unit}><b>{value}</b><span>{unit}</span></li>)}</ul>
       </Poster>

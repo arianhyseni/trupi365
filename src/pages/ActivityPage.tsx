@@ -87,7 +87,6 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
   return (
     <FormPage title={name}>
       <form className="form activity" onSubmit={submit}>
-        <ExerciseStill id={activity.like} />
         <div className="weigh"><Tape scale={MINUTES} text={minutes} value={time} unit={t('min')} label={t('Minuta')} format={String} inputMode="numeric" wrong={wrong === 'minutes'} onChange={(text) => { setMinutes(text); setWrong(null); }} /></div>
         {activity.distance && (
           <div className="weigh"><Tape scale={KM} text={km} value={far} unit="km" label={t('Kilometra, nëse i di')} format={formatNumber} inputMode="decimal" wrong={wrong === 'km'} onChange={(text) => { setKm(text); setWrong(null); }} /></div>

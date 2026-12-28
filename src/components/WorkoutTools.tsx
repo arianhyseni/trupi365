@@ -163,7 +163,7 @@ export function PlatesSheet({ exercise, last, onClose }: CalculatorProps) {
       <div className="bar" role="img" aria-label={side.length ? side.map((kg) => `${formatNumber(kg)} ${unit}`).join(', ') : t('Vetëm shtanga')}>
         {side.map((kg, i) => {
           const [height, turn] = plateLooks[unit][kg];
-          return <span key={i} style={{ zIndex: side.length - i }}><img src={plate} alt="" width="304" height="384" style={{ height: `${height}%`, filter: `hue-rotate(${turn}deg)` }} /><b>{formatNumber(kg)}</b></span>;
+          return <span key={i} style={{ zIndex: i }}><img src={plate} alt="" width="304" height="384" style={{ height: `${height}%`, filter: `hue-rotate(${turn}deg)` }} /><b>{formatNumber(kg)}</b></span>;
         })}
       </div>
       <p role="status">
