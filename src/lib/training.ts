@@ -4,6 +4,7 @@ import { isActivityId } from '../data/activities';
 import { isCardio } from '../data/ownExtras';
 import { nameToSave } from '../data/plans';
 import { t } from '../i18n';
+import type { Advice } from './ownRules';
 import { withoutLonely } from './superset';
 import { formatNumber } from './text';
 import { readUnit, toKg, toShown, weightText, type Unit } from './units';
@@ -75,6 +76,8 @@ export interface ExercisePlan {
   moves?: string[];
   /** Part of a program that the member made. */
   own?: true;
+  /** Today's weight by a rule of the member. It takes the place of the usual suggestion. */
+  advice?: Advice;
   /** In a round with others, with this many seconds of rest after the last one. The exercises before it are done to the end first. */
   circuit?: { roundRest: number };
   /** Done in turns with the exercises that have the same number. */

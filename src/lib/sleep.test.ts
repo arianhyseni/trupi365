@@ -1,3 +1,4 @@
+import type { OwnProgram } from './ownProgram';
 import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth } from '../account/options';
 import { averageNight, clockSpread, lengthText, minutesOf, moveClock, napTimes, nightHours, nightTimes, readClock, sleepAdvice, sleepProblem, sleepRange, sleepWeek, trainsOn, type SleepNote } from './sleep';
@@ -60,7 +61,7 @@ describe('the week', () => {
     expect([sleepRange(1990, TODAY), sleepRange(1961, TODAY), sleepRange(null, TODAY)]).toEqual([[7, 9], [7, 8], [7, 9]]);
     const member = { sport: 'fitness', days_per_week: 2, training_days: [5, 1] } as Profile;
     expect(trainsOn(TODAY, member, null, null)).toBe(true);
-    expect(trainsOn(TODAY, member, null, { in_use: true, days: [{ day: 0, name: '', exercises: [] }] })).toBe(false);
+    expect(trainsOn(TODAY, member, null, { in_use: true, days: [{ day: 0, name: '', exercises: [] }] } as unknown as OwnProgram)).toBe(false);
     expect(trainsOn(TODAY, member, { needs_doctor: true, doctor_agreed: false } as SavedHealth, null)).toBe(false);
   });
 

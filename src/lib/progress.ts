@@ -66,7 +66,7 @@ function withoutDrops(sets: LoggedSet[]): LoggedSet[] {
 }
 
 /** Results of the last workouts with an exercise, newest first. */
-function lastResults({ today, workouts }: Training, id: string, count: number) {
+export function lastResults({ today, workouts }: Training, id: string, count: number) {
   return workouts.filter((w) => w.performed_on <= today)
     .flatMap((w) => w.exercises.filter((e) => e.id === id).map((e) => ({ day: w.performed_on, sets: withoutDrops(e.sets), feeling: w.feeling })))
     .slice(0, count);
@@ -74,7 +74,7 @@ function lastResults({ today, workouts }: Training, id: string, count: number) {
 
 const reps = (set: LoggedSet) => set.reps ?? 0;
 const allReach = (sets: LoggedSet[], high: number) => sets.length >= 2 && sets.every((s) => reps(s) >= high);
-const someMiss = (sets: LoggedSet[], low: number) => sets.some((s) => reps(s) < low);
+export const someMiss = (sets: LoggedSet[], low: number) => sets.some((s) => reps(s) < low);
 
 /**
  * How many workouts in a row have to show the same before something changes: two, or one when the member says it felt that way too.
@@ -98,25 +98,33 @@ export function isTooHard(training: Training, id: string, [low]: Range): boolean
   return last.length >= needed && last.slice(0, needed).every(({ sets }) => someMiss(sets, low));
 }
 
+/** A weight is lifted in every set, and the lightest one counts. Null when a set had none. */
+export const weightOf = (sets: LoggedSet[]) => (sets.length && sets.every((s) => s.kg !== undefined) ? Math.min(...sets.map((s) => s.kg!)) : null);
+
+/** Whether the member stopped lifting for too long since this day. `travelled` when they still trained, but without weights. */
+export function pausedSince(training: Training, since: string): 'break' | 'travelled' | null {
+  const pause = (workouts: SavedWorkout[]) => {
+    const days = [...daysTrained({ ...training, workouts }).filter((d) => d >= since), training.today];
+    return days.some((day, i) => i > 0 && daysBetween(days[i - 1], day) >= BREAK_DAYS);
+  };
+  // A walk or a run in between doesn't keep the strength for a weight.
+  const lifted = training.workouts.filter((w) => !isActivity(w.name));
+  if (pause(lifted)) return 'break';
+  // Travel workouts have no weights, so weeks with nothing else are a break for the weights.
+  return pause(lifted.filter((w) => !isTravel(w.name))) ? 'travelled' : null;
+}
+
 export type WeightChange = 'up' | 'down' | 'break';
 
 /** Whether today's weight should differ from last time's `kg`. Null keeps it, or means there is none yet. */
 export function weightChange(training: Training, id: string, [low, high]: Range, careful = false): { kg: number; change: WeightChange; /** Changed after one workout, because of how it felt. */ felt?: true; /** The break was from weights, not from training. */ travelled?: true } | null {
   const [last, before] = lastResults(training, id, 2);
   if (!last) return null;
-  const weightOf = (sets: LoggedSet[]) => (sets.every((s) => s.kg !== undefined) ? Math.min(...sets.map((s) => s.kg!)) : null);
   const kg = weightOf(last.sets);
   if (kg === null) return null;
 
-  // Travel workouts have no weights, so weeks with nothing else are a break for the weights.
-  const pause = (workouts: SavedWorkout[]) => {
-    const days = [...daysTrained({ ...training, workouts }).filter((d) => d >= last.day), training.today];
-    return days.some((day, i) => i > 0 && daysBetween(days[i - 1], day) >= BREAK_DAYS);
-  };
-  // A walk or a run in between doesn't keep the strength for a weight.
-  const lifted = training.workouts.filter((w) => !isActivity(w.name));
-  if (pause(lifted)) return { kg, change: 'break' };
-  if (pause(lifted.filter((w) => !isTravel(w.name)))) return { kg, change: 'break', travelled: true };
+  const pause = pausedSince(training, last.day);
+  if (pause) return { kg, change: 'break', ...(pause === 'travelled' && { travelled: true }) };
 
   if (agree(last.feeling, 'easy', careful) === 1 && allReach(last.sets, high)) return { kg, change: 'up', felt: true };
   if (last.feeling === 'hard' && someMiss(last.sets, low)) return { kg, change: 'down', felt: true };

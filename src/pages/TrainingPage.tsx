@@ -208,9 +208,10 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   const training = { today: draft.date, workouts: history ?? [] };
   const results = comparable(training.workouts, draft.name, profile?.goal);
   const stage = profile ? stageOf(profile, account.health, training) : null;
-  const change = exercise.range && exercise.kind === 'weight' ? weightChange({ ...training, workouts: results }, exercise.id, exercise.range, stage?.careful ?? true) : null;
+  const { advice } = exercise;
+  const change = !advice && exercise.range && exercise.kind === 'weight' ? weightChange({ ...training, workouts: results }, exercise.id, exercise.range, stage?.careful ?? true) : null;
   const beginner = !stage || stage.level === 'beginner';
-  const suggested = change && changedWeight(exercise.id, change.kg, change.change, beginner);
+  const suggested = advice ? advice.kg : change && changedWeight(exercise.id, change.kg, change.change, beginner);
 
   const swaps = profile && exercise.slot
     ? swapChoices({ id: exercise.id as ProgramExerciseId, slot: exercise.slot, sets: exercise.sets.length }, exercises.map((e) => e.id), travel ? travelling(profile, 20) : { ...profile, goal: doseOf(draft.name) ?? profile.goal, ...(exercise.circuit && { round: true as const }) }, account.health, training)
@@ -221,7 +222,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   // With another weight, last time's repetitions say little.
   // Cardio starts at the minutes of the plan, not at last time's.
   const cardio = isCardio(exercise.id);
-  const start = suggested ? last?.map(() => ({ kg: suggested })) : cardio ? undefined : last;
+  const start = suggested ? (advice ? workingSets(exercise) : last)?.map(() => ({ kg: suggested })) : cardio ? undefined : last;
   const { kind, sets } = exercise;
   const working = workingSets(exercise);
   const firstOpen = openSet(exercise);
@@ -348,7 +349,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
     update({ draft: { ...draft, exercises: rest }, current: Math.min(current, Math.max(0, rest.length - 1)), rest: null });
   };
   const note = exercise.note || before?.note;
-  const aboutWaits = (!anyDone && workout.intro.length > 0) || Boolean(suggested);
+  const aboutWaits = (!anyDone && workout.intro.length > 0) || Boolean(suggested) || Boolean(advice?.why);
 
   return (
     <section className="training workout gutter" onClick={wakeSound} onTouchEnd={wakeSound}>
@@ -433,6 +434,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
             {mainMuscles(exercise.id) && <div><dt>{t('Muskujt')}</dt><dd>{mainMuscles(exercise.id)}</dd></div>}
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
+          {advice?.why && <p>{advice.kg && <b>{t('Sot provo {suggested}.', { suggested: weightText(advice.kg) })}</b>} {advice.why}</p>}
           {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
           {workout.intro.map((line) => <p key={line}>{line}</p>)}
           {/* Also here, because the rest clock takes the place of its button. */}
