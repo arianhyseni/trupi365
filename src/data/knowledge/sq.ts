@@ -4,6 +4,7 @@ import { FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MUSCLE_MOST_SETS, SENIOR_AGE, 
 import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
+import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
 
@@ -84,6 +85,7 @@ export const knowledge = () => ({
       offer: 'Në një ditë pa stërvitje, faqja ofron 2 ose 3 gjëra. Asnjëra nuk është e detyrueshme.',
       active: 'Pushim aktiv, për të gjithë: 15–30 minuta ecje, çiklizëm ose not i lehtë, lodhje 2–3 nga 10. Vetëm ky ofrohet pas dy stërvitjeve të rënda, në një javë më të lehtë dhe kur është e vetmja ditë e lirë.',
       careful: `Anëtarët që duhet të kenë kujdes marrin ecje të shpejtë ose aerobi pa kërcime, lodhje 5–6. Këta janë fillestarët, ata në javët e lehta, nga ${SENIOR_AGE} vjeç, me BMI ${LOW_IMPACT_BMI} ose më shumë, me miratimin e mjekut, ose me përgjigje që mungojnë.`,
+      fasterWalk: `Ecje me ritëm të ndryshuar: ${FAST_MINUTES} minutë shpejt, pastaj ${EASY_MINUTES} lehtë, me ${SLOW_START} minuta të ngadalta në fillim dhe ${FINISH_MINUTES} në fund, brenda minutave të ecjes. Zgjedhje për ata që ecin pa vështirësi 30 minuta, 2–3 herë në javë. Alternohet me ecjen me ritëm të njëjtë, kurrë dy ditë radhazi. Jo për anëtarët që duhet të kenë kujdes, përveç fillestarëve, dhe jo me dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina.`,
       middle: 'Mesatar: edhe çiklizëm, ose 1 minutë vrapim dhe 2 minuta ecje me radhë. Një herë në javë një orë HIIT pa kërcime.',
       advanced: 'I avancuar: edhe vrapim. Një herë në javë vrapim ose çiklizëm më i fortë, 7–8 nga 10, ose një orë HIIT pa kërcime.',
       hard: 'Dita e fortë nuk është kurrë pranë një dite për këmbët dhe është 48 orë larg një ore tjetër HIIT. Anëtarët e HIIT dhe të stërvitjes funksionale nuk marrin asgjë të fortë shtesë.',

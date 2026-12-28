@@ -189,6 +189,8 @@ export interface Segment {
   speed?: number;
   /** Beeps in the last seconds, before the next work. */
   countdown?: true;
+  /** A faster piece of a walk stands out on the screen. */
+  pace?: 'fast';
   /** The combination or round it belongs to, and its place in it. */
   combination?: { number: number; at: number; joined?: boolean };
   /** What this part of the class is for. */

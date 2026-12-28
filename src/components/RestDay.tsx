@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import type { Profile, SavedHealth } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
-import { todayIso, weekdayOf } from '../lib/date';
+import { addDays, todayIso, weekdayOf } from '../lib/date';
+import { fasterWalk } from '../lib/fasterWalk';
 import { restOffers, type RestChoice, type RestOffer } from '../lib/restDay';
+import { weekStart } from '../lib/streak';
 import type { SavedWorkout } from '../lib/training';
 import type { WeekWorkout } from '../lib/week';
 import { t } from '../i18n';
+import { Choice } from './Choice';
 import { ClassLink } from './ClassLink';
 import { ExerciseStill } from './ExerciseStill';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { StopSigns } from './StopSigns';
-import { WalkPace } from './WalkPace';
+import { FasterWalk, WalkPace } from './WalkPace';
 
 type Effort = 'easy' | 'middle' | 'hard';
 
@@ -50,13 +53,18 @@ const looks: Record<RestChoice, Look> = {
   hiit: { name: t('HIIT pa kërcime'), effort: 'hard', image: sportLooks.hiit.alone, how: `${t('Orë e gatshme me punë të shkurtër dhe pushime.')} ${t('Vetëm një herë në javë.')}`, to: '/ora-hiit?shtese=1' },
 };
 
+const paces = [{ value: 'same', label: t('Ritëm i njëjtë') }, { value: 'faster', label: t('1 shpejt, 3 lehtë') }] as const;
+
 const minutesText = ({ minutes }: RestOffer) => `${minutes.join('–')}\u00a0min`;
 const Picture = ({ figure, image }: Look) => (figure ? <ExerciseStill id={figure} /> : <span className="still"><img src={image} alt="" loading="lazy" /></span>);
 
 /** Two or three things a member can do on a day without a workout. None of them has to be done. */
-function RestDay({ offers, today }: { offers: RestOffer[]; today: boolean }) {
+function RestDay({ offers, today, walk }: { offers: RestOffer[]; today: boolean; walk: ReturnType<typeof fasterWalk> }) {
   const [open, setOpen] = useState<RestOffer | null>(null);
+  const [pace, setPace] = useState<'same' | 'faster'>('same');
   const look = open && looks[open.id];
+  const mayBeFaster = open?.id === 'walk' && walk === 'yes';
+  const faster = mayBeFaster && pace === 'faster';
   return (
     <div className="rest-day">
       <h3>{t('Nëse do, zgjidh një:')}</h3>
@@ -76,11 +84,17 @@ function RestDay({ offers, today }: { offers: RestOffer[]; today: boolean }) {
       </ul>
       {look && (
         <Sheet title={look.name} subtitle={<p className="muted">{minutesText(open)} · {efforts[look.effort].name}</p>} onClose={() => setOpen(null)}>
-          <div className="rest-day__how" data-effort={look.effort}>
+          <div className={open.id === 'walk' && walk !== 'no' ? 'rest-day__how rest-day__how--walk' : 'rest-day__how'} data-effort={look.effort}>
             <Picture {...look} />
-            <p><b>{efforts[look.effort].feel}</b></p>
-            <p>{open.noSwim ? t('Zgjidh çfarë të pëlqen: ecje ose biçikletë.') : look.how}</p>
-            {open.id === 'walk' && <WalkPace />}
+            {mayBeFaster && <Choice label={t('Ritmi i ecjes')} hideLabel options={paces} value={pace} onChange={setPace} />}
+            {faster ? <FasterWalk minutes={open.minutes[0]} today={today} /> : (
+              <>
+                <p><b>{efforts[look.effort].feel}</b></p>
+                <p>{open.noSwim ? t('Zgjidh çfarë të pëlqen: ecje ose biçikletë.') : look.how}</p>
+                {open.id === 'walk' && walk === 'rest' && <p>{t('Ecjen e fundit e bëre me minuta të shpejta. Këtë herë mbaje ritmin të njëjtë.')}</p>}
+                {open.id === 'walk' && <WalkPace />}
+              </>
+            )}
             {look.to && (today ? <ClassLink to={look.to} /> : <p className="muted">{t('Ora hapet në ditën e saj.')}</p>)}
             <StopSigns />
           </div>
@@ -95,5 +109,6 @@ export const restChoices = (profile: Profile, health: SavedHealth | null, workou
   const today = todayIso();
   const now = weekdayOf(today);
   const offers = day < now ? [] : restOffers(day, week, profile, health, { today, workouts });
-  return offers.length > 0 && <RestDay key={day} offers={offers} today={day === now} />;
+  const walk = fasterWalk(profile, health, { today, workouts }, addDays(weekStart(today), day));
+  return offers.length > 0 && <RestDay key={day} offers={offers} today={day === now} walk={walk} />;
 };

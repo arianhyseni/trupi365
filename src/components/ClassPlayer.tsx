@@ -45,11 +45,17 @@ interface Props {
   log: { plan: ExercisePlan; parts: Part[] }[];
   sex: Profile['sex'];
   hue: number;
+  /** A walk outside, which has its own words and no question about how it felt. */
+  walk?: true;
 }
 
+const classWords = { done: t('Bravo, e mbarove orën'), short: t('Ora ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro orën'), goOn: t('Vazhdo orën'), sure: t('Ta mbarojmë orën këtu?') };
+const walkWords: typeof classWords = { done: t('Bravo, e mbarove ecjen'), short: t('Ecja ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro ecjen'), goOn: t('Vazhdo ecjen'), sure: t('Ta mbarojmë ecjen këtu?') };
+
 /** Leads the member through a class: what to do now, for how long, and what comes next. */
-export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }: Props) {
+export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue, walk }: Props) {
   const navigate = useNavigate();
+  const words = walk ? walkWords : classWords;
   const [sound, changeSound] = useSoundChoice();
   /** While the sounds are open the class waits, and goes on after if it was running. */
   const [choosing, setChoosing] = useState<{ wasRunning: boolean } | null>(null);
@@ -87,11 +93,11 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   };
   useScreenOn(running);
   const { workouts } = useWorkouts();
-  const tour = useTour('class', { isNew: workouts?.length === 0, ready: workouts !== null && !running && elapsed === 0 });
+  const tour = useTour('class', { isNew: workouts?.length === 0, ready: !walk && workouts !== null && !running && elapsed === 0 });
 
   const played = () => Object.values(done.current).reduce((sum, s) => sum + s, 0);
   const save = useSubmit(async () => {
-    if (!feeling.current) return;
+    if (!feeling.current && !walk) return;
     const exercises = log
       .map(({ plan: { id, name, kind, perSide, moves }, parts }) => ({
         id, name, kind, perSide,
@@ -109,10 +115,11 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   if (over) {
     const long = played() >= LEAST_SECONDS;
     return (
-      <FormPage title={long ? t('Bravo, e mbarove orën') : name}>
+      <FormPage title={long ? words.done : name}>
         {title}
-        <p className="lead">{long ? t('Si ishte? Sipas kësaj e përshtatim orën e ardhshme.') : t('Ora ishte shumë e shkurtër për ta ruajtur.')}</p>
-        {long && <Feelings busy={save.busy} onPick={(value) => { feeling.current = value; void save.submit(); }} />}
+        <p className="lead">{!long ? words.short : walk ? t('Herën tjetër ec me ritëm të njëjtë. Pastaj bëje përsëri kështu.') : t('Si ishte? Sipas kësaj e përshtatim orën e ardhshme.')}</p>
+        {long && walk && <button type="button" className="button button--accent button--big" disabled={save.busy} onClick={() => save.submit()}>{save.busy ? t('Po ruhet…') : t('Ruaje ecjen')}</button>}
+        {long && !walk && <Feelings busy={save.busy} onPick={(value) => { feeling.current = value; void save.submit(); }} />}
         <FormError message={save.error} />
         <div className="form__buttons"><button type="button" className="button button--quiet" disabled={save.busy} onClick={leave}>{long ? t('Dil pa e ruajtur') : t('Hap javën time')}</button></div>
       </FormPage>
@@ -151,7 +158,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
   const soon = [next?.id, ...(combination ? groups[combination.number].map((e) => e.id) : [])].filter((id) => id !== undefined);
 
   return (
-    <section className="training lesson gutter">
+    <section className="training lesson gutter" data-pace={segment.pace}>
       {title}
       <div className="training__top">
         <div className="lesson__line">
@@ -178,11 +185,11 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue }
                 {groups[combination.number].map((e, i) => <li key={i} aria-current={i === combination.at ? 'step' : undefined}>{e.name}</li>)}
               </ol>
             </>
-          ) : (segment.note || next) && <p className="muted">{segment.note ?? t('Pastaj: {name}', { name: next.name })}</p>}
+          ) : walk && !started ? <p className="muted">{t('Mbaje ekranin hapur. Tre tinguj të shkurtër para minutës së shpejtë, një tingull kur ngadalëson.')}</p> : (segment.note || next) && <p className="muted">{segment.note ?? t('Pastaj: {name}', { name: next.name })}</p>}
 
           {asking ? (
-            <ConfirmBox label={t('Mbaro orën')} no={t('Vazhdo orën')} yes={t('Po, mbaroje')} onNo={() => { setAsking(false); setRunning(true); }} onYes={() => setEnded(true)}>
-              <b>{t('Ta mbarojmë orën këtu?')}</b> {t('Ruhet koha që ke bërë.')}
+            <ConfirmBox label={words.stop} no={words.goOn} yes={t('Po, mbaroje')} onNo={() => { setAsking(false); setRunning(true); }} onYes={() => setEnded(true)}>
+              <b>{words.sure}</b> {t('Ruhet koha që ke bërë.')}
             </ConfirmBox>
           ) : (
             <>

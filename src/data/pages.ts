@@ -31,7 +31,7 @@ export const pages = {
 
 /** Pages whose address is not in the list above. */
 const others: Record<string, PageName> = {
-  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/admin': 'admin', '/forca': 'own',
+  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/ecja': 'week', '/admin': 'admin', '/forca': 'own',
   '/konfirmo': 'account', '/harrova-fjalekalimin': 'account', '/fjalekalim-i-ri': 'account',
   '/privatesia': 'legal', '/kushtet': 'legal', '/fshi-llogarine': 'legal',
 };
@@ -43,4 +43,4 @@ export function pageOf(pathname: string): PageName | undefined {
 }
 
 /** While someone trains or answers the questions, no menu lies over the page on a phone. */
-export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/fillimi'].includes(pathname);
+export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/ecja', '/fillimi'].includes(pathname);

@@ -32,7 +32,7 @@ const ACTIVE_REST: RestOffer['minutes'] = [15, 30];
 /** Running starts short for everyone, because the site does not know how far the member runs. */
 const RUN_MINUTES = 20;
 
-const bmiOf = ({ height_cm, weight_kg }: Profile) => (height_cm && weight_kg ? weight_kg / (height_cm / 100) ** 2 : 0);
+export const bmiOf = ({ height_cm, weight_kg }: Profile) => (height_cm && weight_kg ? weight_kg / (height_cm / 100) ** 2 : 0);
 
 /** Beginners, easy weeks, age, weight, a birth or a doctor's yes: only gentle movement. So do members whose answers are missing. */
 export function isCareful(profile: Profile, health: Health, training: Training): boolean {
@@ -41,7 +41,7 @@ export function isCareful(profile: Profile, health: Health, training: Training):
     || stage.level === 'beginner' || stage.easy || stage.gentle || stage.senior || bmiOf(profile) >= LOW_IMPACT_BMI;
 }
 
-const mayRun = ({ sore_areas }: SavedHealth) => !sore_areas.some((area) => ['knees', 'hips', 'ankles', 'back'].includes(area));
+export const mayRun = ({ sore_areas }: SavedHealth) => !sore_areas.some((area) => ['knees', 'hips', 'ankles', 'back'].includes(area));
 
 /** HIIT and functional training are hard enough on their own. */
 const mayGoHard = ({ sport }: Profile) => sport !== 'hiit' && sport !== 'crossfit';
