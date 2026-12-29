@@ -17,7 +17,7 @@ const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling, note, tire
 const PAGE = 1000;
 
 /** Newest first, from every year. */
-async function loadAllRows(): Promise<SavedWorkout[]> {
+export async function loadAllRows(): Promise<SavedWorkout[]> {
   const all: SavedWorkout[] = [];
   for (;;) {
     const { data, error } = await supabase
@@ -98,6 +98,10 @@ export const saveDiary = (id: string, diary: Diary) => change({ id, diary });
 
 export const deleteWorkout = (id: string) => change({ id, gone: true });
 
+const CHANGED = 'trupi365:stervitjet';
+/** Tells open pages to load the workouts again, after the watch brought new ones. */
+export const workoutsChanged = () => window.dispatchEvent(new Event(CHANGED));
+
 /** Loads all workouts of the signed-in member. */
 export function useWorkouts() {
   const userId = useAuth().user?.id;
@@ -114,7 +118,11 @@ export function useWorkouts() {
   }, []);
 
   useEffect(() => {
-    if (userId) reload(userId);
+    if (!userId) return;
+    reload(userId);
+    const again = () => { void reload(userId); };
+    window.addEventListener(CHANGED, again);
+    return () => window.removeEventListener(CHANGED, again);
   }, [userId, reload]);
 
   return { workouts, error };

@@ -33,6 +33,7 @@ const partNames: Record<Part, string> = {
   workoutNames: t('Emrat e stërvitjeve'),
   splits: t('Ndarja e stërvitjeve'),
   training: t('Gjatë stërvitjes'),
+  watch: t('Ora jote'),
   afterWorkout: t('Pas stërvitjes'),
   ownProgram: t('Programi im'),
   programs: t('Programet e mia'),

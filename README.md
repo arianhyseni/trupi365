@@ -88,6 +88,7 @@ The app is this site inside an Android shell made with Capacitor, in `android`. 
 - `android/keystore.properties` names the signing key and is never in git. Android only updates an app with the same key.
 - Without internet the app shows copies of what it last read (`src/account/offline.ts`), and keeps workouts until they can be sent (`src/account/unsent.ts`, `change` in `src/account/workouts.ts`). Everything else that is saved still needs internet. The copies go when the member signs out. The website has none of this, because a computer may be shared.
 - Reminders come from the phone itself (`src/lib/reminders.ts`, `src/lib/phoneReminders.ts`), with no server. They are planned again whenever "Java ime" opens, for 28 days.
+- `./gradlew assembleRelease -PtryOut …` makes a second app (`com.trupi365.app.test`, green icon) that lives next to the one from Google Play, to try something out. Google sign-in doesn't work in it.
 - Never show prices or ways to pay in the app: packages are sold on the website.
 
 ## Database
@@ -211,6 +212,16 @@ An accepted option has to be built. The super admin presses "Ndërtoje" beside i
 `src/lib/programChanges.ts` puts the approved changes on top of the rules in the code. Rules for pain, pregnancy, the weeks after a birth and ages from 65 are only changed in the code. Write titles and reasons in Albanian and in own words, with the page of the source in `origin`, and never copy text from books.
 
 "Shkarko njohuritë" on the same page saves the rules in the code and the approved proposals in one file (`src/admin/knowledgeFile.ts`): a page to read, or JSON for another site. The rules in words are in `src/data/knowledge`, one file for each language, with the numbers read from the code. When a rule changes, change its words there too. In the JSON, ids stay the same. Raise `VERSION` when a site that reads it has to change.
+
+### Workouts from a watch
+
+The Android app reads them from Health Connect, where Zepp, Samsung Health, Garmin and others put them, so no maker needs a link of its own. Members connect under "Profili im", "Ora jote", after agreeing (`src/components/WatchForm.tsx`).
+
+- `src/lib/watch.ts` has the rules, `src/lib/phoneWatch.ts` reads from the phone, and `src/account/watch.ts` saves. The app looks when it opens, at most every 5 minutes, and on "Kontrollo tani". It never reads in the background.
+- A recording becomes a workout in the calendar, or joins one the member wrote down that day. Its row in `watch_workouts` stays after the workout is deleted, empty, so it does not come back. Taking back the consent deletes what the watch measured and keeps the workouts.
+- The speed is counted from distance and time, because some apps write a wrong one.
+- The limits of easy, moderate and hard in `src/lib/watch.ts` are a draft until the trainer approves them. Members with heart medicine, a heart condition or a pregnancy don't see them.
+- The app asks Android for six permissions, all for reading. The health declaration in Google Play, the privacy page and `android/app/src/main/assets/watch-data.html` (Health Connect shows it) must say the same.
 
 ## Hosting
 

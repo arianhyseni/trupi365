@@ -1032,6 +1032,26 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .chart__plot input { position: absolute; inset: 0 0 24px; width: 100%; height: calc(100% - 24px); margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
 .chart__plot:has(input:focus-visible) svg { outline: 2px solid var(--main); outline-offset: 6px; border-radius: 8px; }
 .chart__ends { display: flex; justify-content: space-between; margin-top: 6px; }
+.chart__limit { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.7; }
+.chart__name { fill: var(--soft); font-size: 15px; }
+
+/* The heart rate from a watch. One color, stronger where it is harder. */
+.watch { display: grid; gap: 16px; }
+.watch h2 { display: flex; align-items: center; gap: 10px; }
+.watch h2 .icon { flex: none; width: 24px; height: 24px; }
+.watch__numbers { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
+.watch__numbers b { display: block; font-size: 28px; font-weight: 750; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.watch__numbers span { display: block; font-size: var(--t-small); line-height: 1.3; color: var(--soft); }
+.zones { display: grid; gap: 14px; }
+.zones li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
+.zones li > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.zones small { font-size: var(--t-small); color: var(--soft); }
+.zones li > b { font-variant-numeric: tabular-nums; }
+.zones i { grid-row: 2; grid-column: 1 / -1; height: 10px; border-radius: 0 4px 4px 0; background: var(--main); }
+.zones [data-zone='easy'] i { background: color-mix(in oklab, var(--main) 45%, var(--card)); }
+.zones [data-zone='moderate'] i { background: color-mix(in oklab, var(--main) 72%, var(--card)); }
+.watch-form > * { grid-column: 1 / -1; }
+.watch-form__delete { justify-self: start; }
 
 .measured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 20px var(--side) 0; }
 .measured button { display: grid; gap: 1px; padding: 12px 8px; border: 2px solid transparent; border-radius: 16px; background: var(--card); color: var(--ink); text-align: center; cursor: pointer; }

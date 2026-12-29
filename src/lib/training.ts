@@ -36,6 +36,8 @@ export interface LoggedExercise {
   superset?: number;
   /** The exercises of a class, which has only its time as a result. Classes saved before 28 December 2026 don't have them. */
   moves?: string[];
+  /** The watch brought it, and the member did not change it since. */
+  from?: 'watch';
 }
 
 export interface SavedWorkout {

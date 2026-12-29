@@ -91,6 +91,7 @@ export const workoutNames = {
   'Vallëzim': 'Dancing',
   'Futboll': 'Football',
   'Joga': 'Yoga',
+  'Stërvitje nga ora': 'Workout from the watch',
   'Aktivitet tjetër': 'Other activity',
 };
 

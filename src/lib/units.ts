@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { formatNumber } from './text';
+import { formatNumber, formatWhole } from './text';
 
 /** How lifted weights are shown. They are always saved in kilograms. The weight of the body stays in kilograms everywhere. */
 export type Unit = 'kg' | 'lb';
@@ -34,7 +34,7 @@ export const toShown = (kg: number, to: Unit = unit) => (to === 'kg' ? kg : Math
 export const toKg = (shown: number, from: Unit = unit) => (from === 'kg' ? shown : Math.round(shown * KG_PER_LB * 100) / 100);
 
 /** A sum of kilograms in the chosen unit, whole and with a space after the thousands: "12 450". */
-export const totalNumber = (kg: number) => String(Math.round(toShown(kg))).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+export const totalNumber = (kg: number) => formatWhole(toShown(kg));
 
 /** "40 kg", or "88 lb" for members who chose pounds. */
 export const weightText = (kg: number) => `${formatNumber(toShown(kg))}\u00a0${unit}`;

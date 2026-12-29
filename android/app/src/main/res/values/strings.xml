@@ -4,4 +4,6 @@
     <string name="title_activity_main">Trupi365</string>
     <string name="package_name">com.trupi365.app</string>
     <string name="custom_url_scheme">com.trupi365.app</string>
+    <!-- Health Connect opens it to say why the app reads workouts. Without JavaScript, so it can't be the page of the site. -->
+    <string name="health_connect_privacy_policy_url" translatable="false">file:///android_asset/watch-data.html</string>
 </resources>

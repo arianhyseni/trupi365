@@ -17,6 +17,7 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "^9.0.3",
+    "@capgo/capacitor-health": "^9.0.1",
     "@capgo/capacitor-social-login": "^9.0.3",
     "@fontsource-variable/geologica": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",

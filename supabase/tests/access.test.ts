@@ -928,3 +928,45 @@ it('takes measurements only after the member agrees, keeps them private, and del
   await as(ANA, 'select public.delete_my_account()');
   expect((await db.query('select * from public.measurement_consent')).rows).toEqual([]);
 });
+
+const WATCH = '00000000-0000-0000-0000-0000000000c1';
+const saveWatch = (heart = '{90,null,110}') => `
+  insert into public.watch_workouts (id, workout_id, started_at, ended_at, source, meters, steps, kcal, heart)
+  values ('${WATCH}', '${WORKOUT}', '2026-12-24 08:40+01', '2026-12-24 09:06+01', 'com.example', 1750, 2310, 176, '${heart}')`;
+const agreeToWatch = (id: string) => as(id, `insert into public.watch_consent (user_id) values ('${id}')`);
+
+it('takes nothing from a watch before the member agrees, and keeps it private', async () => {
+  await as(ANA, saveWorkout('A'));
+  await expect(as(ANA, saveWatch())).rejects.toThrow(/foreign key/);
+  await expect(as(ANA, `insert into public.watch_consent (user_id) values ('${BESA}')`)).rejects.toThrow(/row-level security/);
+  await agreeToWatch(ANA);
+  await as(ANA, saveWatch());
+  await expect(as(ANA, saveWatch().replace(WATCH, BESA))).rejects.toThrow(/duplicate key/);
+  await expect(as(ANA, `update public.watch_workouts set heart = '{300}'`)).rejects.toThrow(/check constraint/);
+  expect((await as(BESA, 'select * from public.watch_workouts')).rows).toEqual([]);
+  // Nobody can hang their watch on the workout of someone else.
+  await agreeToWatch(BESA);
+  await expect(as(BESA, saveWatch().replace(WATCH, BESA))).rejects.toThrow(/foreign key/);
+  await expect(as(null, 'select * from public.watch_workouts')).rejects.toThrow(/permission denied/);
+});
+
+it('remembers that a watch workout was deleted, without its measurements', async () => {
+  await as(ANA, saveWorkout('A'));
+  await agreeToWatch(ANA);
+  await as(ANA, saveWatch());
+  await as(ANA, `delete from public.workouts where id = '${WORKOUT}'`);
+  expect((await as(ANA, 'select workout_id, meters, steps, kcal, heart from public.watch_workouts')).rows).toEqual([{ workout_id: null, meters: null, steps: null, kcal: null, heart: null }]);
+});
+
+it('deletes what the watch measured with the consent, and leaves the calendar', async () => {
+  await as(ANA, saveWorkout('A'));
+  await agreeToWatch(ANA);
+  await as(ANA, saveWatch());
+  await as(ANA, 'delete from public.watch_consent');
+  expect((await db.query('select id from public.watch_workouts')).rows).toEqual([]);
+  expect((await as(ANA, 'select name from public.workouts')).rows).toEqual([{ name: 'A' }]);
+  await agreeToWatch(ANA);
+  await as(ANA, saveWatch());
+  await as(ANA, 'select public.delete_my_account()');
+  expect((await db.query('select id from public.watch_workouts')).rows).toEqual([]);
+});

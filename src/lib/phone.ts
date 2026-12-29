@@ -5,6 +5,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { forgetCopies } from '../account/offline';
 import { supabase } from '../account/supabase';
+import { lookQuietly } from '../account/watch';
 import { lang } from '../i18n';
 import { addressIn, fromEnglish } from '../i18n/address';
 import { clearReminders, onReminderTap } from './phoneReminders';
@@ -24,7 +25,13 @@ export function startPhone() {
   colorBars();
   window.addEventListener('trupi365:theme', colorBars);
   void onReminderTap(openWeek);
-  supabase.auth.onAuthStateChange((event) => {
+  void App.addListener('resume', async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) void lookQuietly(data.session.user.id);
+  });
+  supabase.auth.onAuthStateChange((event, session) => {
+    // Later, because the sign-in must not wait for a question to the database.
+    if (session && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) setTimeout(() => void lookQuietly(session.user.id), 0);
     if (event !== 'SIGNED_OUT') return;
     void forgetCopies();
     void clearReminders();

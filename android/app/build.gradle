@@ -18,6 +18,9 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.trupi365.app"
+        // -PtryOut makes a second app for trying things out next to the one from Google Play. Its icon is green, and Google sign-in doesn't work in it.
+        if (project.hasProperty('tryOut')) applicationIdSuffix ".test"
+        manifestPlaceholders = [appIcon: project.hasProperty('tryOut') ? '@mipmap/ic_launcher_try' : '@mipmap/ic_launcher']
         minSdkVersion rootProject.ext.minSdkVersion
         // Every upload to Google Play needs a higher number: pass -PversionCode and -PversionName.
         versionCode((project.findProperty('versionCode') ?: '1') as int)

@@ -11,7 +11,7 @@ const pages = {
 /** Names in the ?query. */
 const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle', shtese: 'extra', muaji: 'month' };
 /** Parts of a page, after the #. */
-const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account', kujtesa: 'reminders', pjese: 'part' };
+const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account', kujtesa: 'reminders', ora: 'watch', pjese: 'part' };
 
 type Words = Record<string, string>;
 const swap = (words: Words): Words => Object.fromEntries(Object.entries(words).map(([a, b]) => [b, a]));
