@@ -18,19 +18,27 @@ export async function clearReminders() {
   if (notifications.length) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
 }
 
+const openChannel = () => LocalNotifications.createChannel({ id: CHANNEL, name: t('Kujtesa për stërvitje'), importance: 3 });
+
+/** Shows a notification at once, so the member sees that the phone lets them through. */
+export async function sendTest() {
+  await openChannel();
+  await LocalNotifications.schedule({ notifications: [{ id: 1, channelId: CHANNEL, title: t('Kjo është një provë'), body: t('Kështu do të vijë kujtesa në ditët e tua të stërvitjes.') }] });
+}
+
 /** Plans all reminders again, from what the member chose and what they already trained. */
 async function plan(userId: string) {
   await clearReminders();
   const time = readReminder(userId);
   const training = readTraining();
   if (!isTime(time) || !training || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
-  await LocalNotifications.createChannel({ id: CHANNEL, name: t('Kujtesa për stërvitje'), importance: 3 });
+  await openChannel();
   const [hour, minute] = time.split(':').map(Number);
   const notifications = reminderDays(training, time, new Date()).map((day) => {
     const { year, month, day: date } = partsOf(day);
     return {
       id: idOf(day), channelId: CHANNEL, title: t('Sot është ditë stërvitjeje'), body: t('Plani yt është gati. Hape dhe fillo kur të duash.'),
-      // An exact alarm needs a permission that only alarm clocks should ask for. A few minutes later is fine.
+      // An exact alarm needs a permission that only alarm clocks should ask for. Without it Android may bring the reminder up to an hour late, and the profile says so.
       isExactNotification: false, schedule: { at: new Date(year, month, date, hour, minute), allowWhileIdle: true },
     };
   });

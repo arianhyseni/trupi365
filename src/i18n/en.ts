@@ -236,6 +236,15 @@ const account = {
 // Questions and profile
 const questions = {
   'Kujtesa për stërvitje': 'Workout reminders',
+  'Dërgo një provë': 'Send a test',
+  'Mund të vijë deri në një orë më vonë, ose edhe më vonë kur telefoni kursen baterinë.': 'It can come up to an hour late, or later when the phone is saving battery.',
+  'Prova u dërgua. Shiko njoftimet e telefonit.': 'The test is sent. Look at the notifications on your phone.',
+  'Kujtesa e radhës: {day}, {date}, rreth orës {time}.': 'Next reminder: {day}, {date}, around {time}.',
+  'Kujtesa e radhës: sot, rreth orës {time}.': 'Next reminder: today, around {time}.',
+  'Nuk ka asnjë ditë stërvitjeje për të kujtuar.': 'There is no training day to remind you of.',
+  'Hape një herë "Java ime", që telefoni t’i dijë ditët e tua.': 'Open "My week" once, so the phone knows your days.',
+  'Kështu do të vijë kujtesa në ditët e tua të stërvitjes.': 'This is how the reminder will arrive on your training days.',
+  'Kjo është një provë': 'This is a test',
   'Telefoni të kujton në ditët e tua të stërvitjes, rreth kësaj ore. Nëse e ke bërë stërvitjen, nuk të shqetëson.': 'Your phone reminds you on your training days, around this time. If you have already trained, it leaves you alone.',
   'Ora': 'Time',
   'Ndize kujtesën': 'Turn on reminders',

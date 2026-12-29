@@ -17,8 +17,16 @@ export function keepReminder(userId: string, choice: string) {
   try { localStorage.setItem(key(userId), choice); } catch { /* The choice then lasts until the app closes. */ }
 }
 
-/** What the reminders follow: the weekdays with a workout, 0 is Monday, and the days that already have one. */
-export interface Training { days: number[]; trained: string[] }
+/** What the reminders follow. */
+export interface Training {
+  /** The weekdays with a workout. 0 is Monday. */
+  days: number[];
+  /** The dates that already have one. */
+  trained: string[];
+  /** The week that "Java ime" showed last, by its Monday, and the dates still open in it. A missed workout moves, so they can differ from the usual days. */
+  week?: string;
+  left?: string[];
+}
 
 /** Kept, because the time is chosen on a page that does not know the week. */
 export function keepTraining(training: Training) {
@@ -32,10 +40,17 @@ export function readTraining(): Training | null {
 /** Reminders are planned this far ahead, and again whenever the week opens. Someone who stays away longer is left in peace. */
 const DAYS_AHEAD = 28;
 
-/** The days to remind of, as yyyy-mm-dd: training days without a workout yet, and none in a week that is already complete. */
-export function reminderDays({ days, trained }: Training, time: string, now: Date): string[] {
+/** The days to remind of, as yyyy-mm-dd: the same ones that "Java ime" shows, without a workout yet, and none in a week that is already complete. */
+export function reminderDays({ days, trained, week, left }: Training, time: string, now: Date): string[] {
   const today = todayIso(now);
   const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).filter((day) =>
-    days.includes(weekdayOf(day)) && !trained.includes(day) && (day !== today || clock < time) && trainedDays(trained, weekStart(day)) < days.length);
+  const isPlanned = (day: string) => {
+    const monday = weekStart(day);
+    if (left && monday === week) return left.includes(day);
+    return days.includes(weekdayOf(day)) && trainedDays(trained, monday) < days.length;
+  };
+  return Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).filter((day) => isPlanned(day) && !trained.includes(day) && (day !== today || clock < time));
 }
+
+/** The next day with a reminder at this time, or null while the week is not known yet or nothing is left to remind of. */
+export const nextReminder = (training: Training | null, time: string, now: Date): string | null => (training && reminderDays(training, time, now)[0]) ?? null;
