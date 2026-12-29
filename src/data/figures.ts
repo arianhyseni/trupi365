@@ -1,4 +1,4 @@
-import type { Phase, Tempo } from '../lib/movement';
+import type { Tempo } from '../lib/movement';
 import { t } from '../i18n';
 import { slugOf } from '../lib/text';
 import { extraFigures, moreExercises, type MoreExercise } from './moreExercises';
@@ -33,8 +33,8 @@ export interface Figure {
   sharp?: boolean;
   /** Exercises lifted with a weight: what the way there is. They move in the rhythm of liftRhythm.ts. */
   first?: Half;
-  /** Jumps: the parts in which the figure stays in the landing (landing.ts). */
-  landing?: Phase[];
+  /** Jumps that show how to land. */
+  lands?: boolean;
 }
 
 const seconds = (down: number, hold: number, up: number, rest: number): Tempo => ({ down, hold, up, rest });
@@ -101,16 +101,11 @@ const all: Partial<Record<string, Figure>> = {
   march: { ...figure('aerobics-march', seconds(0.8, 0, 0, 0), [t('Me ritëm'), t('Me ritëm')]), sharp: true },
 };
 
-/** The figures as they move in a class, where jumps follow each other without a pause. */
-export const classFigures: typeof all = Object.fromEntries(Object.entries(all).map(([id, it]) => {
-  const first = firstHalves[id];
-  return [id, it && first ? { ...it, first, tempo: inRhythm(it.tempo, first) } : it];
-}));
-
 /** Moving figures by exercise. Exercises without one show the working muscles instead. */
-export const figures: typeof all = Object.fromEntries(Object.entries(classFigures).map(([id, it]) => {
-  const landing = landings[id];
-  return [id, it && landing ? { ...it, landing: landing.phases, tempo: landing.tempo(it.tempo), phases: landing.words ?? it.phases } : it];
+export const figures: typeof all = Object.fromEntries(Object.entries(all).map(([id, it]) => {
+  const first = firstHalves[id];
+  if (it && landings.includes(id)) return [id, { ...it, lands: true }];
+  return [id, it && first ? { ...it, first, tempo: inRhythm(it.tempo, first) } : it];
 }));
 
 /** The figures are drawn in this color, the one for fitness. */

@@ -257,7 +257,7 @@ export const steps: Record<string, string[]> = {
   ],
   jumpSquat: [
     'Stand with your feet shoulder width, toes slightly out.',
-    'Go down, then jump straight up. Land softly, stay still, then jump again.',
+    'Go down, then jump straight up. Land softly and go down again.',
     'Your knees don\'t fall inward when you land. Stop when your jumps get heavy.',
   ],
   pistolSquat: [
@@ -272,7 +272,7 @@ export const steps: Record<string, string[]> = {
   ],
   jumpLunge: [
     'Get into a lunge, one leg in front and one behind.',
-    'Go down, jump and switch your legs in the air. Land softly, stay still, then continue.',
+    'Go down, jump and switch your legs in the air. Land softly and continue.',
     'Your knees don\'t fall inward when you land. Stop when your jumps get heavy.',
   ],
   nordicHamstringCurl: [

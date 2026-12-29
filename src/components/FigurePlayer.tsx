@@ -21,10 +21,10 @@ export function FigurePlayer({ figure, name, phaseNames }: Props) {
   return (
     <div className="movement">
       <FigureStage figure={figure} movement={movement} label={t('{name}: figura tregon lëvizjen, me pikat e nyjave', { name })} />
-      {/* The rhythm or landing below already names the parts. */}
-      {(!ready || !(figure.first || figure.landing) || phaseNames) && <p className="movement__phase">{ready ? words[phase] : t('Po hapet lëvizja…')}</p>}
+      {/* The rhythm below already names the two halves. */}
+      {(!ready || !figure.first || phaseNames) && <p className="movement__phase">{ready ? words[phase] : t('Po hapet lëvizja…')}</p>}
       <Rhythm figure={figure} phase={ready ? phase : undefined} />
-      <Landing figure={figure} phase={ready ? phase : undefined} />
+      {figure.lands && <Landing />}
       <div className="movement__controls">
         <button type="button" className="button button--quiet" disabled={!ready} onClick={() => setRunning(!running)}>{running ? t('Ndalo') : t('Luaj')}</button>
         <input

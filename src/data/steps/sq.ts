@@ -257,7 +257,7 @@ export const steps: Record<string, string[]> = {
   ],
   jumpSquat: [
     'Rri me këmbët sa gjerësia e shpatullave dhe gishtat pak jashtë.',
-    'Ulu, pastaj kërce drejt lart. Zbrit butë, qëndro, pastaj kërce përsëri.',
+    'Ulu, pastaj kërce drejt lart. Zbrit butë dhe ulu përsëri.',
     'Gjunjët nuk mbyllen përbrenda kur zbret. Ndalo kur kërcimet bëhen të rënda.',
   ],
   pistolSquat: [
@@ -272,7 +272,7 @@ export const steps: Record<string, string[]> = {
   ],
   jumpLunge: [
     'Merr pozicionin e hapit, me njërën këmbë përpara dhe tjetrën prapa.',
-    'Ulu, kërce dhe ndërroji këmbët në ajër. Zbrit butë, qëndro, pastaj vazhdo.',
+    'Ulu, kërce dhe ndërroji këmbët në ajër. Zbrit butë dhe vazhdo.',
     'Gjunjët nuk mbyllen përbrenda kur zbret. Ndalo kur kërcimet bëhen të rënda.',
   ],
   nordicHamstringCurl: [

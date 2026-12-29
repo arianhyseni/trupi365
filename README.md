@@ -35,7 +35,7 @@ Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`
 
 ## Landing a jump
 
-Jumps done one at a time show how to land: softly, then still for 3 to 5 seconds (`src/components/Landing.tsx`). `src/data/landing.ts` has the seconds and the jumps, and their figures stay in the landing too. A new jump needs a place there, or on the list of exceptions in `landing.test.ts`. Jumps in a class keep the pace of the class (`classFigures`).
+Jumps done one at a time show how to land: softly, with the knees in line with the toes (`src/components/Landing.tsx`). The trainer wants no pause after the landing. `src/data/landing.ts` lists the jumps. A new jump needs a place there, or on the list of exceptions in `landing.test.ts`.
 
 ## Rest days
 
