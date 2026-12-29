@@ -861,6 +861,9 @@ const figures = {
   'Frymëmarrja': 'Breathing',
   'Nxirr frymën': 'Breathe out',
   'Merr frymë': 'Breathe in',
+  'Zbritja': 'Landing',
+  'Gjunjët në vijë me gishtat e këmbës.': 'Knees in line with your toes.',
+  'Shto ritmin vetëm kur zbret butë çdo herë.': 'Speed up only when you land softly every time.',
   'Ule ngadalë, pa vrull. Mos e mbaj frymën.': 'Lower it slowly, without swinging. Don’t hold your breath.',
 };
 

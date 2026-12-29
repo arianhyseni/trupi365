@@ -33,6 +33,10 @@ An exercise gets its own page when it has an entry in `src/data/exerciseDetails.
 
 Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`). Members don't see seconds, because the trainer says nobody follows them. `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
 
+## Landing a jump
+
+Jumps done one at a time show how to land: softly, with the knees in line with the toes (`src/components/Landing.tsx`). The trainer wants no pause after the landing. `src/data/landing.ts` lists the jumps. A new jump needs a place there, or on the list of exceptions in `landing.test.ts`.
+
 ## Rest days
 
 "Java ime" offers two or three things for a day without a workout (`src/lib/restDay.ts`, shown by `src/components/RestDay.tsx`). The trainer approved the rules on 28 December 2026, so ask before changing them. Classes started there are saved under the names in `extraClassNames`, and never count as a planned workout.

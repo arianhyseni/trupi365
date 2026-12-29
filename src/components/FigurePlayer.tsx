@@ -1,6 +1,7 @@
 import type { Figure } from '../data/figures';
 import { timeForDepth, type Phase } from '../lib/movement';
 import { FigureStage, useMovement } from './FigureStage';
+import { Landing } from './Landing';
 import { Rhythm } from './Rhythm';
 import { t } from '../i18n';
 
@@ -23,6 +24,7 @@ export function FigurePlayer({ figure, name, phaseNames }: Props) {
       {/* The rhythm below already names the two halves. */}
       {(!ready || !figure.first || phaseNames) && <p className="movement__phase">{ready ? words[phase] : t('Po hapet lëvizja…')}</p>}
       <Rhythm figure={figure} phase={ready ? phase : undefined} />
+      {figure.lands && <Landing />}
       <div className="movement__controls">
         <button type="button" className="button button--quiet" disabled={!ready} onClick={() => setRunning(!running)}>{running ? t('Ndalo') : t('Luaj')}</button>
         <input

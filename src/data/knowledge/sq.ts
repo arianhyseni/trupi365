@@ -62,6 +62,7 @@ export const knowledge = () => ({
       sets: `Fillestarët nisin me ${setsByLevel.beginner.usual} seri për ushtrim, të tjerët me ${setsByLevel.middle.usual}. Koha që mbetet shton seri për muskujt që kanë nevojë, deri në ${setsByLevel.beginner.most} dhe ${setsByLevel.middle.most}, ose ${MUSCLE_MOST_SETS} për qëllimin e muskujve. Me pak kohë janë të paktën ${FEWEST_SETS} për shumicën e anëtarëve.`,
       count: 'Një seri numërohet e plotë për muskujt kryesorë të ushtrimit dhe gjysmë për ata që ndihmojnë.',
       rhythm: `Ritmi i ushtrimeve me peshë: ngritja zgjat ${to(liftRhythm.lift)} sekonda, duke nxjerrë frymën. Ulja zgjat ${to(liftRhythm.lower)} sekonda, duke marrë frymë. Anëtarët shohin vetëm frymëmarrjen dhe figurën, jo sekondat. Pa vrull dhe pa e mbajtur frymën. Nuk vlen për ngritjet e shpejta, qëndrimet, ecjet me pesha dhe rrotullimet.`,
+      landing: 'Kërcimet që bëhen një nga një: zbrit butë, me gjunjët në vijë me gishtat e këmbës. Ritmi shtohet vetëm kur anëtari zbret butë çdo herë.',
       effort: 'Anëtari ndalon kur mund të bëjë edhe 2–3 përsëritje të mira. Fillestarët ndalojnë me 3–4 të mbetura. As për forcë, as për muskuj nuk duhet shkuar deri në fund të fuqisë.',
       first: 'Pesha e parë: ajo që anëtari mund ta ngrejë 2–3 përsëritje më shumë sesa kërkon programi.',
       reps: 'Vështirësimi: në fillim më shumë përsëritje, deri te numri më i lartë.',

@@ -56,6 +56,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       sets: `Beginners start with ${setsByLevel.beginner.usual} sets of each exercise, the others with ${setsByLevel.middle.usual}. Time left over adds sets for the muscles that need them, up to ${setsByLevel.beginner.most} and ${setsByLevel.middle.most}, or ${MUSCLE_MOST_SETS} for the muscle goal. With little time there are at least ${FEWEST_SETS} for most members.`,
       count: 'A set counts as one for the main muscles of the exercise and as half for the helping ones.',
       rhythm: `Rhythm of exercises with a weight: lifting takes ${to(liftRhythm.lift)} seconds while breathing out. Lowering takes ${to(liftRhythm.lower)} seconds while breathing in. Members only see the breathing and the figure, not the seconds. No swinging and no holding the breath. It is not for fast lifts, holds, carries and turns.`,
+      landing: 'Jumps done one at a time: land softly, with the knees in line with the toes. The pace goes up only when the member lands softly every time.',
       effort: 'The member stops when 2–3 more good repetitions are possible. Beginners stop with 3–4 left. Going to failure is not needed for strength or muscle.',
       first: 'First weight: one the member could lift 2–3 repetitions more than the program asks.',
       reps: 'Getting harder: first more repetitions, up to the top of the range.',

@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { slugOf } from '../lib/text';
 import { extraFigures, moreExercises, type MoreExercise } from './moreExercises';
 import { firstHalves, inRhythm, type Half } from './liftRhythm';
+import { landings } from './landing';
 import { motions } from './motions';
 
 const pictures = import.meta.glob<string>('../assets/figures/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -32,6 +33,8 @@ export interface Figure {
   sharp?: boolean;
   /** Exercises lifted with a weight: what the way there is. They move in the rhythm of liftRhythm.ts. */
   first?: Half;
+  /** Jumps that show how to land. */
+  lands?: boolean;
 }
 
 const seconds = (down: number, hold: number, up: number, rest: number): Tempo => ({ down, hold, up, rest });
@@ -101,6 +104,7 @@ const all: Partial<Record<string, Figure>> = {
 /** Moving figures by exercise. Exercises without one show the working muscles instead. */
 export const figures: typeof all = Object.fromEntries(Object.entries(all).map(([id, it]) => {
   const first = firstHalves[id];
+  if (it && landings.includes(id)) return [id, { ...it, lands: true }];
   return [id, it && first ? { ...it, first, tempo: inRhythm(it.tempo, first) } : it];
 }));
 
