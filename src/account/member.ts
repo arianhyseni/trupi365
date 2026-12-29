@@ -19,4 +19,4 @@ const subscribe = (listener: () => void) => {
 };
 
 /** Null until a page has loaded the account. */
-export const useMember = () => useSyncExternalStore(subscribe, () => known);
+export const useMember = () => useSyncExternalStore(subscribe, () => known, () => null);

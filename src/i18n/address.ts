@@ -1,13 +1,9 @@
 import type { Path } from 'react-router';
 import { UNSAFE_createBrowserHistory as createBrowserHistory, createPath, parsePath, type To } from 'react-router';
+import { pages } from './addressWords';
 import { lang, type Language } from './index';
 
 // Pages, links and the router only know the Albanian addresses. The English ones exist only in the address bar.
-const pages = {
-  ushtrimet: 'exercises', regjistrohu: 'sign-up', hyr: 'sign-in', konfirmo: 'confirm', 'harrova-fjalekalimin': 'forgot-password', 'fjalekalim-i-ri': 'new-password',
-  fillimi: 'start', 'java-ime': 'my-week', profili: 'profile', stervitja: 'workout', 'ora-e-aerobise': 'aerobics-class', 'ora-hiit': 'hiit-class', kohematesi: 'timer', ecja: 'walk', udhetim: 'travel', 'dita-e-pare': 'first-day', kalendari: 'calendar', shto: 'add', aktivitet: 'activity', permbledhja: 'summary', 'programi-im': 'my-program', 'i-ri': 'new', forca: 'powerlifting', programi: 'program', gjumi: 'sleep', viti: 'year', progresi: 'progress', ushtrimi: 'exercise', rekordet: 'records', muskujt: 'muscles', muaji: 'month', masat: 'measurements', testi: 'test', ushqimi: 'food', privatesia: 'privacy', kushtet: 'terms', 'fshi-llogarine': 'delete-account',
-  anetaret: 'members', stervitjet: 'workouts', njoftimi: 'announcement', administratoret: 'admins', ditari: 'log', njohurite: 'knowledge', fjalet: 'words', mesazhet: 'messages',
-};
 /** Names in the ?query. */
 const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle', shtese: 'extra', muaji: 'month' };
 /** Parts of a page, after the #. */

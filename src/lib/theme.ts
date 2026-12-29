@@ -21,4 +21,4 @@ function subscribe(listener: () => void) {
 }
 
 /** For what is drawn on a canvas, which CSS cannot color. */
-export const useTheme = () => useSyncExternalStore(subscribe, readTheme);
+export const useTheme = () => useSyncExternalStore(subscribe, readTheme, (): Theme => 'dark');

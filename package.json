@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
     "build:app": "tsc --noEmit && vite build --mode app && cap sync android",
     "preview": "vite preview",
     "test": "vitest run"

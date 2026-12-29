@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { HEALTH_VERSION } from '../account/options';
+import { hasSavedSession } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { bodyReps, holdSeconds } from '../data/fitnessProgram';
@@ -29,7 +30,7 @@ interface Props {
 /** A finished workout for one part of the body, above its exercises. */
 export function ReadyWorkoutCard(props: Props) {
   const { status } = useAuth();
-  if (!readyWorkouts[props.area] || status === 'loading') return null;
+  if (!readyWorkouts[props.area] || (status === 'loading' && hasSavedSession())) return null;
   if (status === 'in') return <ForMember {...props} />;
   return <Workout {...props} start={() => <SignUp to="/regjistrohu">{t('Regjistrohu për ta filluar dhe ruajtur')}</SignUp>} />;
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t } from '../i18n';
 import logo from '../assets/objects/logo.webp';
+import { PageHead } from '../components/PageHead';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
@@ -9,10 +10,10 @@ import { contactEmail } from '../data/contact';
 // Drafts until a lawyer has read them. When the site starts to keep, show or send something new, change these texts too.
 const UPDATED = '29/12/2026';
 
-function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+function LegalPage({ title, description, path, children }: { title: string; description: string; path: string; children: ReactNode }) {
   return (
     <>
-      <title>{`${title}, Trupi365`}</title>
+      <PageHead title={title} description={description} path={path} />
       <Poster title={title} image={logo} size={[220, 340]}><p>{t('Përditësuar më {date}', { date: UPDATED })}</p></Poster>
       <section className="section gutter"><div className="legal form-page">{children}</div></section>
     </>
@@ -34,7 +35,7 @@ function Responsible() {
 
 export function PrivacyPage() {
   return (
-    <LegalPage title={t('Politika e privatësisë')}>
+    <LegalPage title={t('Politika e privatësisë')} description={t('Çfarë të dhënash ruan Trupi365, pse i ruan dhe si t’i fshish.')} path="/privatesia">
       <Responsible />
       <h2>{t('Çfarë ruajmë')}</h2>
       <ul>
@@ -115,7 +116,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <LegalPage title={t('Kushtet')}>
+    <LegalPage title={t('Kushtet')} description={t('Kushtet për përdorimin e Trupi365.')} path="/kushtet">
       <Responsible />
       <h2>{t('Për kë është')}</h2>
       <p>{t('Trupi365 është për persona 18 vjeç ose më shumë. Këto kushte vlejnë kur krijon llogari.')}</p>

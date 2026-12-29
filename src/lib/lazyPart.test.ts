@@ -16,5 +16,16 @@ test('a removed file is not found and never kept, and other addresses go to the 
   const missing = await worker.fetch(new Request('https://trupi365.com/assets/v2/index-old.js'), env);
   expect(missing.status).toBe(404);
   expect(missing.headers.get('Cache-Control')).toBe('no-store');
-  expect(await (await worker.fetch(new Request('https://trupi365.com/ushtrimet'), env)).text()).toBe('the site');
+  expect(await (await worker.fetch(new Request('https://trupi365.com/java-ime'), env)).text()).toBe('the site');
+});
+
+test('search engines keep out of the pages for members, and hear when a page does not exist', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('the app') } };
+  const statusOf = async (path: string) => {
+    const answer = await worker.fetch(new Request(`https://trupi365.com${path}`), env);
+    expect(answer.headers.get('X-Robots-Tag')).toBe('noindex');
+    return answer.status;
+  };
+  for (const path of ['/java-ime', '/en/my-week', '/kalendari/shto', '/progresi/ushtrimi/lunge', '/admin/anetaret', '/regjistrohu']) expect(await statusOf(path), path).toBe(200);
+  for (const path of ['/nuk-ka', '/en/nothing', '/ushtrimet/nuk-ka', '/en/exercises/nothing']) expect(await statusOf(path), path).toBe(404);
 });

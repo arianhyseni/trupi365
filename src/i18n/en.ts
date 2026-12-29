@@ -30,7 +30,6 @@ const everywhere = {
   'Jo, mbaji': 'No, keep them',
   'Po, fshije': 'Yes, delete it',
   'ose': 'or',
-  'Stërvitje në shqip, në shtëpi dhe në palestër. Zgjidh sportin tënd dhe merr javën tënde.': 'Training at home and in the gym. Choose your sport and get your week.',
 };
 
 // Header and footer
@@ -130,7 +129,8 @@ const firstPage = {
   'Plotësoje këtë fushë.': 'Fill in this field.',
   'Shkruaje emailin e plotë, për shembull emri@gmail.com.': 'Write the whole email address, for example name@gmail.com.',
   'Kontrolloje këtë fushë.': 'Check this field.',
-  'Trupi365, stërvitje në shqip': 'Trupi365, your training week',
+  'Trupi365: stërvitje në shqip, në shtëpi dhe në palestër': 'Trupi365: your training program for home and the gym',
+  'Programi yt i stërvitjes, në shqip dhe falas: fitnes, aerobi, HIIT dhe stërvitje funksionale, sipas moshës dhe qëllimit tënd, në shtëpi ose në palestër.': 'Your training program, free of charge: fitness, aerobics, HIIT and functional training, built around your age and goal, at home or at the gym.',
   'Kërce. Tani.': 'Jump. Now.',
   'Zgjidh çfarë të pëlqen dhe nis sot.': 'Choose what you like and start today.',
   'Pak kohë mjafton.': 'Short works.',
@@ -172,6 +172,8 @@ const firstPage = {
 
 // Account
 const account = {
+  'Hyr në llogari': 'Sign in to your account',
+  'Hyr në llogarinë tënde në Trupi365 dhe vazhdo javën tënde të stërvitjes.': 'Sign in to your Trupi365 account and go on with your training week.',
   'Fjalëkalimi': 'Password',
   'Fjalëkalimi i ri': 'New password',
   'Fjalëkalim i ri': 'New password',
@@ -753,7 +755,23 @@ const muscles = {
 
 // Exercise library
 const library = {
-  'Ushtrimet, Trupi365': 'Exercises, Trupi365',
+  'Ushtrime në shqip, me figura që lëvizin': 'Exercises with moving figures',
+  '{count} ushtrime për shtëpi dhe palestër. Zgjidh pjesën e trupit dhe shiko lëvizjen, muskujt që punojnë dhe si bëhet çdo ushtrim.': '{count} exercises for home and the gym. Choose a part of the body and see the movement, the muscles that work and how to do each exercise.',
+  'Të gjitha ushtrimet: {count} lëvizje në shqip': 'All {count} exercises',
+  'Lista e plotë me {count} ushtrime në shqip, për shtëpi dhe palestër, me figura që lëvizin.': 'The full list of {count} exercises for home and the gym, with moving figures.',
+  '{title}, me figura që lëvizin': '{title} with moving figures',
+  '{title}: {count} ushtrime në shqip, me figura që lëvizin. Shiko si bëhet secili dhe cilët muskuj punojnë.': '{title}: {count} exercises with moving figures. See how to do each one and which muscles work.',
+  'Ushtrime për vithe': 'Glute exercises',
+  'Ushtrime për këmbë': 'Leg exercises',
+  'Ushtrime për bark': 'Ab exercises',
+  'Ushtrime për shpinë': 'Back exercises',
+  'Ushtrime për gjoks': 'Chest exercises',
+  'Ushtrime për supe': 'Shoulder exercises',
+  'Ushtrime për krahë': 'Arm exercises',
+  'Ushtrime në shtëpi, pa pajisje': 'Home exercises without equipment',
+  '{name}: si bëhet': '{name}: how to do it',
+  'Muskujt kryesorë: {muscles}.': 'Main muscles: {muscles}.',
+  'Ushtrime të ngjashme': 'Similar exercises',
   'Biblioteka e ushtrimeve': 'Exercise library',
   'Kërko ushtrim ose muskul': 'Search for an exercise or muscle',
   'Filtro': 'Filter',
@@ -941,6 +959,9 @@ const equipment = {
 
 // Privacy and terms
 const legal = {
+  'Çfarë të dhënash ruan Trupi365, pse i ruan dhe si t’i fshish.': 'What data Trupi365 keeps, why, and how to delete it.',
+  'Kushtet për përdorimin e Trupi365.': 'The terms for using Trupi365.',
+  'Si ta fshish llogarinë në Trupi365 dhe të dhënat e tua, edhe pa aplikacionin.': 'How to delete your Trupi365 account and your data, also without the app.',
   'Politika e privatësisë': 'Privacy policy',
   'Si i mbrojmë': 'How we protect it',
   'Lidhja me faqen dhe me bazën e të dhënave është e koduar (HTTPS). Baza e kontrollon çdo kërkesë, dhe çdo anëtar arrin vetëm te të dhënat e veta.': 'The connection to the site and to the database is encrypted (HTTPS). The database checks every request, and each member reaches only their own data.',

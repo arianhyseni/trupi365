@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useNewMessages } from '../account/chat';
+import { hasSavedSession } from '../account/supabase';
 import { useMember } from '../account/member';
 import { useAdminRole } from '../account/useAdminRole';
 import { isFocused, pageOf, pages, type PageLink, type PageName } from '../data/pages';
@@ -29,6 +30,8 @@ export function Header() {
   const open = moreAt === pathname;
   const page = pageOf(pathname);
   const isMember = status === 'in';
+  /** Whether to show a menu yet. Without a saved session it can only be the one for visitors. */
+  const known = status !== 'loading' || !hasSavedSession();
 
   // The colors belong to the whole page, also to the ends of a long scroll on a phone.
   useLayoutEffect(() => {
@@ -67,7 +70,7 @@ export function Header() {
     <>
       <header className="site-header" data-focused={isFocused(pathname)}>
         <Link className="site-header__brand" to="/"><Brand /></Link>
-        {status !== 'loading' && (
+        {known && (
           <nav className="menu" aria-label={t('Menyja')}>
             {(isMember ? memberMenu : visitorMenu).map(tab)}
             {isMember && more(memberMenu)}
@@ -87,7 +90,7 @@ export function Header() {
         </div>
       </header>
       {isMember && <MorePanel open={open} onClose={() => setMoreAt(null)} />}
-      {status !== 'loading' && pathname !== '/' && page !== 'admin' && !isFocused(pathname) && (
+      {known && pathname !== '/' && page !== 'admin' && !isFocused(pathname) && (
         <nav className="dock" aria-label={t('Menyja')}>
           {(isMember ? memberDock : visitorMenu).map(tab)}
           {isMember && more(memberDock)}

@@ -12,7 +12,7 @@ import { useBrowserMessages } from './lib/useBrowserMessages';
 import { useNewVersion } from './lib/useNewVersion';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { EmailLinkPage } from './pages/EmailLinkPage';
-import { HomePage } from './pages/HomePage';
+import { HomePage, ProgramPreview } from './pages/HomePage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ForgotPasswordPage, NewPasswordPage } from './pages/PasswordPages';
@@ -86,6 +86,13 @@ const TimerPage = lazyPart(() => import('./pages/TimerPage').then((page) => page
 const AerobicsPage = lazyPart(() => import('./pages/AerobicsPage').then((page) => page.AerobicsPage));
 const TestPage = lazyPart(() => import('./pages/TestPage').then((page) => page.TestPage));
 const TrainingPage = lazyPart(() => import('./pages/TrainingPage').then((page) => page.TrainingPage));
+
+/** The part that a public page needs to show what the build wrote. */
+export async function loadPublicPart(pathname: string) {
+  if (pathname === '/ushtrimet') await ExercisesPage.load();
+  else if (pathname.startsWith('/ushtrimet/')) await ExercisePage.load();
+  else if (pathname === '/') await ProgramPreview.load();
+}
 
 /** In the admin panel, a list keeps its place while something opens beside it. */
 const samePanel = (before: string, now: string) => now.startsWith('/admin/') && before !== now && /^\/admin\/[^/]+/.exec(before)?.[0] === /^\/admin\/[^/]+/.exec(now)?.[0] && matchMedia('(min-width: 900px)').matches;

@@ -24,5 +24,11 @@
   window.addEventListener('trupi365:choose-theme', function (event) { show(event.detail); });
   window.addEventListener('storage', function (event) { if (event.key === 'trupi365.theme' && saved()) show(saved()); });
   light.addEventListener('change', function () { if (!saved()) show(light.matches ? 'light' : 'dark'); });
+  // Members go on to their week, so they don't see the page for visitors first. The style is in styles.css.
+  try {
+    if (Object.keys(localStorage).some(function (key) { return /^sb-.+-auth-token$/.test(key); })) root.dataset.member = '';
+  } catch (e) {
+    // Without storage nobody is signed in.
+  }
   show(saved() || (light.matches ? 'light' : 'dark'));
 })();

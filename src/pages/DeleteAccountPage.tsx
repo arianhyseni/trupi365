@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { CodePage } from '../components/CodePage';
 import { ConfirmDelete } from '../components/ConfirmDelete';
+import { PageHead } from '../components/PageHead';
 import { FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
@@ -19,7 +20,7 @@ export function DeleteAccountPage() {
 
   if (status === 'code') return <CodePage />;
   return (
-    <FormPage title={t('Fshi llogarinë')}>
+    <FormPage title={t('Fshi llogarinë')} head={<PageHead title={t('Fshi llogarinë')} description={t('Si ta fshish llogarinë në Trupi365 dhe të dhënat e tua, edhe pa aplikacionin.')} path="/fshi-llogarine" />}>
       <div className="legal">
         {deleted ? (
           <p className="lead" role="status">{t('Llogaria jote dhe të dhënat e saj u fshinë.')}</p>
