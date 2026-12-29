@@ -26,7 +26,7 @@ const subscribe = (listener: () => void) => {
   return () => { listeners.delete(listener); };
 };
 /** The unit this member chose on this device. A page that uses it shows its weights again when it changes. */
-export const useUnit = () => useSyncExternalStore(subscribe, readUnit);
+export const useUnit = () => useSyncExternalStore(subscribe, readUnit, (): Unit => 'kg');
 
 /** Kilograms in the chosen unit. Pounds are rounded to a half, which gives back the number that was typed. */
 export const toShown = (kg: number, to: Unit = unit) => (to === 'kg' ? kg : Math.round((kg / KG_PER_LB) * 2) / 2);

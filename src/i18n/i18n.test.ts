@@ -74,6 +74,7 @@ it('translates addresses there and back', () => {
     ['/regjistrohu', '?sporti=hiit&mosha=24', '', '/en/sign-up?sport=hiit&age=24'],
     ['/kalendari/shto', '?data=2026-12-24', '', '/en/calendar/add?date=2026-12-24'],
     ['/admin/anetaret', '?gjendja=new&faqja=2', '', '/en/admin/members?status=new&page=2'],
+    ['/ushtrimet/ushtrime-per-bark', '?muskuli=abs', '', '/en/exercises/ab-exercises?muscle=abs'],
     ['/fshi-llogarine', '', '', '/en/delete-account'],
     ['/konfirmo', '?token_hash=abc&type=email', '', '/en/confirm?token_hash=abc&type=email'],
   ]) {

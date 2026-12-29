@@ -5,6 +5,7 @@ import { choicesQuery, toSport } from '../account/options';
 import { hasSavedSession } from '../account/supabase';
 import { AgeHero } from '../components/AgeHero';
 import { DayBar } from '../components/DayBar';
+import { PageHead } from '../components/PageHead';
 import { Rich } from '../components/Rich';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
@@ -15,7 +16,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 
 // This holds the rules of the programs, and lies below the first screen.
-const ProgramPreview = lazyPart(() => import('../components/ProgramPreview').then((part) => part.ProgramPreview));
+export const ProgramPreview = lazyPart(() => import('../components/ProgramPreview').then((part) => part.ProgramPreview));
 
 /** The first page is for visitors. Members open their week instead. */
 export function HomePage() {
@@ -40,7 +41,11 @@ function VisitorPage() {
 
   return (
     <>
-      <title>{t('Trupi365, stërvitje në shqip')}</title>
+      <PageHead
+        title={t('Trupi365: stërvitje në shqip, në shtëpi dhe në palestër')}
+        description={t('Programi yt i stërvitjes, në shqip dhe falas: fitnes, aerobi, HIIT dhe stërvitje funksionale, sipas moshës dhe qëllimit tënd, në shtëpi ose në palestër.')}
+        path="/"
+      />
       <AgeHero chosen={age} onNext={(picked) => { if (picked) keep({ mosha: String(picked) }); setChoosing(true); }} />
       {choosing && (
         <Sheet className="sheet--sports" title={t('Zgjidh sportin tënd')} onClose={() => setChoosing(false)}>
