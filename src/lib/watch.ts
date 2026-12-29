@@ -172,7 +172,7 @@ export type Zone = 'easy' | 'moderate' | 'hard';
 export const zones: Zone[] = ['easy', 'moderate', 'hard'];
 
 /*
- * Draft. The trainer still has to approve these numbers.
+ * Approved by the trainer on 29/12/2026.
  * The highest heart rate is estimated as 208 - 0.7 x age. Moderate is from 64% of it, and hard from 77%.
  */
 const HIGHEST = { from: 208, perYear: 0.7 };
