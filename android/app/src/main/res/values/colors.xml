@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="icon_background">#04121D</color>
+    <color name="icon_background_try">#0B5D3B</color>
     <!-- The menu of the site in its dark version -->
     <color name="bar">#090B0F</color>
 </resources>

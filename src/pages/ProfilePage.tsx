@@ -8,6 +8,7 @@ import { supabase } from '../account/supabase';
 import { useAccount } from '../account/useAccount';
 import { useUserId } from '../account/useUserId';
 import { useSignOut } from '../account/useSignOut';
+import { readConnection, useWatchConsent } from '../account/watch';
 import { useSubmit } from '../account/useSubmit';
 import plate from '../assets/bar/plate.webp';
 import { Choice, unitOptions, sexOptions } from '../components/Choice';
@@ -19,6 +20,8 @@ import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, q
 import { Face } from '../components/Face';
 import { ConnectPhone } from '../components/SecondStep';
 import { ReminderForm, reminderText } from '../components/Reminders';
+import { WatchForm } from '../components/WatchForm';
+import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
 import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
@@ -37,7 +40,7 @@ import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
-type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'dyhapa' | 'njesia' | 'kujtesa' | 'rifillimi';
+type Part = 'une' | 'foto' | 'trupi' | 'sporti' | 'qellimi' | 'pervoja' | 'vendi' | 'java' | 'shendeti' | 'llogaria' | 'dyhapa' | 'njesia' | 'kujtesa' | 'ora' | 'rifillimi';
 
 /** The window of each part: the question on top, and the background of its topic. */
 const windows: Record<Part, { title: string; room: Room; className?: string }> = {
@@ -54,6 +57,7 @@ const windows: Record<Part, { title: string; room: Room; className?: string }> =
   dyhapa: { title: t('Hyrja në dy hapa'), room: 'account' },
   njesia: { title: t('Peshat'), room: 'account' },
   kujtesa: { title: t('Kujtesa për stërvitje'), room: 'account' },
+  ora: { title: t('Ora jote'), room: 'account' },
   rifillimi: { title: t('Fillo nga e para'), room: 'account' },
 };
 
@@ -70,6 +74,7 @@ export function ProfilePage() {
   const unit = useUnit();
   const { user } = useAuth();
   const secondStep = useSecondStep();
+  const watch = useWatchConsent();
   if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
@@ -119,6 +124,15 @@ export function ProfilePage() {
             </button>
           </li>
         )}
+        {/* The website can't reach a watch, but what came from one can be deleted here too. */}
+        {(inApp || watch.agreed) && user && (
+          <li>
+            <button type="button" aria-haspopup="dialog" disabled={watch.agreed === null} onClick={() => setOpen('ora')}>
+              <Icon name="watch" />
+              {t('Ora jote')}{inApp && `: ${(readConnection(user.id) ? t('E lidhur') : t('E palidhur')).toLowerCase()}`}
+            </button>
+          </li>
+        )}
         <li>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen('njesia')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10" /></svg>
@@ -147,6 +161,7 @@ export function ProfilePage() {
           {open === 'dyhapa' && <SecondStepPart {...secondStep} />}
           {open === 'njesia' && <div className="part-choice"><Choice label={t('Peshat e ushtrimeve')} options={unitOptions} value={unit} onChange={keepUnit} /><p className="muted">{t('Pesha e trupit mbetet në kilogramë. Zgjedhja vlen në këtë pajisje.')}</p></div>}
           {open === 'kujtesa' && <ReminderForm close={close} />}
+          {open === 'ora' && watch.agreed !== null && <WatchForm agreed={watch.agreed} reload={watch.reload} close={close} />}
           {open === 'rifillimi' && <Reset {...{ profile, close }} />}
         </Sheet>
       )}

@@ -1,16 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
+import { readConnection } from '../account/watch';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { deleteWorkout, saveWorkout } from '../account/workouts';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { ExerciseStill } from '../components/ExerciseStill';
+import { Icon } from '../components/Icon';
 import { FormError, FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { Tape } from '../components/Tape';
 import { FARTHEST_ACTIVITY, LONGEST_ACTIVITY, activities, activityOf, type Activity } from '../data/activities';
 import { nameToSave, workoutName } from '../data/plans';
+import { inApp } from '../lib/app';
 import { todayIso } from '../lib/date';
 import type { TapeScale } from '../lib/tape';
 import { formatNumber } from '../lib/text';
@@ -33,6 +37,7 @@ function read(text: string, most: number, decimals: boolean): number | null {
 /** A walk, a run or anything else that is not a workout with sets. */
 export function ActivityPage() {
   const { account } = useAccount();
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const [picked, setPicked] = useState<Activity | null>(null);
   useSportColor(account?.profile?.sport);
@@ -42,6 +47,13 @@ export function ActivityPage() {
   if (picked) return <ActivityForm key={picked.id} activity={picked} date={date} onBack={() => setPicked(null)} />;
   return (
     <FormPage title={t('Shto aktivitet')}>
+      {inApp && user && !readConnection(user.id) && (
+        <div className="reminder-offer">
+          <Icon name="watch" />
+          <p><b>{t('Ke orë sportive?')}</b> {t('Lidhe, dhe ecjet e tua vijnë vetë.')}</p>
+          <div className="form__buttons"><Link className="button button--white button--small" to="/profili#ora">{t('Lidhe orën')}</Link></div>
+        </div>
+      )}
       <ul className="activities">
         {activities.filter((a) => !a.guided).map((a) => <li key={a.id}><button type="button" onClick={() => setPicked(a)}><ExerciseStill id={a.like} /><b>{workoutName(a.name)}</b></button></li>)}
       </ul>

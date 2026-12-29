@@ -2,7 +2,9 @@ import { useId, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
+import { useWatchWorkout } from '../account/watch';
 import { saveDiary, useWorkouts } from '../account/workouts';
+import type { Account } from '../account/data';
 import type { Diary } from '../account/unsent';
 import calendar from '../assets/objects/calendar.webp';
 import medal from '../assets/objects/medal.webp';
@@ -13,6 +15,7 @@ import { ExerciseStill } from '../components/ExerciseStill';
 import { FormError, FormPage } from '../components/FormParts';
 import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
+import { WatchCard } from '../components/WatchCard';
 import { NewRecords } from '../components/RecordNote';
 import { activityOf } from '../data/activities';
 import { workoutName } from '../data/plans';
@@ -20,6 +23,8 @@ import { formatDate } from '../lib/date';
 import { hasRecords, totalKg } from '../lib/records';
 import { distanceText, setText, type SavedWorkout } from '../lib/training';
 import { readUnit, totalNumber, useUnit } from '../lib/units';
+import { speedOf } from '../lib/watch';
+import { formatNumber } from '../lib/text';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { muscleLevels } from '../lib/volume';
@@ -45,22 +50,29 @@ export function SummaryPage() {
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;
-  return <Summary key={workout.id} workout={workout} history={workouts} sex={account?.profile?.sex ?? 'f'} justSaved={state?.saved ?? false} />;
+  return <Summary key={workout.id} workout={workout} history={workouts} account={account} justSaved={state?.saved ?? false} />;
 }
 
-function Summary({ workout, history, sex, justSaved }: { workout: SavedWorkout; history: SavedWorkout[]; sex: 'f' | 'm'; justSaved: boolean }) {
+function Summary({ workout, history, account, justSaved }: { workout: SavedWorkout; history: SavedWorkout[]; account: Account | null; justSaved: boolean }) {
+  const sex = account?.profile?.sex ?? 'f';
+  const { watch, error: watchError } = useWatchWorkout(workout.id);
   const { exercises, minutes } = workout;
   const name = workoutName(workout.name);
   const counted = exercises.filter((e) => e.kind !== 'clock');
   const sets = counted.reduce((sum, e) => sum + e.sets.length, 0);
   const kg = totalKg([workout]);
-  const meters = exercises.flatMap((e) => (e.kind === 'clock' ? e.sets : [])).reduce((sum, s) => sum + (s.meters ?? 0), 0);
+  // The watch is more exact than what was typed, and its speed comes from the same distance.
+  const typed = exercises.flatMap((e) => (e.kind === 'clock' ? e.sets : [])).reduce((sum, s) => sum + (s.meters ?? 0), 0);
+  const isMoving = !!activityOf(exercises[0]?.id ?? '')?.distance;
+  const meters = (isMoving && watch?.meters) || typed;
+  const speed = isMoving && watch ? speedOf(watch) : null;
   const levels = muscleLevels(exercises.flatMap(workedSets), FULL_WORKOUT);
   const numbers: [value: string, name: string][] = [
     ...(minutes ? [[String(minutes), t('minuta')] as [string, string]] : []),
     ...(sets ? [[String(sets), t('seri')] as [string, string]] : []),
     ...(kg ? [[totalNumber(kg), t('{unit} gjithsej', { unit: readUnit() })] as [string, string]] : []),
     ...(meters ? [[distanceText(meters).replace(/\u00a0km$/, ''), 'km'] as [string, string]] : []),
+    ...(speed ? [[formatNumber(speed), t('km/orë')] as [string, string]] : []),
   ];
   return (
     <section className="summary">
@@ -71,14 +83,16 @@ function Summary({ workout, history, sex, justSaved }: { workout: SavedWorkout; 
       </Poster>
       <div className="summary__parts">
         <div>
+          {watch && <WatchCard watch={watch} account={account} />}
+          <FormError message={watchError} />
           <NewRecords workout={workout} history={history} />
           <DiaryForm workout={workout} />
         </div>
         <div>
-          <div className="card body-pair summary__bodies">
+          {Object.keys(levels).length > 0 && <div className="card body-pair summary__bodies">
             <BodyMap sex={sex} side="front" levels={levels} />
             <BodyMap sex={sex} side="back" levels={levels} />
-          </div>
+          </div>}
           <ul className="day-list exercise-rows summary__exercises">
             {exercises.map((e) => {
               const row = <><ExerciseStill id={activityOf(e.id)?.like ?? e.id} /><span><ExerciseName id={e.id} name={e.name} />{e.note && <small>{e.note}</small>}</span></>;

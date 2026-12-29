@@ -36,7 +36,9 @@ export const programIdOf = (id: ExerciseId): ProgramExerciseId | undefined => by
 /** The muscles of a saved exercise. Undefined when the exercise no longer exists. */
 export function musclesOf(id: string): { main: Muscle[]; helping: Muscle[] } | undefined {
   type Muscles = Record<string, { main: Muscle[]; helping: Muscle[] }>;
-  const like = activityOf(id)?.like;
+  const activity = activityOf(id);
+  if (activity?.noMuscles) return { main: [], helping: [] };
+  const like = activity?.like;
   if (like) return musclesOf(like);
   return memberExercise(id) ?? (programExercises as Record<string, ProgramExercise>)[id] ?? (exercises as Muscles)[id] ?? (moreExercises as Muscles)[id];
 }

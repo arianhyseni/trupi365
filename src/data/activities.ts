@@ -8,12 +8,16 @@ export interface Activity {
   /** The exercise whose picture it has, and whose muscles it works. */
   like: string;
   distance?: true;
-  /** The site leads it with a clock, so it is not in the list to choose from. */
+  /** The site leads it with a clock, or it comes from a watch, so it is not in the list to choose from. */
   guided?: true;
+  /** Nobody knows which muscles it worked, so it colors none. */
+  noMuscles?: true;
 }
 
 /** A walk with a fast minute now and then. */
 export const FASTER_WALK = 'activity-walk-faster';
+/** Training that a watch recorded and nobody wrote down. */
+export const WATCH_TRAINING = 'activity-watch';
 
 // Draft content. The trainer still has to approve the muscles.
 export const activities: Activity[] = [
@@ -26,6 +30,7 @@ export const activities: Activity[] = [
   { id: 'activity-dance', name: 'Vallëzim', like: 'starJump' },
   { id: 'activity-football', name: 'Futboll', like: 'skaterJump' },
   { id: 'activity-yoga', name: 'Joga', like: 'birdDog' },
+  { id: WATCH_TRAINING, name: 'Stërvitje nga ora', like: 'curl', guided: true, noMuscles: true },
   { id: 'activity-other', name: 'Aktivitet tjetër', like: 'jumpingJack' },
 ];
 
