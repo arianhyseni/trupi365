@@ -23,7 +23,8 @@ const openChannel = () => LocalNotifications.createChannel({ id: CHANNEL, name: 
 /** Shows a notification at once, so the member sees that the phone lets them through. */
 export async function sendTest() {
   await openChannel();
-  await LocalNotifications.schedule({ notifications: [{ id: 1, channelId: CHANNEL, title: t('Kjo është një provë'), body: t('Kështu do të vijë kujtesa në ditët e tua të stërvitjes.') }] });
+  // Without isExactNotification: false the plugin first opens the phone's settings for exact alarms, where the member can change nothing.
+  await LocalNotifications.schedule({ notifications: [{ id: 1, channelId: CHANNEL, isExactNotification: false, title: t('Kjo është një provë'), body: t('Kështu do të vijë kujtesa në ditët e tua të stërvitjes.') }] });
 }
 
 /** Plans all reminders again, from what the member chose and what they already trained. */
