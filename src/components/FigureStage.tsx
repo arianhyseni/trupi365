@@ -91,6 +91,8 @@ export type LoadedFigure = { sheet: HTMLImageElement; joints: FigureJoints };
 export async function loadFigure({ sheet: url, loadJoints }: Figure): Promise<LoadedFigure> {
   const sheet = new Image();
   const picture = new Promise((loaded, failed) => { sheet.onload = loaded; sheet.onerror = failed; });
+  // The still picture shows meanwhile and goes first.
+  sheet.fetchPriority = 'low';
   sheet.src = url;
   const [joints] = await Promise.all([loadJoints(), picture]);
   return { sheet, joints };
@@ -158,7 +160,7 @@ export function FigureStage({ figure, movement, label }: { figure: Figure; movem
   return (
     <div className="movement__stage" role="img" aria-label={label}>
       {/* The still picture shows until the moving one has loaded, or if it never does. */}
-      {!sheet && <img src={figure.still} alt={label} width={FRAME.width} height={FRAME.height} />}
+      {!sheet && <img src={figure.still} alt={label} width={FRAME.width} height={FRAME.height} fetchPriority="high" />}
       <canvas ref={canvasRef} width={FRAME.width * 2} height={FRAME.height * 2} hidden={!sheet} />
     </div>
   );
