@@ -34,7 +34,9 @@ async function signIn() {
   return { authorization: `Bearer ${robot.accessToken}` };
 }
 
-const { SEND, VERSION_NAME, VERSION_CODE } = process.env;
+const { WHAT, VERSION_NAME, VERSION_CODE } = process.env;
+const [TEST, DRAFT, SEND] = ['only test the connection', 'upload as a draft', 'send to the testers'];
+if (![TEST, DRAFT, SEND].includes(WHAT)) throw new Error(`Unknown choice: ${WHAT}`);
 const file = await readFile(process.argv[2]);
 const notes = (await readFile('android/release-notes.txt', 'utf8')).trim();
 if (!notes || notes.length > 500) throw new Error('android/release-notes.txt must have 1 to 500 characters.');
@@ -42,20 +44,23 @@ if (!notes || notes.length > 500) throw new Error('android/release-notes.txt mus
 const auth = await signIn();
 const edits = `${API}/androidpublisher/v3/applications/${APP}/edits`;
 const { id } = await call('Opening a change on Google Play', edits, json({}, auth));
+const track = `${edits}/${id}/tracks/${TRACK}`;
+const { releases = [] } = await call('Reading the closed test', track, { headers: auth });
 
-if (SEND !== 'true') {
-  const { releases = [] } = await call('Reading the closed test', `${edits}/${id}/tracks/${TRACK}`, { headers: auth });
+if (WHAT === TEST) {
   await call('Closing the change', `${edits}/${id}`, { method: 'DELETE', headers: auth });
   console.log(`The connection works. In the closed test now: ${releases.map(({ name, status }) => `${name} (${status})`).join(', ') || 'nothing'}. Nothing was sent.`);
 } else {
   const { versionCode } = await call('Uploading the app', `${API}/upload/androidpublisher/v3/applications/${APP}/edits/${id}/bundles?uploadType=media`,
     { method: 'POST', headers: { ...auth, 'content-type': 'application/octet-stream' }, body: file });
   if (String(versionCode) !== VERSION_CODE) throw new Error(`Google Play read version ${versionCode}, but ${VERSION_CODE} was built.`);
-  await call('Adding the version to the closed test', `${edits}/${id}/tracks/${TRACK}`, {
-    ...json({ track: TRACK, releases: [{ name: VERSION_NAME, versionCodes: [VERSION_CODE], status: 'completed', releaseNotes: [{ language: 'sq', text: notes }] }] }, auth),
-    method: 'PUT',
-  });
+  const version = { name: VERSION_NAME, versionCodes: [VERSION_CODE], status: WHAT === SEND ? 'completed' : 'draft', releaseNotes: [{ language: 'sq', text: notes }] };
+  // A draft stands beside the version the testers have; a sent version takes its place.
+  const kept = WHAT === DRAFT ? releases.filter(({ status }) => status !== 'draft') : [];
+  await call('Adding the version to the closed test', track, { ...json({ track: TRACK, releases: [version, ...kept] }, auth), method: 'PUT' });
   // A version that Google is still reviewing is never thrown out: then this stops with an error.
-  await call('Sending the version', `${edits}/${id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`, { method: 'POST', headers: auth });
-  console.log(`Version ${VERSION_NAME} is sent to the closed test. Google reviews it first.`);
+  await call('Saving the change', `${edits}/${id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`, { method: 'POST', headers: auth });
+  console.log(WHAT === SEND
+    ? `Version ${VERSION_NAME} is sent to the closed test. Google reviews it first.`
+    : `Version ${VERSION_NAME} is a draft in Play Console. Testers don't get it until it is sent from there.`);
 }
