@@ -1,0 +1,99 @@
+# Builds the Android app and sends it to the closed test on Google Play.
+# By hand only: Actions > Google Play > Run workflow, or Claude starts it. It then waits for the owner's approval.
+#
+# This repository is public, so the work is split:
+# - "build" installs packages and builds. It gets no key and no password, so no package can read them.
+# - "publish" signs and uploads. It runs no packages, only from main, and only after the approval
+#   of the environment "google-play", which holds the key.
+# Google gets no stored password either: it trusts this repository's own short-lived token.
+name: Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: Send this version to the closed test (off = only try the key and the connection)
+        type: boolean
+        default: false
+  pull_request:
+    paths: ['android/**', 'package.json', 'capacitor.config.ts', 'scripts/play-upload.mjs', '.github/workflows/google-play.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Choose the version
+        id: version
+        # The same numbers as scripts/app.ps1: Google Play needs a higher one every time.
+        run: |
+          echo "code=$(( ($(date -u +%s) - $(date -u -d 2026-01-01 +%s)) / 60 ))" >> "$GITHUB_OUTPUT"
+          echo "name=1.0.$(date -u +%y%m%d.%H%M)" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      # GitHub's computers are slower, and a few tests go through thousands of programs.
+      - run: npm test -- --testTimeout=60000
+      - run: npm run build:app
+      - name: Build the app, not signed yet
+        working-directory: android
+        run: ./gradlew bundleRelease --console=plain "-PversionCode=${{ steps.version.outputs.code }}" "-PversionName=${{ steps.version.outputs.name }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-app
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: google-play
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned-app
+          path: app
+      - name: Sign the app
+        env:
+          KEY_FILE: ${{ secrets.SIGNING_KEY }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY_FILE" | base64 --decode --ignore-garbage > "$key"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$key" -storepass:env KEY_PASSWORD -keypass:env KEY_PASSWORD app/app-release.aab upload > /dev/null
+          jarsigner -verify app/app-release.aab | grep -q 'jar verified'
+          echo 'Signed.'
+      - name: Google Play
+        env:
+          SEND: ${{ inputs.send }}
+          VERSION_NAME: ${{ needs.build.outputs.name }}
+          VERSION_CODE: ${{ needs.build.outputs.code }}
+        run: node scripts/play-upload.mjs app/app-release.aab
