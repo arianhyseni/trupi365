@@ -19,7 +19,9 @@ interface Props {
 const pictureOf = (age: number) => pictures[`../assets/numbers/${age}.webp`];
 
 /** Loads the pictures of the numbers. Until one is ready, the plain number takes its place. */
-function useNumbers() {
+function useNumbers(start: number) {
+  // The picture of the first age is in the page itself, so it loads before the app runs.
+  const [first, setFirst] = useState<number | null>(start);
   const [ready, setReady] = useState<ReadonlySet<number>>(new Set());
   // Keeping the pictures here keeps them in memory, so they appear at once.
   const images = useRef(new Map<number, HTMLImageElement>());
@@ -29,12 +31,12 @@ function useNumbers() {
     images.current.set(age, image);
     image.onload = () => setReady((now) => new Set(now).add(age));
     // A lost connection: the next visit to this age tries again.
-    image.onerror = () => images.current.delete(age);
+    image.onerror = () => { images.current.delete(age); setFirst(null); };
     image.src = pictureOf(age);
   }, []);
   /** All of them, the nearest ages first. */
   const loadAll = (from: number) => [...ages].sort((a, b) => Math.abs(a - from) - Math.abs(b - from)).forEach(load);
-  return { ready, load, loadAll };
+  return { ready, first, load, loadAll };
 }
 
 /** The first screen: slide the number to your age, then choose an activity. */
@@ -42,7 +44,7 @@ export function AgeHero({ chosen, onNext }: Props) {
   const [picked, setPicked] = useState(chosen);
   const age = picked ?? 21;
   const shown = textForAge(age);
-  const { ready, load, loadAll } = useNumbers();
+  const { ready, first, load, loadAll } = useNumbers(age);
   useEffect(() => load(age), [age, load]);
   const choose = (next: number) => setPicked(clampAge(next));
 
@@ -66,8 +68,8 @@ export function AgeHero({ chosen, onNext }: Props) {
       <h1 className="age-hero__what">{t('Programi yt i stërvitjes, në shqip dhe falas')}</h1>
       <div className="age-hero__stage" {...drag}>
         <p className="age-hero__ask"><Rich text="<b>Sa vjeç je?</b> Rrëshqit te mosha jote" /></p>
-        {ready.has(age)
-          ? <img className="age-hero__solid" src={pictureOf(age)} alt="" width="900" height="594" decoding="sync" draggable={false} />
+        {age === first || ready.has(age)
+          ? <img className="age-hero__solid" src={pictureOf(age)} alt="" width="900" height="594" decoding="sync" fetchPriority="high" draggable={false} />
           : <div className={ready.size ? 'age-hero__number' : 'age-hero__number age-hero__number--first'} aria-hidden="true">{age}</div>}
       </div>
       <div className="age-hero__scale" style={{ '--at': `${(MIN_AGE - age) * YEAR}px` } as CSSProperties} {...drag}>
