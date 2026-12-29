@@ -18,7 +18,7 @@ export function Poster({ title, image, hero, size = [240, 420], out = [40, 0], c
   const place = { '--size': `${size[0]}px`, '--size-wide': `${size[1]}px`, '--out': `${out[0]}px`, '--out-wide': `${-out[1]}px` } as CSSProperties;
   return (
     <header className={`poster poster--page ${className}`.trim()} style={place}>
-      <img src={image} alt="" />
+      <img src={image} alt="" fetchPriority="high" />
       <h1>{title}</h1>
       {hero !== undefined && <div className="poster__hero">{hero}</div>}
       {children}

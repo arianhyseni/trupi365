@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useMember } from '../account/member';
 import chat from '../assets/objects/chat.webp';
+import chatSmall from '../assets/objects/chat-small.webp';
 import { contactEmail } from '../data/contact';
 import { pages, type PageLink } from '../data/pages';
 import { sportLooks } from '../data/sportLooks';
@@ -31,10 +32,10 @@ export function Footer() {
           <nav className="site-footer__pages" aria-label={t('Faqet')}>
             {shown.map(({ page, name, to, icon }) => <Link key={to} to={to} data-colors={page}><i><Icon name={icon} /></i>{name}</Link>)}
           </nav>
-          {!isMember && <div className="site-footer__shelf">{equipment.map((look) => <img key={look.withName} src={look.alone} alt="" width="560" height="560" loading="lazy" />)}</div>}
+          {!isMember && <div className="site-footer__shelf">{equipment.map((look) => <img key={look.withName} src={look.tiny} alt="" width="240" height="240" loading="lazy" />)}</div>}
         </div>
         <div className="site-footer__chat" data-colors="chat">
-          <img src={chat} alt="" loading="lazy" />
+          <img src={chatSmall} srcSet={`${chatSmall} 520w, ${chat} 1038w`} sizes="260px" alt="" loading="lazy" />
           <h2>{t('Ke një pyetje?')}</h2>
           {isMember ? <Link className="button" to="/mesazhet"><Icon name="chat" />{t('Na shkruaj')}</Link> : contactEmail && <a className="button" href={`mailto:${contactEmail}`}><Icon name="mail" />{t('Na shkruaj')}</a>}
           {contactEmail && <small>{contactEmail}</small>}
