@@ -2,6 +2,7 @@ import { BEGINNER_ROUNDS, EASY_WORK, MORE_WORK, MOVE_SECONDS, ROUND_REST } from 
 import { CHANGE_WEEKS, COMBINATION_STEPS, MORE_MINUTES, START_MINUTES, STEP_BEATS } from '../aerobicsProgram';
 import { FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MUSCLE_MOST_SETS, SENIOR_AGE, SMALL_WEEKLY_SETS, afterBirthReps, cardio, gentleReps, lighter, seniorRest, setsByLevel, weightSteps } from '../fitnessProgram';
 import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
+import { landingSeconds } from '../landing';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
@@ -62,6 +63,7 @@ export const knowledge = () => ({
       sets: `Fillestarët nisin me ${setsByLevel.beginner.usual} seri për ushtrim, të tjerët me ${setsByLevel.middle.usual}. Koha që mbetet shton seri për muskujt që kanë nevojë, deri në ${setsByLevel.beginner.most} dhe ${setsByLevel.middle.most}, ose ${MUSCLE_MOST_SETS} për qëllimin e muskujve. Me pak kohë janë të paktën ${FEWEST_SETS} për shumicën e anëtarëve.`,
       count: 'Një seri numërohet e plotë për muskujt kryesorë të ushtrimit dhe gjysmë për ata që ndihmojnë.',
       rhythm: `Ritmi i ushtrimeve me peshë: ngritja zgjat ${to(liftRhythm.lift)} sekonda, duke nxjerrë frymën. Ulja zgjat ${to(liftRhythm.lower)} sekonda, duke marrë frymë. Anëtarët shohin vetëm frymëmarrjen dhe figurën, jo sekondat. Pa vrull dhe pa e mbajtur frymën. Nuk vlen për ngritjet e shpejta, qëndrimet, ecjet me pesha dhe rrotullimet.`,
+      landing: `Kërcimet që bëhen një nga një: zbrit butë, me gjunjët në vijë me gishtat e këmbës, dhe qëndro ${to(landingSeconds)} sekonda para përsëritjes tjetër. Ritmi shtohet vetëm kur anëtari zbret butë çdo herë. Kërcimet brenda një ore mbajnë ritmin e orës.`,
       effort: 'Anëtari ndalon kur mund të bëjë edhe 2–3 përsëritje të mira. Fillestarët ndalojnë me 3–4 të mbetura. As për forcë, as për muskuj nuk duhet shkuar deri në fund të fuqisë.',
       first: 'Pesha e parë: ajo që anëtari mund ta ngrejë 2–3 përsëritje më shumë sesa kërkon programi.',
       reps: 'Vështirësimi: në fillim më shumë përsëritje, deri te numri më i lartë.',

@@ -11,6 +11,7 @@ import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
 import { HoldButton } from '../components/HoldButton';
+import { Landing } from '../components/Landing';
 import { Pad, padIcons } from '../components/Pad';
 import { RecordNote } from '../components/RecordNote';
 import { Rhythm } from '../components/Rhythm';
@@ -459,6 +460,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
             {last && <div><dt>{t('Herën e kaluar')}</dt><dd>{last.map((set, i) => <span key={i}>{setText(kind, set)}</span>)}</dd></div>}
           </dl>
           {figure?.first && <div className="sheet__rhythm"><h3>{t('Frymëmarrja')}</h3><Rhythm figure={figure} /></div>}
+          {figure?.landing && <div className="sheet__rhythm"><h3>{t('Zbritja')}</h3><Landing figure={figure} /></div>}
           {advice?.why && <p>{advice.kg && <b>{t('Sot provo {suggested}.', { suggested: weightText(advice.kg) })}</b>} {advice.why}</p>}
           {change && suggested && <p><b>{t('Sot provo {suggested}.', { suggested: weightText(suggested) })}</b> {(change.felt && feltReasons[change.change]) || (change.travelled && t('Mbi dy javë ke bërë vetëm stërvitje udhëtimi, prandaj nis më lehtë.')) || reasons[change.change]}</p>}
           {lightSetWaits(exercise) && <p><b>{t('Një seri e lehtë në fillim.')}</b> {t('Me pak peshë dhe më shumë përsëritje, muskujt përgatiten për këtë lëvizje. Nuk numërohet te rezultatet.')}</p>}

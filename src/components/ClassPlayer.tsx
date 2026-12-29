@@ -169,7 +169,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue, 
       </div>
       <div className={hasFigure ? 'training__columns' : 'training__columns lesson--text'}>
         {moves && <ClassFigure id={shown.id!} name={shown.name} beats={(inside * (segment.speed ?? STEP_SPEED)) / 60} soon={soon} hue={hue} />}
-        {hasFigure && !moves && <ExerciseFigure id={shown.id!} name={shown.name} sex={sex} hue={hue} />}
+        {hasFigure && !moves && <ExerciseFigure id={shown.id!} name={shown.name} sex={sex} hue={hue} inClass />}
         <div className="training__work">
           <div className="lesson__now" aria-live={segment.combination?.joined ? 'off' : 'polite'}>
             <h1>{segment.name}</h1>

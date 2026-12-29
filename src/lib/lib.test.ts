@@ -125,6 +125,16 @@ describe('moving figure', () => {
   it('finds the moment for a depth', () => {
     for (const d of [0, 0.3, 1]) expect(positionAt(tempo, timeForDepth(tempo, d)).depth).toBeCloseTo(d);
   });
+  it('can pause on the way there', () => {
+    const jump: Tempo = { down: 2, hold: 1, up: 1, rest: 1, stop: { at: 0.5, seconds: 3 } };
+    expect(repSeconds(jump)).toBe(8);
+    expect(positionAt(jump, 0.5)).toEqual({ phase: 'down', depth: 0.25 });
+    expect(positionAt(jump, 3)).toEqual({ phase: 'hold', depth: 0.5 });
+    expect(positionAt(jump, 4.5)).toEqual({ phase: 'up', depth: 0.75 });
+    expect(positionAt(jump, 6.5)).toEqual({ phase: 'up', depth: 0.5 });
+    expect(positionAt(jump, 7.5)).toEqual({ phase: 'rest', depth: 0 });
+    for (const d of [0, 0.3, 0.5, 0.8, 1]) expect(positionAt(jump, timeForDepth(jump, d)).depth).toBeCloseTo(d);
+  });
   it('has its pictures, and a point for every joint in every frame', async () => {
     for (const [id, { sheet, still, loadJoints }] of Object.entries({ ...figures, ...aerobicsFigures }) as [string, Figure][]) {
       expect(sheet, id).toBeTruthy();
