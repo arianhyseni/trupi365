@@ -7,14 +7,20 @@
 #   of the environment "google-play", which holds the key.
 # Google gets no stored password either: it trusts this repository's own short-lived token.
 name: Google Play
+# The owner sees this name when they approve.
+run-name: "Google Play: ${{ inputs.what || 'only build' }}"
 
 on:
   workflow_dispatch:
     inputs:
-      send:
-        description: Send this version to the closed test (off = only try the key and the connection)
-        type: boolean
-        default: false
+      what:
+        description: What to do on Google Play
+        type: choice
+        default: only test the connection
+        options:
+          - only test the connection
+          - upload as a draft
+          - send to the testers
   pull_request:
     paths: ['android/**', 'package.json', 'capacitor.config.ts', 'scripts/play-upload.mjs', '.github/workflows/google-play.yml']
 
@@ -75,7 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: unsigned-app
           path: app
@@ -93,7 +99,7 @@ jobs:
           echo 'Signed.'
       - name: Google Play
         env:
-          SEND: ${{ inputs.send }}
+          WHAT: ${{ inputs.what }}
           VERSION_NAME: ${{ needs.build.outputs.name }}
           VERSION_CODE: ${{ needs.build.outputs.code }}
         run: node scripts/play-upload.mjs app/app-release.aab
