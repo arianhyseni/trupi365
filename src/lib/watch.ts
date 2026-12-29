@@ -126,7 +126,10 @@ export function amountIn(samples: Sample[], { start, end, source }: Pick<WatchSe
   // A number for hours says nothing about this workout.
   const parts = own.filter((s) => s.end - s.start <= end - start);
   if (!parts.length) return null;
-  return parts.reduce((sum, s) => sum + (s.value * (Math.min(s.end, end) - Math.max(s.start, start))) / (s.end - s.start), 0);
+  // Zepp writes steps for every ten minutes. In a block that the workout only touches, the pace of the workout says how many can belong to it.
+  const shared = (s: Sample) => Math.min(s.end, end) - Math.max(s.start, start);
+  const pace = Math.max(0, ...parts.filter((s) => shared(s) >= 0.8 * (s.end - s.start)).map((s) => s.value / shared(s)));
+  return parts.reduce((sum, s) => sum + (pace ? Math.min(s.value, pace * shared(s)) : (s.value * shared(s)) / (s.end - s.start)), 0);
 }
 
 /** One number for each minute. The app that recorded the workout goes first. */

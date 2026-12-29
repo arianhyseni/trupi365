@@ -66,6 +66,14 @@ it('adds up what the minutes say, and takes the number for the whole workout alo
   expect(amountIn([], walk)).toBeNull();
 });
 
+it('gives the steps of a ten-minute block to the walk that filled only a part of it', () => {
+  const block = (i: number, value: number) => ({ start: start + (i * 10 - 0.5) * MINUTE, end: start + (i * 10 + 9.5) * MINUTE, value, source: 'zepp' });
+  // After the walk the member stood still, so the last block is all walk.
+  expect(amountIn([block(0, 926), block(1, 920), block(2, 464)], walk)).toBe(2310);
+  // The member walked on without the watch: only the time of the workout counts.
+  expect(Math.round(amountIn([block(1, 920), block(2, 920)], walk)!)).toBe(920 + 598);
+});
+
 it('makes one heart rate for each minute, from the watch only', () => {
   const beat = (seconds: number, value: number, source = 'zepp') => ({ start: start + seconds * 1000, end: start + seconds * 1000, value, source });
   const heart = heartByMinute([beat(-10, 60), beat(5, 90), beat(50, 95), beat(130, 101), beat(135, 200, 'phone'), beat(200, 0)], walk)!;
