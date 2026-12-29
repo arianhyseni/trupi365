@@ -115,7 +115,7 @@ export function useMovement(figure: Figure): Movement {
   const { tempo } = figure;
   const [{ sheet, joints }, setLoaded] = useState<Pick<Movement, 'sheet' | 'joints'>>({ sheet: null, joints: null });
   const [time, setTime] = useState(tempo.down);
-  const [running, setRunning] = useState(() => !reducedMotion().matches);
+  const [running, setRunning] = useState(() => typeof window === 'undefined' || !reducedMotion().matches);
 
   useEffect(() => {
     let current = true;
@@ -158,7 +158,7 @@ export function FigureStage({ figure, movement, label }: { figure: Figure; movem
   return (
     <div className="movement__stage" role="img" aria-label={label}>
       {/* The still picture shows until the moving one has loaded, or if it never does. */}
-      {!sheet && <img src={figure.still} alt="" width={FRAME.width} height={FRAME.height} />}
+      {!sheet && <img src={figure.still} alt={label} width={FRAME.width} height={FRAME.height} />}
       <canvas ref={canvasRef} width={FRAME.width * 2} height={FRAME.height * 2} hidden={!sheet} />
     </div>
   );

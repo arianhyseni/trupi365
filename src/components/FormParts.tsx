@@ -67,10 +67,10 @@ export function FormError({ message }: { message: string | null }) {
 }
 
 /** The narrow page that holds a single form. */
-export function FormPage({ title, children }: { title: string; children: ReactNode }) {
+export function FormPage({ title, head, children }: { title: string; /** For the pages that search engines may show. */ head?: ReactNode; children: ReactNode }) {
   return (
     <>
-      <title>{`${title}, Trupi365`}</title>
+      {head ?? <title>{`${title}, Trupi365`}</title>}
       <Poster title={title} image={objectOf(pageOf(useLocation().pathname))} size={[220, 340]} />
       <section className="section gutter">
         <div className="form-page">{children}</div>

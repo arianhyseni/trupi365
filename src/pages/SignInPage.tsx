@@ -5,6 +5,7 @@ import { supabase } from '../account/supabase';
 import { useSubmit } from '../account/useSubmit';
 import { Field, FormError } from '../components/FormParts';
 import { GatePage } from '../components/GatePage';
+import { PageHead } from '../components/PageHead';
 import { GoogleButton } from '../components/GoogleButton';
 import { t } from '../i18n';
 import { Icon } from '../components/Icon';
@@ -23,7 +24,7 @@ export function SignInPage() {
   if (status === 'in' || status === 'code') return <Navigate to={from} replace />;
 
   return (
-    <GatePage title={t('Hyr')}>
+    <GatePage title={t('Hyr')} head={<PageHead title={t('Hyr në llogari')} description={t('Hyr në llogarinë tënde në Trupi365 dhe vazhdo javën tënde të stërvitjes.')} path="/hyr" />}>
       {state?.linkFailed && <p className="lead">{t('Lidhja nga email-i ka skaduar ose është përdorur. Provo të hysh me fjalëkalimin tënd.')}</p>}
       <GoogleButton text="signin_with" />
       <form className="form" onSubmit={submit}>

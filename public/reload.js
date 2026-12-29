@@ -10,9 +10,14 @@
     return saved && Date.now() - saved.at < 120000 ? saved.tries : 0;
   }
 
+  // A page that the build wrote is there before the app is, but its buttons do nothing yet.
+  function hasStarted(root) {
+    return root.hasChildNodes() && !root.hasAttribute('data-written');
+  }
+
   function showMessage() {
     var root = document.getElementById('root');
-    if (!root || root.hasChildNodes()) return;
+    if (!root || hasStarted(root)) return;
     var english = /^\/en(\/|$)/.test(location.pathname);
     var text = document.createElement('p');
     text.style.cssText = 'position:fixed;inset:0;margin:0;padding:40vh 24px 0;background:#04121d;color:#fff;font:18px/1.5 sans-serif;text-align:center';
@@ -53,6 +58,6 @@
   // Once the app shows a page, src/lib/lazyPart.ts takes care of its missing parts.
   window.addEventListener('vite:preloadError', function () {
     var root = document.getElementById('root');
-    if (!root || !root.hasChildNodes()) openAgain();
+    if (!root || !hasStarted(root)) openAgain();
   });
 })();

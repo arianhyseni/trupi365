@@ -1,0 +1,5 @@
+# Pages for members are kept out of search engines by worker/index.ts, with a header.
+User-agent: *
+Allow: /
+
+Sitemap: https://trupi365.com/sitemap.xml

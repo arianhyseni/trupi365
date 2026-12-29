@@ -63,7 +63,7 @@ export function AgeHero({ chosen, onNext }: Props) {
 
   return (
     <section className="age-hero" data-look={lookForAge(age)}>
-      <p className="age-hero__what">{t('Programi yt i stërvitjes, në shqip dhe falas')}</p>
+      <h1 className="age-hero__what">{t('Programi yt i stërvitjes, në shqip dhe falas')}</h1>
       <div className="age-hero__stage" {...drag}>
         <p className="age-hero__ask"><Rich text="<b>Sa vjeç je?</b> Rrëshqit te mosha jote" /></p>
         {ready.has(age)
@@ -78,7 +78,7 @@ export function AgeHero({ chosen, onNext }: Props) {
       <div className="age-hero__texts">
         {ageTexts.map((item) => (
           <div key={item.from} className="age-hero__text" data-shown={item === shown}>
-            <h1>{item.title}</h1>
+            <h2>{item.title}</h2>
             <p>{item.text}</p>
           </div>
         ))}

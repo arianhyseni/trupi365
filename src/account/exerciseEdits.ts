@@ -19,6 +19,9 @@ let latest = none;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
+/** The changes that have loaded so far. */
+export const latestEdits = (): ExerciseEdits => latest;
+
 export async function loadExerciseEdits() {
   const { data, error } = await supabase
     .from('exercise_edits').select('exercise_id, english, steps, english_steps, hidden, approved')

@@ -1,4 +1,5 @@
-import type { BodyArea } from '../data/bodyAreas';
+import { homeArea, type BodyArea } from '../data/bodyAreas';
+import { t } from '../i18n';
 import type { LibraryExercise } from '../data/library';
 import { muscleNames, type Muscle } from '../data/muscles';
 import { emptyWords, muscleWords, noEquipment, noEquipmentWords, sameThings } from '../data/searchWords';
@@ -110,8 +111,8 @@ export function searchExercises(list: LibraryExercise[], query: string): Library
 }
 
 /** The exercises that mainly train a part of the body. Swimming has its own part and is not in the others. */
-export const exercisesOfArea = (list: LibraryExercise[], { muscles }: BodyArea) =>
-  list.filter((e) => (muscles.length ? e.group !== 'swim' && e.main.some((m) => muscles.includes(m)) : e.group === 'swim'));
+export const exercisesOfArea = (list: LibraryExercise[], { id, muscles }: BodyArea) =>
+  id === homeArea.id ? list.filter((e) => [t('Pa pajisje'), t('Mur')].includes(e.equipment)) : list.filter((e) => (muscles.length ? e.group !== 'swim' && e.main.some((m) => muscles.includes(m)) : e.group === 'swim'));
 
 /** The exercises that train a muscle, and those where it only helps. */
 export const exercisesFor = (list: LibraryExercise[], muscle: Muscle) => ({

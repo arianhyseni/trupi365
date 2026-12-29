@@ -1102,3 +1102,13 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .first-day__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
   .first-day-offer > img { width: 330px; right: 6px; top: 18px; }
 }
+
+/* Training at home has a photo of a room, not a cut out body. It fills its place and fades towards the name. */
+.poster--page.library__poster--photo > img { inset: 0 0 0 auto; width: 72%; height: 100%; object-fit: cover; object-position: 42% 50%; translate: none; filter: none; animation-name: body-in; -webkit-mask: linear-gradient(90deg, transparent 12%, rgb(0 0 0 / 0.35) 50%, #000 82%); mask: linear-gradient(90deg, transparent 12%, rgb(0 0 0 / 0.35) 50%, #000 82%); }
+.library__areas .area--photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; }
+.library__areas .area--photo:hover img { translate: none; scale: 1.04; }
+[data-theme='light'] .library__areas .area--photo::after { inset: 25% 0 0; background: linear-gradient(transparent, var(--card) 62%); }
+@media (min-width: 900px) {
+  .poster--page.library__poster--photo > img { width: 58%; }
+  .similar .library__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

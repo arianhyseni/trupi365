@@ -4,8 +4,11 @@ import { useExerciseEdits } from '../account/exerciseEdits';
 import { Icon } from '../components/Icon';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
+import { ExerciseArea, ExerciseCards } from '../components/ExerciseLibrary';
 import { ExerciseNames } from '../components/ExerciseName';
 import { FigurePlayer } from '../components/FigurePlayer';
+import { PageHead } from '../components/PageHead';
+import { ALL_EXERCISES, areaOf, areaPages } from '../data/bodyAreas';
 import { exerciseDetails, type ExerciseDetail } from '../data/exerciseDetails';
 import { groupNames } from '../data/exercises';
 import { exerciseSteps } from '../data/exerciseSteps';
@@ -15,8 +18,9 @@ import { levelsOf, type Sex } from '../data/muscles';
 import { stepLines, withEdit } from '../lib/exerciseEdit';
 import { muscleList } from '../lib/search';
 import { useSportColor } from '../lib/useSportColor';
+import { ExercisesPage } from './ExercisesPage';
 import { NotFoundPage } from './NotFoundPage';
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 /** Dumbbells had another Albanian name before, so some pages had another address. */
@@ -27,6 +31,9 @@ const newAddress = (slug: string) => slug
 export function ExercisePage() {
   const { slug = '' } = useParams();
   const edits = useExerciseEdits();
+  const area = areaPages.find((a) => a.slug === slug);
+  if (area) return <ExerciseArea key={area.id} area={area} />;
+  if (ALL_EXERCISES.endsWith(`/${slug}`)) return <ExercisesPage all />;
   const exercise = library.find((e) => e.slug === slug);
   if (!exercise) {
     const renamed = newAddress(slug);
@@ -38,6 +45,17 @@ export function ExercisePage() {
   return <ExerciseView key={slug} exercise={withEdit(exercise, edit)} detail={exerciseDetails[slug]} steps={edited.length > 0 ? edited : exerciseSteps[exercise.id] ?? []} />;
 }
 
+/** With the English name in brackets, because many people search for that one. */
+const fullName = ({ name, english }: LibraryExercise) => (lang === 'en' || !english || name.includes('(') ? name : `${name} (${english.toLowerCase()})`);
+
+/** The next exercises in the library that train the same muscle, so every exercise is linked from a few others. */
+function useSimilar({ id, main }: LibraryExercise) {
+  const edits = useExerciseEdits();
+  const same = library.filter((e) => e.main[0] === main[0] && !edits.get(e.id)?.hidden);
+  const at = same.findIndex((e) => e.id === id);
+  return [...same.slice(at + 1), ...same.slice(0, Math.max(at, 0))].slice(0, 4).map((e) => withEdit(e, edits.get(e.id)));
+}
+
 /** Every exercise shows its movement and muscles. Steps from the admin panel replace the written ones. */
 function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; detail?: ExerciseDetail; steps: string[] }) {
   const [sex, setSex] = useState<Sex>('f');
@@ -45,15 +63,24 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
   useSportColor('fitness');
   const figure = figures[exercise.id];
   const levels = levelsOf(exercise);
+  const area = areaOf(exercise.main);
+  const path = `/ushtrimet/${exercise.slug}`;
+  const others = useSimilar(exercise);
 
   return (
     <>
-      <title>{`${exercise.name}, Trupi365`}</title>
+      <PageHead
+        title={t('{name}: si bëhet', { name: fullName(exercise) })}
+        description={[`${fullName(exercise)}.`, exercise.main.length > 0 && t('Muskujt kryesorë: {muscles}.', { muscles: muscleList(exercise.main).toLowerCase() }), steps[0] ?? detail?.steps[0].text].filter(Boolean).join(' ')}
+        path={path}
+        otherPath={`/ushtrimet/${exercise.otherSlug}`}
+        trail={[{ name: t('Ushtrimet'), path: '/ushtrimet' }, ...(area ? [{ name: area.title, path: `/ushtrimet/${area.slug}` }] : []), { name: exercise.name, path }]}
+      />
 
       <section className="exercise-hero gutter">
         <div>
           <div className="exercise-hero__top">
-            <Link className="button button--quiet button--small" to="/ushtrimet"><Icon name="back" />{groupNames[exercise.group]}</Link>
+            <Link className="button button--quiet button--small" to={area ? `/ushtrimet/${area.slug}` : '/ushtrimet'}><Icon name="back" />{area?.title ?? groupNames[exercise.group]}</Link>
             <h1><ExerciseNames {...exercise} /></h1>
             <ul><li>{detail?.equipment ?? exercise.equipment}</li>{detail && <li>{detail.audience}</li>}</ul>
           </div>
@@ -77,6 +104,13 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
 
       {detail ? <Details detail={detail} steps={steps} /> : steps.length > 0 && (
         <section className="section gutter"><div className="container"><Steps steps={steps} /></div></section>
+      )}
+
+      {others.length > 0 && (
+        <section className="week-part similar">
+          <h2 className="title">{t('Ushtrime të ngjashme')}</h2>
+          <ExerciseCards exercises={others} />
+        </section>
       )}
     </>
   );
