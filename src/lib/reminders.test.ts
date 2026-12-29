@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isTime, reminderDays } from './reminders';
+import { isTime, nextReminder, reminderDays } from './reminders';
 
 // 28/12/2026 is a Monday.
 const at = (hour: number, minute = 0) => new Date(2026, 11, 28, hour, minute);
@@ -19,4 +19,18 @@ it('leaves a complete week in peace', () => {
 });
 it('knows a time from a no', () => {
   expect([isTime('07:30'), isTime('off'), isTime(null), isTime('25:00')]).toEqual([true, false, false, false]);
+});
+it('names the next reminder, which is not today on a day without training', () => {
+  const tuesday = new Date(2026, 11, 29, 10, 5);
+  expect(nextReminder({ days, trained: [] }, '10:10', tuesday)).toBe('2026-12-30');
+  expect(nextReminder({ days: [1], trained: [] }, '10:10', tuesday)).toBe('2026-12-29');
+  expect(nextReminder(null, '10:10', tuesday)).toBeNull();
+});
+it('follows a missed workout to the day where the week shows it', () => {
+  const tuesday = new Date(2026, 11, 29, 9);
+  const moved = { days: [0], trained: [], week: '2026-12-28', left: ['2026-12-29'] };
+  expect(reminderDays(moved, '18:00', tuesday).slice(0, 2)).toEqual(['2026-12-29', '2027-01-04']);
+  expect(reminderDays({ ...moved, left: [] }, '18:00', tuesday)[0]).toBe('2027-01-04');
+  // A week from before says nothing about this one.
+  expect(reminderDays({ ...moved, week: '2026-12-21', left: ['2026-12-22'] }, '18:00', at(9))[0]).toBe('2026-12-28');
 });

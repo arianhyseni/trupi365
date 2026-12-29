@@ -96,6 +96,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   const done = trainedDays(trained ?? []);
   const today = todayIso();
+  const monday = addDays(today, -weekdayOf(today));
   const week = planWeek(days, workouts, trained ?? [], today, from);
   const { complete } = week;
   /** The next workout of this week. When none is left, today. */
@@ -159,7 +160,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         />
       </div>
       <div className="week-part">
-        {inApp && start && <Reminders days={days} trained={trained?.map((w) => w.performed_on)} />}
+        {inApp && start && <Reminders days={days} trained={trained?.map((w) => w.performed_on)} week={monday} left={complete ? [] : week.days.map((d) => addDays(monday, d)).filter((d) => d >= today)} />}
         {make}
         <div className="week-tiles">
           <div className="week-day">
