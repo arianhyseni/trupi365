@@ -1011,7 +1011,7 @@ main { overflow-x: clip; }
 .progress__pics .pic:nth-child(2) { --pc: #0b8a80; --pd: #04443f; }
 .progress__pics .pic:nth-child(3) { --pc: #6a3fd0; --pd: #2f1770; }
 .progress__pics .pic:nth-child(4) { --pc: #1f6fb8; --pd: #0d3860; }
-.lifts__name { color: var(--ink); text-decoration: none; }
+.lifts__name { font-size: var(--t-body); color: var(--ink); text-decoration: none; }
 .report { padding-bottom: 32px; }
 .report__poster .button { position: relative; margin-top: 12px; width: fit-content; background: rgb(0 40 18 / 0.55); color: #fff; }
 .report__poster .button:hover { background: rgb(0 40 18 / 0.8); }

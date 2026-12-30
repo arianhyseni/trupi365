@@ -950,7 +950,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .library__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 16px; }
 .library__list a { display: flex; flex-direction: column; height: 100%; padding: 8px 14px 16px; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; }
 .library__list a:hover b { color: var(--link); }
-.library__list b { font-weight: 500; line-height: 1.25; hyphens: auto; overflow-wrap: break-word; }
+.library__list b { font-size: var(--t-body); font-weight: 500; line-height: 1.25; hyphens: auto; overflow-wrap: break-word; }
 .library__picture { display: flex; justify-content: center; gap: 6px; aspect-ratio: 4 / 5; margin-bottom: 8px; }
 .library__picture img { width: 100%; height: 100%; object-fit: contain; }
 .library__picture .body-map { width: 46%; height: 100%; }
