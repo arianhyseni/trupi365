@@ -1,4 +1,4 @@
-import { Fragment, useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useDeferredValue, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useSubmit } from '../account/useSubmit';
 import { Rich } from '../components/Rich';
@@ -11,6 +11,7 @@ import { plain } from '../lib/text';
 import { formsOf, keepsMarks, marksToKeep, replaceWords } from '../lib/wording';
 import { AdminIcon } from './AdminIcon';
 import { AdminPage } from './AdminPages';
+import { Shown } from './Shown';
 import { loadWording, saveTexts, type TextChange } from './data';
 import { textCount } from './format';
 import { useAddress } from './Pager';
@@ -188,9 +189,9 @@ function Found({ texts: found, wording, word, onSave }: FoundProps) {
               : (
                 <button type="button" className="texts__text" onClick={() => setOpen(text.original)}>
                   <span>
-                    <span>{marked(now(text), [word])}</span>
+                    <span><Shown text={now(text)} words={[word]} /></span>
                     {word && <small>{partNames[text.part]}</small>}
-                    {text.original in wording && <small>{t('Ishte: {text}', { text: text.original })}</small>}
+                    {text.original in wording && <small><Rich text="Ishte: {text}" values={{ text: <Shown text={text.original} /> }} /></small>}
                   </span>
                   <span className="texts__change">{t('Ndrysho')}</span>
                 </button>
@@ -201,13 +202,6 @@ function Found({ texts: found, wording, word, onSave }: FoundProps) {
       {found.length > limit && <button type="button" className="button button--quiet texts__more" onClick={() => setLimit(limit + PIECE)}>{t('Shfaq edhe {texts}', { texts: textCount(Math.min(PIECE, found.length - limit)) })}</button>}
     </>
   );
-}
-
-/** Shows where the words stand in a text, also inside longer words. */
-function marked(text: string, words: string[]): ReactNode {
-  const any = words.filter(Boolean).sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  if (!any) return text;
-  return text.split(new RegExp(`(${any})`, 'giu')).map((piece, i) => (i % 2 ? <mark key={i}>{piece}</mark> : piece));
 }
 
 function TextForm({ original, now, onClose, onSave }: { original: string; now: string; onClose: () => void; onSave: FoundProps['onSave'] }) {
@@ -227,8 +221,9 @@ function TextForm({ original, now, onClose, onSave }: { original: string; now: s
       <div className="field">
         <label htmlFor={id}>{t('Teksti i ri')}</label>
         <textarea id={id} autoFocus required maxLength={2000} rows={Math.min(8, Math.ceil(now.length / 34) + 1)} aria-describedby={`${id}-hint`} value={text} onChange={(e) => setText(e.target.value)} />
+        {keep.length > 0 && <p className="texts__shown"><small>{t('Anëtarët e shohin kështu')}</small><Shown text={text} /></p>}
         <small id={`${id}-hint`}>
-          {now !== original && <span>{t('Teksti i parë: {original}', { original })}</span>}
+          {now !== original && <span><Rich text="Teksti i parë: {original}" values={{ original: <Shown text={original} /> }} /></span>}
           {keep.length > 0 && <span><Rich text="Mos i ndrysho këto pjesë, faqja i mbush vetë: {parts}" values={{ parts: keep.map((mark, i) => <Fragment key={mark}>{i > 0 && ' '}<code>{mark}</code></Fragment>) }} /></span>}
         </small>
       </div>
@@ -332,7 +327,7 @@ function Preview({ original, text, now, part, words, used, onToggle, onCorrect }
   return (
     <div className="texts__preview">
       <Checkbox checked={used} onChange={onToggle}>
-        {used ? marked(text, words) : now}
+        <Shown text={used ? text : now} words={used ? words : []} />
         <small>{part}</small>
       </Checkbox>
       {used && !open && <button type="button" className="texts__change" onClick={() => setOpen(true)}>{t('Rregulloje')}</button>}

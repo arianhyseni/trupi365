@@ -1,4 +1,4 @@
-import { Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
@@ -107,6 +107,8 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const [chosenView, setView] = useState<'plan' | 'done' | null>(null);
   // A full week shows what the body did, until the member chooses.
   const view = chosenView ?? (complete ? 'done' : 'plan');
+  const [changing, setChanging] = useState(false);
+  const settingsId = useId();
   // New training days show the next workout again.
   const [shownDays, setShownDays] = useState(days);
   if (days.join() !== shownDays.join()) {
@@ -192,10 +194,10 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         </div>
         <div className="my-week__settings">
           <div>
-            <h2>{t('Ndrysho programin')}</h2>
+            <button type="button" className="button button--quiet" aria-expanded={changing} aria-controls={settingsId} onClick={() => setChanging(!changing)}><Icon name="edit" />{t('Ndrysho programin')}</button>
             <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" onClick={() => { if (userId) askTours(userId); tour.start(); }}>{t('Si funksionon?')}</button>
           </div>
-          <div className="pics">{settings}</div>
+          <div className="pics" id={settingsId} hidden={!changing}>{settings}</div>
         </div>
         {muscle && (
           <Suspense>

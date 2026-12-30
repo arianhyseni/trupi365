@@ -30,12 +30,13 @@ const steps: { room: Room; title: string; part?: HealthPart }[] = [
   { room: 'health', title: t('Shëndeti yt'), part: 'sore' },
 ];
 
-/** The answers while the form is open. A new member has not chosen a gender yet. */
-type ProfileDraft = Omit<ProfileAnswers, 'sex' | 'birth_year'> & { sex: ProfileAnswers['sex'] | null };
+/** The answers while the form is open. What makes the program starts empty, so nobody gets one they did not choose. */
+type MustChoose = 'sex' | 'goal' | 'level' | 'place';
+type ProfileDraft = Omit<ProfileAnswers, MustChoose | 'birth_year'> & { [K in MustChoose]: ProfileAnswers[K] | null };
 
 const emptyProfile: ProfileDraft = {
-  first_name: '', avatar: null, sex: null, height_cm: null, weight_kg: null, sport: null, goal: 'fitness', target_date: null, target_weight_kg: null, level: 'beginner', trained_lately: null,
-  place: 'home', equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20, jumps: false, program_edits: [], push_start: null,
+  first_name: '', avatar: null, sex: null, height_cm: null, weight_kg: null, sport: null, goal: null, target_date: null, target_weight_kg: null, level: null, trained_lately: null,
+  place: null, equipment: [], days_per_week: 3, training_days: null, split: null, minutes: 20, jumps: false, program_edits: [], push_start: null,
 };
 
 /** The goal, week and health questions. Members who come back find their earlier answers. */
@@ -86,13 +87,15 @@ function Questions({ saved }: { saved: Account }) {
   const storeProfile = async () => {
     const read = readBody(profile.sex, body);
     const birth_year = readBirthYear(birthYear);
-    if ('problem' in read || birth_year === null || !user) return; // The first step does not let anyone past with a problem.
+    const { goal, level, place } = profile;
+    if ('problem' in read || birth_year === null || !goal || !level || !place || !user) return; // No step lets anyone past with a problem.
     await saveProfile(user.id, {
       ...profile,
       ...read,
       birth_year,
       first_name: profile.first_name.trim(),
-      equipment: homeEquipment(profile),
+      goal, level, place,
+      equipment: homeEquipment({ place, equipment: profile.equipment }),
     }, isNew.current);
     // A second try after a failed step changes the profile that now exists.
     isNew.current = false;
@@ -125,7 +128,9 @@ function Questions({ saved }: { saved: Account }) {
       const read = readBody(profile.sex, body);
       return 'problem' in read ? read.problem : null;
     }
+    if (room === 'goal') return profile.goal ? null : t('Zgjidh çfarë dëshiron më shumë.');
     if (room === 'experience') return goalProblem(profile);
+    if (room === 'place') return profile.place ? null : t('Zgjidh ku stërvitesh.');
     if (room === 'week') return weekProblem(profile.sport, profile);
     return part ? healthProblem(health, questionsIn(part, profile.sex)) : null;
   };

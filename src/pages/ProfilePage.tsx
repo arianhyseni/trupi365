@@ -14,10 +14,10 @@ import plate from '../assets/bar/plate.webp';
 import { Choice, unitOptions, sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ConfirmDelete } from '../components/ConfirmDelete';
-import { EditForm } from '../components/EditForm';
+import { GoalForm, PartForm, WeekForm, type PartProps } from '../components/PartForms';
 import { FormError } from '../components/FormParts';
 import { LoadProblem } from '../components/LoadProblem';
-import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment, weekProblem } from '../components/ProfileFields';
+import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment } from '../components/ProfileFields';
 import { Face } from '../components/Face';
 import { ConnectPhone } from '../components/SecondStep';
 import { ReminderForm, reminderText } from '../components/Reminders';
@@ -25,7 +25,7 @@ import { WatchForm } from '../components/WatchForm';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 import { SportPicker } from '../components/SportPicker';
-import { BodyStep, ExperienceStep, GoalStep, PlaceStep, WeekStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
+import { BodyStep, ExperienceStep, PlaceStep, YouStep, goalLines, placePictures } from '../components/StartSteps';
 import { avatarAgeOf, avatarAges, avatarsFor } from '../data/avatars';
 import { placeOptions } from '../data/plans';
 import { linkTo } from '../i18n/address';
@@ -153,7 +153,7 @@ export function ProfilePage() {
           {open === 'foto' && <PhotoForm {...part} />}
           {open === 'trupi' && <BodyForm {...part} />}
           {open === 'sporti' && <SportForm {...part} sport={picked ?? profile.sport ?? 'fitness'} onPick={setPicked} />}
-          {open === 'qellimi' && <GoalForm {...part} />}
+          {open === 'qellimi' && <GoalForm {...part} health={health} />}
           {open === 'pervoja' && <ExperienceForm {...part} />}
           {open === 'vendi' && <PlaceForm {...part} />}
           {open === 'java' && <WeekForm {...part} />}
@@ -255,17 +255,6 @@ function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
   return <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-interface PartProps {
-  profile: Profile;
-  reload: () => Promise<void>;
-  close: () => void;
-}
-
-/** One question of the sign-up again, with the saved answer. */
-const PartForm = ({ room, children, ...form }: { room: Room | 'photo' } & Omit<Parameters<typeof EditForm>[0], 'className'>) => (
-  <EditForm {...form} className="part"><div className={`part__body questions__body--${room}`}>{children}</div></EditForm>
-);
-
 function PersonForm({ profile, health, reload, close }: PartProps & { health: SavedHealth | null }) {
   const userId = useUserId();
   const [value, setValue] = useState({ first_name: profile.first_name, sex: profile.sex });
@@ -356,16 +345,6 @@ function SportForm({ sport, onPick, reload, close }: Omit<PartProps, 'profile'> 
   );
 }
 
-function GoalForm({ profile, reload, close }: PartProps) {
-  const userId = useUserId();
-  const [value, setValue] = useState({ goal: profile.goal, target_date: profile.target_date });
-  return (
-    <PartForm room="goal" check={() => null} save={() => updateProfile(userId, value)} {...{ reload, close }}>
-      <GoalStep value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
-    </PartForm>
-  );
-}
-
 function ExperienceForm({ profile, reload, close }: PartProps) {
   const userId = useUserId();
   const [value, setValue] = useState({ level: profile.level, trained_lately: profile.trained_lately });
@@ -382,17 +361,6 @@ function PlaceForm({ profile, reload, close }: PartProps) {
   return (
     <PartForm room="place" check={() => null} save={() => updateProfile(userId, { ...value, equipment: homeEquipment(value) })} {...{ reload, close }}>
       <PlaceStep value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
-    </PartForm>
-  );
-}
-
-function WeekForm({ profile, reload, close }: PartProps) {
-  const userId = useUserId();
-  const { sport, days_per_week, training_days, minutes } = profile;
-  const [value, setValue] = useState({ days_per_week, training_days: training_days && trainingDaysOf(profile), minutes });
-  return (
-    <PartForm room="week" check={() => weekProblem(sport, value)} save={() => updateProfile(userId, value)} {...{ reload, close }}>
-      <WeekStep sport={sport} split={profile.split} value={value} onChange={(changes) => setValue((v) => ({ ...v, ...changes }))} />
     </PartForm>
   );
 }

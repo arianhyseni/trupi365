@@ -59,6 +59,8 @@ body:has(.questions) :is(.site-header, .site-footer, .dock) { display: none; }
 .questions__body--health .choice__options { gap: 6px; }
 .questions__body--health .choice button { min-height: 42px; padding: 4px 12px; line-height: 1.2; }
 
+.questions__body--health .choice__options > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 @media (max-height: 640px) {
   .questions__body--you { gap: 6px; }
   .questions__body--you :is(.choice__label, .field label) { margin-bottom: 3px; }
@@ -72,7 +74,32 @@ body:has(.questions) :is(.site-header, .site-footer, .dock) { display: none; }
   .questions .kit button { gap: 2px; }
   .questions__body--health > p { font-size: 0.86rem; line-height: 1.3; }
 }
-/* A low laptop has room beside, not below. */
-@media (min-width: 900px) and (max-height: 640px) {
-  .questions__form { max-width: 760px; }
+/* A laptop has room beside, not below: what to look at on the left, what to press on the right. */
+@media (min-width: 900px) {
+  .questions__form { max-width: 1080px; }
+  .questions__body { max-height: 640px; margin-block: auto; width: 100%; }
+  .questions__body:is(.questions__body--you, .questions__body--body, .questions__body--goal, .questions__body--week) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 56px; }
+  .questions__body--you { align-content: center; gap: 48px 56px; }
+  .questions__body--goal { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .questions__body--goal .goal-line { width: 100%; height: 100%; margin: 0; }
+  .questions__body--goal .choice--rows { grid-area: 1 / 2 / 4; align-self: center; }
+  .questions__body--body { grid-template-rows: minmax(0, 1fr) auto; }
+  .questions__body--body .height { grid-row: 1 / 3; margin-right: 0; }
+  .questions__body--body .weigh { align-self: end; margin-left: 0; border-radius: 22px; }
+  .questions__body--week { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .questions__body--week .half-dial { grid-area: 1 / 2 / 4; align-self: center; justify-self: center; width: min(100%, 420px, 62dvh); }
+  .questions__body--week h1 { text-align: left; }
+  .questions__body--week .day-columns { align-self: end; }
+  .questions .day-columns--choice { height: min(38dvh, 290px); }
+  .questions .day-columns--choice button { height: min(26dvh, 200px); }
+  .questions .day-columns--choice button[data-training='true'][aria-pressed='true'] { height: min(37dvh, 284px); }
+  .questions__body--place .places { flex-direction: row; }
+  .questions__foot::before { display: none; }
+  .questions__foot .form__buttons { justify-content: flex-end; }
+  .questions__foot .button { flex: 0 1 240px; }
+}
+
+/* A weight to aim for takes the place of the line on a small phone, so the window needs no scrolling. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .part__body:has(.goal-weight) .goal-line { display: none; }
 }

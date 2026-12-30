@@ -32,6 +32,7 @@ uniform vec3 uRim;
 uniform float uEye;
 uniform int uPicked;
 uniform bool uFinding;
+uniform float uSoft;          // how much lighter the lines between the muscles are
 out vec4 color;
 void main() {
   int part = int(texture(uIds, vUv).r * 255.0 + 0.5);
@@ -64,7 +65,7 @@ void main() {
   vec3 c = base * lit * shade;
   c = mix(c, base * (0.22 + 0.85 * lit), glow * 0.8);
   c += shine * shade * mix(vec3(1), base, 0.4) + uRim * rim * 0.55 * shade;
-  c *= mix(0.22, 1.0, groove);
+  c *= mix(mix(0.22, 1.0, uSoft), 1.0, groove);
   if (uPicked == part && part > 0) c = mix(c, vec3(1), 0.16 + 0.75 * (1.0 - smoothstep(0.10, 0.12 + soft * 2.0, edge)));
   color = vec4(pow(c, vec3(1.0 / 2.2)), 1);
 }`;
@@ -131,6 +132,7 @@ export async function openBody3d(canvas: HTMLCanvasElement, sex: Sex): Promise<B
   const turnAt = place('uTurn'), zoomAt = place('uZoom'), colorsAt = place('uColors'), rimAt = place('uRim'), pickedAt = place('uPicked'), findingAt = place('uFinding');
   gl.uniform1i(place('uIds'), 1);
   gl.uniform1f(place('uEye'), EYE);
+  gl.uniform1f(place('uSoft'), sex === 'f' ? 0.32 : 0);
 
   [mesh.positions, mesh.normals, mesh.uvs, mesh.light].forEach((values, i) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

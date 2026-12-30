@@ -858,6 +858,25 @@ it('lets admins answer, and shows each side what is new', async () => {
   expect(await call(BESA, 'admin_conversations()')).toEqual({ total: 0, conversations: [] });
 });
 
+it('sends one email for each side until they open the conversation', async () => {
+  const email = async (id: string, sender: string) => (await db.query<{ message_email: unknown }>(`select public.message_email('${id}', '${sender}')`)).rows[0].message_email;
+  await makeAdmin(BESA, 'admin');
+  await as(ANA, send(M1, 'First'));
+  await as(ANA, send(M2, 'Second'));
+  // Not for someone who did not write it, and never straight from the page.
+  expect(await email(M1, BESA)).toBeNull();
+  for (const sql of [`select public.message_email('${M1}', '${ANA}')`, `select public.message_email_failed('${M1}')`]) await expect(as(ANA, sql)).rejects.toThrow(/permission denied/);
+  expect(await email(M1, ANA)).toEqual({ from_team: false, to: [{ email: 'besa@example.com', lang: 'sq' }] });
+  expect(await email(M1, ANA)).toBeNull();
+  expect(await email(M2, ANA)).toBeNull();
+  await db.query(`select public.message_email_failed('${M1}')`);
+  expect(await email(M2, ANA)).toMatchObject({ from_team: false });
+  await call(BESA, `admin_conversation('${ANA}')`);
+  await as(BESA, `select public.admin_answer('${ANA}', '${M3}', 'Answer')`);
+  expect(await email(M3, ANA)).toBeNull();
+  expect(await email(M3, BESA)).toEqual({ from_team: true, to: [{ email: 'ana@example.com', lang: 'sq' }] });
+});
+
 it('takes at most 20 messages a day from a member, also when they delete them', async () => {
   await db.query(`insert into public.message_times (user_id) select '${ANA}' from generate_series(1, 19)`);
   await as(ANA, send(M1, 'The 20th'));

@@ -197,7 +197,7 @@ Saving a test writes `fitness_tests` (one row a day at most) and, when they chan
 
 ### Messages
 
-Members write to the team at `/mesazhet`, and any admin answers at `/admin/mesazhet`. Each member has one conversation, in the table `messages`. Members read and delete only their own, and never see which admin answered; new messages only come in through `send_message` (at most 20 in 24 hours for each member) and `admin_answer`. Opening a conversation marks it as read, and `new_messages` counts what waits for the dots in the menu and on "Java ime". Nothing is sent by email.
+Members write to the team at `/mesazhet`, and any admin answers at `/admin/mesazhet`. Each member has one conversation, in the table `messages`. Members read and delete only their own, and never see which admin answered; new messages only come in through `send_message` (at most 20 in 24 hours for each member) and `admin_answer`. Opening a conversation marks it as read, and `new_messages` counts what waits for the dots in the menu and on "Java ime". An email says that a message or an answer waits, never what it says: after saving, the page calls the Edge Function `supabase/functions/message-email`, which asks `message_email` in the database who gets it (one email for each side until they open the conversation) and sends it with Resend. It needs the secret `RESEND_API_KEY` and is deployed by hand like `read-sources`. Without them the messages work as before, only without emails.
 
 ### Knowledge
 

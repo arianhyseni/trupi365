@@ -440,6 +440,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
               </HoldButton>
             </SetRing>
             {resting ? <button type="button" className="workout__seconds" aria-label={t('Shto 15 sekonda')} onClick={() => addRest(15)}>+15</button>
+              : main.press === askToFinish ? <span />
               : <Pad label={t('Mbaro')} icon={padIcons.flag} aria-haspopup="dialog" disabled={finish.busy} onClick={() => (anyDone ? askToFinish() : setAsking('discard'))} />}
           </div>
 

@@ -37,12 +37,15 @@ export function Footer() {
           </nav>
           {!isMember && <div className="site-footer__shelf">{equipment.map((look) => <img key={look.withName} src={look.tiny} alt="" width="240" height="240" loading="lazy" />)}</div>}
         </div>
-        <div className="site-footer__chat" data-colors="chat">
-          <img src={chatSmall} srcSet={`${chatSmall} 520w, ${chat} 1038w`} sizes="260px" alt="" loading="lazy" />
-          <h2>{t('Ke një pyetje?')}</h2>
-          {isMember ? <Link className="button" to="/mesazhet"><Icon name="chat" />{t('Na shkruaj')}</Link> : contactEmail && <a className="button" href={`mailto:${contactEmail}`}><Icon name="mail" />{t('Na shkruaj')}</a>}
-          {contactEmail && <small>{contactEmail}</small>}
-        </div>
+        {/* Members have it under "Më shumë" and on "Profili im". */}
+        {!isMember && (
+          <div className="site-footer__chat" data-colors="chat">
+            <img src={chatSmall} srcSet={`${chatSmall} 520w, ${chat} 1038w`} sizes="260px" alt="" loading="lazy" />
+            <h2>{t('Ke një pyetje?')}</h2>
+            {contactEmail && <a className="button" href={`mailto:${contactEmail}`}><Icon name="mail" />{t('Na shkruaj')}</a>}
+            {contactEmail && <small>{contactEmail}</small>}
+          </div>
+        )}
       </div>
       <div className="site-footer__end">
         <span>Trupi365, {new Date().getFullYear()}</span>
