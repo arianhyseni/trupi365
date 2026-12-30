@@ -1,4 +1,4 @@
-"""Makes the AVIF copy of every figure in src/assets/figures that has none yet, about a third of the size.
+"""Makes the AVIF copy of every still figure in src/assets/figures that has none yet. Moving ones would flicker.
 
 Needs Pillow and avifenc (on Ubuntu: apt install libavif-bin). Delete an .avif file to make it again.
 """
@@ -22,7 +22,7 @@ def lighten(picture: Path):
     print(picture.stem, flush=True)
 
 
-missing = [p for p in sorted(FIGURES.glob('*.webp')) if not p.with_suffix('.avif').exists()]
+missing = [p for p in sorted(FIGURES.glob('*-still.webp')) if not p.with_suffix('.avif').exists()]
 with ThreadPoolExecutor(4) as pool:
     list(pool.map(lighten, missing))
 print(f'{len(missing)} pictures made.')

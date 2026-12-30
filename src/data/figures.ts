@@ -6,9 +6,11 @@ import { firstHalves, inRhythm, type Half } from './liftRhythm';
 import { landings } from './landing';
 import { motions } from './motions';
 
-// AVIF is about a third of the size of the WebP files beside them, which are for older browsers (src/lib/pictureFallback.ts).
+// The still pictures are AVIF, and older browsers get the WebP file beside them (src/lib/pictureFallback.ts).
 // Without "no-inline", small pictures would end up inside the code.
-const pictures = import.meta.glob<string>('../assets/figures/*.avif', { eager: true, query: '?url&no-inline', import: 'default' });
+const stills = import.meta.glob<string>('../assets/figures/*-still.avif', { eager: true, query: '?url&no-inline', import: 'default' });
+// The moving ones are WebP: as lighter AVIF, the brightness of every frame was a little different, and the figures flickered.
+const sheets = import.meta.glob<string>(['../assets/figures/*.webp', '!../assets/figures/*-still.webp'], { eager: true, query: '?url&no-inline', import: 'default' });
 // The joints of a figure are loaded together with its moving picture.
 const jointFiles = import.meta.glob<FigureJoints>('../assets/figures/*.json', { import: 'default' });
 
@@ -43,7 +45,7 @@ const seconds = (down: number, hold: number, up: number, rest: number): Tempo =>
 
 export function figure(file: string, tempo: Tempo, phases: [string, string]): Figure {
   const path = `../assets/figures/${file}`;
-  return { sheet: pictures[`${path}.avif`], still: pictures[`${path}-still.avif`], loadJoints: jointFiles[`${path}.json`], tempo, phases };
+  return { sheet: sheets[`${path}.webp`], still: stills[`${path}-still.avif`], loadJoints: jointFiles[`${path}.json`], tempo, phases };
 }
 
 // The first movement of a figure can be the easy half (lowering) or the hard half (lifting).
