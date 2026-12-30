@@ -8,6 +8,7 @@ import { BrowserRouter, unstable_HistoryRouter as HistoryRouter } from 'react-ro
 import { App, loadPublicPart } from './App';
 import { hasSavedSession } from './account/supabase';
 import { chosenLanguage, lang } from './i18n';
+import { replaceFailedPictures } from './lib/pictureFallback';
 import { addressIn, createEnglishHistory, fromEnglish } from './i18n/address';
 
 async function start() {
@@ -35,6 +36,7 @@ async function start() {
 }
 
 if (import.meta.env.MODE === 'app') void import('./lib/phone').then((phone) => phone.startPhone());
+else replaceFailedPictures();
 
 // Sign-in is saved per address, so everyone uses the one without www.
 if (location.hostname.startsWith('www.')) location.replace(location.href.replace('//www.', '//'));

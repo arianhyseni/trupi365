@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Figure, FigureJoints } from '../data/figures';
 import { positionAt, repSeconds, type Phase } from '../lib/movement';
+import { olderPicture } from '../lib/pictureFallback';
 import { useTheme, type Theme } from '../lib/theme';
 
 const FRAME = { width: 440, height: 550, perRow: 8 };
@@ -89,12 +90,21 @@ export type LoadedFigure = { sheet: HTMLImageElement; joints: FigureJoints };
 
 /** Loads the moving picture and its joints. */
 export async function loadFigure({ sheet: url, loadJoints }: Figure): Promise<LoadedFigure> {
-  const sheet = new Image();
-  const picture = new Promise((loaded, failed) => { sheet.onload = loaded; sheet.onerror = failed; });
-  // The still picture shows meanwhile and goes first.
-  sheet.fetchPriority = 'low';
-  sheet.src = url;
-  const [joints] = await Promise.all([loadJoints(), picture]);
+  const open = async (address: string) => {
+    const image = new Image();
+    const picture = new Promise((loaded, failed) => { image.onload = loaded; image.onerror = failed; });
+    // The still picture shows meanwhile and goes first.
+    image.fetchPriority = 'low';
+    image.src = address;
+    await picture;
+    return image;
+  };
+  const picture = open(url).catch(async (error) => {
+    const older = await olderPicture(url);
+    if (!older) throw error;
+    return open(older);
+  });
+  const [joints, sheet] = await Promise.all([loadJoints(), picture]);
   return { sheet, joints };
 }
 
