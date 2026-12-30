@@ -12,7 +12,8 @@ import { BodyMap } from '../components/BodyMap';
 import { Choice } from '../components/Choice';
 import { ExerciseName } from '../components/ExerciseName';
 import { ExerciseStill } from '../components/ExerciseStill';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
 import { WatchCard } from '../components/WatchCard';
@@ -46,7 +47,7 @@ export function SummaryPage() {
   useRoom('calendar');
   // The weights change with the unit.
   useUnit();
-  if (error) return <FormPage title={t('Përmbledhja')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Përmbledhja')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;

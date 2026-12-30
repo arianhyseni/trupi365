@@ -14,7 +14,8 @@ import { useWorkouts } from '../account/workouts';
 import { AddExercises } from '../components/AddExercises';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ExerciseName } from '../components/ExerciseName';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { MuscleSets } from '../components/MuscleSets';
 import { ExerciseStill } from '../components/ExerciseStill';
 import { DoseSheet, NameSheet } from '../components/OwnSheets';
@@ -46,7 +47,7 @@ export function OwnProgramPage() {
   const { id } = useParams();
   useSportColor(account?.profile?.sport);
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={t('Programi im')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Programi im')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health, programs, maxes } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;

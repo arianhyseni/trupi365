@@ -210,6 +210,8 @@
 [data-theme='light'] .seal .seal__words { fill: oklch(0.5 0.13 155); }
 [data-theme='light'] :is(.own small.add__fills, .add__fills) { color: oklch(0.46 0.12 155); }
 [data-theme='light'] :is(.workout__line.is-wrong, .sets__problem, .tape.is-wrong input, .tape.is-wrong input::placeholder) { color: #b3261e; }
+[data-theme='light'] .tape.is-wrong .tape__marks { background: #b3261e14; }
+[data-theme='light'] .tape.is-wrong::after { background: #b3261e; }
 [data-theme='light'] :is(.sets__row input[aria-invalid], .sets__kg.is-wrong) { border-color: #b3261e; }
 [data-theme='light'] .tag--warn { border-color: #c2500f; color: #9a3c07; }
 [data-theme='light'] .change-step__say p[data-warn='true'] { color: #9a3c07; }

@@ -5,6 +5,7 @@ import { hasSavedSession } from './account/supabase';
 import { Connection } from './components/Connection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { MayStartOver } from './components/LoadProblem';
 import { PageProblem } from './components/PageProblem';
 import { inApp } from './lib/app';
 import { lazyPart } from './lib/lazyPart';
@@ -128,7 +129,7 @@ export function App() {
       <main id="content" tabIndex={-1}>
         <PageProblem page={pathname}>
           <Suspense fallback={<p className="page-status" role="status">{t('Po hapet…')}</p>}>
-            <Routes>
+            <MayStartOver><Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/ushtrimet" element={<ExercisesPage />} />
               <Route path="/ushtrimet/:slug" element={<ExercisePage />} />
@@ -173,7 +174,7 @@ export function App() {
               <Route path="/kushtet" element={<TermsPage />} />
               <Route path="/fshi-llogarine" element={<DeleteAccountPage />} />
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+            </Routes></MayStartOver>
           </Suspense>
         </PageProblem>
       </main>

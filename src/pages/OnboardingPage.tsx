@@ -6,7 +6,8 @@ import { saveHealth, saveProfile, type Account } from '../account/data';
 import { toSport, type Person, type Profile, type ProfileAnswers } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { useAccount } from '../account/useAccount';
-import { AgreeToTerms, FormError, FormPage } from '../components/FormParts';
+import { AgreeToTerms, FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { SportLine, goalProblem, healthAnswers, healthDraft, healthProblem, homeEquipment, questionsIn, weekProblem, type HealthPart } from '../components/ProfileFields';
 import { BodyStep, ExperienceStep, GoalStep, HealthStep, PlaceStep, WeekStep, YouStep } from '../components/StartSteps';
 import { BIRTH_YEAR_PROBLEM, likelyBirthYear, bodyText, readBirthYear, readBody } from '../lib/body';
@@ -40,7 +41,7 @@ const emptyProfile: ProfileDraft = {
 /** The goal, week and health questions. Members who come back find their earlier answers. */
 export function OnboardingPage() {
   const { account, error } = useAccount();
-  if (error) return <FormPage title={t('Fillimi')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Fillimi')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return <Questions saved={account} />;
 }

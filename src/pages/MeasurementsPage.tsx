@@ -7,6 +7,7 @@ import { useUserId } from '../account/useUserId';
 import tape from '../assets/objects/tape.webp';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { LineChart } from '../components/LineChart';
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
@@ -38,7 +39,7 @@ export function MeasurementsPage() {
   useSportColor(account?.profile?.sport);
   useRoom('progress');
   const problem = error ?? accountError;
-  if (problem) return <FormPage title={t('Masat e trupit')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Masat e trupit')} message={problem} />;
   if (!measurements || !account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!measurements.agreed) return <Consent reload={reload} />;
   return <Measures all={measurements.all} reload={reload} />;

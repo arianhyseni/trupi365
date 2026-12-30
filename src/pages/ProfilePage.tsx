@@ -15,7 +15,8 @@ import { Choice, unitOptions, sexOptions } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EditForm } from '../components/EditForm';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { HealthFields, goalProblem, healthAnswers, healthDraft, healthProblem, questionsFor, homeEquipment, weekProblem } from '../components/ProfileFields';
 import { Face } from '../components/Face';
 import { ConnectPhone } from '../components/SecondStep';
@@ -75,7 +76,7 @@ export function ProfilePage() {
   const { user } = useAuth();
   const secondStep = useSecondStep();
   const watch = useWatchConsent();
-  if (error) return <FormPage title={t('Profili im')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Profili im')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
   const { profile, health } = account;

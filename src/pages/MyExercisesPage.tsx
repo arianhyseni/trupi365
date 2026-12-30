@@ -6,7 +6,8 @@ import { useSubmit } from '../account/useSubmit';
 import { Choice } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { ExerciseStill } from '../components/ExerciseStill';
-import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components/FormParts';
+import { Checkbox, Field, FormError, MultiChoice } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
@@ -26,7 +27,7 @@ const namesOf = (list: Muscle[]) => list.map((m) => muscleNames[m]).join(', ');
 export function MyExercisesPage() {
   const { account, error } = useAccount();
   useSportColor(account?.profile?.sport);
-  if (error) return <FormPage title={t('Ushtrimet e mia')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Ushtrimet e mia')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
   if (!mayTrain(account.health)) return <Navigate to="/java-ime" replace />;

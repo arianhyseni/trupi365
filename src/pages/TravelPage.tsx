@@ -4,7 +4,8 @@ import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { ClassLink } from '../components/ClassLink';
 import { Choice } from '../components/Choice';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { StartButton } from '../components/StartButton';
 import { StopSigns } from '../components/StopSigns';
 import { DayRows } from '../components/WeekView';
@@ -26,7 +27,7 @@ export function TravelPage() {
   useSportColor(account?.profile?.sport);
   const title = t('Udhëtoj ose kam pak kohë');
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={title} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
   if (!profile || !['fitness', 'hiit', 'aerobics', 'crossfit', 'other'].includes(profile.sport ?? '')) return <Navigate to="/java-ime" replace />;

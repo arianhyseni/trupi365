@@ -4,7 +4,7 @@ import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { ClassPlayer } from '../components/ClassPlayer';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { moves } from '../data/hiitProgram';
 import { extraClassNames } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
@@ -24,7 +24,7 @@ export function HiitPage() {
   useSportColor(account?.profile?.sport);
   useRoom('training');
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={t('Orë HIIT')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Orë HIIT')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (account.profile && params.has('shtese')) {
     const lesson = extraHiit(account.profile, account.health, { today: todayIso(), workouts: history.workouts });

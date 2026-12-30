@@ -75,6 +75,8 @@ a, .texts__change { text-decoration: none; }
 .site-header__side > .site-header__me { padding: 4px; border-radius: 26px; }
 .site-header__me > .icon { width: 26px; height: 26px; margin: 6px; }
 :is(.site-header__me, .site-header__admin) > span:last-child:not(.face) { display: none; }
+/* On a phone the first page has no menu, so members find their way in here. */
+.site-header__side > .site-header__in { margin-left: 4px; padding-inline: 12px 14px; border: 1.5px solid var(--edge); background: var(--tint); color: var(--ink); }
 .menu { display: none; }
 .menu > *, .dock > * { position: relative; display: flex; align-items: center; color: #d6dde7; font-weight: 500; white-space: nowrap; }
 :is(.menu, .dock) .icon { color: var(--pt); transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -151,6 +153,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .site-header { align-items: flex-end; gap: 12px; padding: 0 var(--side); }
   .site-header__brand, .site-header__side { height: 100%; }
   .site-header__side > .site-header__me { background: #1c222c; }
+  .site-header__side > .site-header__in { display: none; }
   .menu { display: flex; height: 64px; margin: 0 auto; font-size: 16px; }
   .menu > * { gap: 8px; padding: 0 9px; border-radius: 16px 16px 0 0; transition: background 0.2s, color 0.2s; }
   /* Not the open tab, which has to keep the color of the page it runs into. */

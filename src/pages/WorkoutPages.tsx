@@ -7,6 +7,7 @@ import { Choice } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { padIcons } from '../components/Pad';
 import { SetTable } from '../components/SetTable';
 import { isCardio } from '../data/ownExtras';
@@ -36,7 +37,7 @@ export function EditWorkoutPage() {
   const { workouts, error } = useWorkouts();
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
-  if (error) return <FormPage title={t('Stërvitja')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Stërvitja')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;
@@ -53,7 +54,7 @@ export function AddWorkoutPage() {
   useRoom('calendar');
   const title = t('Shto stërvitje');
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={title} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
 
