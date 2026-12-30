@@ -12,7 +12,7 @@ import { useAccount } from '../account/useAccount';
 import { useWeights } from '../account/weights';
 import { useWorkouts } from '../account/workouts';
 import { ExerciseName } from '../components/ExerciseName';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { ExerciseStill } from '../components/ExerciseStill';
 import { Icon } from '../components/Icon';
 import { More } from '../components/More';
@@ -43,7 +43,7 @@ export function ProgressPage() {
   useSportColor(account?.profile?.sport);
   useRoom('progress');
   const problem = error ?? history.error ?? weights.error ?? tests.error;
-  if (problem) return <FormPage title={t('Progresi')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Progresi')} message={problem} />;
   if (!account || !history.workouts || !weights.notes || !tests.tests) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
   // A new weight also changes the profile.

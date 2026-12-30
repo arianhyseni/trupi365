@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { useAuth } from '../account/AuthProvider';
 import { useExerciseEdits } from '../account/exerciseEdits';
+import { hasSavedSession } from '../account/supabase';
+import dumbbells from '../assets/sports/fitness-alone.webp';
 import { Icon } from '../components/Icon';
 import { BodyMap } from '../components/BodyMap';
 import { Choice, sexOptions } from '../components/Choice';
@@ -105,6 +108,7 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
       {detail ? <Details detail={detail} steps={steps} /> : steps.length > 0 && (
         <section className="section gutter"><div className="container"><Steps steps={steps} /></div></section>
       )}
+      {!detail && <Invite />}
 
       {others.length > 0 && (
         <section className="week-part similar">
@@ -113,6 +117,24 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
         </section>
       )}
     </>
+  );
+}
+
+/** Many people come to an exercise from a search and don't know that the site also makes a program. */
+function Invite() {
+  const { status } = useAuth();
+  if (status !== 'out' && (status !== 'loading' || hasSavedSession())) return null;
+  return (
+    <section className="gutter">
+      <div className="invite container">
+        <img src={dumbbells} alt="" width="560" height="560" loading="lazy" />
+        <div>
+          <h2>{t('Sa seri, sa peshë dhe kur?')}</h2>
+          <p>{t('Ta bëjmë programin sipas moshës, nivelit dhe qëllimit tënd.')}</p>
+        </div>
+        <Link className="button button--accent button--big" to="/regjistrohu">{t('Merr programin tënd falas')}</Link>
+      </div>
+    </section>
   );
 }
 
@@ -154,6 +176,7 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
           </div>
         </div>
       </section>
+      <Invite />
 
       <section className="section gutter">
         <div className="container">

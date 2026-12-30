@@ -4,7 +4,7 @@ import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import calendar from '../assets/objects/calendar.webp';
 import yearRing from '../assets/objects/year.webp';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
@@ -26,7 +26,7 @@ export function CalendarPage() {
   const { state } = useLocation() as { state: { saved?: string; month?: string } | null };
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
-  if (error) return <FormPage title={t('Kalendari')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Kalendari')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
     <>

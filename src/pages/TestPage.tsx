@@ -11,6 +11,7 @@ import { Choice } from '../components/Choice';
 import { ExerciseFigure } from '../components/ExerciseFigure';
 import { exerciseName } from '../components/ExerciseName';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Rich } from '../components/Rich';
 import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
@@ -43,7 +44,7 @@ export function TestPage() {
   useSportColor(account?.profile?.sport);
   useRoom('training');
   const problem = error ?? history.error ?? earlier.error;
-  if (problem) return <FormPage title={t('Testo nivelin tënd')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Testo nivelin tënd')} message={problem} />;
   if (!account || !history.workouts || !earlier.tests) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;

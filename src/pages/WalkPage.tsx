@@ -4,7 +4,7 @@ import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { ClassPlayer } from '../components/ClassPlayer';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { FASTER_WALK } from '../data/activities';
 import { sportLooks } from '../data/sportLooks';
 import { todayIso } from '../lib/date';
@@ -21,7 +21,7 @@ export function WalkPage() {
   useSportColor(account?.profile?.sport);
   useRoom('training');
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={fasterWalkName()}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={fasterWalkName()} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const minutes = walkMinutes(params.get('minuta'));
   const { profile, health } = account;

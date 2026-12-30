@@ -6,7 +6,7 @@ import bottle from '../assets/objects/gym-bottle.webp';
 import clothes from '../assets/objects/gym-clothes.webp';
 import lock from '../assets/objects/gym-lock.webp';
 import towel from '../assets/objects/gym-towel.webp';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
 import { StopSigns } from '../components/StopSigns';
@@ -30,7 +30,7 @@ export function FirstDayPage() {
   const history = useWorkouts({ remembered: true });
   const title = t('Dita e parë në palestër');
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={title} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
   // My week says what comes first: the questions or the doctor.

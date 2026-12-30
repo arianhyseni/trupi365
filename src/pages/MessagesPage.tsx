@@ -6,6 +6,7 @@ import { useUserId } from '../account/useUserId';
 import { Chat } from '../components/Chat';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { useRoom } from '../lib/useRoom';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
@@ -21,7 +22,7 @@ export function MessagesPage() {
     await reload();
   });
   useRoom('account');
-  if (!messages) return error ? <FormPage title={t('Na shkruaj')}><FormError message={error} /></FormPage> : <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  if (!messages) return error ? <LoadProblem title={t('Na shkruaj')} message={error} /> : <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
     <FormPage title={t('Na shkruaj')}>
       {messages.length === 0 && <p className="lead">{t('Ke një pyetje ose diçka nuk punon? Përgjigjen e gjen po këtu.')}</p>}

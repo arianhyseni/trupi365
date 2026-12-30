@@ -82,6 +82,7 @@ export function Header() {
           )}
           <ThemeSwitch short />
           <LanguageSwitch short />
+          {known && !isMember && pathname === '/' && <Link className="site-header__in" to="/hyr"><Icon name="person" />{t('Hyr')}</Link>}
           {isMember && (
             <Link className="site-header__me" to="/profili" aria-label={t('Profili im')} aria-current={page === 'profile' ? 'page' : undefined}>
               {member ? <Face avatar={member.avatar} name={member.first_name} /> : <Icon name="person" />}<span>{t('Profili im')}</span>

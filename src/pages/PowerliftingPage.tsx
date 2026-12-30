@@ -13,7 +13,8 @@ import { Choice } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { ExerciseStill } from '../components/ExerciseStill';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { Stepper } from '../components/OwnSheets';
 import { MaxField } from '../components/PlanSheets';
@@ -45,7 +46,7 @@ export function PowerliftingPage() {
   useSportColor(account?.profile?.sport);
   useEffect(() => { loadCompetition().then(setCompetition, (e) => setLoadError(errorMessage(e))); }, []);
   const problem = error ?? history.error ?? loadError;
-  if (problem) return <FormPage title={t('Powerlifting')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Powerlifting')} message={problem} />;
   if (!account || !history.workouts || competition === undefined) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health, maxes } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;

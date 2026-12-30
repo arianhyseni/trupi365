@@ -327,7 +327,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   /** Nothing to compare with: the member never lifted this, and has not chosen a weight yet. */
   const isFirst = history !== null && kind === 'weight' && !isWarmUp && !exercise.optionalWeight && !last && !suggested && !shown.kg;
   const lineOf = () => {
-    if (missingField) return missingField === 'kg' ? isFirst && stage ? firstWeight(stage) : t('Rrëshqit te pesha jote.') : t('Rrëshqit te numri yt.');
+    if (missingField) return missingField === 'kg' ? <><b>{t('Zgjidh peshën')}</b>{t('Rrëshqite shiritin ose shkruaje.')}</> : t('Rrëshqit te numri yt.');
     if (waiting) return t('Rrethi me kohë, {timed} minuta. Nise kur të jesh gati.', { timed });
     if (tooShort && !allDone) return t('Mbaje butonin shtypur.');
     if (exercise.circuit && clockLeft) return t('Raundi {n}. Edhe {time}.', { n: place + 1, time: formatClock(clockLeft) });

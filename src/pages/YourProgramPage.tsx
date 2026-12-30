@@ -6,7 +6,8 @@ import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { useUserId } from '../account/useUserId';
 import { useWorkouts } from '../account/workouts';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { ChangeStep, JumpStep, ProgramStep, SplitStep } from '../components/ProgramSteps';
 import { todayIso } from '../lib/date';
 import { splitChoices } from '../lib/program';
@@ -26,7 +27,7 @@ export function YourProgramPage() {
   const history = useWorkouts();
   useSportColor(account?.profile?.sport);
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={t('Programi yt')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Programi yt')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health, own } = account;
   if (!profile) return <Navigate to="/fillimi" replace />;

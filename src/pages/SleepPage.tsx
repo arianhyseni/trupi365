@@ -6,6 +6,7 @@ import { useSubmit } from '../account/useSubmit';
 import { useUserId } from '../account/useUserId';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { More } from '../components/More';
 import { Rich } from '../components/Rich';
@@ -40,7 +41,7 @@ export function SleepPage() {
   const { sleep, error, reload } = useSleep();
   useSportColor(account?.profile?.sport);
   useRoom('sleep');
-  if (error ?? accountError) return <FormPage title={t('Gjumi')}><FormError message={error ?? accountError} /></FormPage>;
+  if (error ?? accountError) return <LoadProblem title={t('Gjumi')} message={error ?? accountError} />;
   if (!sleep || !account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!sleep.agreed) return <Consent reload={reload} />;
 

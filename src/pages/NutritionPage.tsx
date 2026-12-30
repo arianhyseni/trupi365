@@ -3,7 +3,7 @@ import { goals, labelOf } from '../account/options';
 import food from '../assets/food.webp';
 import { useAccount } from '../account/useAccount';
 import { Choice } from '../components/Choice';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
 import { FoodIcon } from '../components/NutritionLine';
@@ -36,7 +36,7 @@ export function NutritionPage() {
   const [list, setList] = useState<'often' | 'less'>('often');
   useSportColor(account?.profile?.sport);
   useRoom('food');
-  if (error) return <FormPage title={t('Ushqimi')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Ushqimi')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
   const { profile, health } = account;

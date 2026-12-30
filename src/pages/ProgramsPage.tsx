@@ -12,7 +12,8 @@ import { useSubmit } from '../account/useSubmit';
 import { useUserId } from '../account/useUserId';
 import { useWorkouts } from '../account/workouts';
 import { ConfirmBox } from '../components/ConfirmBox';
-import { FormError, FormPage } from '../components/FormParts';
+import { FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { padIcons } from '../components/Pad';
 import { Pic, PicLink } from '../components/Pic';
@@ -41,7 +42,7 @@ export function ProgramsPage() {
   const history = useWorkouts({ remembered: true });
   useSportColor(account?.profile?.sport);
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={t('Programet e mia')}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={t('Programet e mia')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (!account.profile) return <Navigate to="/fillimi" replace />;
   if (!mayTrain(account.health)) return <Navigate to="/java-ime" replace />;

@@ -4,7 +4,7 @@ import ring from '../assets/objects/year.webp';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
 import { Choice } from '../components/Choice';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { YearCard } from '../components/YearCard';
 import { weekdays, workoutName } from '../data/plans';
 import { formatDate, monthNames, todayIso, weekdayOf } from '../lib/date';
@@ -23,7 +23,7 @@ export function YearPage() {
   const { workouts, error } = useWorkouts({ remembered: true });
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
-  if (error) return <FormPage title={t('Viti')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Viti')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return <Years workouts={workouts} />;
 }

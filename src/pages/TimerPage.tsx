@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
 import { CLASSIC, limits, readTabata, tabataSeconds, tabataTimeline, type Tabata } from '../lib/tabata';
@@ -32,7 +32,7 @@ export function TimerPage() {
   useTopOfPage(open);
   // Ready before the member starts, so the first signal is not missed.
   useEffect(() => { if (readSoundOn()) loadKit(readKit()).catch(() => {}); }, []);
-  if (error) return <FormPage title={t('Kohëmatësi Tabata')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Kohëmatësi Tabata')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   // My week says why someone should not train yet.
   if (account.profile?.sport !== 'hiit' || !mayTrain(account.health)) return <Navigate to="/java-ime" replace />;

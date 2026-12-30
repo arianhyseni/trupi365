@@ -23,7 +23,8 @@ import { ClassLink } from '../components/ClassLink';
 import { ClassPlan } from '../components/ClassPlan';
 import { FunctionalPlan } from '../components/FunctionalPlan';
 import { HiitPlan } from '../components/HiitPlan';
-import { Checkbox, FormError, FormPage } from '../components/FormParts';
+import { Checkbox, FormError } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { MessagesPad } from '../components/MessagesPad';
 import { padIcons } from '../components/Pad';
 import { PlanNow } from '../components/PlanNow';
@@ -55,7 +56,7 @@ export function MyWeekPage() {
   useSportColor(account?.profile?.sport);
   // The sport chosen on the first page, on its way to the questions.
   const { state } = useLocation();
-  if (error) return <FormPage title={t('Java ime')}><FormError message={error} /></FormPage>;
+  if (error) return <LoadProblem title={t('Java ime')} message={error} />;
   if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
 
   const { profile, health, own, programs, lastTest } = account;
@@ -91,9 +92,9 @@ const ChangeExercises = () => <PicLink colors="own" image={plate} size={170} lab
 const titleOf = (profile: Profile) => t('Java jote, {first_name}', { first_name: profile.first_name });
 
 /** Sleep and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
-const DayPads = ({ travel }: { travel?: boolean }) => (
+const DayPads = ({ travel, careful = false }: { travel?: boolean; /** Someone who has to ask a doctor first can't start a workout here. */ careful?: boolean }) => (
   <>
-    <FreeWorkoutPic />
+    {!careful && <FreeWorkoutPic />}
     <PicLink colors="calendar" image={mat} size={200} label={t('Shëno')} title={t('Ecje, vrapim ose tjetër')} to="/kalendari/aktivitet" />
     <SleepPad />
     {travel && <PicLink colors="travel" image={suitcase} size={220} label={t('Pak kohë')} title={t('Udhëtoj ose kam pak kohë')} to="/udhetim" />}
@@ -109,14 +110,14 @@ function SampleWeek({ profile, health, reload, settings, make }: OwnWeek) {
       {!health && <NoHealthAnswers />}
       {(health?.needs_doctor || areas) && (
         <Notice>
-          {health?.needs_doctor && <DoctorFirst />}
+          {health?.needs_doctor && <><DoctorFirst /><ChangeAnswers /></>}
           {areas && <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Java nuk përshtatet ende vetvetiu, prandaj lëri ushtrimet që të shkaktojnë dhimbje.'} values={{ areas }} /></p>}
         </Notice>
       )}
       <WeekView
         title={titleOf(profile)} from={profile.program_from} sex={profile.sex} days={trainingDaysOf(profile)} workouts={sampleWeek(profile.place, profile.days_per_week)} trained={trained ?? undefined}
         start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}
-        pads={<DayPads />} make={make} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        pads={<DayPads careful={!mayTrain(health)} />} make={make} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
       />
     </>
   );
@@ -137,7 +138,7 @@ interface OwnWeek extends Account {
 function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'hi-lo'>(profile.jumps ? 'hi-lo' : 'low');
-  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (history.error) return <LoadProblem title={t('Java ime')} message={history.error} />;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildAerobicsProgram(profile, health, { today: todayIso(), workouts: history.workouts });
   if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
@@ -174,7 +175,7 @@ function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: Own
 function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
-  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (history.error) return <LoadProblem title={t('Java ime')} message={history.error} />;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildHiitProgram(profile, health, { today: todayIso(), workouts: history.workouts });
   if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
@@ -207,7 +208,7 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
 function FunctionalWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
-  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (history.error) return <LoadProblem title={t('Java ime')} message={history.error} />;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const program = buildFunctionalProgram(profile, health, { today: todayIso(), workouts: history.workouts });
   if (program.status !== 'ready') return <WithoutProgram profile={profile} settings={settings} status={program.status} health={health} />;
@@ -265,23 +266,23 @@ function ProgramNotices({ profile, health }: Pick<OwnWeek, 'profile' | 'health'>
 }
 
 /** A page without days to show: only what the member can read or do instead. */
-const PlainWeek = ({ profile, title = titleOf(profile), settings, children }: Pick<OwnWeek, 'profile' | 'settings'> & { title?: string; children: ReactNode }) => (
+const PlainWeek = ({ profile, title = titleOf(profile), health, settings, children }: Pick<OwnWeek, 'profile' | 'health' | 'settings'> & { title?: string; children: ReactNode }) => (
   <section className="my-week">
     <Poster title={title} image={sportLooks[profile.sport ?? 'fitness'].alone} size={[210, 340]} />
     <div className="week-part my-week__plain">
       {children}
-      <div className="pics"><DayPads />{settings}</div>
+      <div className="pics"><DayPads careful={!mayTrain(health)} />{settings}</div>
     </div>
   </section>
 );
 
 const WithoutProgram = ({ profile, settings, ...props }: Pick<OwnWeek, 'profile' | 'settings'> & Parameters<typeof NoProgram>[0]) => (
-  <PlainWeek profile={profile} settings={settings}><NoProgram {...props} /></PlainWeek>
+  <PlainWeek profile={profile} health={props.health} settings={settings}><NoProgram {...props} /></PlainWeek>
 );
 
 function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
   const history = useWorkouts({ remembered: true });
-  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (history.error) return <LoadProblem title={t('Java ime')} message={history.error} />;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
   const program = buildFitnessProgram(profile, health, training);
@@ -313,7 +314,7 @@ function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnW
 /** The program the member made. */
 function MadeWeek({ profile, health, own, reload, settings }: OwnWeek & { own: OwnProgram }) {
   const history = useWorkouts({ remembered: true });
-  if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
+  if (history.error) return <LoadProblem title={t('Java ime')} message={history.error} />;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
   const stage = stageOf(profile, health, training);
@@ -326,7 +327,7 @@ function MadeWeek({ profile, health, own, reload, settings }: OwnWeek & { own: O
       {leftOut > 0 && <Notice><p>{t('Ushtrime që nuk u përshtaten më përgjigjeve të tua për shëndetin: {count}. Nuk shfaqen këtu. Ndërroji te "Ushtrimet".', { count: leftOut })}</p></Notice>}
     </>
   );
-  if (!workouts.length) return <>{notices}<PlainWeek profile={profile} settings={change}>{null}</PlainWeek></>;
+  if (!workouts.length) return <>{notices}<PlainWeek profile={profile} health={health} settings={change}>{null}</PlainWeek></>;
   return (
     <>
       {notices}
@@ -347,10 +348,12 @@ function NoProgram({ status, health }: { status: Exclude<Program['status'], 'rea
       ) : (
         <p><Rich text={'<b>Ke shënuar dhimbje: {areas}.</b> Pa ushtrimet që i ngarkojnë këto pjesë, mbeten shumë pak për një program të mirë. Fol së pari me mjekun ose fizioterapeutin.'} values={{ areas: soreNames(health) }} /></p>
       )}
-      <p><Link className="button button--quiet button--small" to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>
+      <ChangeAnswers />
     </div>
   );
 }
+
+const ChangeAnswers = () => <p><Link className="button button--quiet button--small" to="/profili#shendeti">{t('Ndrysho përgjigjet')}</Link></p>;
 
 function DoctorCheck() {
   const { user } = useAuth();
@@ -362,7 +365,7 @@ function DoctorCheck() {
   });
   return (
     <>
-      <div className="notice"><DoctorFirst /></div>
+      <div className="notice"><DoctorFirst /><ChangeAnswers /></div>
       <form className="confirm" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <Checkbox required>{t('E kam pyetur mjekun dhe më ka thënë se mund të stërvitem.')}</Checkbox>
         <div className="form__buttons">

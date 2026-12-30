@@ -10,7 +10,7 @@ import { BodyMap } from '../components/BodyMap';
 import { Choice } from '../components/Choice';
 import { ExerciseName, exerciseName } from '../components/ExerciseName';
 import { ExerciseStill } from '../components/ExerciseStill';
-import { FormError, FormPage } from '../components/FormParts';
+import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { LineChart } from '../components/LineChart';
 import { MuscleSets, PanelTitle } from '../components/MuscleSets';
@@ -41,7 +41,7 @@ function Report({ title, children }: { title: string; children: (workouts: Saved
   // The weights change with the unit.
   useUnit();
   const problem = error ?? history.error;
-  if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;
+  if (problem) return <LoadProblem title={title} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
     <section className="report">
