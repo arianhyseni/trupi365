@@ -18,7 +18,8 @@ import { Icon } from '../components/Icon';
 import { More } from '../components/More';
 import { PicLink } from '../components/Pic';
 import { Poster } from '../components/Poster';
-import { GoalSheet, WeightSheet } from '../components/ProgressSheets';
+import { GoalSheet } from '../components/PartForms';
+import { WeightSheet } from '../components/ProgressSheets';
 import { Rich } from '../components/Rich';
 import { Tape } from '../components/Tape';
 import { TestCard } from '../components/TestCard';
@@ -66,6 +67,7 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
   const { health, own } = account;
   const today = todayIso();
   const target = targetOf(profile, health);
+  const [changing, setChanging] = useState(false);
   // The weight comes first only for those who want to lose some, and for whom that is a good idea now.
   const weightFirst = profile.goal === 'weight' && targetRule(profile, health) !== 'no';
   const wantsStrength = profile.goal === 'strength' || profile.goal === 'muscle';
@@ -81,7 +83,7 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
       <title>{t('Progresi, Trupi365')}</title>
       <Poster title={t('Progresi')} image={plates} hero={top ? <>+{formatNumber(top.more)}<small>kg</small></> : count} className="progress__poster" size={[430, 900]} out={[70, 34]}>
         <p>{top ? top.name : t('stërvitje')}</p>
-        <GoalCard {...{ profile, health, target, today, reload }} />
+        <GoalCard {...{ profile, target, today }} onChange={() => setChanging(true)} />
       </Poster>
       <div className="pics progress__pics">
         <PicLink to="/progresi/rekordet" colors="progress" image={medal} size={180} title={t('Rekordet')} />
@@ -90,6 +92,8 @@ function Progress({ account, profile, workouts, notes, tests, reload, reloadWeig
         <PicLink to="/progresi/masat" colors="progress" image={tape} size={190} title={t('Masat e trupit')} />
       </div>
       <div className="progress__parts">{weightFirst ? [weight, trained, strength] : wantsStrength ? [strength, trained, weight] : [trained, strength, weight]}<TestCard tests={tests} reload={reloadTests} /></div>
+      {/* Outside the poster, so the window looks the same as on "Profili im". */}
+      {changing && <GoalSheet {...{ profile, health, reload }} onClose={() => setChanging(false)} />}
     </section>
   );
 }
@@ -107,8 +111,7 @@ function dateText(date: string | null, today: string): string {
   return days < 14 ? t('Deri më {date}, edhe {days} ditë.', { date: formatDate(date), days }) : t('Deri më {date}, edhe {weeks} javë.', { date: formatDate(date), weeks: Math.floor(days / 7) });
 }
 
-function GoalCard({ profile, health, target, today, reload }: Pick<Props, 'profile' | 'reload'> & Pick<Account, 'health'> & { target: number | null; today: string }) {
-  const [open, setOpen] = useState(false);
+function GoalCard({ profile, target, today, onChange }: Pick<Props, 'profile'> & { target: number | null; today: string; onChange: () => void }) {
   const reached = target !== null && profile.weight_kg !== null && profile.weight_kg <= target;
   return (
     <div className="progress__goal">
@@ -118,8 +121,7 @@ function GoalCard({ profile, health, target, today, reload }: Pick<Props, 'profi
         {target !== null && <p>{reached ? t('E arrite peshën që synove, {kg} kg.', { kg: formatNumber(target) }) : t('Deri te {kg} kg.', { kg: formatNumber(target) })}</p>}
         <p>{dateText(profile.target_date, today)}</p>
       </div>
-      <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" aria-label={t('Ndrysho qëllimin')} onClick={() => setOpen(true)}><Icon name="edit" />{t('Ndrysho')}</button>
-      {open && <GoalSheet {...{ profile, health, reload }} onClose={() => setOpen(false)} />}
+      <button type="button" className="button button--quiet button--small" aria-haspopup="dialog" aria-label={t('Ndrysho qëllimin')} onClick={onChange}><Icon name="edit" />{t('Ndrysho')}</button>
     </div>
   );
 }
@@ -243,7 +245,8 @@ function Strength({ lifts }: { lifts: Lift[] }) {
           <ul className="lifts">
             {shown.map(({ id, name, measure, points }) => (
               <li key={id}>
-                <Link to={`/progresi/ushtrimi/${id}`}><ExerciseStill id={id} /></Link>
+                {/* The name beside it is the same link. */}
+                <Link to={`/progresi/ushtrimi/${id}`} aria-hidden="true" tabIndex={-1}><ExerciseStill id={id} /></Link>
                 <p><Link className="lifts__name" to={`/progresi/ushtrimi/${id}`}><ExerciseName id={id} name={name} /></Link><span>{amounts[measure]({ from: formatNumber(points[0]), to: formatNumber(points[points.length - 1]) })}</span></p>
                 <Line values={points} width={96} height={44} />
               </li>

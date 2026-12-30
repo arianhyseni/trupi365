@@ -82,7 +82,7 @@ export function PrivacyPage() {
       <ul>
         <li><Rich text="<b>Supabase</b> e mban bazën e të dhënave dhe llogaritë, në Frankfurt të Gjermanisë." /></li>
         <li><Rich text="<b>Cloudflare</b> e shpërndan faqen, nga serveri më i afërt me ty." /></li>
-        <li><Rich text="<b>Resend</b> i dërgon email-et për llogarinë. Adresa jote dhe email-i ruhen në SHBA për 30 ditë." /></li>
+        <li><Rich text={'<b>Resend</b> i dërgon email-et për llogarinë dhe njoftimin kur të përgjigjemi te "Mesazhet", pa tekstin e mesazhit. Adresa jote dhe email-i ruhen në SHBA për 30 ditë.'} /></li>
         <li><Rich text={'<b>Google</b> e ngarkon butonin e vet te "Hyr" dhe "Regjistrohu", dhe e di kur hyn me të.'} /></li>
         <li><Rich text="Email-et që na shkruan i pranon Cloudflare dhe na i dërgon te Gmail, që është i Google." /></li>
       </ul>

@@ -33,9 +33,13 @@ export async function openMyChat(): Promise<Message[]> {
   return data;
 }
 
+/** Emails the other side that a message waits. The message is saved already, so nobody waits for this and a failure changes nothing. */
+export const emailAbout = (id: string) => { supabase.functions.invoke('message-email', { body: { message: id } }).catch(() => {}); };
+
 export async function sendMessage(id: string, message: string) {
   const { error } = await supabase.rpc('send_message', { message_id: id, message });
   if (error) throw error;
+  emailAbout(id);
 }
 
 export async function deleteMyChat(userId: string) {

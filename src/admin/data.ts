@@ -1,5 +1,5 @@
 import type { Goal, Level, Minutes, Sport } from '../account/options';
-import type { Message } from '../account/chat';
+import { emailAbout, type Message } from '../account/chat';
 import { supabase } from '../account/supabase';
 import type { DaysPerWeek, Place } from '../data/plans';
 import { Cancelled, sendFile } from './upload';
@@ -137,7 +137,10 @@ export interface ConversationPage {
 export const loadConversations = (firstRow: number, maxRows: number) => call<ConversationPage>('admin_conversations', { first_row: firstRow, max_rows: maxRows });
 /** Opening it marks the member's messages as read. */
 export const loadConversation = (member: string) => call<{ first_name: string | null; email: string | null; messages: Message[] } | null>('admin_conversation', { member });
-export const answer = (member: string, id: string, message: string) => call<void>('admin_answer', { member, message_id: id, message });
+export async function answer(member: string, id: string, message: string) {
+  await call<void>('admin_answer', { member, message_id: id, message });
+  emailAbout(id);
+}
 
 export const loadAdmins = () => call<AdminRow[]>('admin_list_admins');
 export const loadLog = () => call<LogRow[]>('admin_list_log');

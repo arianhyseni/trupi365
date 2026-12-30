@@ -32,6 +32,9 @@ interface Props<T> {
   onChange: (changes: Partial<T>) => void;
 }
 
+/** What a new member has not chosen yet is null. */
+type Open<K extends keyof ProfileAnswers, Rest extends keyof ProfileAnswers> = { value: { [P in K]: ProfileAnswers[P] | null } & Pick<ProfileAnswers, Rest>; onChange: (changes: Partial<Pick<ProfileAnswers, K | Rest>>) => void };
+
 type You = Pick<ProfileAnswers, 'first_name'> & { sex: ProfileAnswers['sex'] | null };
 
 const thisYear = new Date().getFullYear();
@@ -89,8 +92,11 @@ export const goalLines: Record<Goal, { way: string; end: number; small: string }
   muscle: { way: 'M20 122C140 120 190 108 244 78S320 34 356 30', end: 30, small: 'M3 22C16 21 22 15 31 4' },
 };
 
-export function GoalStep({ value, onChange }: Props<Pick<ProfileAnswers, 'goal' | 'target_date'>>) {
-  const { way, end } = goalLines[value.goal];
+/** Before a goal is chosen, the way is flat. */
+const noWay = { way: 'M20 118H356', end: 118 };
+
+export function GoalStep({ value, onChange }: Open<'goal', 'target_date'>) {
+  const { way, end } = value.goal ? goalLines[value.goal] : noWay;
   return (
     <>
       <h1>{t('Çfarë dëshiron më shumë?')}</h1>
@@ -112,7 +118,7 @@ export function GoalStep({ value, onChange }: Props<Pick<ProfileAnswers, 'goal' 
 }
 
 /** More experience, more plates. The point follows a finger that slides over the plates or the line, and a tap on a level works too. */
-export function ExperienceStep({ value, onChange }: Props<Pick<ProfileAnswers, 'level' | 'trained_lately'>>) {
+export function ExperienceStep({ value, onChange }: Open<'level', 'trained_lately'>) {
   const chosen = levels.findIndex((level) => level.value === value.level);
   const start = useRef<number | null>(null);
   // Where the finger is on the line, from 0 for the first level. Null while nobody slides.
@@ -138,12 +144,12 @@ export function ExperienceStep({ value, onChange }: Props<Pick<ProfileAnswers, '
     <>
       <h1>{t('Sa përvojë ke?')}</h1>
       <div
-        className="level" data-sliding={at !== null} style={{ '--at': at ?? chosen } as CSSProperties}
+        className="level" data-sliding={at !== null} data-empty={at === null && chosen < 0} style={{ '--at': at ?? chosen } as CSSProperties}
         onPointerDown={(e) => { if (e.isPrimary && e.button === 0) start.current = e.clientX; }}
         onPointerMove={slide} onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}
       >
         <div className="level-plates" aria-hidden="true">
-          {levels.map((level, i) => <img key={level.value} src={plate} alt="" draggable={false} width="304" height="384" data-shown={i <= chosen} style={{ left: `${50 + (i - chosen / 2) * 17}%`, zIndex: levels.length - i }} />)}
+          {levels.map((level, i) => <img key={level.value} src={plate} alt="" draggable={false} width="304" height="384" data-shown={i <= chosen} style={{ left: `${50 + (i - Math.max(0, chosen) / 2) * 17}%`, zIndex: levels.length - i }} />)}
         </div>
         <div className="stops"><Choice label={t('Sa përvojë ke?')} hideLabel options={levels} value={value.level} onChange={(level) => onChange({ level })} /></div>
       </div>
@@ -157,7 +163,7 @@ const equipmentPictures = { chair, bands, dumbbells: sportLooks.fitness.alone };
 
 const Tick = () => <i className="check-dot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" /></svg></i>;
 
-export function PlaceStep({ value, onChange }: Props<Pick<ProfileAnswers, 'place' | 'equipment'>>) {
+export function PlaceStep({ value, onChange }: Open<'place', 'equipment'>) {
   const { place, equipment } = value;
   return (
     <>
