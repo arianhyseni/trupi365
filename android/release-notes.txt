@@ -1,1 +1,6 @@
-Stërvitjet nga ora jote mund të shfaqen në Trupi365 përmes Health Connect, me rrahjet e zemrës, distancën, hapat dhe kaloritë. Ti vendos nëse i lidh.
+Përdorimi i aplikacionit është më i lehtë:
+• «Java ime» është më e shkurtër dhe programin e ndryshon aty
+• Gjumi: orët shihen qartë dhe ruajtja konfirmohet
+• Trupi 3D i femrës është i ri
+• Faqet hapen më shpejt kur kthehesh prapa
+• Te kërcimet sheh si të zbresësh butë
