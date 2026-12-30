@@ -101,11 +101,9 @@
 
 /* Java ime */
 [data-theme='light'] .week-poster {
-  --rest: #f1f4f8; --rest-up: #eef1f6; --rest-ink: #4a5767; --train: #d3dbe6; --train-up: #dbe2ec; --train-top: #cdd6e2; --lit: #1b2430; --lit-low: #cfd8e4; --lit-high: #bcc7d6; --on-lit: #fff; --glass: rgb(255 255 255 / 0.86);
+  --rest: #f1f4f8; --rest-ink: #4a5767; --train: #d3dbe6; --train-up: #dbe2ec; --lit: #1b2430; --on-lit: #fff; --glass: rgb(255 255 255 / 0.86);
 }
 [data-theme='light'] .week-poster .day-columns button[data-training='true']:not([aria-pressed='true']) { color: #151b24; }
-[data-theme='light'] .week-poster .day-columns button[aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 25%, var(--lit-high)); }
-[data-theme='light'] .week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 50%, var(--lit-high)); }
 [data-theme='light'] .week-poster .day-columns button:not([aria-pressed='true']):hover { color: #151b24; }
 [data-theme='light'] .week-poster :is(.week-poster__do p, .week-poster__done, .muscle-map__note, .muscle-map__turn, .week-poster__switch button) { color: #151b24; }
 [data-theme='light'] .week-poster .week-poster__switch button[aria-pressed='true'] { background: #1b2430; color: #fff; }

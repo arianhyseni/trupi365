@@ -231,11 +231,11 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .poster--page + .section { padding-top: 44px; }
 }
 
-/* "Java ime": the day as one large word, the body, and the week as columns behind it */
+/* "Java ime": the day as one large word, the body, and the days of the week */
 .my-week { padding-block: 0; }
 .week-poster {
-  /* The columns of the week: rest, training, and the chosen day. */
-  --rest: #1b1f26; --rest-up: #252a32; --rest-ink: #c3cbd6; --train: #2f3641; --train-up: #323a46; --train-top: #434d5b; --lit: #dfe7f0; --lit-low: #4b5665; --lit-high: #465161; --on-lit: #14181f; --glass: rgb(8 10 14 / 0.74);
+  /* The days of the week: rest, training, and the chosen day. */
+  --rest: #1b1f26; --rest-ink: #c3cbd6; --train: #2f3641; --train-up: #323a46; --lit: #dfe7f0; --on-lit: #14181f; --glass: rgb(8 10 14 / 0.74);
   /* The days stay in sight above the bar at the bottom. */
   min-height: clamp(540px, calc(100svh - var(--header) - var(--dock)), 700px); --strip: 92px;
   /* Greeting, name of the workout, body, button and days, each below the other. So a long name or large text never lies on the body. */
@@ -251,7 +251,6 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster__do { grid-row: 4; padding-bottom: 14px; text-align: left; }
 .week-poster__do > * { pointer-events: auto; }
 .week-poster__do .start { margin: 0; }
-/* It stands on its own ground, because the light column of the chosen day passes behind it. */
 .week-poster__done { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 10px 14px; border-radius: 12px; background: var(--glass); color: #fff; line-height: 1.35; }
 .week-poster__done svg { flex: none; }
 .week-poster__do p { width: fit-content; padding: 6px 12px; border-radius: 12px; background: var(--glass); color: #fff; font-size: var(--t-small); line-height: 1.35; }
@@ -267,22 +266,17 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .week-poster__switch :is(.choice button, .week-poster__all) { min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: #fff; font-size: var(--t-small); font-weight: 600; }
 .week-poster__switch button.week-poster__all { background: var(--glass); }
 .week-poster__switch button[aria-pressed='true'], .week-poster__switch button.week-poster__all[aria-pressed='true'] { background: #fff; color: var(--on-lit); }
-/* The strip of days. Behind the body, each of them grows into a column: high for training, lower for rest. */
+/* The strip of days */
 .week-poster .day-columns { position: absolute; inset: auto 0 0; align-items: stretch; max-width: none; height: var(--strip); margin: 0; }
 .week-poster .day-columns button, .week-poster .day-columns button[data-training='true'], .week-poster .day-columns button[aria-pressed='true'], .week-poster .day-columns button[data-training='true'][aria-pressed='true'] { --top: transparent; --bottom: var(--rest); position: static; height: auto; margin: 0; padding: 10px 0 12px; border-radius: 0; background: var(--rest); color: var(--rest-ink); box-shadow: inset -1px 0 0 var(--pc); transition: background 0.25s; justify-content: center; gap: 6px; }
 .week-poster .day-columns button[data-training='true'] { --bottom: var(--train); background: var(--train); color: #fff; }
 .week-poster .day-columns button:is([aria-pressed='true'], [data-training='true'][aria-pressed='true']), .week-poster .day-columns[data-all='true'] button[data-training='true'] { --bottom: var(--lit); background: var(--lit); color: var(--on-lit); }
 .week-poster .day-columns button { position: relative !important; }
-.week-poster .day-columns button::before { content: ''; position: absolute; z-index: -1; inset: auto 0 100%; height: 250px; border-inline: 1px solid var(--pc); border-radius: 14px 14px 0 0; background: var(--rest-up); transform-origin: bottom; animation: column-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.week-poster .day-columns button[data-training='true']::before { height: 470px; background: linear-gradient(var(--train-top), var(--train-up)); }
-.week-poster .day-columns button[aria-pressed='true']::before { height: 340px; background: linear-gradient(var(--lit-low) 25%, var(--lit)); }
-.week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { height: 520px; background: linear-gradient(var(--lit-high) 50%, var(--lit)); }
 .week-poster .day-columns b { font-size: 17px; }
 .week-poster .day-columns svg { width: 24px; }
 .week-poster .day-columns [data-state='rest'] { width: 20px; margin: 2px 0; }
 .week-poster .day-columns [aria-current]::after { bottom: 5px; background: currentColor; }
 .week-poster .day-columns span { display: flex; flex-direction: column; align-items: center; }
-@keyframes column-in { from { transform: scaleY(0.2); opacity: 0; } }
 
 /* Tiles below: the day, and other pages as pictures */
 .week-part { padding: 16px var(--side) 40px; }
@@ -345,7 +339,6 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .week-poster .day-columns small { font-size: clamp(28px, 2.8vw, 40px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
   .week-poster .day-columns b { font-size: 16px; }
   .week-poster .day-columns svg { width: 30px; }
-  .week-poster .day-columns button::before { border-radius: 22px 22px 0 0; }
   .week-poster .day-columns [aria-current]::after { bottom: 9px; }
   .week-poster .day-columns button:not([aria-pressed='true']):hover { background: var(--train-up); color: #fff; }
   .week-part { padding-block: 24px 56px; }
