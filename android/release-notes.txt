@@ -1,6 +1,5 @@
-Përdorimi i aplikacionit është më i lehtë:
-• «Java ime» është më e shkurtër dhe programin e ndryshon aty
-• Gjumi: orët shihen qartë dhe ruajtja konfirmohet
-• Trupi 3D i femrës është i ri
-• Faqet hapen më shpejt kur kthehesh prapa
-• Te kërcimet sheh si të zbresësh butë
+Shkrimi tani përshtatet me çdo telefon:
+• Emri i programit nuk del më mbi trupin te «Java ime»
+• Emrat në menynë poshtë nuk përplasen më me njëri-tjetrin
+• Shkrimi në të gjithë butonat zvogëlohet në telefonat e ngushtë
+• Trupi te «Java ime» shihet i plotë, pa shënime sipër dhe pa vija prapa
