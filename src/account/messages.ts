@@ -17,7 +17,9 @@ const messages: Record<string, string> = {
 };
 
 export function errorMessage(error: unknown): string {
-  if (error && typeof error === 'object' && 'hint' in error && error.hint === 'too_many_messages') return t('Ke dërguar shumë mesazhe sot. Provo përsëri nesër.');
+  const hint = error && typeof error === 'object' && 'hint' in error ? error.hint : undefined;
+  if (hint === 'too_many_messages') return t('Mund të dërgosh deri në 5 mesazhe në 24 orë. Provo përsëri më vonë.');
+  if (hint === 'messages_stopped') return t('Nuk mund të na dërgosh më mesazhe këtu.');
   const known = isAuthError(error) && error.code ? messages[error.code] : undefined;
   return known ?? t('Diçka shkoi keq. Kontrollo internetin dhe provo përsëri.');
 }

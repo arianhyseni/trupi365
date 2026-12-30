@@ -20,17 +20,21 @@ const SEEN = 'trupi365:messages-seen';
 /** Tells the menu to count again. */
 export const messagesSeen = () => window.dispatchEvent(new Event(SEEN));
 
-/** The member's conversation, oldest first. The answers count as read from now on. */
-export async function openMyChat(): Promise<Message[]> {
-  const { data, error } = await supabase.from('messages').select('id, from_team, body, created_at, read_at')
-    .order('created_at').order('id').overrideTypes<Message[], { merge: false }>();
+/** The member's conversation, oldest first, and whether an admin stopped their messages. The answers count as read from now on. */
+export async function openMyChat(): Promise<{ messages: Message[]; stopped: boolean }> {
+  const [{ data, error }, stop] = await Promise.all([
+    supabase.from('messages').select('id, from_team, body, created_at, read_at')
+      .order('created_at').order('id').overrideTypes<Message[], { merge: false }>(),
+    // When this fails, the box to write in stays, and the database still refuses.
+    supabase.from('message_stops').select('user_id').maybeSingle(),
+  ]);
   if (error) throw error;
   if (data.some((m) => m.from_team && !m.read_at)) {
     // When it fails, the dot in the menu stays and the next visit tries again.
     const { error } = await supabase.rpc('read_answers');
     if (!error) messagesSeen();
   }
-  return data;
+  return { messages: data, stopped: Boolean(stop.data) };
 }
 
 /** Emails the other side that a message waits. The message is saved already, so nobody waits for this and a failure changes nothing. */

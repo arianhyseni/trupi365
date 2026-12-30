@@ -10,7 +10,7 @@ import { useLoad } from './useLoad';
 
 const rights: { icon: AdminIconName; text: string; onlySuper?: boolean }[] = [
   { icon: 'progress', text: t('Sheh përmbledhjen dhe anëtarët') },
-  { icon: 'chat', text: t('U përgjigjet mesazheve') },
+  { icon: 'chat', text: t('U përgjigjet mesazheve dhe i ndal ato') },
   { icon: 'lock', text: t('Bllokon dhe zhbllokon llogari') },
   { icon: 'key', text: t('Dërgon email për fjalëkalim të ri') },
   { icon: 'week', text: t('Ndryshon dhe miraton ushtrimet') },

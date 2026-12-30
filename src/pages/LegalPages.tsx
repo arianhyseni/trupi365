@@ -8,7 +8,7 @@ import { Rich } from '../components/Rich';
 import { contactEmail } from '../data/contact';
 
 // Drafts until a lawyer has read them. When the site starts to keep, show or send something new, change these texts too.
-const UPDATED = '29/12/2026';
+const UPDATED = '30/12/2026';
 
 function LegalPage({ title, description, path, children }: { title: string; description: string; path: string; children: ReactNode }) {
   return (
@@ -51,7 +51,7 @@ export function PrivacyPage() {
         <li><Rich text="<b>Gjumin:</b> nëse e shënon, kur të zuri gjumi, kur u zgjove, si u ndjeve, a të mori shumë kohë të flije dhe gjumin e ditës. I ruajmë vetëm nëse pajtohesh." /></li>
         <li><Rich text="<b>Orën:</b> nëse e lidh në aplikacion, kur e nise dhe e mbarove çdo stërvitje, kilometrat, hapat, kaloritë, rrahjet e zemrës për çdo minutë, dhe aplikacionin nga i cili erdhën. I ruajmë vetëm nëse pajtohesh. Rrugën nuk e lexojmë." /></li>
         <li><Rich text="<b>Të dhëna teknike:</b> kur hyn, adresën IP dhe llojin e shfletuesit. Duhen që faqja të punojë dhe të jetë e sigurt." /></li>
-        <li><Rich text={'<b>Mesazhet:</b> atë që na shkruan te "Na shkruaj", përgjigjet tona dhe kur u lexuan. I lexojnë administratorët e Trupi365. Për shëndetin shkruaj vetëm atë që dëshiron ta dimë.'} /></li>
+        <li><Rich text={'<b>Mesazhet:</b> atë që na shkruan te "Na shkruaj", përgjigjet tona, kur u lexuan dhe nëse t\'i kemi ndaluar mesazhet. I lexojnë administratorët e Trupi365. Për shëndetin shkruaj vetëm atë që dëshiron ta dimë.'} /></li>
         <li><Rich text="<b>Email-et që na shkruan:</b> adresën tënde dhe atë që na shkruan, që të të përgjigjemi." /></li>
       </ul>
       <h2>{t('Pse i përdorim')}</h2>

@@ -1334,6 +1334,7 @@ body:has(.timer__columns:is([data-phase='work'], [data-phase='rest'])) :is(.site
 .chat__list .is-mine small { text-align: right; }
 .chat__form { display: grid; gap: 14px; }
 .chat__form > [role='alert']:empty { display: none; }
+.chat__closed { padding: 16px 18px; border-radius: 16px; background: var(--card); }
 .form-page > .chat__delete { margin-top: 28px; }
 .tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--edge); border-radius: 10px; font-size: var(--t-small); white-space: nowrap; }
 .tag--good { border-color: var(--main); color: var(--main); }

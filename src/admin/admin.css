@@ -175,6 +175,10 @@ body:has(.admin) :is(.site-header, .site-footer, .dock, .more, .more-veil) { dis
 .admin .chat__form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .admin .chat__form > [role='alert'] { grid-column: 1 / -1; order: -1; }
 .adm-split--messages .adm-note { margin-top: 10px; }
+.adm-stop { display: grid; justify-items: start; gap: 10px; margin-top: 12px; }
+.adm-stop > .confirm { width: 100%; }
+.adm-stop > p[role='status'] { display: flex; align-items: flex-start; gap: 9px; font-size: var(--t-small); }
+.adm-stop > [role='alert']:empty { display: none; }
 
 /* Members */
 .adm-members__head { padding: 6px 10px 10px; border-bottom: 1px solid var(--line); font-size: var(--t-small); color: var(--soft); }
@@ -315,6 +319,8 @@ body:has(.admin) :is(.site-header, .site-footer, .dock, .more, .more-veil) { dis
   .adm-split__list > .adm-chips { flex-wrap: nowrap; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
   .adm-split__list > .adm-chips button { flex: none; }
   .admin .chat__list li { scroll-margin-bottom: 330px; }
+  /* So the answers of the question open above the menu at the bottom. */
+  .adm-stop .button { scroll-margin-bottom: 110px; }
   .adm-split--messages .adm-back { align-self: flex-start; }
 }
 
