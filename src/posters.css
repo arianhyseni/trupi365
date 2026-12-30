@@ -450,7 +450,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .poster--page.progress__poster > img { bottom: -56px; z-index: 1; }
   .progress__poster .poster__hero { font-size: 150px; margin: 18px 0 14px -8px; }
   .progress__poster > p { max-width: 380px; }
-  .poster--page > .progress__goal { min-height: 68px; }
+  .poster--page > .progress__goal { z-index: 2; min-height: 68px; }
   .progress__goal > div { display: flex; gap: 6px 14px; align-items: baseline; }
   .progress__goal p { margin: 0; }
   .progress__goal .button { margin-left: 8px; z-index: 2; }
@@ -463,22 +463,28 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 }
 
 /* Sleep: a night sky, the moon, and the night as a way over it */
-.sleep__poster { height: 690px; background: radial-gradient(1100px 640px at 50% 96%, #4a3fe0 0, #2a24a4 38%, #14115f 70%, #0c0a45 100%); }
+.sleep__poster { --hour: 9px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 20px var(--side) 14px; background: radial-gradient(1100px 640px at 50% 96%, #4a3fe0 0, #2a24a4 38%, #14115f 70%, #0c0a45 100%); }
 .sleep__poster::before { content: ''; position: absolute; z-index: -1; inset: 0; background-image: radial-gradient(1.4px 1.4px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #cfd, transparent), radial-gradient(1.6px 1.6px at 45% 80%, #ccf, transparent), radial-gradient(1px 1px at 88% 15%, #fff, transparent); background-size: 340px 260px, 290px 330px, 410px 370px, 230px 210px; opacity: 0.75; mask: linear-gradient(#000, transparent 70%); }
 .sleep__poster::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 80px; background: #0c0a45; }
-.sleep__say { position: absolute; z-index: 2; left: var(--side); top: 20px; width: 172px; pointer-events: none; }
-.sleep__say .poster__hero { margin: 12px 0 8px -5px; font-size: 104px; }
-.sleep__say .poster__hero[data-wide='true'] { font-size: 62px; }
+.sleep__poster > * { grid-column: 1; }
+.sleep__say { position: relative; z-index: 2; order: -2; justify-self: stretch; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 14px; }
+.sleep__say h1 { grid-column: 1 / -1; }
+.sleep__say .poster__hero { margin: 8px 0 0 -3px; font-size: 62px; }
 .sleep__say p:not(.poster__hero) { font-weight: 600; line-height: 1.3; }
-.sleep__nights { position: absolute; z-index: 2; top: 0; right: 8px; display: flex; height: 250px; }
-.sleep__nights button { display: flex; flex-direction: column; align-items: center; width: 27px; color: #fff; font-variant-numeric: tabular-nums; transform-origin: top; transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.sleep__nights button:hover { translate: 0 8px; }
-.sleep__nights i { --hour: 15px; width: 11px; height: calc(var(--hours) * var(--hour)); margin-bottom: 10px; border-radius: 0 0 7px 7px; background: linear-gradient(#5e57dd, #dcdcff); transform-origin: top; animation: hang-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.sleep__nights .is-empty { height: 56px; border: 2px dashed #a5a3ea; border-top: 0; background: none; }
+.sleep__say h1 + p:last-child { grid-column: 1 / -1; }
+.sleep__nights { position: relative; z-index: 2; order: -1; justify-self: stretch; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 16px; padding-right: 46px; border-top: 2px solid rgb(255 255 255 / 0.4); }
+.sleep__band { position: absolute; z-index: -1; inset: calc(var(--from) * var(--hour)) calc(-1 * var(--side)) auto; height: calc((var(--to) - var(--from)) * var(--hour)); background: rgb(255 255 255 / 0.16); }
+.sleep__band span { position: absolute; top: 50%; right: var(--side); translate: 0 -50%; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.sleep__nights button { display: flex; flex-direction: column; align-items: center; min-height: calc(10 * var(--hour) + 40px); color: #fff; font-variant-numeric: tabular-nums; transform-origin: top; transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sleep__nights button:hover { translate: 0 4px; }
+.sleep__nights i { width: 14px; height: calc(var(--hours) * var(--hour)); margin-bottom: auto; border-radius: 0 0 7px 7px; background: linear-gradient(#5e57dd, #dcdcff); transform-origin: top; animation: hang-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sleep__nights .is-empty { height: calc(4 * var(--hour)); border: 2px dashed #a5a3ea; border-top: 0; background: none; }
 .sleep__nights b, .sleep__nights small { font-size: 14px; line-height: 1.35; }
-.sleep__nights small { color: #dedeff; letter-spacing: -0.05em; }
+.sleep__nights small { display: grid; place-items: center; height: 19px; color: #dedeff; }
+.sleep__nights small .icon { width: 18px; height: 18px; }
+
 @keyframes hang-in { from { transform: scaleY(0); } }
-.sleep-dial { position: absolute; left: 50%; bottom: 80px; width: 440px; margin-left: -220px; aspect-ratio: 1000 / 670; }
+.sleep-dial { position: relative; width: min(400px, 100vw); margin: 26px calc(-1 * var(--side)) 0; aspect-ratio: 1000 / 670; }
 .sleep-dial > img { position: absolute; left: 17%; top: 31%; width: 66%; height: auto; animation: moon-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes moon-in { from { transform: translateY(120px); } }
 .sleep-dial > svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -491,14 +497,16 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .sleep-dial__hand p { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; color: #fff; font-size: var(--t-small); font-weight: 500; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .sleep-dial__hand p span { display: none; }
 .sleep-dial__hand p b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.sleep__do { position: absolute; z-index: 3; inset: auto var(--side) 14px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+.sleep__do { position: relative; z-index: 3; justify-self: stretch; display: grid; margin-top: 14px; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .sleep__do .button { min-height: 52px; padding-inline: 10px; font-size: 15px; gap: 6px; }
 .sleep__do .button--quiet { background: #2b27a0; }
 .sleep__help { display: grid; gap: 20px; padding: 24px var(--side) 40px; }
-.sleep__advice { display: flex; gap: 16px; padding: 20px; border-radius: 22px; background: var(--card); }
+.sleep__advice { scroll-margin-bottom: calc(var(--dock) + 14px); display: flex; gap: 16px; padding: 20px; border-radius: 22px; background: var(--card); }
 .sleep__advice > .icon { width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: #4a45cf; }
 .sleep__advice p { margin-top: 5px; }
 .sleep__advice small { display: block; margin-top: 8px; font-size: var(--t-small); color: var(--soft); }
+.sleep__advice .sleep__saved { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #8ff0bb; font-weight: 600; }
+.sleep__saved .icon { width: 22px; height: 22px; }
 .sleep__tips { display: grid; grid-template-columns: 1fr 1fr; border-radius: 24px; overflow: hidden; }
 .sleep__tips li { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 164px; padding: 16px; background: #4a45cf; color: #fff; font-weight: 500; }
 .sleep__tips li:nth-child(2) { background: #37329f; } .sleep__tips li:nth-child(3) { background: #28247c; } .sleep__tips li:nth-child(4) { background: #1b185a; }
@@ -510,24 +518,24 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .folds--cards summary:hover { background: var(--tint); border-radius: 18px; }
 .folds--cards details > div { padding: 4px 18px 20px; }
 @media (min-width: 900px) {
-  .sleep__poster { height: min(824px, max(620px, calc(100svh - var(--header)))); }
+  .sleep__poster { --hour: 14px; display: block; height: min(824px, max(620px, calc(100svh - var(--header)))); }
   .sleep__poster::after { display: none; }
-  .sleep__say { top: 40px; width: 330px; }
+  .sleep__say { position: absolute; left: var(--side); top: 40px; display: block; width: 330px; pointer-events: none; }
   .sleep__say .poster__hero { margin: 18px 0 14px -8px; font-size: 150px; }
   .sleep__say .poster__hero[data-wide='true'] { font-size: 110px; }
   .sleep__say p:not(.poster__hero) { font-size: 20px; max-width: 220px; }
-  .sleep__nights { right: var(--side); height: 350px; }
-  .sleep__nights button { width: clamp(34px, 2.9vw, 42px); }
-  .sleep__nights i { --hour: 22px; width: 14px; }
+  .sleep__nights { position: absolute; top: 0; right: var(--side); margin: 0; padding: 0; border: 0; grid-template-columns: repeat(7, clamp(34px, 2.9vw, 42px)); }
+  .sleep__band { inset-inline: 0; border-radius: 8px; }
+  .sleep__band span { right: calc(100% + 10px); }
+  .sleep__nights button:hover { translate: 0 8px; }
   .sleep__nights b { font-size: var(--t-body); }
-  .sleep__nights small { letter-spacing: 0; }
-  .sleep-dial { bottom: 0; width: min(1080px, 74vw, 128svh); margin-left: 0; translate: -50% 0; }
+  .sleep-dial { position: absolute; left: 50%; bottom: 0; margin: 0; width: min(1080px, 74vw, 128svh); margin-left: 0; translate: -50% 0; }
   .sleep-dial__hand { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
   .sleep-dial__hand p { bottom: auto; top: 6px; left: calc(100% + 12px); translate: 0 0; }
   .sleep-dial__hand[data-kind='asleep'] p { left: auto; right: calc(100% + 12px); text-align: right; }
   .sleep-dial__hand p span { display: block; }
   .sleep-dial__hand p b { font-size: 28px; }
-  .sleep__do { inset: auto auto 48px 50%; width: 290px; grid-template-columns: 1fr; translate: -50% 0; }
+  .sleep__do { position: absolute; margin: 0; inset: auto auto 48px 50%; width: 290px; grid-template-columns: 1fr; translate: -50% 0; }
   .sleep__do .button { font-size: var(--t-body); }
   .sleep__do .button--quiet { background: rgb(12 10 69 / 0.86); }
   .sleep__help { gap: 24px; padding-block: 36px 56px; }
@@ -785,6 +793,8 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .my-exercises .form { max-width: 760px; }
 .power__columns { display: grid; gap: 16px; align-items: start; }
 .power .poster__hero { font-size: min(64px, 17vw); }
+@media (max-width: 899px) { .my-exercises .poster--page > p { max-width: 170px; } }
+@media (max-width: 899px) { .power .poster--page h1 { font-size: min(36px, 9vw); } }
 .power h2 { font-size: var(--t-title); letter-spacing: -0.02em; }
 .power__lifts { margin: 8px 0 16px; }
 .power__lifts li { border-bottom: 1px solid var(--line); }
@@ -819,11 +829,32 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 :root[data-page='timer'] { --bg: #1a040b; --card: #4a0c1f; --tint: rgb(255 255 255 / 0.12); --glow: rgb(255 255 255 / 0.22); --line: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.3); --soft: #ffd3dd; }
 :root[data-page='timer'] main { background: radial-gradient(900px 700px at 25% 30%, #c92650, #8a1233 55%, #4a0c1f); }
 
+/* On a low phone, the button for the night stays above the menu. */
+@media (max-width: 899px) and (max-height: 760px) {
+  .sleep__poster { --hour: 6px; padding-top: 12px; }
+  .sleep__say .poster__hero { margin-top: 2px; font-size: 48px; }
+  .sleep__nights { margin-top: 10px; }
+  .sleep-dial { width: 270px; }
+  .sleep-dial__hand { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .sleep__do { margin-top: 8px; }
+}
+
+/* What flies in from the side never makes the page wider for a moment. */
+main { overflow-x: clip; }
+
+/* On a phone, members have all pages in the bar and under "Më shumë". */
+@media (max-width: 899px) {
+  .site-footer[data-member='true'] :is(.site-footer__pages, .site-footer__say, .brand) { display: none; }
+  .site-footer[data-member='true'] .site-footer__chat { min-height: 150px; padding: 18px; gap: 8px; }
+  .site-footer[data-member='true'] .site-footer__chat > img { width: 200px; right: -50px; }
+  .site-footer[data-member='true'] .site-footer__about > p:last-child { margin-top: 0; }
+  .site-footer[data-member='true'] .site-footer__row { gap: 18px; padding-top: 28px; padding-bottom: 12px; }
+}
+
 /* On a small computer the objects keep away from the words. */
 @media (min-width: 900px) and (max-width: 1199px) {
   .poster--page.progress__poster > img { right: -190px; }
   .poster--page.progress__poster > p { max-width: 250px; }
-  .poster--page > .progress__goal { z-index: 2; }
   .progress__part { padding-inline: 22px; }
   .progress__part .lifts .line { display: none; }
   .year__poster > img { left: -230px; bottom: -330px; }
@@ -996,7 +1027,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .report__bodies { width: 100%; max-width: 380px; margin-inline: auto; }
 .report__hint { padding: 12px 14px; border-radius: 14px; background: var(--tint); }
 .report__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 18px var(--side) 4px; }
-.report__top .report__back { grid-column: 1 / -1; width: fit-content; }
+.report__top .poster__back { grid-column: 1 / -1; width: fit-content; }
 .report__top .still { width: 96px; height: 112px; border-radius: 20px; }
 .report__top h1 { font-weight: 700; }
 .bests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 18px var(--side) 0; }

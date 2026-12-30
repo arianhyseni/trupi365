@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { objectOf } from '../data/pageObjects';
-import { pageOf } from '../data/pages';
+import { pageOf, type PageLink } from '../data/pages';
 import { Icon, type IconName } from './Icon';
 import { Poster } from './Poster';
 import { Rich } from './Rich';
@@ -67,11 +67,11 @@ export function FormError({ message }: { message: string | null }) {
 }
 
 /** The narrow page that holds a single form. */
-export function FormPage({ title, head, children }: { title: string; /** For the pages that search engines may show. */ head?: ReactNode; children: ReactNode }) {
+export function FormPage({ title, head, back, children }: { title: string; back?: PageLink; /** For the pages that search engines may show. */ head?: ReactNode; children: ReactNode }) {
   return (
     <>
       {head ?? <title>{`${title}, Trupi365`}</title>}
-      <Poster title={title} image={objectOf(pageOf(useLocation().pathname))} size={[220, 340]} />
+      <Poster title={title} image={objectOf(pageOf(useLocation().pathname))} size={[220, 340]} back={back} />
       <section className="section gutter">
         <div className="form-page">{children}</div>
       </section>

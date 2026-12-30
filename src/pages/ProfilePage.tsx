@@ -63,7 +63,7 @@ const windows: Record<Part, { title: string; room: Room; className?: string }> =
 
 /** Everything the member told us, with the account itself. Each square has the color of its topic and opens its own part. */
 export function ProfilePage() {
-  const { account, error, reload } = useAccount();
+  const { account, error, reload } = useAccount({ remembered: true });
   // Other pages link to a #part, which opens at once.
   const linked = useLocation().hash.slice(1);
   const [open, setOpen] = useState<Part | null>(linked in windows ? (linked as Part) : null);

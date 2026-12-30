@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
 import { pushStartOf, type TestResult } from '../lib/startTest';
-import { useAuth } from './AuthProvider';
 import { updateProfile } from './data';
-import { errorMessage } from './messages';
 import { supabase } from './supabase';
+import { useMine } from './useMine';
 
 const COLUMNS = 'taken_on, push_kind, push_count, chair_count, plank_seconds, waist_cm, pulse';
 
@@ -22,26 +20,14 @@ export async function deleteTest(userId: string, taken_on: string, tests: TestRe
   await updateProfile(userId, { push_start: left ? pushStartOf(left) : null });
 }
 
+async function loadTests(): Promise<TestResult[]> {
+  const { data, error } = await supabase.from('fitness_tests').select(COLUMNS).order('taken_on', { ascending: false }).overrideTypes<TestResult[], { merge: false }>();
+  if (error) throw error;
+  return data;
+}
+
 /** Loads the tests of the signed-in member, newest first. */
-export function useTests() {
-  const userId = useAuth().user?.id;
-  const [tests, setTests] = useState<TestResult[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    try {
-      const { data, error } = await supabase.from('fitness_tests').select(COLUMNS).order('taken_on', { ascending: false }).overrideTypes<TestResult[], { merge: false }>();
-      if (error) throw error;
-      setTests(data);
-      setError(null);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, []);
-
-  useEffect(() => {
-    if (userId) reload();
-  }, [userId, reload]);
-
+export function useTests({ remembered = false } = {}) {
+  const { value: tests, error, reload } = useMine('tests', loadTests, remembered);
   return { tests, error, reload };
 }

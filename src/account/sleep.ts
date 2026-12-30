@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
 import type { SleepNote } from '../lib/sleep';
-import { errorMessage } from './messages';
 import { supabase } from './supabase';
-import { useAuth } from './AuthProvider';
+import { useMine } from './useMine';
 
 export interface Sleep {
   /** The member agreed that their sleep notes are kept. */
@@ -45,24 +43,8 @@ export async function deleteSleepNote(id: string) {
   if (error) throw error;
 }
 
-/** Loads the sleep notes of the signed-in member. */
+/** Loads the sleep notes of the signed-in member. Starts with what the last page knew. */
 export function useSleep() {
-  const userId = useAuth().user?.id;
-  const [sleep, setSleep] = useState<Sleep | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    try {
-      setSleep(await loadSleep());
-      setError(null);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, []);
-
-  useEffect(() => {
-    if (userId) reload();
-  }, [userId, reload]);
-
+  const { value: sleep, error, reload } = useMine('sleep', loadSleep, true);
   return { sleep, error, reload };
 }

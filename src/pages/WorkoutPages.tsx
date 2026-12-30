@@ -11,6 +11,7 @@ import { padIcons } from '../components/Pad';
 import { SetTable } from '../components/SetTable';
 import { isCardio } from '../data/ownExtras';
 import { isActivity } from '../data/activities';
+import { pages } from '../data/pages';
 import { workoutName } from '../data/plans';
 import { todayIso } from '../lib/date';
 import { doneSets, draftOf, lastLogged, newDraft, toSaved, type Draft, type DraftExercise, type SavedWorkout } from '../lib/training';
@@ -73,7 +74,7 @@ export function AddWorkoutPage() {
     );
   }
   const choice = <Choice label={t('Cila stërvitje?')} options={workouts.map((w, value) => ({ value, label: w.name }))} value={picked} onChange={setPicked} />;
-  if (picked === null) return <FormPage title={title}><div className="form">{choice}{activity}</div></FormPage>;
+  if (picked === null) return <FormPage title={title} back={pages.calendar}><div className="form">{choice}{activity}</div></FormPage>;
   return <NewWorkout key={picked} title={title} workout={workouts[picked]} date={date} history={history.workouts}>{choice}</NewWorkout>;
 }
 
@@ -122,7 +123,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
   };
 
   return (
-    <FormPage title={title}>
+    <FormPage title={title} back={pages.calendar}>
       <form className="form" onSubmit={submit}>
         {children}
         <DateField label={t('Data')} min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
@@ -151,7 +152,6 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi stërvitjen')}</button>
       ))}
       <FormError message={remove.error} />
-      <p><Link className="button button--quiet button--small" to="/kalendari">{t('Kthehu te kalendari')}</Link></p>
     </FormPage>
   );
 }

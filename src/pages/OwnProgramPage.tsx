@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import program from '../assets/objects/program.webp';
 import { Poster } from '../components/Poster';
+import { pages } from '../data/pages';
 import { deleteOwnProgram, saveMax, saveOwnProgram, trainWith } from '../account/data';
 import { errorMessage } from '../account/messages';
 import { keepOwnDraft, readOwnDraft, type OwnDraft } from '../account/ownDraft';
@@ -157,7 +158,7 @@ function Builder({ profile, health, saved, programs, stage, ...props }: Props) {
   return (
     <section className="own">
       <title>{t('{name}, Trupi365', { name: programName(draft) })}</title>
-      <Poster title={programName(draft)} image={program} size={[300, 620]} out={[90, -40]}>
+      <Poster title={programName(draft)} image={program} size={[300, 620]} out={[90, -40]} back={pages.own}>
         <p>{days.length ? t('{count} ditë', { count: days.length }) : t('Zgjidh ditën dhe shto ushtrime')}{draft.folder && ` · ${draft.folder}`}</p>
         <button type="button" className="button button--quiet own__rename" aria-haspopup="dialog" onClick={() => setOpen('program')}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.pen} /></svg>{t('Emri dhe dosja')}</button>
       </Poster>

@@ -185,6 +185,9 @@
 [data-theme='light'] .sleep__nights button, [data-theme='light'] .sleep__nights small { color: #14125a; }
 [data-theme='light'] .sleep__nights i { background: linear-gradient(#a8a5f5, #3a34bd); }
 [data-theme='light'] .sleep__nights .is-empty { border-color: #8b88dd; background: none; }
+[data-theme='light'] .sleep__nights { border-color: rgb(20 18 90 / 0.3); }
+[data-theme='light'] .sleep__band { background: rgb(58 52 189 / 0.14); }
+[data-theme='light'] .sleep__advice .sleep__saved { color: #0b6b3a; }
 [data-theme='light'] .sleep-dial > svg path { stroke: #b5b3f2; }
 [data-theme='light'] .sleep-dial > svg .sleep-dial__night { stroke: #3a34bd; }
 [data-theme='light'] .sleep-dial line { stroke: #6f6bd0; }

@@ -1,10 +1,10 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { useMember } from '../account/member';
 import chat from '../assets/objects/chat.webp';
 import chatSmall from '../assets/objects/chat-small.webp';
 import { contactEmail } from '../data/contact';
-import { pages, type PageLink } from '../data/pages';
+import { isFocused, pages, type PageLink } from '../data/pages';
 import { sportLooks } from '../data/sportLooks';
 import { t } from '../i18n';
 import { Brand } from './Brand';
@@ -17,11 +17,14 @@ const visitorPages: PageLink[] = [pages.exercises, pages.signIn, pages.join];
 const equipment = [sportLooks.fitness, sportLooks.aerobics, sportLooks.hiit, sportLooks.crossfit, sportLooks.other];
 
 export function Footer() {
+  const { pathname } = useLocation();
   const isMember = useAuth().status === 'in';
   const sport = useMember()?.sport;
   const shown = isMember ? memberPages.filter((link) => link !== pages.timer || sport === 'hiit') : visitorPages;
+  // Nothing to press by accident under a workout.
+  if (isMember && isFocused(pathname)) return null;
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-member={isMember}>
       <div className="site-footer__row">
         <div className="site-footer__about">
           <Brand />
