@@ -35,6 +35,8 @@ const actions: Record<LogAction, { text: string; icon: AdminIconName; color: str
   reopen_proposal: { text: t('Ktheu prapa një vendim'), icon: 'idea', color: colors.quiet, section: knowledge },
   build_idea: { text: t('Nisi ndërtimin e një ideje'), icon: 'idea', color: knowledge.color, section: knowledge },
   answer: { text: t('I shkroi një anëtari'), icon: 'chat', color: messages.color, section: messages },
+  stop_messages: { text: t('Ndali mesazhet e një anëtari'), icon: 'chatOff', color: colors.bad, section: messages },
+  allow_messages: { text: t('Lejoi përsëri mesazhet e një anëtari'), icon: 'chat', color: colors.good, section: messages },
   texts: { text: t('Ndryshoi fjalët e faqes'), icon: 'word', color: texts.color, section: texts },
 };
 

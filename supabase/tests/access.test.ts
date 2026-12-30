@@ -262,7 +262,7 @@ const adminCalls = [
   `admin_approve_exercises('{squat}', true)`, `admin_save_texts('[]')`,
   'admin_knowledge()', `admin_add_source('note', 'X', body => 'X')`, `admin_delete_source('${WORKOUT}')`, `admin_decide_proposal(1, 'approved')`, `admin_start_reading('${WORKOUT}', 1)`,
   'admin_start_build(1)', `admin_save_build(1, 'live')`,
-  'admin_conversations()', `admin_conversation('${BESA}')`, `admin_answer('${BESA}', gen_random_uuid(), 'X')`,
+  'admin_conversations()', `admin_conversation('${BESA}')`, `admin_answer('${BESA}', gen_random_uuid(), 'X')`, `admin_stop_messages('${BESA}', true)`,
 ];
 
 it('keeps the admin panel closed to members and visitors', async () => {
@@ -877,17 +877,48 @@ it('sends one email for each side until they open the conversation', async () =>
   expect(await email(M3, BESA)).toEqual({ from_team: true, to: [{ email: 'ana@example.com', lang: 'sq' }] });
 });
 
-it('takes at most 20 messages a day from a member, also when they delete them', async () => {
-  await db.query(`insert into public.message_times (user_id) select '${ANA}' from generate_series(1, 19)`);
-  await as(ANA, send(M1, 'The 20th'));
+it('takes at most 5 messages a day from a member, also when they delete them', async () => {
+  await db.query(`insert into public.message_times (user_id) select '${ANA}' from generate_series(1, 4)`);
+  await as(ANA, send(M1, 'The 5th'));
   await expect(as(ANA, send(M2, 'One more'))).rejects.toMatchObject({ hint: 'too_many_messages' });
-  await as(ANA, send(M1, 'The 20th'));
+  await as(ANA, send(M1, 'The 5th'));
   await as(ANA, 'delete from public.messages');
   await expect(as(ANA, send(M2, 'One more'))).rejects.toMatchObject({ hint: 'too_many_messages' });
   await expect(as(ANA, 'delete from public.message_times')).rejects.toThrow(/permission denied/);
   await as(BESA, send(M3, 'Another member'));
   await db.query(`update public.message_times set sent_at = now() - interval '25 hours'`);
   await as(ANA, send(M2, 'The next day'));
+});
+
+it('lets admins stop the messages of one member, and allow them again', async () => {
+  await makeAdmin(BESA, 'admin');
+  const stop = (stopped: boolean) => `select public.admin_stop_messages('${ANA}', ${stopped})`;
+  const mine = 'select user_id from public.message_stops';
+  await as(ANA, send(M1, 'Annoying'));
+  await expect(as(ANA, stop(false))).rejects.toThrow(/Not allowed/);
+  await expect(as(BESA, stop(true), 'aal1')).rejects.toThrow(/Not allowed/);
+  await expect(as(null, stop(true))).rejects.toThrow(/permission denied/);
+  expect(await call(BESA, `admin_conversation('${ANA}')`)).toMatchObject({ stopped: false });
+
+  await as(BESA, stop(true));
+  await as(BESA, stop(true));
+  await expect(as(ANA, send(M2, 'More'))).rejects.toMatchObject({ hint: 'messages_stopped' });
+  expect(await call(BESA, `admin_conversation('${ANA}')`)).toMatchObject({ stopped: true });
+  expect(await call(BESA, 'admin_conversations()')).toMatchObject({ conversations: [{ member_id: ANA, stopped: true }] });
+  expect((await as(ANA, mine)).rows).toEqual([{ user_id: ANA }]);
+  expect((await as(BESA, mine)).rows).toEqual([]);
+  // The member can't undo it, also not by deleting the conversation. The rest of the account works, and so do answers.
+  await as(ANA, 'delete from public.messages');
+  await expect(as(ANA, 'delete from public.message_stops')).rejects.toThrow(/permission denied/);
+  await expect(as(ANA, send(M2, 'More'))).rejects.toMatchObject({ hint: 'messages_stopped' });
+  await as(ANA, saveWorkout('A'));
+  await as(BESA, `select public.admin_answer('${ANA}', '${M3}', 'Answer')`);
+  await as(BESA, send('11111111-0000-4000-8000-000000000004', 'Another member'));
+
+  await as(BESA, stop(false));
+  await as(BESA, stop(false));
+  await as(ANA, send(M2, 'Sorry'));
+  expect((await db.query(`select action from public.admin_log where action like '%_messages' order by id`)).rows).toEqual([{ action: 'stop_messages' }, { action: 'allow_messages' }]);
 });
 
 it('takes no messages from a blocked member', async () => {

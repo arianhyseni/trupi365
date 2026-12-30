@@ -71,7 +71,7 @@ export interface AdminRow {
 }
 
 export type LogAction = 'block' | 'unblock' | 'delete' | 'make_admin' | 'remove_admin' | 'exercise' | 'announcement' | 'approve' | 'unapprove'
-  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'build_idea' | 'texts' | 'answer' | 'remove_second_step';
+  | 'add_source' | 'delete_source' | 'approve_proposal' | 'decline_proposal' | 'comment_proposal' | 'reopen_proposal' | 'build_idea' | 'texts' | 'answer' | 'stop_messages' | 'allow_messages' | 'remove_second_step';
 
 export interface LogRow {
   id: number;
@@ -132,11 +132,13 @@ export const setAdmin = (member: string, makeAdmin: boolean) => call<void>('admi
 export interface ConversationPage {
   total: number;
   /** Each with its last message. */
-  conversations: { member_id: string; first_name: string | null; email: string | null; body: string; from_team: boolean; created_at: string; is_new: boolean }[];
+  conversations: { member_id: string; first_name: string | null; email: string | null; body: string; from_team: boolean; created_at: string; is_new: boolean; stopped: boolean }[];
 }
 export const loadConversations = (firstRow: number, maxRows: number) => call<ConversationPage>('admin_conversations', { first_row: firstRow, max_rows: maxRows });
 /** Opening it marks the member's messages as read. */
-export const loadConversation = (member: string) => call<{ first_name: string | null; email: string | null; messages: Message[] } | null>('admin_conversation', { member });
+export const loadConversation = (member: string) => call<{ first_name: string | null; email: string | null; stopped: boolean; messages: Message[] } | null>('admin_conversation', { member });
+/** The member can't write any more, or can again. Everything else in the account stays. */
+export const stopMessages = (member: string, stopped: boolean) => call<void>('admin_stop_messages', { member, stopped });
 export async function answer(member: string, id: string, message: string) {
   await call<void>('admin_answer', { member, message_id: id, message });
   emailAbout(id);

@@ -14,7 +14,7 @@ import { Rich } from '../components/Rich';
 /** Where a member writes to Trupi365 and reads the answers. */
 export function MessagesPage() {
   const userId = useUserId();
-  const { data: messages, error, reload } = useLoad(openMyChat, userId);
+  const { data, error, reload } = useLoad(openMyChat, userId);
   const [asked, setAsked] = useState(false);
   const remove = useSubmit(async () => {
     await deleteMyChat(userId);
@@ -22,11 +22,12 @@ export function MessagesPage() {
     await reload();
   });
   useRoom('account');
-  if (!messages) return error ? <LoadProblem title={t('Na shkruaj')} message={error} /> : <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  if (!data) return error ? <LoadProblem title={t('Na shkruaj')} message={error} /> : <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  const { messages, stopped } = data;
   return (
     <FormPage title={t('Na shkruaj')}>
-      {messages.length === 0 && <p className="lead">{t('Ke një pyetje ose diçka nuk punon? Përgjigjen e gjen po këtu.')}</p>}
-      <Chat messages={messages} other="Trupi365" label={t('Mesazhi yt')} send={sendMessage} reload={reload} />
+      {messages.length === 0 && !stopped && <p className="lead">{t('Ke një pyetje ose diçka nuk punon? Përgjigjen e gjen po këtu.')}</p>}
+      <Chat messages={messages} other="Trupi365" label={t('Mesazhi yt')} closed={stopped ? <p className="chat__closed" role="status"><Rich text="<b>Nuk mund të na dërgosh më mesazhe këtu.</b> Stërvitjet dhe gjithçka tjetër në llogarinë tënde punojnë si më parë." /></p> : undefined} send={sendMessage} reload={reload} />
       <FormError message={error ?? remove.error} />
       {messages.length > 0 && (asked ? (
         <ConfirmBox label={t('Fshi bisedën')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setAsked(false)} onYes={() => remove.submit()}>
