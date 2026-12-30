@@ -473,7 +473,9 @@ img { max-width: none; }
 
 /* The chosen sport on top of the sign-up form */
 
-.page-status { min-height: 60vh; padding: 72px 24px; text-align: center; }
+/* A page that opens fast shows no words before it. */
+.page-status { min-height: 100svh; padding: 72px 24px; text-align: center; animation: say-late 0.3s 0.5s both; }
+@keyframes say-late { from { opacity: 0; } }
 
 /* Member pages */
 .notice { margin-block: 14px 6px; padding: 14px 18px; border: 1px solid #8a4a26; border-radius: 20px; background: #2f170b; color: #ffeadf; font-size: var(--t-small); }

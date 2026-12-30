@@ -14,8 +14,9 @@ import { FormError, FormPage } from '../components/FormParts';
 import { Icon } from '../components/Icon';
 import { LineChart } from '../components/LineChart';
 import { MuscleSets, PanelTitle } from '../components/MuscleSets';
-import { Poster } from '../components/Poster';
+import { BackTo, Poster } from '../components/Poster';
 import { recordText } from '../components/RecordNote';
+import { pages } from '../data/pages';
 import { workoutName } from '../data/plans';
 import { addMonths, formatDate, monthNames, partsOf, todayIso } from '../lib/date';
 import { bestMax, exerciseHistories, kgOf, recordsIn, type Best, type ExerciseHistory, type RecordKind, type Session } from '../lib/records';
@@ -33,8 +34,8 @@ const inWeek = (monday: string) => t('Java që nis më {date}', { date: formatDa
 
 /** Loads what every report needs. */
 function Report({ title, children }: { title: string; children: (workouts: SavedWorkout[], profile: Profile | null) => ReactNode }) {
-  const { account, error } = useAccount();
-  const history = useWorkouts();
+  const { account, error } = useAccount({ remembered: true });
+  const history = useWorkouts({ remembered: true });
   useSportColor(account?.profile?.sport);
   useRoom('progress');
   // The weights change with the unit.
@@ -49,8 +50,6 @@ function Report({ title, children }: { title: string; children: (workouts: Saved
     </section>
   );
 }
-
-export const BackToProgress = () => <Link className="button button--quiet button--small report__back" to="/progresi"><Icon name="back" />{t('Progresi')}</Link>;
 
 const Nothing = () => (
   <div className="report__part">
@@ -77,7 +76,7 @@ function Records({ workouts }: { workouts: SavedWorkout[] }) {
     <>
       <Poster title={t('Rekordet')} image={medal} hero={exercises.length} className="report__poster" size={[180, 330]} out={[-4, 40]}>
         <p>{t('ushtrime të shënuara')}</p>
-        <BackToProgress />
+        <BackTo page={pages.progress} />
       </Poster>
       {!exercises.length ? <Nothing /> : (
         <div className="report__parts">
@@ -168,7 +167,7 @@ function OneExercise({ history, workouts }: { history: ExerciseHistory; workouts
   return (
     <>
       <header className="report__top">
-        <BackToProgress />
+        <BackTo page={pages.progress} />
         <ExerciseStill id={id} />
         <h1><ExerciseName id={id} name={name} /></h1>
       </header>
@@ -236,7 +235,7 @@ function Muscles({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['s
     <>
       <Poster title={t('Muskujt')} image={legs} className="report__poster report__poster--muscles" size={[230, 330]} out={[10, -60]}>
         <p>{t('Sa seri bëri çdo muskul')}</p>
-        <BackToProgress />
+        <BackTo page={pages.progress} />
       </Poster>
       <div className="report__switch"><Choice label={t('Koha')} hideLabel options={periods} value={period} onChange={setPeriod} /></div>
       {!worked.length ? <div className="report__part"><p>{t('Asnjë stërvitje e ruajtur në këtë kohë.')}</p></div> : (
@@ -299,7 +298,7 @@ function OneMonth({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['
       <Poster title={`${name(first)} ${partsOf(first).year}`} image={calendar} hero={month.workouts.length} className="report__poster" size={[250, 480]} out={[118, 20]}>
         <p>{t('stërvitje në muaj')}</p>
         <div className="report__months">
-          <BackToProgress />
+          <BackTo page={pages.progress} />
           <button type="button" className="button button--quiet button--small" aria-label={t('Muaji i kaluar')} disabled={first <= oldest} onClick={() => go(addMonths(first, -1))}><Icon name="back" /></button>
           <button type="button" className="button button--quiet button--small" aria-label={t('Muaji tjetër')} disabled={first >= now} onClick={() => go(addMonths(first, 1))}><Icon name="next" /></button>
         </div>

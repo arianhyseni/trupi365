@@ -13,6 +13,7 @@ import { FormError, FormPage } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { Tape } from '../components/Tape';
 import { FARTHEST_ACTIVITY, LONGEST_ACTIVITY, activities, activityOf, type Activity } from '../data/activities';
+import { pages } from '../data/pages';
 import { nameToSave, workoutName } from '../data/plans';
 import { inApp } from '../lib/app';
 import { todayIso } from '../lib/date';
@@ -46,7 +47,7 @@ export function ActivityPage() {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso();
   if (picked) return <ActivityForm key={picked.id} activity={picked} date={date} onBack={() => setPicked(null)} />;
   return (
-    <FormPage title={t('Shto aktivitet')}>
+    <FormPage title={t('Shto aktivitet')} back={pages.calendar}>
       {inApp && user && !readConnection(user.id) && (
         <div className="reminder-offer">
           <Icon name="watch" />
@@ -97,7 +98,7 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
   };
 
   return (
-    <FormPage title={name}>
+    <FormPage title={name} back={pages.calendar}>
       <form className="form activity" onSubmit={submit}>
         <div className="weigh"><Tape scale={MINUTES} text={minutes} value={time} unit={t('min')} label={t('Minuta')} format={String} inputMode="numeric" wrong={wrong === 'minutes'} onChange={(text) => { setMinutes(text); setWrong(null); }} /></div>
         {activity.distance && (
@@ -116,7 +117,6 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi aktivitetin')}</button>
       ))}
       <FormError message={remove.error} />
-      {saved && <p><Link className="button button--quiet button--small" to="/kalendari">{t('Kthehu te kalendari')}</Link></p>}
     </FormPage>
   );
 }

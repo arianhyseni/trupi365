@@ -37,8 +37,8 @@ import { t } from '../i18n';
 import { NEW_PROGRAM, foldersOf } from './OwnProgramPage';
 
 export function ProgramsPage() {
-  const { account, error, reload } = useAccount();
-  const history = useWorkouts();
+  const { account, error, reload } = useAccount({ remembered: true });
+  const history = useWorkouts({ remembered: true });
   useSportColor(account?.profile?.sport);
   const problem = error ?? history.error;
   if (problem) return <FormPage title={t('Programet e mia')}><FormError message={problem} /></FormPage>;

@@ -19,8 +19,8 @@ import { TopList } from './ReportPages';
 
 /** The year as the number 365, with one square for each day. */
 export function YearPage() {
-  const { account } = useAccount();
-  const { workouts, error } = useWorkouts();
+  const { account } = useAccount({ remembered: true });
+  const { workouts, error } = useWorkouts({ remembered: true });
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
   if (error) return <FormPage title={t('Viti')}><FormError message={error} /></FormPage>;

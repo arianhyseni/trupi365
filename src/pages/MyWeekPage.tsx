@@ -51,7 +51,7 @@ import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
 export function MyWeekPage() {
-  const { account, error, reload } = useAccount();
+  const { account, error, reload } = useAccount({ remembered: true });
   useSportColor(account?.profile?.sport);
   // The sport chosen on the first page, on its way to the questions.
   const { state } = useLocation();
@@ -102,7 +102,7 @@ const DayPads = ({ travel }: { travel?: boolean }) => (
 );
 
 function SampleWeek({ profile, health, reload, settings, make }: OwnWeek) {
-  const { workouts: trained } = useWorkouts();
+  const { workouts: trained } = useWorkouts({ remembered: true });
   const areas = soreNames(health);
   return (
     <>
@@ -135,7 +135,7 @@ interface OwnWeek extends Account {
 }
 
 function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
-  const history = useWorkouts();
+  const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'hi-lo'>(profile.jumps ? 'hi-lo' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -172,7 +172,7 @@ function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: Own
 }
 
 function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
-  const history = useWorkouts();
+  const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -205,7 +205,7 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
 }
 
 function FunctionalWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
-  const history = useWorkouts();
+  const history = useWorkouts({ remembered: true });
   const [type, setType] = useState<'low' | 'plus'>(profile.jumps ? 'plus' : 'low');
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
@@ -280,7 +280,7 @@ const WithoutProgram = ({ profile, settings, ...props }: Pick<OwnWeek, 'profile'
 );
 
 function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek) {
-  const history = useWorkouts();
+  const history = useWorkouts({ remembered: true });
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };
@@ -312,7 +312,7 @@ function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnW
 
 /** The program the member made. */
 function MadeWeek({ profile, health, own, reload, settings }: OwnWeek & { own: OwnProgram }) {
-  const history = useWorkouts();
+  const history = useWorkouts({ remembered: true });
   if (history.error) return <FormPage title={t('Java ime')}><FormError message={history.error} /></FormPage>;
   if (!history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const training = { today: todayIso(), workouts: history.workouts };

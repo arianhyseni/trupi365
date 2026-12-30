@@ -20,8 +20,8 @@ import { t } from '../i18n';
 
 /** A short workout without equipment, in place of the one of the day. */
 export function TravelPage() {
-  const { account, error } = useAccount();
-  const history = useWorkouts();
+  const { account, error } = useAccount({ remembered: true });
+  const history = useWorkouts({ remembered: true });
   const [minutes, setMinutes] = useState<TravelMinutes>(20);
   useSportColor(account?.profile?.sport);
   const title = t('Udhëtoj ose kam pak kohë');

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { agreeToSleepNotes, deleteSleep, useSleep } from '../account/sleep';
 import { useAccount } from '../account/useAccount';
@@ -36,7 +36,7 @@ const advice: Record<AdviceId, [title: string, text: string]> = {
 type Open = { night: string } | { nap: SleepNote | null };
 
 export function SleepPage() {
-  const { account, error: accountError } = useAccount();
+  const { account, error: accountError } = useAccount({ remembered: true });
   const { sleep, error, reload } = useSleep();
   useSportColor(account?.profile?.sport);
   useRoom('sleep');
@@ -96,7 +96,16 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
   const times = turned ?? timesOf(night ?? undefined);
   const nightOf = (day: string) => notes.find((n) => n.kind === 'night' && wokeOn(n) === day) ?? null;
   const mean = averageNight(week);
-  const saved = async () => { await reload(); setTurned(null); };
+  /** How long the night or nap was that was just saved, said above the advice. */
+  const [savedNow, setSavedNow] = useState<string | null>(null);
+  const help = useRef<HTMLDivElement>(null);
+  const saved = async (note: SleepNote | null) => {
+    await reload();
+    if (open && 'night' in open) setTurned(null);
+    setSavedNow(note && lengthText(minutesOf(note)));
+    // On a phone the advice may be under the menu, and it is why someone notes the night.
+    if (note) requestAnimationFrame(() => help.current?.scrollIntoView({ block: 'nearest' }));
+  };
   return (
     <section className="sleep">
       <title>{t('Gjumi, Trupi365')}</title>
@@ -107,14 +116,14 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
           {mean !== null && <p className="poster__hero" data-wide={mean % 60 !== 0}>{mean % 60 ? short(mean) : mean / 60}<small>{t('orë')}</small></p>}
           <p>{mean === null ? t('Shëno natën e parë') : t('mesatarisht në 7 netët e fundit')}</p>
         </div>
-        <Hanging week={week} onPick={(day) => setOpen({ night: day })} />
+        <Hanging week={week} range={range} onPick={(day) => setOpen({ night: day })} />
         <div className="sleep__do">
-          <button type="button" className={`button ${night && !turned ? 'button--quiet' : 'button--accent'}`} onClick={() => setOpen({ night: today })}>{night && !turned ? t('Ndrysho natën') : t('Shëno natën, {length}', { length: lengthText(minutesOf(nightTimes(today, ...times))) })}</button>
+          <button type="button" className={`button ${night && !turned ? 'button--quiet' : 'button--accent'}`} onClick={() => setOpen({ night: today })}>{night && !turned ? t('Ndrysho natën') : t('Shëno natën, {length}', { length: hours(minutesOf(nightTimes(today, ...times))) })}</button>
           <button type="button" className="button button--quiet" onClick={() => setOpen({ nap: null })}><Icon name="plus" />{t('Gjumë dite')}</button>
         </div>
       </div>
       <div className="sleep__help">
-        <div className="sleep__advice" role="status"><Icon name="moon" /><div><h2>{title}</h2><p>{text}</p><small>{t('E mira për shumicën, {from}–{to} orë', { from: range[0], to: range[1] })}</small></div></div>
+        <div className="sleep__advice" role="status" ref={help}><Icon name="moon" /><div>{savedNow && <p className="sleep__saved"><Icon name="check" />{t('U ruajt: {length}', { length: savedNow })}</p>}<h2>{title}</h2><p>{text}</p><small>{t('E mira për shumicën, {from}–{to} orë', { from: range[0], to: range[1] })}</small></div></div>
         <h2>{t('Çfarë e ndihmon gjumin')}</h2>
         <ul className="sleep__tips">
           <li><Icon name="sun" />{t('Dritë dite në mëngjes.')}</li>
@@ -138,7 +147,7 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
       </div>
       {open && ('night' in open
         ? <NightSheet day={open.night} saved={nightOf(open.night)} first={open.night === today ? times : timesOf(nightOf(open.night) ?? undefined)} onSaved={saved} onClose={close} />
-        : <NapSheet saved={open.nap} onSaved={reload} onClose={close} />)}
+        : <NapSheet saved={open.nap} onSaved={saved} onClose={close} />)}
     </section>
   );
 }
@@ -146,9 +155,13 @@ function Nights({ notes, today, range, situation, reload }: NightsProps) {
 /** Minutes as 7:30. */
 const short = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 
-/** The last seven nights hang from above, longer for more sleep. */
-const Hanging = ({ week, onPick }: { week: SleepDay[]; onPick: (day: string) => void }) => (
-  <div className="sleep__nights" role="group" aria-label={t('7 netët e fundit')}>
+/** Minutes as "7:30 orë", which fits on a button. */
+const hours = (minutes: number) => (minutes % 60 ? `${short(minutes)} ${t('orë')}` : lengthText(minutes));
+
+/** The last seven nights hang from above, longer for more sleep. The band behind them is where sleep is good for most people. */
+const Hanging = ({ week, range, onPick }: { week: SleepDay[]; range: readonly [number, number]; onPick: (day: string) => void }) => (
+  <div className="sleep__nights" role="group" aria-label={t('7 netët e fundit')} style={{ '--from': range[0], '--to': range[1] } as CSSProperties}>
+    <p className="sleep__band" aria-hidden="true"><span>{t('{from}–{to} orë', { from: range[0], to: range[1] })}</span></p>
     {week.map(({ date, night, slept, napped }) => {
       const day = `${weekdays[weekdayOf(date)]}, ${formatDate(date)}`;
       const length = lengthText(slept);
@@ -157,9 +170,9 @@ const Hanging = ({ week, onPick }: { week: SleepDay[]; onPick: (day: string) => 
           key={date} type="button" onClick={() => onPick(date)}
           aria-label={!night ? t('{day}: e pashënuar. Shëno natën', { day }) : napped ? t('{day}: {length}, gjumë dite {nap}. Ndrysho natën', { day, length, nap: lengthText(napped) }) : t('{day}: {length}. Ndrysho natën', { day, length })}
         >
-          <i className={night ? undefined : 'is-empty'} style={{ '--hours': Math.min(11, slept / 60) } as CSSProperties} />
+          <i className={night ? undefined : 'is-empty'} style={{ '--hours': Math.min(10, slept / 60) } as CSSProperties} />
           <b>{shortWeekdays[weekdayOf(date)]}</b>
-          <small>{night ? short(slept) : '–'}</small>
+          <small>{night ? short(slept) : <Icon name="plus" />}</small>
           {napped > 0 && <small>+{short(napped)}</small>}
         </button>
       );

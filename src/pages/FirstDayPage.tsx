@@ -26,8 +26,8 @@ const things = [
 
 /** What to expect on the first day at the gym, for members who have never trained in one. */
 export function FirstDayPage() {
-  const { account, error } = useAccount();
-  const history = useWorkouts();
+  const { account, error } = useAccount({ remembered: true });
+  const history = useWorkouts({ remembered: true });
   const title = t('Dita e parë në palestër');
   const problem = error ?? history.error;
   if (problem) return <FormPage title={title}><FormError message={problem} /></FormPage>;

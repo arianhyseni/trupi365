@@ -32,7 +32,7 @@ const because: Partial<Record<FoodAdvice, string>> = { pregnancy: t('Gjatë shta
 const drinks = { f: t('Rreth 1,6 litra në ditë.'), m: t('Rreth 2 litra në ditë.') };
 
 export function NutritionPage() {
-  const { account, error } = useAccount();
+  const { account, error } = useAccount({ remembered: true });
   const [list, setList] = useState<'often' | 'less'>('often');
   useSportColor(account?.profile?.sport);
   useRoom('food');

@@ -39,7 +39,8 @@ const feelings = [
 interface SheetProps {
   /** The note that is changed, or null for a new one. */
   saved: SleepNote | null;
-  onSaved: () => Promise<void>;
+  /** Gets the saved note, or null when it was deleted. */
+  onSaved: (note: SleepNote | null) => Promise<void>;
   onClose: () => void;
 }
 
@@ -111,12 +112,12 @@ function NoteSheet({ title, subtitle, note, isSaved, onSaved, onClose, children 
     setProblem(found);
     if (found) return;
     await saveSleepNote(note);
-    await onSaved();
+    await onSaved(note);
     onClose();
   });
   const remove = useSubmit(async () => {
     await deleteSleepNote(note.id);
-    await onSaved();
+    await onSaved(null);
     onClose();
   });
   return (

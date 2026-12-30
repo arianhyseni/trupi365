@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { lang, type Language } from '../i18n';
 import { inApp } from '../lib/app';
 import { inUnit, type Draft, type SavedWorkout } from '../lib/training';
 import { readUnit, type Unit } from '../lib/units';
-import { useAuth } from './AuthProvider';
 import { isOffline, reachable } from './offline';
 import { dropUnsent, joined, keepUnsent, readUnsent, waitingFor, withUnsent, type Diary, type Unsent } from './unsent';
-import { errorMessage } from './messages';
 import { loadMemberExercises } from './memberExercises';
 import { loadProgramChanges } from './programChanges';
+import { forget } from './remembered';
 import { supabase } from './supabase';
+import { useMine } from './useMine';
 
 const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling, note, tiredness, recovery';
 
@@ -52,6 +52,15 @@ async function send({ id, workout, diary, gone }: Unsent) {
 
 /** Without internet, the phone app keeps the change and sends it later. */
 async function change(next: Unsent) {
+  try {
+    await sendOrKeep(next);
+  } finally {
+    // Also when it only waits on the phone.
+    forget();
+  }
+}
+
+async function sendOrKeep(next: Unsent) {
   if (!inApp) return send(next);
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
@@ -103,28 +112,13 @@ const CHANGED = 'trupi365:stervitjet';
 export const workoutsChanged = () => window.dispatchEvent(new Event(CHANGED));
 
 /** Loads all workouts of the signed-in member. */
-export function useWorkouts() {
-  const userId = useAuth().user?.id;
-  const [workouts, setWorkouts] = useState<SavedWorkout[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async (userId: string) => {
-    try {
-      setWorkouts(await loadWorkouts(userId));
-      setError(null);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, []);
-
+export function useWorkouts({ remembered = false } = {}) {
+  const { value: workouts, error, reload } = useMine('workouts', loadWorkouts, remembered);
   useEffect(() => {
-    if (!userId) return;
-    reload(userId);
-    const again = () => { void reload(userId); };
+    const again = () => { forget(); void reload(); };
     window.addEventListener(CHANGED, again);
     return () => window.removeEventListener(CHANGED, again);
-  }, [userId, reload]);
-
+  }, [reload]);
   return { workouts, error };
 }
 

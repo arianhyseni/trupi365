@@ -10,6 +10,7 @@ import { Checkbox, Field, FormError, FormPage, MultiChoice } from '../components
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
+import { pages } from '../data/pages';
 import { sportLooks } from '../data/sportLooks';
 import { MOST_HELPING, MOST_MAIN, memberExercise, memberExercises, newExerciseId, type MemberExercise } from '../data/memberExercises';
 import { muscleNames, type Muscle } from '../data/muscles';
@@ -45,7 +46,7 @@ function MyExercises() {
   return (
     <section className="my-exercises">
       <title>{t('{name}, Trupi365', { name: t('Ushtrimet e mia') })}</title>
-      <Poster title={t('Ushtrimet e mia')} image={sportLooks.fitness.alone} size={[230, 380]}>
+      <Poster title={t('Ushtrimet e mia')} image={sportLooks.fitness.alone} size={[230, 380]} back={pages.own}>
         <p>{t('Vetëm ti i sheh. I gjen kur shton ushtrime.')}</p>
       </Poster>
       <div className="week-part">

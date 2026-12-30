@@ -12,13 +12,13 @@ import { More } from '../components/More';
 import { Poster } from '../components/Poster';
 import { Rich } from '../components/Rich';
 import { Tape } from '../components/Tape';
+import { pages } from '../data/pages';
 import { measuredParts, partInfo, type MeasuredPart } from '../data/measurements';
 import { formatDate, todayIso } from '../lib/date';
 import { formatNumber } from '../lib/text';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
-import { BackToProgress } from './ReportPages';
 
 /** Half a centimeter per mark. Finer numbers can be typed. */
 const CM = { step: 0.5, min: 10, max: 250, long: 10 };
@@ -51,7 +51,7 @@ function Consent({ reload }: { reload: () => Promise<void> }) {
     await reload();
   });
   return (
-    <FormPage title={t('Masat e trupit')}>
+    <FormPage title={t('Masat e trupit')} back={pages.progress}>
       <p>{t('Mat belin, vithet ose krahun dhe shiko si ndryshojnë. Bëje vetëm nëse të ndihmon.')}</p>
       <form className="form" onSubmit={(event: FormEvent) => submit(event)}>
         <ul className="dots">
@@ -63,7 +63,6 @@ function Consent({ reload }: { reload: () => Promise<void> }) {
         <button className="button button--accent button--big" disabled={busy}>{busy ? t('Po ruhet…') : t('Fillo')}</button>
         <FormError message={error} />
       </form>
-      <p><BackToProgress /></p>
     </FormPage>
   );
 }
@@ -73,9 +72,8 @@ function Measures({ all, reload }: { all: Measurement[]; reload: () => Promise<v
   return (
     <section className="report">
       <title>{t('Masat e trupit, Trupi365')}</title>
-      <Poster title={t('Masat e trupit')} image={tape} className="report__poster measured__poster" size={[230, 480]} out={[66, 20]}>
+      <Poster title={t('Masat e trupit')} image={tape} className="report__poster measured__poster" size={[230, 480]} out={[66, 20]} back={pages.progress}>
         <p>{t('Çdo 2 deri 4 javë mjafton')}</p>
-        <BackToProgress />
       </Poster>
       <div className="measured" role="group" aria-label={t('Cilën pjesë mate?')}>
         {measuredParts.map((id) => {

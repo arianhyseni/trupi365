@@ -19,6 +19,7 @@ import { Stepper } from '../components/OwnSheets';
 import { MaxField } from '../components/PlanSheets';
 import { PlanStrip } from '../components/PlanStrip';
 import { Poster } from '../components/Poster';
+import { pages } from '../data/pages';
 import { Sheet } from '../components/Sheet';
 import { formatDate, todayIso } from '../lib/date';
 import { programName } from '../lib/ownProgram';
@@ -81,7 +82,7 @@ function Powerlifting({ typed, health, stage, saved }: Props) {
   return (
     <section className="power">
       <title>{t('{name}, Trupi365', { name: t('Powerlifting') })}</title>
-      <Poster title={t('Powerlifting')} image={medal} hero={total === null ? '–' : weightText(total)} size={[200, 400]} out={[70, 0]}>
+      <Poster title={t('Powerlifting')} image={medal} hero={total === null ? undefined : weightText(total)} size={[200, 400]} out={[70, 0]} back={pages.own}>
         <p>{total === null ? t('Shkruaj maksimumin për tri ngritjet') : t('Totali i tri ngritjeve')}</p>
       </Poster>
       <div className="week-part power__columns">

@@ -36,10 +36,10 @@ import { t } from '../i18n';
 
 /** The goal, and how far the member has come. */
 export function ProgressPage() {
-  const { account, error, reload } = useAccount();
-  const history = useWorkouts();
-  const weights = useWeights();
-  const tests = useTests();
+  const { account, error, reload } = useAccount({ remembered: true });
+  const history = useWorkouts({ remembered: true });
+  const weights = useWeights({ remembered: true });
+  const tests = useTests({ remembered: true });
   useSportColor(account?.profile?.sport);
   useRoom('progress');
   const problem = error ?? history.error ?? weights.error ?? tests.error;

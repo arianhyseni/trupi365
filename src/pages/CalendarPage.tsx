@@ -21,8 +21,8 @@ import { daysToTrain } from '../lib/ownProgram';
 import { t } from '../i18n';
 
 export function CalendarPage() {
-  const { account } = useAccount();
-  const { workouts, error } = useWorkouts();
+  const { account } = useAccount({ remembered: true });
+  const { workouts, error } = useWorkouts({ remembered: true });
   const { state } = useLocation() as { state: { saved?: string; month?: string } | null };
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
