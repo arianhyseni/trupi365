@@ -168,6 +168,10 @@ const firstPage = {
   'Gati për {withName}?': 'Ready for {withName}?',
   'Regjistrohu falas': 'Sign up free',
   'Kam llogari, hyr': 'I have an account, sign in',
+  'Trupi365 në telefonin tënd': 'Trupi365 on your phone',
+  'Së shpejti në': 'Coming soon to',
+  'Deri atëherë, përdore këtu në shfletues.': 'Until then, use it here in your browser.',
+  'Google Play është markë tregtare e Google LLC.': 'Google Play is a trademark of Google LLC.',
 };
 
 // Account

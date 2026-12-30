@@ -4,6 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { choicesQuery, toSport } from '../account/options';
 import { hasSavedSession } from '../account/supabase';
 import { AgeHero } from '../components/AgeHero';
+import { AppSoon } from '../components/AppSoon';
 import { DayBar } from '../components/DayBar';
 import { PageHead } from '../components/PageHead';
 import { Rich } from '../components/Rich';
@@ -69,6 +70,8 @@ function VisitorPage() {
         <Link className="button button--accent button--big" to={`/regjistrohu?${choicesQuery(sport, age)}`}>{t('Regjistrohu falas')}</Link>
         <p><Link className="button button--quiet button--small" to="/hyr">{t('Kam llogari, hyr')}</Link></p>
       </section>
+
+      <AppSoon />
     </>
   );
 }

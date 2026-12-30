@@ -272,6 +272,18 @@ img { max-width: none; }
 .join .button { width: 100%; max-width: 420px; margin-top: 22px; }
 .join p a { display: inline-flex; align-items: center; min-height: 52px; }
 
+/* The phone app is on its way */
+.app-soon { padding-block: 12px 48px; }
+.app-soon__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: center; }
+.app-soon img { width: 100%; max-width: 230px; height: auto; justify-self: end; }
+.app-soon h2 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.app-soon p { margin-top: 14px; color: var(--soft); }
+.app-soon .app-soon__badge { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 18px 10px 14px; border: 1.5px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--ink); font-size: var(--t-small); line-height: 1.25; }
+.app-soon__badge .icon { flex: none; width: 30px; height: 30px; color: var(--main); }
+.app-soon__badge b { display: block; font-size: var(--t-head); font-weight: 650; white-space: nowrap; }
+@media (max-width: 370px) { .app-soon__row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; } .app-soon .app-soon__badge { gap: 8px; padding-inline: 10px 12px; } }
+.app-soon small { display: block; margin-top: 14px; color: var(--soft); font-size: var(--t-small); }
+
 /* Forms */
 .form-page { max-width: 520px; margin-inline: auto; }
 .form-page > p { margin-top: 14px; }
@@ -1371,6 +1383,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .age-hero__go .button { width: auto; min-width: 300px; }
   .age-hero__number { font-size: min(40vw, 60svh); }
   .join .button { width: auto; min-width: 320px; }
+  .app-soon__row { grid-template-columns: 230px minmax(0, 420px); gap: 64px; justify-content: center; }
 
   .card { padding: 32px; }
   .training { padding-top: 20px; }
