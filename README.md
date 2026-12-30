@@ -259,6 +259,6 @@ A tab that stays open keeps running the old version. `useNewVersion` looks for a
 - This repository is public. Keep passwords, private keys and personal data out of it, including the history.
 - The training content is a draft until the trainer approves it.
 - `src/assets` holds the 3D figures. The sport colors and texts are in `src/data/sportLooks.ts`. The sport sets the page color through `--h` in `src/styles.css`.
-- Every figure in `src/assets/figures` is there twice: the WebP original, and an AVIF copy that is about a third of the size. The app has only the AVIF files. The website shows them too, and gives the WebP file to browsers from before AVIF (`src/lib/pictureFallback.ts`). After adding or changing a WebP file, delete its old AVIF copy and run `python3 scripts/light-figures.py`.
+- The still picture of every figure in `src/assets/figures` is there twice: the WebP original, and a much smaller AVIF copy. The app has only the AVIF one. The website shows it too, and gives the WebP file to browsers from before AVIF (`src/lib/pictureFallback.ts`). The moving pictures stay WebP, because as lighter AVIF they flickered. After adding or changing a still WebP file, delete its old AVIF copy and run `python3 scripts/light-figures.py`.
 - The parts of the body in the exercise library are in `src/data/bodyAreas.ts`. Their pictures in `src/assets/muscles` are drawn with `src/lib/body3d.ts`.
 - Muscle shapes and body model: see `THIRD_PARTY_NOTICES.md`.

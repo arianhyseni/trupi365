@@ -1,4 +1,3 @@
-Aplikacioni tani është më shumë se dy herë më i vogël:
-• Figurat e ushtrimeve zënë shumë më pak vend në telefon
-• Shkarkimi dhe përditësimi mbarojnë më shpejt
-• Të gjitha figurat hapen edhe pa internet, si më parë
+Figurat e ushtrimeve nuk dridhen më:
+• Ndriçimi i figurave mbetet i qetë gjatë gjithë lëvizjes
+• Aplikacioni zë përsëri më shumë vend, derisa të gjejmë një mënyrë më të lehtë
