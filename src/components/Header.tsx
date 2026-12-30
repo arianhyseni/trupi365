@@ -7,6 +7,7 @@ import { useMember } from '../account/member';
 import { useAdminRole } from '../account/useAdminRole';
 import { isFocused, pageOf, pages, type PageLink, type PageName } from '../data/pages';
 import { t } from '../i18n';
+import { useFit } from '../lib/useFit';
 import { Brand } from './Brand';
 import { Face } from './Face';
 import { Icon } from './Icon';
@@ -29,6 +30,7 @@ export function Header() {
   const [moreAt, setMoreAt] = useState<string | null>(null);
   const open = moreAt === pathname;
   const page = pageOf(pathname);
+  const dock = useFit();
   const isMember = status === 'in';
   /** Whether to show a menu yet. Without a saved session it can only be the one for visitors. */
   const known = status !== 'loading' || !hasSavedSession();
@@ -92,7 +94,7 @@ export function Header() {
       </header>
       {isMember && <MorePanel open={open} onClose={() => setMoreAt(null)} />}
       {known && pathname !== '/' && page !== 'admin' && !isFocused(pathname) && (
-        <nav className="dock" aria-label={t('Menyja')}>
+        <nav className="dock" ref={dock} aria-label={t('Menyja')}>
           {(isMember ? memberDock : visitorMenu).map(tab)}
           {isMember && more(memberDock)}
         </nav>
