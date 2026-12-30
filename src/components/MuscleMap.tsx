@@ -24,11 +24,11 @@ const DEGREES_PER_PIXEL = 0.6;
 /** The flat body only shows when the 3D one takes longer than this. */
 const PATIENCE = 1500;
 
-const HINT_KEY = 'trupi365.body-slide';
+const SLIDE_KEY = 'trupi365.body-slide';
 /** Whether this member has turned the body with a slide before, on this device. */
 function knowsSlide(): boolean {
   try {
-    return localStorage.getItem(HINT_KEY) !== null;
+    return localStorage.getItem(SLIDE_KEY) !== null;
   } catch {
     return false;
   }
@@ -54,7 +54,6 @@ export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
   const [state, setState] = useState<'loading' | 'ready' | 'flat'>('loading');
   const [back, setBack] = useState(false);
   const [focused, setFocused] = useState<Muscle | null>(null);
-  const [hint, setHint] = useState(() => !knowsSlide());
 
   const show = useCallback((next: number) => {
     angle.current = next;
@@ -83,8 +82,9 @@ export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
     body.current?.paint(levels, picked ?? focused);
     body.current?.draw(angle.current);
   });
+  /** Shows once that the body turns. */
   const sway = useEffectEvent(() => {
-    if (hint && !calm()) animate(2600, (p) => Math.sin(p * Math.PI * 2) * 32);
+    if (!knowsSlide() && !calm()) animate(2600, (p) => Math.sin(p * Math.PI * 2) * 32);
   });
 
   useEffect(() => {
@@ -138,11 +138,10 @@ export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
   }, []);
 
   const learned = () => {
-    setHint(false);
     try {
-      localStorage.setItem(HINT_KEY, '1');
+      localStorage.setItem(SLIDE_KEY, '1');
     } catch {
-      // Without storage the hint comes back on the next visit.
+      // Without storage the body sways again on the next visit.
     }
   };
 
@@ -217,19 +216,12 @@ export function MuscleMap({ sex, levels, picked, onPick, note, lit }: Props) {
           ))}
         </div>
       )}
-      {hint && state === 'ready' && (
-        <p className="muscle-map__hint">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M4 10h40M10 4l-6 6 6 6M38 4l6 6-6 6" /></svg>
-          {t('Rrëshqit për ta kthyer')}
-        </p>
-      )}
       <button type="button" className="muscle-map__turn" aria-label={back ? t('Ktheje trupin nga përpara') : t('Ktheje trupin nga prapa')} onClick={() => turnTo((Math.round(angle.current / 180) + 1) * 180)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20.5 8.5A9 9 0 0 0 4 7.5M3.5 15.5A9 9 0 0 0 20 16.5" />
           <path d="M4 3v4.5h4.5M20 21v-4.5h-4.5" />
         </svg>
       </button>
-      <p className="heat-title">{t('Prek një muskul')}</p>
       <div className="heat-key">{t('Pak seri')}<span aria-hidden="true" />{t('Shumë seri')}</div>
     </div>
   );

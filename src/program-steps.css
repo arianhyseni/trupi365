@@ -47,7 +47,7 @@
 /* The body is a picture here, so it runs past the edge and has no controls. */
 .program-step__body { position: absolute; inset: 70px -56px 0 34%; }
 .program-step__body :is(.muscle-map, .muscle-map__stage) { height: 100%; }
-.program-step__body :is(.heat-key, .heat-title, .muscle-map__hint, .muscle-map__turn) { display: none; }
+.program-step__body :is(.heat-key, .muscle-map__turn) { display: none; }
 .program-why { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 1.5dvh, 14px); width: 56%; pointer-events: none; }
 .program-why li { display: flex; align-items: center; gap: 12px; animation: why-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .program-why img { flex: none; width: 58px; height: clamp(46px, 8.6dvh, 62px); object-fit: contain; }

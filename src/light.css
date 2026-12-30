@@ -107,8 +107,7 @@
 [data-theme='light'] .week-poster .day-columns button[aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 25%, var(--lit-high)); }
 [data-theme='light'] .week-poster .day-columns button[data-training='true'][aria-pressed='true']::before { background: linear-gradient(var(--lit-low) 50%, var(--lit-high)); }
 [data-theme='light'] .week-poster .day-columns button:not([aria-pressed='true']):hover { color: #151b24; }
-[data-theme='light'] .week-poster :is(.week-poster__do p, .week-poster__done, .heat-title, .muscle-map__hint, .muscle-map__note, .muscle-map__turn, .week-poster__switch button) { color: #151b24; }
-[data-theme='light'] .week-poster .muscle-map__hint svg { stroke: #151b24; }
+[data-theme='light'] .week-poster :is(.week-poster__do p, .week-poster__done, .muscle-map__note, .muscle-map__turn, .week-poster__switch button) { color: #151b24; }
 [data-theme='light'] .week-poster .week-poster__switch button[aria-pressed='true'] { background: #1b2430; color: #fff; }
 
 /* Kalendari */
