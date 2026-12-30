@@ -579,11 +579,8 @@ img { max-width: none; }
 .muscle-map .visually-hidden { top: 35%; }
 @keyframes body-in { from { opacity: 0; } }
 .muscle-map__turn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); }
-.muscle-map__hint { position: absolute; top: 4px; left: 0; width: 96px; font-size: var(--t-small); line-height: 1.3; color: var(--soft); pointer-events: none; }
-.muscle-map__hint svg { display: block; width: 44px; margin-bottom: 4px; fill: none; stroke: var(--main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .muscle-map__note { position: absolute; z-index: 1; top: 0; left: 0; width: 96px; font-size: var(--t-small); line-height: 1.3; color: var(--soft); pointer-events: none; }
 .muscle-map__note b { display: block; font-size: var(--t-number); line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
-.muscle-map__note ~ .muscle-map__hint { top: 84px; }
 /* A full week: a light comes up behind the body once and stays, very soft. */
 .muscle-map::before { content: ''; position: absolute; inset: 0 0 60px; background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--main) 42%, transparent), transparent); opacity: 0; pointer-events: none; }
 .muscle-map[data-lit='true']::before { opacity: 0.6; animation: week-light 2.4s ease-in-out; }
@@ -601,7 +598,6 @@ img { max-width: none; }
 .body-map--buttons [role='button']:focus-visible, .body-map--buttons .is-picked { stroke: var(--ink); stroke-width: 7; }
 .body-map--buttons g:not([role='button'], .body-map__reach) { pointer-events: none; }
 .body-map .body-map__reach { fill: none; stroke: none; stroke-width: 36; pointer-events: stroke; cursor: pointer; }
-.heat-title { margin-top: 14px; text-align: center; font-size: var(--t-small); color: var(--soft); }
 .heat-key { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: var(--t-small); color: var(--soft); }
 .heat-key span { width: 130px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.47 0.105 var(--h)), oklch(0.76 0.15 var(--h))); }
 
