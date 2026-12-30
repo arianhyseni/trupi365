@@ -1,5 +1,4 @@
-Shkrimi tani përshtatet me çdo telefon:
-• Emri i programit nuk del më mbi trupin te «Java ime»
-• Emrat në menynë poshtë nuk përplasen më me njëri-tjetrin
-• Shkrimi në të gjithë butonat zvogëlohet në telefonat e ngushtë
-• Trupi te «Java ime» shihet i plotë, pa shënime sipër dhe pa vija prapa
+Aplikacioni tani është më shumë se dy herë më i vogël:
+• Figurat e ushtrimeve zënë shumë më pak vend në telefon
+• Shkarkimi dhe përditësimi mbarojnë më shpejt
+• Të gjitha figurat hapen edhe pa internet, si më parë
