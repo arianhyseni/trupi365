@@ -1,5 +1,5 @@
 Shkrimi tani përshtatet me çdo telefon:
 • Emri i programit nuk del më mbi trupin te «Java ime»
 • Emrat në menynë poshtë nuk përplasen më me njëri-tjetrin
-• Shkrimi mbetet brenda butonave edhe kur e ke të madh në telefon
-• Trupi te «Java ime» shihet i plotë, pa shënime sipër
+• Shkrimi në të gjithë butonat zvogëlohet në telefonat e ngushtë
+• Trupi te «Java ime» shihet i plotë, pa shënime sipër dhe pa vija prapa
