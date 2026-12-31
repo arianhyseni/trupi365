@@ -99,7 +99,7 @@ export function runTimeline(step: number): Segment[] {
     walk('warmUp', t('Ec për ngrohje'), t('Nis lirshëm dhe shpejto pak nga pak.'), WALK_MINUTES, true),
     ...turns.map((minutes, i): Segment => (i % 2
       ? walk('intervals', t('Ec'), t('Vazhdo të ecësh dhe merr frymë qetë.'), minutes, true)
-      : { ...walk('intervals', t('Vrapo ngadalë'), t('Aq ngadalë sa të mund të flasësh.'), minutes), pace: 'fast', ...(times > 1 && { note: t('Vrapimi {number} nga {times}', { number: i / 2 + 1, times }) }) })),
+      : { ...walk('intervals', t('Vrapo ngadalë'), t('Aq ngadalë sa të mund të flasësh.'), minutes), pace: 'fast', ...(times > 1 && { note: t('Hera {number} nga {times}', { number: i / 2 + 1, times }) }) })),
     walk('coolDown', t('Ec për qetësim'), t('Ngadalëso pak nga pak, derisa të qetësohet frymëmarrja.'), WALK_MINUTES),
   ];
 }

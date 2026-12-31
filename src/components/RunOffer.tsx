@@ -10,6 +10,6 @@ import { PicLink } from './Pic';
 export function RunOffer({ profile, health, workouts }: { profile: Profile; health: SavedHealth | null; workouts: SavedWorkout[] }) {
   const plan = runPlan(profile, health, { today: todayIso(), workouts });
   if (!plan || !isOffered(profile, plan)) return null;
-  const title = plan.last === 0 ? t('Nga zero në 30 minuta') : plan.last === LAST_RUN ? t('30 minuta pa ndalur') : t('Java {week}, dalja {run}', placeOf(plan.next));
+  const title = plan.last === 0 ? t('Nga zero në 30 minuta') : plan.last === LAST_RUN ? t('30 minuta pa ndalur') : t('Java {week}, vrapimi {run}', placeOf(plan.next));
   return <PicLink colors="run" image={track} size={230} label={t('Vrapimi')} title={title} to="/vrapimi" />;
 }

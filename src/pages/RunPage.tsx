@@ -26,7 +26,7 @@ export function RunPage() {
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
   const plan = profile && runPlan(profile, health, { today: todayIso(), workouts: history.workouts });
-  const step = plan && askedRun(params.get('dalja'), plan);
+  const step = plan && askedRun(params.get('vrapimi'), plan);
   if (!profile || !step || plan.status !== 'ready') return <Navigate to="/vrapimi" replace />;
   return <Run key={step} step={step} profile={profile} />;
 }
@@ -36,13 +36,13 @@ const partNames = { warmUp: t('Fillimi'), intervals: t('Vrapimi'), coolDown: t('
 const outsideFor = (step: number): Outside => {
   const isDone: (done: Parameters<Outside['end']>[0]) => boolean = ({ intervals = 0 }) => isRunDone(step, intervals);
   return {
-    words: { short: t('Dalja ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro daljen'), goOn: t('Vazhdo daljen'), sure: t('Ta mbarojmë daljen këtu?') },
+    words: { short: t('Vrapimi ishte shumë i shkurtër për ta ruajtur.'), stop: t('Mbaro vrapimin'), goOn: t('Vazhdo vrapimin'), sure: t('Ta mbarojmë vrapimin këtu?') },
     hint: t('Mbaje ekranin hapur. Tre tinguj të shkurtër para se të vraposh, një tingull kur fillon ecja.'),
-    save: t('Ruaje daljen'),
+    save: t('Ruaje vrapimin'),
     end: (done) => {
-      if (!isDone(done)) return { title: t('Mjafton për sot'), text: t('Ruaje kohën që bëre. Këtë dalje e provon përsëri herën tjetër.') };
-      if (step === LAST_RUN) return { title: t('Bravo, vrapove 30 minuta!'), text: t('E mbarove programin. Vazhdo të vraposh deri në 3 herë në javë, me një ditë pushim mes daljeve.') };
-      return { title: t('Bravo, e mbarove daljen'), text: t('Nesër pusho. Pastaj vjen java {week}, dalja {run}.', placeOf(step + 1)) };
+      if (!isDone(done)) return { title: t('Mjafton për sot'), text: t('Ruaje kohën që bëre. Këtë vrapim e provon përsëri herën tjetër.') };
+      if (step === LAST_RUN) return { title: t('Bravo, vrapove 30 minuta!'), text: t('E mbarove programin. Vazhdo të vraposh deri në 3 herë në javë, me një ditë pushim mes vrapimeve.') };
+      return { title: t('Bravo, e mbarove vrapimin'), text: t('Nesër pusho. Pastaj vjen java {week}, vrapimi {run}.', placeOf(step + 1)) };
     },
     extra: (done) => (isDone(done) ? { step } : {}),
     strip: (index) => <RunStrip step={step} now={index} />,
