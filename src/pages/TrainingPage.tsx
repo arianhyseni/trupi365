@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import type { Account } from '../account/data';
+import type { Profile, SavedHealth } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { keepOpenWorkout, readOpenWorkout, saveWorkout, useWorkouts, withUnit, type OpenWorkout } from '../account/workouts';
@@ -10,6 +11,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { Feelings } from '../components/Feelings';
 import { ExerciseFigure, mainMuscles } from '../components/ExerciseFigure';
 import { FormError, FormPage } from '../components/FormParts';
+import { GuidePlayer } from '../components/GuidePlayer';
 import { HoldButton } from '../components/HoldButton';
 import { Landing } from '../components/Landing';
 import { Pad, padIcons } from '../components/Pad';
@@ -29,6 +31,7 @@ import { isCardio } from '../data/ownExtras';
 import { isTravel, workoutName } from '../data/plans';
 import { doseOf } from '../data/splits';
 import { sportLooks } from '../data/sportLooks';
+import { dayOf, warmUpTimeline } from '../lib/guide';
 import { MOST_OWN_EXERCISES, ownExercise, suggestedDose } from '../lib/ownProgram';
 import { stageOf, swapChoices } from '../lib/program';
 import { newRecord, workoutsBefore, type NewRecord } from '../lib/records';
@@ -41,7 +44,7 @@ import { keepUnit, toShown, useUnit, weightText } from '../lib/units';
 import { changedWeight, toolOf } from '../lib/weights';
 import {
   doneSets, draftExercise, restAfter, withNextRound, withoutEmptyRound, fieldName, fieldsOf, formatClock, formatField, isClock, lastLogged, mayRemoveSet, nextExercise, nextInSuperset, openSet, openSets, parseField, placeOf, readSet, setText, shownSet, tickSet, toSaved, typeClock, withSet, withWarmUps, workingSets,
-  type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
+  type Draft, type DraftExercise, type DraftSet, type Feeling, type Field, type SavedWorkout,
 } from '../lib/training';
 import { isLight, lightSetFor, lightSetWaits, moveLightSet, withoutLightSet } from '../lib/warmUp';
 import { tapeScale, withGoal } from '../lib/tape';
@@ -123,7 +126,28 @@ function OpenTraining({ userId, opened, ...known }: Known & { userId: string; op
     navigate(to, { replace: true, state });
   };
   const props = { ...known, workout, setWorkout, leave };
+  const { guide, warmedUp, draft } = workout;
+  const { profile, health } = known.account ?? {};
+  // Without the answers about pain the site can't choose the moves, so the workout only says to warm up.
+  if (guide && !warmedUp && profile && mayTrain(health ?? null) && !draft.exercises.some((e) => e.sets.some((s) => s.done))) {
+    return <WarmUp minutes={guide.warmUp} draft={draft} profile={profile} health={health ?? null} onEnd={(how) => setWorkout((now) => ({ ...now, warmedUp: how }))} />;
+  }
   return workout.draft.exercises.length ? <Training {...props} /> : <EmptyWorkout {...props} />;
+}
+
+/** The slow moves before the exercises. */
+function WarmUp({ minutes, draft, profile, health, onEnd }: { minutes: number; draft: Draft; profile: Profile; health: SavedHealth | null; onEnd: (how: 'done' | 'skipped') => void }) {
+  const segments = useMemo(() => {
+    const stage = stageOf(profile, health, { today: draft.date, workouts: [] });
+    return warmUpTimeline(minutes, dayOf(draft.exercises), stage, profile.place !== 'home' && !isTravel(draft.name));
+    // They stay the same while the warm-up is open.
+  }, [draft.id]);
+  return (
+    <GuidePlayer
+      name={t('Ngrohje')} about={t('Lëvizje të lehta që përgatisin trupin. Pastaj hapet stërvitja.')} segments={segments}
+      sex={profile.sex} hue={profile.sport ? sportLooks[profile.sport].hue : FIGURE_HUE} skipLabel={t('Kaloje ngrohjen')} onEnd={onEnd}
+    />
+  );
 }
 
 /** Adds or takes out exercises while training. The ones with a ticked set stay. */
@@ -288,7 +312,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   const next = nextExercise(draft, current);
   const anyDone = exercises.some((e) => doneSets(e) > 0);
   /** Also after a warm-up set alone. */
-  const warmedUp = anyDone || exercises.some((e) => e.sets.some((s) => s.done));
+  const warmedUp = workout.warmedUp === 'done' || anyDone || exercises.some((e) => e.sets.some((s) => s.done));
   const missing = openSets(draft);
   // Not over a timed round, whose button starts the time first.
   const tour = useTour('workout', { isNew: history?.length === 0, ready: history !== null && !waiting && !anyDone && asking === null });
@@ -300,7 +324,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
   const finish = useSubmit(async () => {
     const minutes = Math.max(1, Math.round(((finishedAt ?? Date.now()) - workout.startedAt) / 60000));
     await saveWorkout({ ...toSaved(draft, minutes > LONGEST_MINUTES ? null : minutes), ...(feeling.current && { feeling: feeling.current }) });
-    leave(`/kalendari/${draft.id}/permbledhja`, { saved: true });
+    leave(`/kalendari/${draft.id}/${workout.guide ? `zgjatjet?minuta=${workout.guide.coolDown}` : 'permbledhja'}`, { saved: true });
   });
   // Only a personal program, also one the member made, uses the answer.
   const personal = exercises.some((e) => e.slot || e.own);
@@ -334,6 +358,7 @@ function Training({ workout, setWorkout, leave, account, history }: Props) {
     if (clock === 'over' && !allDone) return t('Koha mbaroi. Mbaroje këtë raund.');
     if (picked === null && allDone) return next === null ? t('I mbarove të gjitha.') : t('Pastaj: {name}', { name: exerciseName(exercises[next].id, exercises[next].name) });
     if (onLight && !onRing.done) {
+      if (workout.warmedUp === 'done') return shown.kg ? t('Tani një seri e lehtë me këtë ushtrim.') : t('Tani një seri e lehtë, me më pak se gjysmën e peshës që do të përdorësh.');
       return shown.kg ? t('Ngrohu, pastaj bëj një seri të lehtë.') : t('Ngrohu, pastaj bëj një seri të lehtë, me më pak se gjysmën e peshës që do të përdorësh.');
     }
     if (isWarmUp) return t('Ngrohja {n} nga {sets}. Lehtë, pa u lodhur.', { n: place + 1, sets: sets.length - working.length });

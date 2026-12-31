@@ -352,7 +352,9 @@ export const CIRCUIT_MINUTES = 20;
 export const CIRCUIT_REST = 20;
 
 export const warmUpMinutes: Record<Minutes, number> = { 10: 2, 20: 3, 30: 4, 45: 5 };
-export const coolDownMinutes: Record<Minutes, number> = { 10: 0, 20: 1, 30: 2, 45: 3 };
+export const coolDownMinutes: Record<Minutes, number> = { 10: 1, 20: 2, 30: 3, 45: 5 };
+/** What is left for the exercises. The time for stretches comes on top of the minutes the member chose, so nobody loses a set. */
+export const exerciseMinutes: Record<Minutes, number> = { 10: 8, 20: 16, 30: 24, 45: 37 };
 
 export const MIN_EXERCISES = 3;
 export const MAX_EXERCISES = 6;

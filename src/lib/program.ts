@@ -1,7 +1,7 @@
 import type { Profile, SavedHealth } from '../account/options';
 import {
   CIRCUIT_MINUTES, CIRCUIT_REST, FEWEST_SETS, GENTLE_AGE, LOW_IMPACT_BMI, MAX_EXERCISES, MIN_EXERCISES, MUSCLE_MOST_SETS, ONLY_BIG_MINUTES, SENIOR_AGE, SHORT_REST, SMALL_WEEKLY_SETS,
-  added, afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, firstWeightDoses, gentleReps, harderVersion, holdSeconds, lightReps,
+  added, afterBirthReps, bigMuscles, bodyReps, cardio, changingSlots, circuitStrengthReps, coolDownMinutes, equals, exerciseMinutes, firstWeightDoses, gentleReps, harderVersion, holdSeconds, lightReps,
   notAfterBirth, notForSeniors, perSideReps, programExercises, seniorRest, setsByLevel, slotChoices, smallSlots, warmUpMinutes, weeklySets, weightDoses,
   type ProgramExercise, type ProgramExerciseId, type Range, type Slot,
 } from '../data/fitnessProgram';
@@ -10,6 +10,7 @@ import type { Muscle } from '../data/muscles';
 import { levelOrder, type PushStart } from '../data/startTest';
 import { isSplit, splitOf, splits, strengthDays, suggestions, type SplitId, type WorkoutPlan } from '../data/splits';
 import { partsOf } from './date';
+import { coolDownFor } from './guide';
 import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTired, isTooHard, programWeekNumber, type Training } from './progress';
 import { setsPerMuscle } from './volume';
 import { t } from '../i18n';
@@ -170,7 +171,7 @@ function buildWeek(split: SplitId, normal: Stage): ProgramWorkout[] | null {
     name,
     circuit: isCircuit(normal),
     warmUp: warmUpMinutes[minutes],
-    coolDown: coolDownMinutes[minutes],
+    coolDown: coolDownFor(coolDownMinutes[minutes], normal.senior),
     items: items[i],
   }));
   // The workouts take turns, also from one week to the next.
@@ -262,7 +263,7 @@ export function earned({ id, slot }: Picked, stage: Stage, free: (id: ProgramExe
   return earned({ id: harder, slot }, stage, free);
 }
 
-const availableSeconds = ({ minutes }: Stage) => (minutes - warmUpMinutes[minutes] - coolDownMinutes[minutes]) * 60;
+const availableSeconds = ({ minutes }: Stage) => exerciseMinutes[minutes] * 60;
 const totalSeconds = (items: ProgramItem[]) => items.reduce((sum, item) => sum + secondsFor(item), 0);
 const fits = (items: ProgramItem[], at: number, choice: ProgramItem, stage: Stage) =>
   totalSeconds(items.map((item, i) => (i === at ? choice : item))) <= availableSeconds(stage);

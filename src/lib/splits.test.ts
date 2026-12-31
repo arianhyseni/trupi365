@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, soreAreas, type Equipment, type SoreArea } from '../account/options';
-import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
+import { exerciseMinutes, programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { dayOptions, workoutName, type DaysPerWeek } from '../data/plans';
 import { doseOf, splitOf, splits, strengthDays, suggestions, type SplitId } from '../data/splits';
 import { buildFitnessProgram, secondsFor, splitChoices } from './program';
@@ -60,7 +60,7 @@ describe('splits', () => {
       const has: string[] = profile.place === 'home' ? ['home', ...profile.equipment] : ['gym'];
       for (const w of workouts) {
         if (w.items.length < 3 || new Set(w.items.map((i) => i.id)).size !== w.items.length) problems.push(`exercises: ${w.name} ${about}`);
-        if (w.warmUp + w.coolDown + w.items.reduce((sum, i) => sum + secondsFor(i), 0) / 60 > profile.minutes) problems.push(`time: ${w.name} ${about}`);
+        if (w.items.reduce((sum, i) => sum + secondsFor(i), 0) / 60 > exerciseMinutes[profile.minutes]) problems.push(`time: ${w.name} ${about}`);
         for (const { id } of w.items) {
           const { avoid, needs }: ProgramExercise = programExercises[id];
           if (avoid.some((a) => sore.includes(a)) || (needs && !needs.some((need) => has.includes(need)))) problems.push(`${id}: ${about}`);

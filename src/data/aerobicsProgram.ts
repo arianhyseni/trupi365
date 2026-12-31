@@ -53,12 +53,12 @@ export const FLOOR_REST = 20;
 export const GET_READY_SECONDS = 15;
 
 export const stretches = [
-  { name: t('Zgjatje e pulpës'), how: t('Një këmbë prapa, me thembrën në dysheme. Përkul gjurin e përparmë.') },
-  { name: t('Zgjatje e kofshës prapa'), how: t('Ulu me një këmbë të drejtë përpara dhe përkulu lehtë drejt saj.') },
-  { name: t('Zgjatje e kofshës përpara'), how: t('Shtrihu anash dhe afroje thembrën te vithet.') },
-  { name: t('Zgjatje e vitheve'), how: t('Shtrihu në shpinë, vendose një këmbë mbi gjurin tjetër dhe tërhiqe lehtë drejt gjoksit.') },
-  { name: t('Zgjatje e gjoksit'), how: t('Hapi krahët prapa dhe ngrije gjoksin.') },
-  { name: t('Zgjatje e shpinës'), how: t('Shtrihu në shpinë dhe afroji të dy gjunjët te gjoksi.') },
+  { id: 'stretchCalf', name: t('Zgjatje e pulpës'), how: t('Një këmbë prapa, me thembrën në dysheme. Përkul gjurin e përparmë.') },
+  { id: 'stretchHamstring', name: t('Zgjatje e kofshës prapa'), how: t('Ulu me një këmbë të drejtë përpara dhe përkulu lehtë drejt saj.') },
+  { id: 'stretchQuadriceps', name: t('Zgjatje e kofshës përpara'), how: t('Shtrihu anash dhe afroje thembrën te vithet.') },
+  { id: 'stretchGluteal', name: t('Zgjatje e vitheve'), how: t('Shtrihu në shpinë, vendose një këmbë mbi gjurin tjetër dhe tërhiqe lehtë drejt gjoksit.') },
+  { id: 'stretchChest', name: t('Zgjatje e gjoksit'), how: t('Hapi krahët prapa dhe ngrije gjoksin.') },
+  { id: 'stretchBack', name: t('Zgjatje e shpinës'), how: t('Shtrihu në shpinë dhe afroji të dy gjunjët te gjoksi.') },
 ];
 /** Seconds for one long stretch, both sides together. */
 export const STRETCH_SECONDS = 40;

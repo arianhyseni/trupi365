@@ -111,9 +111,9 @@ export const knowledge = () => ({
       back: 'Pas 2 ose më shumë javësh vetëm me stërvitje udhëtimi, peshat nisin rreth 20% më të lehta.',
     }),
     warmUp: section('Ngrohja dhe zgjatjet', {
-      warmUp: 'Ngrohja është lëvizje e lehtë dhe seri me peshë më të lehtë.',
+      warmUp: 'Çdo stërvitje nis me ngrohje: 1–2 minuta lëvizje e lehtë, pastaj lëvizje të ngadalta për muskujt e ditës, 30 sekonda secila.',
       light: `Para ushtrimit të parë me peshë ka një seri të lehtë: hapi i parë i ngrohjes, rreth ${warmUpSteps[0].percent}% e peshës së punës ose shtanga bosh, me ${lightSetReps.more} përsëritje më shumë se numri më i lartë i planit, deri në ${lightSetReps.most}. Nuk vlen për stërvitjet në rrethe. Anëtari mund ta kalojë.`,
-      stretching: 'Zgjatjet e gjata vijnë në fund, nga 10–30 sekonda, 2–3 ditë në javë.',
+      stretching: 'Në fund vijnë ecja e ngadaltë dhe zgjatjet për muskujt që punuan, 20 sekonda për çdo anë. Nga 65 vjeç mbahen 30 sekonda për çdo anë.',
     }),
     hiit: section('HIIT', {
       round: `Një rreth ka 4 lëvizje nga ${MOVE_SECONDS} sekonda, puna dhe pushimi bashkë. ${ROUND_REST} sekonda pushim mes rrethëve.`,

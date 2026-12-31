@@ -44,4 +44,4 @@ export function pageOf(pathname: string): PageName | undefined {
 }
 
 /** While someone trains or answers the questions, no menu lies over the page on a phone. */
-export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/ecja', '/fillimi'].includes(pathname);
+export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/ecja', '/fillimi'].includes(pathname) || pathname.endsWith('/zgjatjet');

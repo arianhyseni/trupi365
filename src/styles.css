@@ -1753,3 +1753,8 @@ body:has(.timer__columns:is([data-phase='work'], [data-phase='rest'])) :is(.site
 
 /* The build wrote this page for visitors. Someone who is signed in gets their own in a moment. */
 [data-member] #root[data-written] { visibility: hidden; }
+
+/* The warm-up and the stretches of a workout */
+.guide__about { min-height: 0; }
+.guide .guide__note { margin-top: 6px; font-weight: 550; }
+.guide .guide__note + .muted { margin-top: 6px; }

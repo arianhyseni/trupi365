@@ -159,11 +159,11 @@ describe('ready workouts', () => {
       for (const ids of [home, gym]) expect(ids.filter((id) => ofArea.includes(id)).length, area.id).toBeGreaterThanOrEqual(3);
     }
   });
-  it('takes between 14 and 36 minutes', () => {
+  it('takes between 15 and 37 minutes', () => {
     for (const { home, gym } of Object.values(readyWorkouts)) for (const ids of [home, gym]) {
       const doses = ids.map((id) => readyDose(id, VISITOR));
-      expect(readyLength(doses, 2)).toBeGreaterThanOrEqual(14);
-      expect(readyLength(doses, 3)).toBeLessThanOrEqual(36);
+      expect(readyLength(doses, 2)).toBeGreaterThanOrEqual(15);
+      expect(readyLength(doses, 3)).toBeLessThanOrEqual(37);
     }
   });
   it('gives beginners and older members the doses of the rules', () => {
