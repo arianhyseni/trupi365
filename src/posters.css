@@ -12,7 +12,7 @@
 :is(:root[data-page='timer'], [data-colors='timer']) { --pc: #b01c42; --pd: #6f0c26; --pt: #ffa9bd; }
 :is(:root[data-page='travel'], [data-colors='travel']) { --pc: #0b5f70; --pd: #063f4b; --pt: #7fe3ee; }
 :is(:root[data-page='firstDay'], [data-colors='firstDay']) { --pc: #44650a; --pd: #2a4006; --pt: #cdeb86; }
-:is(:root[data-page='run'], [data-colors='run']) { --pc: #9c3a12; --pd: #591c05; --pt: #ffb894; }
+:is(:root[data-page='run'], [data-colors='run']) { --pc: #8a4a06; --pd: #552b02; --pt: #ffc98a; }
 :is(:root[data-page='test'], [data-colors='test']) { --pc: #55657c; --pd: #2f3a4a; --pt: #d5dbe6; }
 :is(:root[data-page='chat'], [data-colors='chat']) { --pc: #1a4fc4; --pd: #0f3385; --pt: #a8c6ff; }
 :is(:root[data-page='profile'], [data-colors='profile']) { --pc: #3b4250; --pd: #262b35; --pt: #dfe5ee; }
@@ -27,7 +27,7 @@
 :root[data-page='timer'] { --h: 12 !important; }
 :root[data-page='travel'] { --h: 205 !important; }
 :root[data-page='firstDay'] { --h: 126 !important; }
-:root[data-page='run'] { --h: 42 !important; }
+:root[data-page='run'] { --h: 62 !important; }
 :root[data-page='chat'] { --h: 262 !important; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) { --h: 250 !important; }
 
@@ -44,7 +44,7 @@
 :root[data-page='year'] { --ph: 332; }
 :root[data-page='travel'] { --ph: 212; }
 :root[data-page='firstDay'] { --ph: 126; }
-:root[data-page='run'] { --ph: 42; }
+:root[data-page='run'] { --ph: 62; }
 :root[data-page='chat'] { --ph: 263; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) {
   --bg: #12151a; --card: #1d222a; --tint: #272d37; --glow: #343c49; --line: #323946; --edge: #465061;
@@ -969,39 +969,6 @@ main { overflow-x: clip; }
   .rest-day__how--walk[data-effort] .still { grid-column: 1; grid-row: 1 / 9; height: 100%; min-height: 0; }
 }
 
-/* The program to 5 km */
-.run h2 { font-size: 26px; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
-.run__grid { display: grid; gap: 32px; }
-.run__grid > * { min-width: 0; }
-.run__goal { margin-bottom: 12px; padding: 16px 20px; border-radius: 22px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; font-size: var(--t-head); }
-.run__card { display: grid; gap: 14px; padding: 20px; border-radius: 22px; background: var(--card); }
-.run__card > small { color: var(--soft); font-size: var(--t-small); font-weight: 550; }
-.run__card h2 { margin-top: -8px; }
-.run__card .start { margin: 4px 0 0; }
-.run__mark { justify-self: stretch; }
-.run__steps { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; list-style: decimal; }
-:is(.run__wait, .run__back) { display: flex; align-items: center; gap: 12px; }
-.run__wait { padding: 14px 16px; border-radius: 16px; background: var(--tint); font-weight: 550; }
-.run__weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; margin: 14px 0 24px; padding: 0; list-style: none; text-align: center; }
-.run__weeks li { display: grid; grid-template-rows: 150px auto auto; gap: 6px; position: relative; padding-bottom: 8px; border-radius: 12px; }
-.run__weeks i { align-self: end; height: calc(var(--tall) * 118px + 4px); border-radius: 7px; background: var(--glow); }
-.run__weeks b { position: absolute; inset-inline: -4px; top: calc(150px - var(--tall) * 118px - 28px); font-size: var(--t-small); font-weight: 650; white-space: nowrap; }
-.run__weeks [data-done='true'] i { background: linear-gradient(#ff9a4d, #d9601a); }
-.run__weeks [aria-current] i { background: linear-gradient(#c9692f, #97420f); }
-.run__weeks [data-goal='true'] i { background: linear-gradient(#e8edf3, #929ca9); }
-.run__weeks [aria-current] { background: var(--tint); box-shadow: 0 0 0 2px var(--edge); }
-.run__weeks small { color: var(--soft); font-size: var(--t-small); }
-.run__weeks [aria-current] small { color: var(--ink); font-weight: 650; }
-.run__dots { display: flex; justify-content: center; gap: 3px; }
-.run__dots em { width: 7px; height: 7px; border-radius: 50%; background: var(--edge); }
-.run__dots [data-on='true'] { background: #ff8a3d; }
-.run .folds--cards { grid-template-columns: 1fr; margin-bottom: 18px; }
-@media (max-width: 699px) { .run__poster .poster__hero { font-size: clamp(48px, 16vw, 64px); } .poster--page.run__poster > img { top: 74px; } }
-/* The figure stands for any run, so its cue for the exercise would say something else. */
-:root[data-page='run'] .exercise-figure__side > span { display: none; }
-.run__sheet { display: grid; gap: 18px; }
-@media (min-width: 900px) { .run__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; } .run__card { padding: 28px; } }
-
 /* Activities */
 .activities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .activities button { display: grid; justify-items: center; align-content: end; gap: 6px; width: 100%; height: 100%; min-height: 132px; padding: 12px 6px; border-radius: 20px; background: var(--card); transition: scale 0.3s; }
@@ -1211,4 +1178,37 @@ main { overflow-x: clip; }
 }
 @media (max-width: 339px) {
   .site-header:has(.site-header__in) .brand__name { position: absolute; clip-path: inset(50%); }
+}
+
+/* The running program */
+.running__grid { display: grid; gap: 28px; }
+@media (max-width: 699px) { .running .poster--page > p { max-width: 46vw; } }
+.running__run { display: grid; gap: 14px; align-content: start; padding: 20px; border-radius: 22px; background: var(--card); }
+.running h2 { font-size: 26px; letter-spacing: -0.02em; line-height: 1.1; }
+.running__run .choice__options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.running__run .choice button { padding-inline: 6px; }
+.running__run .muted { margin: 0; }
+.running__wait { padding: 14px 16px; border-radius: 16px; background: var(--tint); }
+.running__weeks ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-block: 14px 10px; }
+.running__weeks button { display: grid; gap: 4px; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 18px; background: var(--card); color: var(--ink); text-align: left; transition: scale 0.2s; }
+.running__weeks button:hover { background: var(--tint); }
+.running__weeks button:active { scale: 0.97; }
+.running__weeks button[aria-pressed='true'] { border-color: var(--pt); background: var(--tint); }
+.running__weeks b { font-size: var(--t-title); font-weight: 700; line-height: 1.1; }
+.running__weeks b span { font-size: var(--t-small); font-weight: 550; }
+.running__weeks small { color: var(--soft); font-size: var(--t-small); }
+.running__dots { display: flex; gap: 5px; margin-top: 4px; }
+.running__dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); }
+.running__dots [data-on='true'] { background: var(--pt); box-shadow: none; }
+.running__help { display: grid; gap: 14px; align-content: start; }
+.running .folds--cards { grid-template-columns: 1fr; }
+/* Seen at a glance while running. */
+.lesson:has(.run-strip) .lesson__count { min-height: 0; font-size: calc(var(--t-number) * 2); line-height: 1.1; }
+.run-strip [data-over='true'] { opacity: 0.35; }
+.lesson .run-strip { margin-top: 18px; }
+.lesson .run-strip [data-now='true'] { box-shadow: 0 4px 0 var(--bg), 0 8px 0 var(--ink); }
+@media (min-width: 900px) {
+  .running__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .running__help { grid-column: 1 / -1; }
+  .running .folds--cards { grid-template-columns: 1fr 1fr; }
 }

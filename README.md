@@ -49,9 +49,9 @@ Jumps done one at a time show how to land: softly, with the knees in line with t
 
 The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
 
-### From walking to 5 km
+## The running program
 
-`/vrapimi` is a program of 8 weeks with 3 runs each, offered on "Java ime" to members who may run (`src/lib/run5k.ts` has the weeks, the minutes, who may do it and when). A clock at `/vrapo` leads each run. It is saved as the activity `activity-run-5k` with its number in `run`, and the page reads from the saved workouts alone where the member stands, so deleting a run in the calendar takes it back. A run counts from 80% of its time, the last one from 5 km.
+`/vrapimi` leads beginners from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K. `src/lib/runPlan.ts` has the runs, who may do it, and the days of rest. It is a choice on "Java ime", for the members who may also walk with faster minutes (`mayTryFaster` in `src/lib/restDay.ts`). `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. A run that was stopped early has no `step`, so the same one comes again.
 
 ## Languages
 

@@ -36,8 +36,8 @@ export interface LoggedExercise {
   superset?: number;
   /** The exercises of a class, which has only its time as a result. Classes saved before 28 December 2026 don't have them. */
   moves?: string[];
-  /** Which run of the program to 5 km it was, from 0. */
-  run?: number;
+  /** Which run of the running program it was, from 1. Missing when it was not done to its end. */
+  step?: number;
   /** The watch brought it, and the member did not change it since. */
   from?: 'watch';
 }

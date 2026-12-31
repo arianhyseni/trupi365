@@ -27,7 +27,7 @@
 [data-theme='light'] [data-colors='progress'] { --pt: #077a3e; }
 [data-theme='light'] [data-colors='food'] { --pt: #00747c; }
 [data-theme='light'] [data-colors='firstDay'] { --pt: #44650a; }
-[data-theme='light'] [data-colors='run'] { --pt: #9c3a12; }
+[data-theme='light']:is([data-page='run'], [data-page='run'] *) { --pt: #8a4a06; }
 [data-theme='light'] [data-colors='sleep'] { --pt: #2a24a4; }
 :root[data-theme='light'][data-page='timer'] { --ph: 12; }
 :root[data-theme='light'][data-page] {

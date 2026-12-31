@@ -25,7 +25,7 @@ export const pages = {
   test: { page: 'test', name: t('Testi'), to: '/testi', icon: 'test' },
   chat: { page: 'chat', name: t('Na shkruaj'), to: '/mesazhet', icon: 'chat' },
   firstDay: { page: 'firstDay', name: t('Dita e parë në palestër'), to: '/dita-e-pare', icon: 'week' },
-  run: { page: 'run', name: t('5 km në 8 javë'), to: '/vrapimi', icon: 'timer' },
+  run: { page: 'run', name: t('Vrapimi'), to: '/vrapimi', icon: 'week' },
   profile: { page: 'profile', name: t('Profili im'), to: '/profili', icon: 'person' },
   signIn: { page: 'account', name: t('Hyr'), to: '/hyr', icon: 'person' },
   join: { page: 'join', name: t('Regjistrohu falas'), to: '/regjistrohu', icon: 'program' },

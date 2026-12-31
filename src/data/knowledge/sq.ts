@@ -5,7 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
-import { BACK_A_WEEK_DAYS, FROM_START_DAYS, RUNS_A_WEEK, WALK_MINUTES, firstRun, runWeeks } from '../../lib/run5k';
+import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
@@ -89,11 +89,11 @@ export const knowledge = () => ({
       active: 'Pushim aktiv, për të gjithë: 15–30 minuta ecje, çiklizëm ose not i lehtë, lodhje 2–3 nga 10. Vetëm ky ofrohet pas dy stërvitjeve të rënda, në një javë më të lehtë dhe kur është e vetmja ditë e lirë.',
       careful: `Anëtarët që duhet të kenë kujdes marrin ecje të shpejtë ose aerobi pa kërcime, lodhje 5–6. Këta janë fillestarët, ata në javët e lehta, nga ${SENIOR_AGE} vjeç, me BMI ${LOW_IMPACT_BMI} ose më shumë, me miratimin e mjekut, ose me përgjigje që mungojnë.`,
       fasterWalk: `Ecje me ritëm të ndryshuar: ${FAST_MINUTES} minutë shpejt, pastaj ${EASY_MINUTES} lehtë, me ${SLOW_START} minuta të ngadalta në fillim dhe ${FINISH_MINUTES} në fund, brenda minutave të ecjes. Zgjedhje për ata që ecin pa vështirësi 30 minuta, 2–3 herë në javë. Alternohet me ecjen me ritëm të njëjtë, kurrë dy ditë radhazi. Jo për anëtarët që duhet të kenë kujdes, përveç fillestarëve, dhe jo me dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina.`,
-      run5k: `Programi 5 km në 8 javë, për fillestarë: ${RUNS_A_WEEK} vrapime në javë, me të paktën një ditë pushim mes tyre. Nis me ${firstRun.times} herë 1 minutë vrapim dhe 2 minuta ecje, dhe arrin te 5 km në javën ${runWeeks.length}. Çdo vrapim ka ${WALK_MINUTES} minuta ecje në fillim dhe në fund. Pas ${BACK_A_WEEK_DAYS} ditësh pa vrapuar, një javë prapa. Pas ${FROM_START_DAYS} ditësh, nga fillimi. Jo në javët e lehta, pas dy stërvitjeve të rënda ose në një javë më të lehtë. Jo nga ${SENIOR_AGE} vjeç, me BMI ${LOW_IMPACT_BMI} ose më shumë, me miratimin e mjekut, në vitin e parë pas lindjes, ose me dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina.`,
       middle: 'Mesatar: edhe çiklizëm, ose 1 minutë vrapim dhe 2 minuta ecje me radhë. Një herë në javë një orë HIIT pa kërcime.',
       advanced: 'I avancuar: edhe vrapim. Një herë në javë vrapim ose çiklizëm më i fortë, 7–8 nga 10, ose një orë HIIT pa kërcime.',
       hard: 'Dita e fortë nuk është kurrë pranë një dite për këmbët dhe është 48 orë larg një ore tjetër HIIT. Anëtarët e HIIT dhe të stërvitjes funksionale nuk marrin asgjë të fortë shtesë.',
       running: `Vrapimi: nën ${SENIOR_AGE} vjeç, BMI nën ${LOW_IMPACT_BMI}, pa dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina. Nis me 20 minuta, dhe vrapimi më i gjatë rritet më së shumti 10%.`,
+      runPlan: `Programi i vrapimit, nga zero në 30 minuta: ${runWeeks.length} javë, ${RUNS_A_WEEK} vrapime në javë, me të paktën një ditë pushim mes tyre. Nis me 1 minutë vrap dhe 1:30 ecje, tetë herë, dhe mbaron me 30 minuta vrap pa ndalur. Çdo vrapim hapet dhe mbyllet me ${WALK_MINUTES} minuta ecje. Është zgjedhje, edhe për fillestarët pas javëve të lehta. Vlejnë kufijtë e vrapimit më sipër, dhe jo në vitin e parë pas lindjes ose me miratimin e mjekut.`,
       goal: 'Për forcë dhe muskuj, çiklizmi dhe ecja vijnë para vrapimit. Për rënie në peshë, minutat ndjekin synimin e ecjes, dhe minutat e forta numërohen dyfish.',
       birth: 'Viti i parë pas lindjes: vetëm ecje dhe aerobi e lehtë. Gjatë shtatzënisë, ose pa miratimin e nevojshëm të mjekut, nuk ofrohet asgjë.',
     }),
@@ -189,6 +189,7 @@ export const knowledge = () => ({
       ['NASM për intervalet: pushimi dhe orët në javë për fillestarët', 'https://www.nasm.org/resource-center/blog/training/hiit-programming-a-trainers-guide-to-building-effective-intervals'],
       ['ACSM: shpejtësia e muzikës për stërvitje', 'https://www.acsm.org/wp-content/uploads/2025/02/Music-Tempo-Guidelines-for-Exercise-PDF.pdf'],
       ['Përmbledhje studimesh për stërvitjen funksionale', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7728805/'],
+      ['NHS, plani Couch to 5K: javët e programit të vrapimit', 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan'],
     ] as [name: string, url: string][],
     books: [
       'NSCA Essentials of Personal Training, botimi 2: përsëritjet dhe pushimi sipas qëllimit, shtimi i peshës, javët më të lehta, kërcimet',

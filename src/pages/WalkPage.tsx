@@ -32,11 +32,10 @@ export function WalkPage() {
 const partNames = { warmUp: t('Fillimi'), intervals: t('1 minutë shpejt, 3 lehtë'), coolDown: t('Fundi') };
 
 const outside: Outside = {
-  words: {
-    done: t('Bravo, e mbarove ecjen'), short: t('Ecja ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro ecjen'), goOn: t('Vazhdo ecjen'), sure: t('Ta mbarojmë ecjen këtu?'), save: t('Ruaje ecjen'),
-    sounds: t('Mbaje ekranin hapur. Tre tinguj të shkurtër para minutës së shpejtë, një tingull kur ngadalëson.'),
-  },
-  next: () => t('Herën tjetër ec me ritëm të njëjtë. Pastaj bëje përsëri kështu.'),
+  words: { short: t('Ecja ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro ecjen'), goOn: t('Vazhdo ecjen'), sure: t('Ta mbarojmë ecjen këtu?') },
+  hint: t('Mbaje ekranin hapur. Tre tinguj të shkurtër para minutës së shpejtë, një tingull kur ngadalëson.'),
+  save: t('Ruaje ecjen'),
+  end: () => ({ title: t('Bravo, e mbarove ecjen'), text: t('Herën tjetër ec me ritëm të njëjtë. Pastaj bëje përsëri kështu.') }),
 };
 
 function Walk({ minutes, profile }: { minutes: number; profile: Profile }) {
