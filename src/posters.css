@@ -12,6 +12,7 @@
 :is(:root[data-page='timer'], [data-colors='timer']) { --pc: #b01c42; --pd: #6f0c26; --pt: #ffa9bd; }
 :is(:root[data-page='travel'], [data-colors='travel']) { --pc: #0b5f70; --pd: #063f4b; --pt: #7fe3ee; }
 :is(:root[data-page='firstDay'], [data-colors='firstDay']) { --pc: #44650a; --pd: #2a4006; --pt: #cdeb86; }
+:is(:root[data-page='run'], [data-colors='run']) { --pc: #8a4a06; --pd: #552b02; --pt: #ffc98a; }
 :is(:root[data-page='test'], [data-colors='test']) { --pc: #55657c; --pd: #2f3a4a; --pt: #d5dbe6; }
 :is(:root[data-page='chat'], [data-colors='chat']) { --pc: #1a4fc4; --pd: #0f3385; --pt: #a8c6ff; }
 :is(:root[data-page='profile'], [data-colors='profile']) { --pc: #3b4250; --pd: #262b35; --pt: #dfe5ee; }
@@ -26,12 +27,13 @@
 :root[data-page='timer'] { --h: 12 !important; }
 :root[data-page='travel'] { --h: 205 !important; }
 :root[data-page='firstDay'] { --h: 126 !important; }
+:root[data-page='run'] { --h: 62 !important; }
 :root[data-page='chat'] { --h: 262 !important; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) { --h: 250 !important; }
 
 /* The page below the poster: the same color, nearly black. */
 :root[data-page] { --black: #090b0f; --hero: 84px; --dock: 0px; --foot: var(--bg); --light: none; }
-:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='chat']) {
+:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='run'], [data-page='chat']) {
   --bg: oklch(0.155 0.032 var(--ph)); --card: oklch(0.225 0.05 var(--ph)); --tint: oklch(0.275 0.06 var(--ph)); --glow: oklch(0.33 0.085 var(--ph)); --line: oklch(0.31 0.05 var(--ph)); --edge: oklch(0.4 0.07 var(--ph));
 }
 :root[data-page='week'] { --bg: #0b0d11; --card: #191d24; --tint: #242931; --glow: #30363f; --line: #2c313a; --edge: #434a55; }
@@ -42,6 +44,7 @@
 :root[data-page='year'] { --ph: 332; }
 :root[data-page='travel'] { --ph: 212; }
 :root[data-page='firstDay'] { --ph: 126; }
+:root[data-page='run'] { --ph: 62; }
 :root[data-page='chat'] { --ph: 263; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) {
   --bg: #12151a; --card: #1d222a; --tint: #272d37; --glow: #343c49; --line: #323946; --edge: #465061;
@@ -1175,4 +1178,37 @@ main { overflow-x: clip; }
 }
 @media (max-width: 339px) {
   .site-header:has(.site-header__in) .brand__name { position: absolute; clip-path: inset(50%); }
+}
+
+/* The running program */
+.running__grid { display: grid; gap: 28px; }
+@media (max-width: 699px) { .running .poster--page > p { max-width: 46vw; } }
+.running__run { display: grid; gap: 14px; align-content: start; padding: 20px; border-radius: 22px; background: var(--card); }
+.running h2 { font-size: 26px; letter-spacing: -0.02em; line-height: 1.1; }
+.running__run .choice__options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.running__run .choice button { padding-inline: 6px; }
+.running__run .muted { margin: 0; }
+.running__wait { padding: 14px 16px; border-radius: 16px; background: var(--tint); }
+.running__weeks ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-block: 14px 10px; }
+.running__weeks button { display: grid; gap: 4px; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 18px; background: var(--card); color: var(--ink); text-align: left; transition: scale 0.2s; }
+.running__weeks button:hover { background: var(--tint); }
+.running__weeks button:active { scale: 0.97; }
+.running__weeks button[aria-pressed='true'] { border-color: var(--pt); background: var(--tint); }
+.running__weeks b { font-size: var(--t-title); font-weight: 700; line-height: 1.1; }
+.running__weeks b span { font-size: var(--t-small); font-weight: 550; }
+.running__weeks small { color: var(--soft); font-size: var(--t-small); }
+.running__dots { display: flex; gap: 5px; margin-top: 4px; }
+.running__dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); }
+.running__dots [data-on='true'] { background: var(--pt); box-shadow: none; }
+.running__help { display: grid; gap: 14px; align-content: start; }
+.running .folds--cards { grid-template-columns: 1fr; }
+/* Seen at a glance while running. */
+.lesson:has(.run-strip) .lesson__count { min-height: 0; font-size: calc(var(--t-number) * 2); line-height: 1.1; }
+.run-strip [data-over='true'] { opacity: 0.35; }
+.lesson .run-strip { margin-top: 18px; }
+.lesson .run-strip [data-now='true'] { box-shadow: 0 4px 0 var(--bg), 0 8px 0 var(--ink); }
+@media (min-width: 900px) {
+  .running__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .running__help { grid-column: 1 / -1; }
+  .running .folds--cards { grid-template-columns: 1fr 1fr; }
 }

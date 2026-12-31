@@ -43,6 +43,14 @@ export function isCareful(profile: Profile, health: Health, training: Training):
 
 export const mayRun = ({ sore_areas }: SavedHealth) => !sore_areas.some((area) => ['knees', 'hips', 'ankles', 'back'].includes(area));
 
+/** Faster minutes and the running program are also for beginners. The rules for pain, a birth, a doctor's yes, age, weight and the easy weeks keep the other careful members at a steady pace. */
+export function mayTryFaster(profile: Profile, health: Health, training: Training): boolean {
+  if (!health || health.pregnancy || health.recent_birth || health.needs_doctor || !mayRun(health)) return false;
+  if (profile.birth_year === null || bmiOf(profile) >= LOW_IMPACT_BMI) return false;
+  const { easy, gentle, senior } = stageOf(profile, health, training);
+  return !easy && !gentle && !senior;
+}
+
 /** HIIT and functional training are hard enough on their own. */
 const mayGoHard = ({ sport }: Profile) => sport !== 'hiit' && sport !== 'crossfit';
 

@@ -85,6 +85,7 @@ export const workoutNames = {
   'Ecje': 'Walking',
   'Ecje me ritëm të ndryshuar': 'Walk with faster minutes',
   'Vrapim': 'Running',
+  'Vrapim me program': 'Running program',
   'Biçikletë': 'Cycling',
   'Ecje në mal': 'Hiking',
   'Kërcim me litar': 'Jump rope',
