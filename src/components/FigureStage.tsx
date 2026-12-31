@@ -73,14 +73,15 @@ function drawFigure(canvas: HTMLCanvasElement, sheet: HTMLImageElement, joints: 
   };
   c.setTransform(canvas.width / FRAME.width, 0, 0, canvas.height / FRAME.height, 0, 0);
   c.clearRect(0, 0, FRAME.width, FRAME.height);
-  paint(frame, 1);
-  if (blend > 0.02) {
-    // Fades to the next frame inside the body, then fills in the edge it moves into.
-    c.globalCompositeOperation = 'source-atop';
-    paint(frame + 1, blend);
-    c.globalCompositeOperation = 'destination-over';
+  if (blend > 0) {
+    // The body is see-through, so one frame drawn over the other would be darker than a single frame, and the figure would flicker.
+    // "lighter" adds the two shares up, which keeps the same opacity all the way.
+    c.globalCompositeOperation = 'lighter';
+    paint(frame, 1 - blend);
     paint(frame + 1, blend);
     c.globalCompositeOperation = 'source-over';
+  } else {
+    paint(frame, 1);
   }
   c.globalAlpha = 1;
   drawJoints(c, joints, frame, blend, theme);
