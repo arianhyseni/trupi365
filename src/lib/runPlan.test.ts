@@ -3,7 +3,7 @@ import type { Profile, SavedHealth } from '../account/options';
 import { RUN_PLAN } from '../data/activities';
 import { isExtra } from '../data/plans';
 import { addDays } from './date';
-import { LAST_RUN, askedRun, isOffered, isRunDone, longestRun, placeOf, runMinutes, runPlan, runPlanName, runText, runTimeline, runWeeks, stepOf } from './runPlan';
+import { GOAL_STEP, LAST_RUN, askedRun, isOffered, goalSeconds, isRunDone, longestRun, placeOf, runMinutes, runPlan, runPlanName, runText, runTimeline, runWeeks, stepOf } from './runPlan';
 import type { SavedWorkout } from './training';
 
 const today = '2026-12-24';
@@ -46,7 +46,16 @@ describe('from run to run', () => {
   it('goes on after the last finished run, also after a repeated week', () => {
     expect(plan([ran('2026-12-20'), ran('2026-12-18', 4)])).toMatchObject({ last: 4, next: 5 });
     expect(plan([ran('2026-12-20', 4), ran('2026-12-10', 9)])).toMatchObject({ last: 4, next: 5 });
-    expect(plan([ran(addDays(today, -9), LAST_RUN)])).toMatchObject({ last: LAST_RUN, next: LAST_RUN });
+    expect(plan([ran(addDays(today, -9), LAST_RUN)])).toMatchObject({ last: LAST_RUN, next: GOAL_STEP });
+  });
+  it('ends with 5 km, which have no clock', () => {
+    const [before, after] = [[ran('2026-12-20', LAST_RUN)], [ran('2026-12-22', GOAL_STEP), ran('2026-12-20', LAST_RUN)]];
+    expect(plan(before)).toMatchObject({ status: 'ready', next: GOAL_STEP });
+    expect(plan([ran('2026-12-23', LAST_RUN)])!.status).toBe('rest');
+    expect(plan(after)).toMatchObject({ last: GOAL_STEP, next: GOAL_STEP });
+    expect([goalSeconds(before), goalSeconds(after)]).toEqual([undefined, 1800]);
+    expect(askedRun(String(LAST_RUN), plan(after)!)).toBe(LAST_RUN);
+    expect(askedRun(String(GOAL_STEP), plan(after)!)).toBeNull();
   });
   it('opens only the runs up to the next one', () => {
     const now = plan([ran('2026-12-20', 4)])!;

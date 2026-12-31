@@ -9,7 +9,7 @@ import type { Training } from './progress';
 import { mayTryFaster } from './restDay';
 import type { SavedWorkout } from './training';
 
-// The runs of the NHS plan Couch to 5K. The trainer still has to check them.
+// The runs of the NHS plan Couch to 5K, and 5 km as the last goal. The trainer still has to check them.
 
 /** The walk before and after every run, in minutes. */
 export const WALK_MINUTES = 5;
@@ -37,8 +37,11 @@ export const runWeeks: Turns[][] = [
   same([30]),
 ];
 
-/** The runs are counted from 1 to this one, over all weeks. */
+/** The runs with a clock are counted from 1 to this one, over all weeks. */
 export const LAST_RUN = runWeeks.length * RUNS_A_WEEK;
+/** The step after them: 5 km at the member's own pace, without a clock. */
+export const GOAL_STEP = LAST_RUN + 1;
+export const GOAL_METERS = 5000;
 /** The week and the run inside it, both from 1. */
 export const placeOf = (step: number) => ({ week: Math.ceil(step / RUNS_A_WEEK), run: ((step - 1) % RUNS_A_WEEK) + 1 });
 export const stepOf = (week: number, run: number) => (week - 1) * RUNS_A_WEEK + run;
@@ -54,9 +57,9 @@ export const longestRun = (week: number) => Math.max(...runWeeks[week - 1].flatM
 export interface RunPlan {
   /** "easier": in an easier week, or after two hard workouts, there is nothing but rest. */
   status: 'ready' | 'rest' | 'easier';
-  /** The last run that was finished, or 0. */
+  /** The last run that was finished, or 0. GOAL_STEP after the 5 km. */
   last: number;
-  /** The run to do next. After the last one, that one stays open to do again. */
+  /** The run to do next. After the 5 km, they stay open to do again. */
   next: number;
   /** Day of the next run, as yyyy-mm-dd. */
   opens: string;
@@ -72,22 +75,25 @@ function opensOn({ today, workouts }: Training): string {
   return after.filter((day) => day !== undefined).sort().at(-1)!;
 }
 
+/** The time of the newest 5 km, in seconds. */
+export const goalSeconds = (workouts: SavedWorkout[]) => workouts.flatMap((w) => w.exercises).find((e) => e.id === RUN_PLAN && e.step === GOAL_STEP)?.sets[0]?.seconds;
+
 /** Where the member is in the program. Null when running is not for them. */
 export function runPlan(profile: Profile, health: SavedHealth | null, training: Training): RunPlan | null {
   if (!mayTryFaster(profile, health, training)) return null;
   const { tired, easierWeek } = stageOf(profile, health, training);
   const last = lastRun(training.workouts);
   const opens = opensOn(training);
-  return { status: tired || easierWeek ? 'easier' : opens > training.today ? 'rest' : 'ready', last, next: Math.min(last + 1, LAST_RUN), opens };
+  return { status: tired || easierWeek ? 'easier' : opens > training.today ? 'rest' : 'ready', last, next: Math.min(last + 1, GOAL_STEP), opens };
 }
 
 /** Advanced members already run, so "Java ime" offers the program only to the others, or once they began it. */
 export const isOffered = ({ level }: Pick<Profile, 'level'>, { last }: RunPlan) => level !== 'advanced' || last > 0;
 
-/** The run in the address of the page, or null. Only those up to the next one are open. */
+/** The run in the address of the page, or null. Only those up to the next one are open, and the 5 km have no clock. */
 export function askedRun(text: string | null, { next }: RunPlan): number | null {
   const step = Number(text);
-  return Number.isInteger(step) && step >= 1 && step <= next ? step : null;
+  return Number.isInteger(step) && step >= 1 && step <= Math.min(next, LAST_RUN) ? step : null;
 }
 
 /** The whole time on the feet: a walk, the run with its pauses, and a walk. */

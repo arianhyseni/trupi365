@@ -41,7 +41,7 @@ const outsideFor = (step: number): Outside => {
     save: t('Ruaje vrapimin'),
     end: (done) => {
       if (!isDone(done)) return { title: t('Mjafton për sot'), text: t('Ruaje kohën që bëre. Këtë vrapim e provon përsëri herën tjetër.') };
-      if (step === LAST_RUN) return { title: t('Bravo, vrapove 30 minuta!'), text: t('E mbarove programin. Vazhdo të vraposh deri në 3 herë në javë, me një ditë pushim mes vrapimeve.') };
+      if (step === LAST_RUN) return { title: t('Bravo, vrapove 30 minuta!'), text: t('Nesër pusho. Pastaj vjen hapi i fundit: 5 km.') };
       return { title: t('Bravo, e mbarove vrapimin'), text: t('Nesër pusho. Pastaj vjen java {week}, vrapimi {run}.', placeOf(step + 1)) };
     },
     extra: (done) => (isDone(done) ? { step } : {}),

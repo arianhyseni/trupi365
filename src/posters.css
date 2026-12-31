@@ -1182,7 +1182,7 @@ main { overflow-x: clip; }
 
 /* The running program */
 .running__grid { display: grid; gap: 28px; }
-@media (max-width: 699px) { .running .poster--page > p { max-width: 46vw; } }
+@media (max-width: 699px) { .running .poster--page > p { max-width: 41vw; } }
 .running__run { display: grid; gap: 14px; align-content: start; padding: 20px; border-radius: 22px; background: var(--card); }
 .running h2 { font-size: 26px; letter-spacing: -0.02em; line-height: 1.1; }
 .running__run .choice__options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1191,6 +1191,7 @@ main { overflow-x: clip; }
 .running__wait { padding: 14px 16px; border-radius: 16px; background: var(--tint); }
 .running__weeks ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-block: 14px 10px; }
 .running__weeks button { display: grid; gap: 4px; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 18px; background: var(--card); color: var(--ink); text-align: left; transition: scale 0.2s; }
+@media (max-width: 340px) { .running__weeks button { padding-inline: 8px; } }
 .running__weeks button:hover { background: var(--tint); }
 .running__weeks button:active { scale: 0.97; }
 .running__weeks button[aria-pressed='true'] { border-color: var(--pt); background: var(--tint); }
@@ -1200,6 +1201,13 @@ main { overflow-x: clip; }
 .running__dots { display: flex; gap: 5px; margin-top: 4px; }
 .running__dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); }
 .running__dots [data-on='true'] { background: var(--pt); box-shadow: none; }
+/* The 5 km after the nine weeks */
+.running__weeks .running__goal { grid-column: 1 / -1; }
+.running__goal button { grid-template-columns: 1fr auto; align-items: center; }
+.running__goal small { grid-column: 1 / -1; }
+.running__goal .running__dots { margin: 0; }
+.running__steps { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; list-style: decimal; }
+.running__sheet { display: grid; gap: 18px; }
 .running__help { display: grid; gap: 14px; align-content: start; }
 .running .folds--cards { grid-template-columns: 1fr; }
 /* Seen at a glance while running. */

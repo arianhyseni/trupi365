@@ -51,7 +51,7 @@ The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast an
 
 ## The running program
 
-`/vrapimi` leads beginners from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K. `src/lib/runPlan.ts` has the runs, who may do it, and the days of rest. It is a choice on "Java ime", for the members who may also walk with faster minutes (`mayTryFaster` in `src/lib/restDay.ts`). `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. A run that was stopped early has no `step`, so the same one comes again.
+`/vrapimi` leads beginners from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K, and then to 5 km. `src/lib/runPlan.ts` has the runs, who may do it, and the days of rest. It is a choice on "Java ime", for the members who may also walk with faster minutes (`mayTryFaster` in `src/lib/restDay.ts`). `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. Step 28 is the 5 km: it has no clock, and the member writes down the minutes on `/vrapimi`. A run that was stopped early has no `step`, so the same one comes again.
 
 ## Languages
 
