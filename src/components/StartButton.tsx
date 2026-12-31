@@ -3,6 +3,7 @@ import { useAuth } from '../account/AuthProvider';
 import { keepOpenWorkout, readOpenWorkout } from '../account/workouts';
 import dumbbells from '../assets/sports/fitness-alone.webp';
 import { FREE_NAME, workoutName } from '../data/plans';
+import { readyMinutes } from '../data/readyWorkouts';
 import { lang, t } from '../i18n';
 import { formatDate, todayIso } from '../lib/date';
 import { newDraft, type ExercisePlan } from '../lib/training';
@@ -14,9 +15,10 @@ import { Pic } from './Pic';
 /** Opens the workout on this device, or the one that is still open. */
 function useStart(userId: string | undefined) {
   const navigate = useNavigate();
-  return ({ intro, ...workout }: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed'> & { plans: ExercisePlan[] }) => {
+  return ({ intro, time, ...workout }: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed' | 'time'> & { plans: ExercisePlan[] }) => {
     if (!userId) return;
-    if (!readOpenWorkout(userId)) keepOpenWorkout(userId, { draft: withLightSet(newDraft(workout, todayIso())), unit: readUnit(), lang, intro, startedAt: Date.now(), current: 0, rest: null });
+    const { warmUp, coolDown } = time ?? readyMinutes;
+    if (!readOpenWorkout(userId)) keepOpenWorkout(userId, { draft: withLightSet(newDraft(workout, todayIso())), unit: readUnit(), lang, intro, guide: { warmUp, coolDown }, startedAt: Date.now(), current: 0, rest: null });
     navigate('/stervitja');
   };
 }
@@ -30,7 +32,7 @@ export function FreeWorkoutPic() {
 }
 
 /** Starts a workout, or goes back to the one that is still open. */
-export function StartButton({ workout }: { workout: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed'> & { plans: ExercisePlan[] } }) {
+export function StartButton({ workout }: { workout: Pick<WeekWorkout, 'name' | 'circuit' | 'intro' | 'timed' | 'time'> & { plans: ExercisePlan[] } }) {
   const userId = useAuth().user?.id;
   const start = useStart(userId);
   if (!userId) return null;

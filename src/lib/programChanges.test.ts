@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import { equipmentOptions, goals, levels, minuteOptions, soreAreas } from '../account/options';
-import { programExercises, type ProgramExercise } from '../data/fitnessProgram';
+import { exerciseMinutes, programExercises, type ProgramExercise } from '../data/fitnessProgram';
 import { dayOptions, placeOptions } from '../data/plans';
 import { fitsRule, programRules, ruleText } from '../data/programRules';
 import { buildFitnessProgram, secondsFor, type Program } from './program';
@@ -31,7 +31,7 @@ function expectFullPrograms(name: string) {
   const problems = members.filter((profile) => {
     const program = build(profile);
     return program.status !== 'ready' || program.workouts.some((w) =>
-      w.items.length < 3 || w.warmUp + w.coolDown + w.items.reduce((sum, i) => sum + secondsFor(i), 0) / 60 > profile.minutes);
+      w.items.length < 3 || w.items.reduce((sum, i) => sum + secondsFor(i), 0) / 60 > exerciseMinutes[profile.minutes]);
   });
   expect(problems, name).toEqual([]);
 }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { lang, type Language } from '../i18n';
 import { inApp } from '../lib/app';
+import type { GuideMinutes } from '../lib/guide';
 import { inUnit, type Draft, type SavedWorkout } from '../lib/training';
 import { readUnit, type Unit } from '../lib/units';
 import { isOffline, reachable } from './offline';
@@ -132,6 +133,10 @@ export interface OpenWorkout {
   /** What the week says about the workout, such as the warm-up. */
   intro: string[];
   startedAt: number;
+  /** Minutes of the warm-up and the stretches that the site leads. Workouts opened before there were any have none. */
+  guide?: GuideMinutes;
+  /** The warm-up is behind the member. */
+  warmedUp?: 'done' | 'skipped';
   /** The exercise on screen. */
   current: number;
   rest: { endsAt: number; seconds: number } | null;

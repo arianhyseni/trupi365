@@ -102,4 +102,4 @@ export const readyWorkouts: Record<string, ReadyWorkout> = {
 export const readyNames: Text[] = Object.values(readyWorkouts).map((w) => w.name);
 
 export const readySets = { beginner: 2, trained: 3 };
-export const readyMinutes = { warmUp: 4, coolDown: 2 };
+export const readyMinutes = { warmUp: 4, coolDown: 3 };

@@ -14,12 +14,14 @@ interface Props {
   sex: Sex;
   /** The page color, so the figure can follow it. */
   hue: number;
+  /** Turned round, to show the other leg or arm. */
+  otherSide?: boolean;
 }
 
 /** Shows how an exercise is done, or which muscles work when it has no moving figure yet. */
-export function ExerciseFigure({ id, name, sex, hue }: Props) {
+export function ExerciseFigure({ id, name, sex, hue, otherSide }: Props) {
   const figure = figures[id];
-  if (figure) return <MovingFigure key={id} figure={figure} name={name} hue={hue} />;
+  if (figure) return <MovingFigure key={id} figure={figure} name={name} hue={hue} otherSide={otherSide} />;
 
   const muscles = musclesOf(id);
   if (!muscles) return null;
@@ -32,11 +34,11 @@ export function ExerciseFigure({ id, name, sex, hue }: Props) {
   );
 }
 
-function MovingFigure({ figure, name, hue }: { figure: Figure; name: string; hue: number }) {
+function MovingFigure({ figure, name, hue, otherSide }: { figure: Figure } & Pick<Props, 'name' | 'hue' | 'otherSide'>) {
   const movement = useMovement(figure);
   const { ready, running, setRunning, phase } = movement;
   return (
-    <div className="exercise-figure" style={{ '--turn': `${hue - FIGURE_HUE}deg` } as CSSProperties}>
+    <div className="exercise-figure" data-side={otherSide ? 'other' : undefined} style={{ '--turn': `${hue - FIGURE_HUE}deg` } as CSSProperties}>
       <FigureStage figure={figure} movement={movement} label={t('{name}: figura tregon lëvizjen', { name })} />
       {ready && (
         <div className="exercise-figure__side">

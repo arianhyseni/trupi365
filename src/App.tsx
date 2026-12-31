@@ -82,6 +82,7 @@ const OwnProgramPage = lazyPart(() => import('./pages/OwnProgramPage').then((pag
 const TravelPage = lazyPart(() => import('./pages/TravelPage').then((page) => page.TravelPage));
 const FirstDayPage = lazyPart(() => import('./pages/FirstDayPage').then((page) => page.FirstDayPage));
 const HiitPage = lazyPart(() => import('./pages/HiitPage').then((page) => page.HiitPage));
+const StretchPage = lazyPart(() => import('./pages/StretchPage').then((page) => page.StretchPage));
 const WalkPage = lazyPart(() => import('./pages/WalkPage').then((page) => page.WalkPage));
 const TimerPage = lazyPart(() => import('./pages/TimerPage').then((page) => page.TimerPage));
 const AerobicsPage = lazyPart(() => import('./pages/AerobicsPage').then((page) => page.AerobicsPage));
@@ -159,6 +160,7 @@ export function App() {
               <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />
               <Route path="/kalendari/shto" element={<MembersOnly><AddWorkoutPage /></MembersOnly>} />
               <Route path="/kalendari/aktivitet" element={<MembersOnly><ActivityPage /></MembersOnly>} />
+              <Route path="/kalendari/:id/zgjatjet" element={<MembersOnly><StretchPage /></MembersOnly>} />
               <Route path="/kalendari/:id/permbledhja" element={<MembersOnly><SummaryPage /></MembersOnly>} />
               <Route path="/kalendari/:id" element={<MembersOnly><EditWorkoutPage /></MembersOnly>} />
               <Route path="/viti" element={<MembersOnly><YearPage /></MembersOnly>} />

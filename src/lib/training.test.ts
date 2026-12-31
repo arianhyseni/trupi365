@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exercises, type ExerciseId } from '../data/exercises';
 import { figures } from '../data/figures';
+import { stretchMoves, warmUpMoves, type GuideMove } from '../data/warmUpCoolDown';
 import { programExercises } from '../data/fitnessProgram';
 import { library } from '../data/library';
 import { libraryId, musclesOf, programIdOf } from '../data/logging';
@@ -117,12 +118,13 @@ describe('exercises to write down', () => {
   it('never uses one id for two different exercises', () => {
     for (const id of ids) if (!programIdOf(id)) expect(programExercises).not.toHaveProperty(libraryId(id));
   });
-  it('has figures only for exercises that exist', () => {
-    const known = new Set(library.map((e) => e.id));
+  it('has figures only for exercises that exist, and for the warm-up and the stretches', () => {
+    const guide: Record<string, GuideMove> = { ...warmUpMoves, ...stretchMoves };
+    const known = new Set([...library.map((e) => e.id), ...Object.keys(guide), ...Object.values(guide).flatMap((m) => m.secondFigure ?? [])]);
     for (const id of Object.keys(figures)) expect(known, id).toContain(id);
   });
-  it('has a figure, with its pictures, for every exercise of the program', () => {
-    for (const id of Object.keys(programExercises)) {
+  it('has a figure, with its pictures, for every exercise of the program and every stretch', () => {
+    for (const id of [...Object.keys(programExercises), ...Object.keys(stretchMoves)]) {
       expect(figures[id], id).toBeDefined();
       expect(figures[id]!.sheet, id).toBeTruthy();
       expect(figures[id]!.still, id).toBeTruthy();

@@ -5,6 +5,7 @@ import {
 } from '../data/functionalProgram';
 import { CHANGE_WEEKS } from '../data/aerobicsProgram';
 import { SPREAD, mayJump } from './aerobics';
+import { coolDownFor } from './guide';
 import { earned, secondsFor, stageOf, suits, tooEasy, withDose, type ProgramItem, type Stage } from './program';
 import { blockOf, type Training } from './progress';
 
@@ -49,7 +50,8 @@ export function buildFunctionalProgram(profile: Member, health: Health | null, t
 function weekFor(stage: Stage, jumps: boolean): FunctionalWorkout[] {
   let left = stage.member_number * SPREAD;
   const digit = (choices: number) => { const n = left % choices; left = Math.floor(left / choices); return n; };
-  const { warmUp, strength: strengthMinutes, circuit, coolDown } = functionalParts[stage.minutes as Minutes];
+  const { warmUp, strength: strengthMinutes, circuit, ...parts } = functionalParts[stage.minutes as Minutes];
+  const coolDown = coolDownFor(parts.coolDown, stage.senior);
   const count = functionalDays(stage.days_per_week);
   const inRound: Stage = { ...stage, round: true };
   const less = stage.easierWeek || stage.tired ? 1 : 0;

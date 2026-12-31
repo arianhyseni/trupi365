@@ -105,9 +105,9 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       back: 'After 2 weeks or more of only travel workouts, weights start about 20% lighter.',
     } },
     warmUp: { title: 'Warm-up and stretching', rules: {
-      warmUp: 'The warm-up is easy movement and lighter sets.',
+      warmUp: 'Every workout starts with a warm-up: 1–2 minutes of easy movement, then slow moves for the muscles of the day, 30 seconds each.',
       light: `Before the first exercise with a weight comes one light set: the first warm-up step, about ${warmUpSteps[0].percent}% of the working weight or the empty bar, with ${lightSetReps.more} repetitions more than the top of the plan, up to ${lightSetReps.most}. Not for workouts in rounds. The member can skip it.`,
-      stretching: 'Long stretches come at the end, 10–30 seconds each, on 2–3 days a week.',
+      stretching: 'At the end come a slow walk and stretches for the muscles that worked, 20 seconds for each side. From 65 they are held 30 seconds for each side.',
     } },
     hiit: { title: 'HIIT', rules: {
       round: `A round is 4 moves of ${MOVE_SECONDS} seconds each, work and rest together. ${ROUND_REST} seconds of rest between rounds.`,
