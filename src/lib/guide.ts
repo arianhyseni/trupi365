@@ -32,10 +32,12 @@ function choose<Id extends string>(moves: Record<Id, GuideMove>, ids: Id[], coun
 }
 
 /** One move, in two pieces when something changes halfway. */
-function pieces(part: Segment['part'], kind: Segment['kind'], id: string, { name, how, halves, balance }: GuideMove, seconds: number, senior: boolean): Segment[] {
+function pieces(part: Segment['part'], kind: Segment['kind'], id: string, { name, how, halves, secondFigure, balance }: GuideMove, seconds: number, senior: boolean): Segment[] {
   const words = balance && senior ? `${how} ${t('Qëndro pranë një muri ose karrigeje.')}` : how;
   const piece = { part, kind, id, name, how: words };
-  return halves ? halves.map((note) => ({ ...piece, seconds: seconds / 2, note })) : [{ ...piece, seconds }];
+  if (!halves) return [{ ...piece, seconds }];
+  const half = { ...piece, seconds: seconds / 2 };
+  return [{ ...half, note: halves[0] }, { ...half, note: halves[1], ...(secondFigure ? { figure: secondFigure } : { otherSide: true as const }) }];
 }
 
 export function warmUpTimeline(minutes: number, day: Day, member: Member, gym: boolean): Segment[] {

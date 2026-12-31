@@ -35,6 +35,13 @@ describe('warm-up and cool-down', () => {
     expect(names(coolDownTimeline(5, 'legs', { sore: ['knees'], senior: false }))).toEqual(['march', 'stretchHamstring', 'stretchGluteal', 'stretchCalf', 'stretchChest', 'stretchBack', 'stretchShoulder']);
   });
 
+  it('show the other side of the body for the second half', () => {
+    const [first, second] = coolDownTimeline(1, 'legs', well).slice(1);
+    expect([first.otherSide, second.otherSide]).toEqual([undefined, true]);
+    const circles = warmUpTimeline(3, 'upper', well, false).filter((s) => s.id === 'armCircles');
+    expect(circles.map((s) => s.figure)).toEqual([undefined, 'armCirclesBack']);
+  });
+
   it('hold each side 20 seconds, and 30 from 65', () => {
     const calves = (senior: boolean) => coolDownTimeline(5, 'legs', { sore: [], senior }).filter((s) => s.id === 'stretchCalf').map((s) => s.seconds);
     expect(calves(false)).toEqual([20, 20]);

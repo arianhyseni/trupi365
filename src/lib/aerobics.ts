@@ -183,6 +183,10 @@ export interface Segment {
   kind: 'step' | 'exercise' | 'rest' | 'stretch';
   /** The step or exercise, for its figure. */
   id?: string;
+  /** Another figure than the one of the id. */
+  figure?: string;
+  /** The figure shows the other side of the body. */
+  otherSide?: true;
   name: string;
   how: string;
   /** Beats a minute. Without it, there is no beat. */

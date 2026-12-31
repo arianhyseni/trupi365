@@ -846,6 +846,7 @@ const figures = {
   'Mblidh': 'Close',
   'Prapa': 'Back',
   'Ulu dhe mbaje': 'Sit and hold',
+  'Rrotullohu': 'Turn',
   'Mbaje': 'Hold',
   'Lart dhe mbaje': 'Up and hold',
   'Rrotullo': 'Rotate',

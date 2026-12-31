@@ -52,6 +52,10 @@ export function figure(file: string, tempo: Tempo, phases: [string, string]): Fi
 const lower = seconds(2.4, 0.4, 1.3, 0.6);
 const lift = seconds(1.3, 0.6, 2.2, 0.5);
 
+// A stretch is held, so the figure stays there most of the time.
+const stretch = seconds(2, 7, 1.6, 0.6);
+const held: [string, string] = [t('Mbaje'), t('Kthehu')];
+
 const withMotion = (file: string, { tempo, phases, ...rest }: (typeof motions)[keyof typeof motions]): Figure => ({ ...figure(file, tempo, phases), ...rest });
 
 const fromLibrary = Object.fromEntries(Object.entries<MoreExercise>(moreExercises).map(([id, { english, motion }]) => {
@@ -101,6 +105,24 @@ const all: Partial<Record<string, Figure>> = {
   sidePlank: figure('side-plank', seconds(1.7, 0.15, 1.9, 0.15), [t('Mbaje'), t('Mbaje')]),
   deadBug: figure('dead-bug', seconds(3.4, 0.5, 3.4, 0.5), [t('Ndërro'), t('Ndërro')]),
   birdDog: figure('bird-dog', seconds(3.4, 0.5, 3.4, 0.5), [t('Ndërro'), t('Ndërro')]),
+  // Before and after a workout, see warmUpCoolDown.ts. The trainer has not checked these figures yet.
+  halfSquat: figure('half-squat', seconds(1.9, 0.3, 1.5, 0.4), [t('Poshtë'), t('Lart')]),
+  hipHinge: figure('hip-hinge', seconds(2.1, 0.3, 1.6, 0.4), [t('Poshtë'), t('Lart')]),
+  legSwing: figure('leg-swing', seconds(1.1, 0.05, 1.1, 0.05), [t('Përpara'), t('Prapa')]),
+  // These go round, so there is no way back.
+  armCircles: { ...figure('arm-circles', seconds(3.6, 0, 0, 0), [t('Përpara'), t('Përpara')]), sharp: true },
+  armCirclesBack: { ...figure('arm-circles', seconds(0, 0, 3.6, 0), [t('Prapa'), t('Prapa')]), sharp: true },
+  armOpening: figure('arm-opening', seconds(1.4, 0.2, 1.4, 0.2), [t('Mblidh'), t('Hap')]),
+  trunkRotation: figure('trunk-rotation', seconds(1.7, 0.1, 1.7, 0.1), [t('Rrotullohu'), t('Rrotullohu')]),
+  stretchQuadriceps: figure('stretch-quadriceps', stretch, held),
+  stretchHamstring: figure('stretch-hamstring', stretch, held),
+  stretchGluteal: figure('stretch-gluteal', stretch, held),
+  stretchCalf: figure('stretch-calf', stretch, held),
+  stretchHipFlexor: figure('stretch-hip-flexor', stretch, held),
+  stretchChest: figure('stretch-chest', stretch, held),
+  stretchBack: figure('stretch-back', stretch, held),
+  stretchShoulder: figure('stretch-shoulder', stretch, held),
+  stretchTriceps: figure('stretch-triceps', stretch, held),
   // The step from aerobics, faster. It goes round, so there is no way back.
   march: { ...figure('aerobics-march', seconds(0.8, 0, 0, 0), [t('Me ritëm'), t('Me ritëm')]), sharp: true },
 };

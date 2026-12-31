@@ -15,6 +15,8 @@ export interface GuideMove {
   avoid: SoreArea[];
   /** What changes halfway, for example the leg. Without it, the move goes on to the end. */
   halves?: [string, string];
+  /** The figure of the second half. Without one, the figure turns to the other side. */
+  secondFigure?: string;
   /** Not from 65. */
   notForSeniors?: true;
   /** Done standing on one leg, so older members stay near a wall. */
@@ -31,7 +33,7 @@ export const warmUpMoves = {
   hipHinge: { name: t('Përkulje nga ijet pa peshë'), how: t('Çoji ijet prapa, me shpinën drejt dhe gjunjët pak të përkulur. Pastaj ngrihu.'), avoid: ['back', 'hips'] },
   legCurlStep: step(lowSteps.legCurlStep),
   legSwing: { name: t('Lëkundje e këmbës para e prapa'), how: t('Mbahu te muri dhe lëkunde këmbën pak para e prapa.'), avoid: ['back', 'hips'], halves: legs, balance: true },
-  armCircles: { name: t('Rrotullim i krahëve'), how: t('Bëj rrathë të mëdhenj e të ngadaltë me krahë.'), avoid: ['shoulders', 'neck'], halves: [t('Përpara'), t('Tani prapa')] },
+  armCircles: { name: t('Rrotullim i krahëve'), how: t('Bëj rrathë të mëdhenj e të ngadaltë me krahë.'), avoid: ['shoulders', 'neck'], halves: [t('Përpara'), t('Tani prapa')], secondFigure: 'armCirclesBack' },
   wallPushUp: { name: programExercises.wallPushUp.name, how: t('Vendosi duart në mur, afroje gjoksin ngadalë dhe shtyj.'), avoid: ['shoulders', 'wrists'] },
   armOpening: { name: t('Hapje e krahëve anash'), how: t('Hapi krahët gjerë, pastaj kryqëzoji para gjoksit.'), avoid: ['shoulders'] },
   trunkRotation: { name: t('Rrotullim i trupit'), how: t('Në këmbë, rrotullohu majtas e djathtas me krahë të lirshëm. Ijet rrinë në vend.'), avoid: ['back'] },

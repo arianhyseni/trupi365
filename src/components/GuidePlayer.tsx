@@ -61,7 +61,7 @@ export function GuidePlayer({ name, about, segments, sex, hue, skipLabel, onEnd 
       </div>
       <div className={hasFigure ? 'training__columns' : 'training__columns lesson--text'}>
         {moves && <ClassFigure id={segment.id!} name={segment.name} beats={(inside * STEP_SPEED) / 60} soon={next?.id ? [next.id] : []} hue={hue} />}
-        {hasFigure && !moves && <ExerciseFigure id={segment.id!} name={segment.name} sex={sex} hue={hue} />}
+        {hasFigure && !moves && <ExerciseFigure id={segment.figure ?? segment.id!} name={segment.name} sex={sex} hue={hue} otherSide={segment.otherSide} />}
         <div className="training__work">
           {started ? (
             <>
@@ -84,12 +84,14 @@ export function GuidePlayer({ name, about, segments, sex, hue, skipLabel, onEnd 
           )}
           <div className="training__buttons lesson__go">
             <button type="button" className="button button--accent button--big" onClick={() => setRunning(!running)}>{running ? t('Pauzë') : started ? t('Vazhdo') : t('Fillo')}</button>
+            {/* Within reach before it starts. After that, the way on to the next move is what members need more. */}
+            {!started && <button type="button" className="button button--quiet" onClick={() => onEnd('skipped')}>{skipLabel}</button>}
           </div>
           <div className="form__buttons">
             {started && <button type="button" className="button button--quiet" onClick={back}>{t('Prapa')}</button>}
             {started && <button type="button" className="button button--quiet" onClick={() => jump(start + segment.seconds)}>{t('Tjetra')}</button>}
             <button type="button" className="button button--quiet lesson__sound" onClick={() => { setChoosing({ wasRunning: running }); setRunning(false); }}>{t('Zëri')}</button>
-            <button type="button" className="button button--quiet" onClick={() => onEnd('skipped')}>{skipLabel}</button>
+            {started && <button type="button" className="button button--quiet" onClick={() => onEnd('skipped')}>{skipLabel}</button>}
           </div>
           <StopSigns />
         </div>

@@ -33,6 +33,10 @@ An exercise gets its own page when it has an entry in `src/data/exerciseDetails.
 
 Exercises lifted with a weight show when to breathe (`src/components/Rhythm.tsx`). Members don't see seconds, because the trainer says nobody follows them. `src/data/liftRhythm.ts` has the seconds and the exercises, each with what its figure does first, and the figures move in that rhythm. A new exercise with a weight needs a place there, or on the list of exceptions in `liftRhythm.test.ts`.
 
+## Warm-up and stretches
+
+Every workout opens with a warm-up and ends with stretches. The moves, times and lists are in `src/data/warmUpCoolDown.ts`, approved by the trainer, and `src/lib/guide.ts` picks them by the half of the body the workout trains, by pain and by age. `GuidePlayer.tsx` leads both. The warm-up shows in `TrainingPage.tsx` before the first exercise. The workout is saved first, and then `StretchPage.tsx` opens. Both can be skipped and neither counts as sets. For the second leg or arm the figure turns to the other side. Aerobics and HIIT classes have their own warm-up and cool-down, with the same figures for the long stretches.
+
 ## Landing a jump
 
 Jumps done one at a time show how to land: softly, with the knees in line with the toes (`src/components/Landing.tsx`). The trainer wants no pause after the landing. `src/data/landing.ts` lists the jumps. A new jump needs a place there, or on the list of exceptions in `landing.test.ts`.
