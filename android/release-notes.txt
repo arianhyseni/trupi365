@@ -1,3 +1,5 @@
-Figurat e ushtrimeve nuk dridhen më:
-• Gjetëm shkakun: figura errësohej dhe zbardhej shumë herë në sekondë
-• Tani ngjyra e saj mbetet e njëjtë gjatë gjithë lëvizjes
+E re: programi i vrapimit
+• Nga zero në 5 km, për fillestarë: 9 javë, 3 vrapime në javë.
+• Një orë me tinguj të tregon kur të vraposh dhe kur të ecësh.
+• Në fund vjen vrapimi yt i parë 5 km.
+• E gjen te "Java ime", nëse vrapimi është i përshtatshëm për ty.

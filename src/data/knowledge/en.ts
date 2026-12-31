@@ -5,6 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
+import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
@@ -86,6 +87,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       advanced: 'Advanced: also running. Once a week a harder run or ride at 7–8 out of 10, or a HIIT class without jumps.',
       hard: 'The hard day is never beside a leg day, and 48 hours from another HIIT class. HIIT and functional training members get nothing hard on top.',
       running: `Running: under ${SENIOR_AGE}, BMI under ${LOW_IMPACT_BMI}, no sore knees, hips, ankles or back. It starts at 20 minutes, and the longest run grows by at most 10%.`,
+      runPlan: `Running program, from zero to 5 km: ${runWeeks.length} weeks, ${RUNS_A_WEEK} runs a week, with at least one day of rest between them. It starts with 1 minute of running and 1:30 of walking, eight times, and reaches 30 minutes of running without a stop in the last week. Then comes the goal: 5 km at your own pace, with walking when needed and no time to reach. Every run opens and closes with ${WALK_MINUTES} minutes of walking. It is a choice, also for beginners after the easy weeks. The limits for running above apply, and it is not for the first year after a birth or with a doctor’s yes.`,
       goal: 'For strength and muscle, cycling and walking come before running. To lose weight, the minutes follow the walking goal, and hard minutes count double.',
       birth: 'First year after a birth: only walking and gentle aerobics. In pregnancy, or without a needed doctor’s yes, nothing is offered.',
     } },
@@ -181,6 +183,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       ['NASM on intervals: rest and classes a week for beginners', 'https://www.nasm.org/resource-center/blog/training/hiit-programming-a-trainers-guide-to-building-effective-intervals'],
       ['ACSM music speed for exercise', 'https://www.acsm.org/wp-content/uploads/2025/02/Music-Tempo-Guidelines-for-Exercise-PDF.pdf'],
       ['A review of functional training', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7728805/'],
+      ['NHS, the Couch to 5K plan: the weeks of the running program', 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan'],
     ],
     books: [
       'NSCA Essentials of Personal Training, 2nd edition: repetitions and rest by goal, adding weight, easier weeks, jumps',

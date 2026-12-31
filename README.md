@@ -49,6 +49,10 @@ Jumps done one at a time show how to land: softly, with the knees in line with t
 
 The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
 
+## The running program
+
+`/vrapimi` leads beginners from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K, and then to 5 km. `src/lib/runPlan.ts` has the runs, who may do it, and the days of rest. It is a choice on "Java ime", for the members who may also walk with faster minutes (`mayTryFaster` in `src/lib/restDay.ts`). `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. Step 28 is the 5 km: it has no clock, and the member writes down the minutes on `/vrapimi`. A run that was stopped early has no `step`, so the same one comes again.
+
 ## Languages
 
 The site is in Albanian, and in English under `/en`. The address decides the language when the page loads (`src/i18n/index.ts`). The language button keeps the choice on the device, and on the account for emails.

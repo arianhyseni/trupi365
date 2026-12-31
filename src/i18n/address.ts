@@ -5,7 +5,7 @@ import { lang, type Language } from './index';
 
 // Pages, links and the router only know the Albanian addresses. The English ones exist only in the address bar.
 /** Names in the ?query. */
-const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle', shtese: 'extra', muaji: 'month' };
+const names = { sporti: 'sport', mosha: 'age', data: 'date', faqja: 'page', kerko: 'search', gjendja: 'status', qellimi: 'goal', vendi: 'place', ditet: 'days', lloji: 'style', pjesa: 'part', minuta: 'minutes', muskuli: 'muscle', shtese: 'extra', muaji: 'month', vrapimi: 'run' };
 /** Parts of a page, after the #. */
 const parts = { sporti: 'sport', si: 'how', une: 'me', java: 'week', shendeti: 'health', llogaria: 'account', kujtesa: 'reminders', ora: 'watch', pjese: 'part' };
 

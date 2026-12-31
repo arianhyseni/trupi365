@@ -2,7 +2,7 @@ import type { IconName } from '../components/Icon';
 import { t } from '../i18n';
 
 /** Every page with a look of its own. Its colors are in posters.css, under "Colors". */
-export type PageName = 'week' | 'calendar' | 'progress' | 'exercises' | 'food' | 'sleep' | 'year' | 'own' | 'timer' | 'travel' | 'test' | 'chat' | 'firstDay' | 'profile' | 'account' | 'join' | 'legal' | 'admin';
+export type PageName = 'week' | 'calendar' | 'progress' | 'exercises' | 'food' | 'sleep' | 'year' | 'own' | 'timer' | 'travel' | 'test' | 'chat' | 'firstDay' | 'run' | 'profile' | 'account' | 'join' | 'legal' | 'admin';
 
 export interface PageLink {
   page: PageName;
@@ -25,6 +25,7 @@ export const pages = {
   test: { page: 'test', name: t('Testi'), to: '/testi', icon: 'test' },
   chat: { page: 'chat', name: t('Na shkruaj'), to: '/mesazhet', icon: 'chat' },
   firstDay: { page: 'firstDay', name: t('Dita e parë në palestër'), to: '/dita-e-pare', icon: 'week' },
+  run: { page: 'run', name: t('Vrapimi'), to: '/vrapimi', icon: 'week' },
   profile: { page: 'profile', name: t('Profili im'), to: '/profili', icon: 'person' },
   signIn: { page: 'account', name: t('Hyr'), to: '/hyr', icon: 'person' },
   join: { page: 'join', name: t('Regjistrohu falas'), to: '/regjistrohu', icon: 'program' },
@@ -32,7 +33,7 @@ export const pages = {
 
 /** Pages whose address is not in the list above. */
 const others: Record<string, PageName> = {
-  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/ecja': 'week', '/admin': 'admin', '/forca': 'own',
+  '/stervitja': 'week', '/ora-hiit': 'week', '/ora-e-aerobise': 'week', '/ecja': 'week', '/vrapo': 'run', '/admin': 'admin', '/forca': 'own',
   '/konfirmo': 'account', '/harrova-fjalekalimin': 'account', '/fjalekalim-i-ri': 'account',
   '/privatesia': 'legal', '/kushtet': 'legal', '/fshi-llogarine': 'legal',
 };
@@ -44,4 +45,4 @@ export function pageOf(pathname: string): PageName | undefined {
 }
 
 /** While someone trains or answers the questions, no menu lies over the page on a phone. */
-export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/ecja', '/fillimi'].includes(pathname) || pathname.endsWith('/zgjatjet');
+export const isFocused = (pathname: string) => ['/stervitja', '/ora-hiit', '/ora-e-aerobise', '/ecja', '/vrapo', '/fillimi'].includes(pathname) || pathname.endsWith('/zgjatjet');

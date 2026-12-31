@@ -1,13 +1,12 @@
 import type { Profile, SavedHealth } from '../account/options';
 import { FASTER_WALK, activityOf } from '../data/activities';
-import { LOW_IMPACT_BMI } from '../data/fitnessProgram';
 import { workoutName } from '../data/plans';
 import { t } from '../i18n';
 import type { Segment } from './aerobics';
 import { addDays } from './date';
 import { stageOf } from './program';
 import type { Training } from './progress';
-import { bmiOf, mayRun } from './restDay';
+import { mayTryFaster } from './restDay';
 
 // From NASM Essentials of Personal Fitness Training, 6th edition, pages 215 to 217. The trainer still has to check the numbers.
 
@@ -22,11 +21,9 @@ const LIMITS = [15, 60] as const;
 
 /** Whether the walk of a rest day may have faster minutes: "rest" on the day of one and the day after, when the next walk is a normal one. */
 export function fasterWalk(profile: Profile, health: SavedHealth | null, training: Training, date = training.today): 'yes' | 'rest' | 'no' {
-  // The rules for pain, a birth, a doctor's yes, age and weight keep these members at a steady pace.
-  if (!health || health.pregnancy || health.recent_birth || health.needs_doctor || !mayRun(health)) return 'no';
-  if (profile.birth_year === null || bmiOf(profile) >= LOW_IMPACT_BMI) return 'no';
-  const { easy, gentle, senior, tired, easierWeek } = stageOf(profile, health, training);
-  if (easy || gentle || senior || tired || easierWeek) return 'no';
+  if (!mayTryFaster(profile, health, training)) return 'no';
+  const { tired, easierWeek } = stageOf(profile, health, training);
+  if (tired || easierWeek) return 'no';
   const from = addDays(date, -1);
   return training.workouts.some((w) => w.performed_on >= from && w.performed_on <= date && w.exercises.some((e) => e.id === FASTER_WALK)) ? 'rest' : 'yes';
 }

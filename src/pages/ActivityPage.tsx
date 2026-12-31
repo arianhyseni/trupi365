@@ -72,6 +72,7 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
   const navigate = useNavigate();
   const [id] = useState(() => saved?.id ?? crypto.randomUUID());
   const before = saved?.exercises[0].sets[0];
+  const step = saved?.exercises[0].step;
   const [date, setDate] = useState<string | null>(first);
   const [minutes, setMinutes] = useState(saved ? String(Math.round((before?.seconds ?? 0) / 60)) : '');
   const [km, setKm] = useState(before?.meters ? formatNumber(before.meters / 1000) : '');
@@ -83,7 +84,7 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
   const save = useSubmit(async () => {
     if (!date || time === null) return;
     const set = { seconds: time * 60, ...(far !== null && { meters: Math.round(far * 1000) }) };
-    await saveWorkout({ id, name: nameToSave(name), performed_on: date, minutes: time, exercises: [{ id: activity.id, name, kind: 'clock', perSide: false, sets: [set] }] });
+    await saveWorkout({ id, name: nameToSave(name), performed_on: date, minutes: time, exercises: [{ id: activity.id, name, kind: 'clock', perSide: false, ...(step && { step }), sets: [set] }] });
     navigate('/kalendari', { state: { saved: name, month: date } });
   });
   const remove = useSubmit(async () => {
