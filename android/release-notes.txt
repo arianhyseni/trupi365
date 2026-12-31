@@ -1,3 +1,6 @@
-Figurat e ushtrimeve nuk dridhen më:
-• Ndriçimi i figurave mbetet i qetë gjatë gjithë lëvizjes
-• Aplikacioni zë përsëri më shumë vend, derisa të gjejmë një mënyrë më të lehtë
+Çdo stërvitje tani fillon me ngrohje dhe mbaron me zgjatje:
+• Ngrohje 2 deri 5 minuta, me lëvizje sipas stërvitjes së ditës.
+• Pasi e ruan stërvitjen, ec ngadalë dhe zgjati muskujt që punuan.
+• 15 figura të reja 3D që tregojnë çdo lëvizje.
+• Nëse ke dhimbje diku, aplikacioni zgjedh lëvizje të tjera.
+Të dyja pjesët mund t'i kalosh.
