@@ -2647,6 +2647,66 @@ const firstDay = {
   'Shko te java ime': 'Go to my week',
 };
 
+// The program from walking to 5 km
+const run5k = {
+  '5 km në 8 javë': '5 km in 8 weeks',
+  'Java {week}, vrapimi {number}': 'Week {week}, run {number}',
+  'Java {week}, vrapimi {number} nga {runs}': 'Week {week}, run {number} of {runs}',
+  'E mbarove programin. Bravo!': 'You finished the program. Well done!',
+  'vrapime të bëra': 'runs done',
+  'në {minutes} minuta': 'in {minutes} minutes',
+  'Rruga deri te 5 km': 'The way to 5 km',
+  'Minutat më të gjata pa ndalur, çdo javë.': 'The longest run without a stop each week, in minutes.',
+  'Java {number}: {done} nga {runs} vrapime.': 'Week {number}: {done} of {runs} runs.',
+  'Sa shpejt të vrapoj?': 'How fast should I run?',
+  'Ngadalë. Duhet të mund të flasësh gjatë vrapimit. Ec sa herë të duash dhe mos u nxito për kohën.': 'Slowly. You should be able to talk while you run. Walk whenever you like, and don\'t worry about the time.',
+  'Në cilat ditë?': 'On which days?',
+  'Tri herë në javë, me të paktën një ditë pushim mes tyre. Më mirë në ditët pa stërvitje. Nëse bien në të njëjtën ditë, vrapo pas stërvitjes.': 'Three times a week, with at least one day of rest in between. Days without a workout are best. If both fall on the same day, run after the workout.',
+  'Java ishte e rëndë?': 'Was the week hard?',
+  'Ec më shumë dhe vrapo më ngadalë. Nga java 2 mund ta përsëritësh javën e kaluar.': 'Walk more and run more slowly. From week 2 you can repeat the week before.',
+  'Përsërite. Programi vazhdon nga aty, dhe 5 km vijnë një javë më vonë.': 'Repeat it. The program goes on from there, and the 5 km come a week later.',
+  'Përsërit javën {week}': 'Repeat week {week}',
+  'Vrapo {run} minuta pa ndalur': 'Run for {run} minutes without stopping',
+  '{times} herë: vrapo 1 minutë, ec {walk}': '{times} times: run 1 minute, walk {walk}',
+  '{times} herë: vrapo {run} minuta, ec {walk}': '{times} times: run {run} minutes, walk {walk}',
+  '{minutes} minuta gjithsej, me {walk} minuta ecje në fillim dhe në fund.': '{minutes} minutes in all, with a {walk} minute walk at the start and at the end.',
+  'Do ta nisësh përsëri?': 'Want to start again?',
+  'Vrapo 5 km': 'Run 5 km',
+  'Zgjidh një rrugë të sheshtë 5 km, të matur në hartë, ose shiritin e vrapimit.': 'Choose a flat 5 km route, measured on a map, or a treadmill.',
+  'Ec {minutes} minuta, pastaj vrapo ngadalë.': 'Walk for {minutes} minutes, then run slowly.',
+  'Ec sa herë të duash. Koha nuk ka rëndësi.': 'Walk whenever you like. The time doesn\'t matter.',
+  'Kaluan 4 javë pa vrapuar, prandaj nis nga java 1.': 'You haven\'t run for 4 weeks, so you start from week 1.',
+  'Kaluan 2 javë pa vrapuar, prandaj kthehesh një javë prapa.': 'You haven\'t run for 2 weeks, so you go back one week.',
+  'I vrapova 5 km': 'I ran 5 km',
+  'Fillo vrapimin': 'Start the run',
+  'E bëra pa telefon': 'I did it without my phone',
+  'Vrapimi hapet pas javëve të lehta. Tani je në javën {week} nga {weeks}.': 'Running opens after your easy weeks. You are in week {week} of {weeks}.',
+  'Dy stërvitjet e fundit ishin të rënda. Sot pusho nga vrapimi.': 'Your last two workouts were hard. Take a rest from running today.',
+  'Kjo është javë më e lehtë në programin tënd. Vrapimi vazhdon javën tjetër.': 'This is an easier week in your program. Running goes on next week.',
+  'Tani pusho. Vrapimi tjetër: {day}.': 'Rest now. Next run: {day}.',
+  'Sa minuta të deshën?': 'How many minutes did it take?',
+  'Ta shënojmë si të bërë?': 'Mark it as done?',
+  'Po, e bëra': 'Yes, I did it',
+  'Vrapimi': 'The run',
+  'Nis me ecje': 'Start with a walk',
+  'Ec gjithnjë e më shpejt. Trupi ngrohet pak nga pak.': 'Walk faster and faster. Your body warms up little by little.',
+  'Vrapo ngadalë': 'Run slowly',
+  'Aq ngadalë sa të mund të flasësh. Nëse nuk mundesh, ec pak.': 'Slowly enough to talk. If you can\'t, walk for a bit.',
+  'Vrapimi {number} nga {times}': 'Run {number} of {times}',
+  'Ec': 'Walk',
+  'Merr frymë dhe lësho supet.': 'Breathe and relax your shoulders.',
+  'Mbaro me ecje': 'Finish with a walk',
+  'Bravo, e mbarove vrapimin': 'Well done, you finished the run',
+  'Vrapimi ishte shumë i shkurtër për ta ruajtur.': 'The run was too short to save.',
+  'Mbaro vrapimin': 'Finish the run',
+  'Vazhdo vrapimin': 'Continue the run',
+  'Ta mbarojmë vrapimin këtu?': 'Finish the run here?',
+  'Ruaje vrapimin': 'Save the run',
+  'Mbaje ekranin hapur. Tre tinguj të shkurtër para vrapimit, një tingull kur fillon ecja.': 'Keep the screen on. Three short sounds come before you run, one sound tells you to walk.',
+  'Pusho të paktën një ditë para vrapimit tjetër.': 'Rest for at least one day before the next run.',
+  'E ndale herët, prandaj ky vrapim vjen përsëri herën tjetër.': 'You stopped early, so this run comes again next time.',
+};
+
 /** The texts by the part of the site they are in, for the admin page "Fjalët". */
 // Workouts from a watch
 const watch = {
@@ -2735,7 +2795,7 @@ const warmUp = {
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, yourProgram, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, run5k, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp,
 };
 
 export const en = {
@@ -2770,6 +2830,7 @@ export const en = {
   ...afterWorkout,
   ...travel,
   ...firstDay,
+  ...run5k,
   ...ownProgram,
   ...programs,
   ...sleep,

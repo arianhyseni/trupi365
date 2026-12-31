@@ -20,11 +20,13 @@ export const FINISH_MINUTES = 5;
 /** The shortest and the longest walk that a rest day offers. */
 const LIMITS = [15, 60] as const;
 
+/** The rules for pain, a birth, a doctor's yes, age and weight keep the other members at a steady walk. */
+export const mayGoFaster = (profile: Profile, health: SavedHealth | null): health is SavedHealth =>
+  health !== null && !health.pregnancy && !health.recent_birth && !health.needs_doctor && mayRun(health) && profile.birth_year !== null && bmiOf(profile) < LOW_IMPACT_BMI;
+
 /** Whether the walk of a rest day may have faster minutes: "rest" on the day of one and the day after, when the next walk is a normal one. */
 export function fasterWalk(profile: Profile, health: SavedHealth | null, training: Training, date = training.today): 'yes' | 'rest' | 'no' {
-  // The rules for pain, a birth, a doctor's yes, age and weight keep these members at a steady pace.
-  if (!health || health.pregnancy || health.recent_birth || health.needs_doctor || !mayRun(health)) return 'no';
-  if (profile.birth_year === null || bmiOf(profile) >= LOW_IMPACT_BMI) return 'no';
+  if (!mayGoFaster(profile, health)) return 'no';
   const { easy, gentle, senior, tired, easierWeek } = stageOf(profile, health, training);
   if (easy || gentle || senior || tired || easierWeek) return 'no';
   const from = addDays(date, -1);

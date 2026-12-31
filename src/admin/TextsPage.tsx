@@ -52,6 +52,7 @@ const partNames: Record<Part, string> = {
   dates: t('Ditët dhe muajt'),
   travel: t('Stërvitja në udhëtim'),
   firstDay: t('Dita e parë në palestër'),
+  run5k: t('5 km në 8 javë'),
   aerobics: t('Aerobi dhe zgjatje'),
   hiit: t('HIIT'),
   library: t('Biblioteka e ushtrimeve'),

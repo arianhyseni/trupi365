@@ -3,7 +3,7 @@ import { Navigate, useSearchParams } from 'react-router';
 import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
-import { ClassPlayer } from '../components/ClassPlayer';
+import { ClassPlayer, type Outside } from '../components/ClassPlayer';
 import { LoadProblem } from '../components/LoadProblem';
 import { FASTER_WALK } from '../data/activities';
 import { sportLooks } from '../data/sportLooks';
@@ -31,12 +31,20 @@ export function WalkPage() {
 
 const partNames = { warmUp: t('Fillimi'), intervals: t('1 minutë shpejt, 3 lehtë'), coolDown: t('Fundi') };
 
+const outside: Outside = {
+  words: {
+    done: t('Bravo, e mbarove ecjen'), short: t('Ecja ishte shumë e shkurtër për ta ruajtur.'), stop: t('Mbaro ecjen'), goOn: t('Vazhdo ecjen'), sure: t('Ta mbarojmë ecjen këtu?'), save: t('Ruaje ecjen'),
+    sounds: t('Mbaje ekranin hapur. Tre tinguj të shkurtër para minutës së shpejtë, një tingull kur ngadalëson.'),
+  },
+  next: () => t('Herën tjetër ec me ritëm të njëjtë. Pastaj bëje përsëri kështu.'),
+};
+
 function Walk({ minutes, profile }: { minutes: number; profile: Profile }) {
   const segments = useMemo(() => walkTimeline(minutes), [minutes]);
   const name = fasterWalkName();
   return (
     <ClassPlayer
-      walk name={name} segments={segments} groups={[]} partNames={partNames} sex={profile.sex} hue={sportLooks[profile.sport ?? 'fitness'].hue}
+      outside={outside} name={name} segments={segments} groups={[]} partNames={partNames} sex={profile.sex} hue={sportLooks[profile.sport ?? 'fitness'].hue}
       log={[{ plan: { id: FASTER_WALK, name, kind: 'clock', optionalWeight: false, perSide: false, target: `${minutes}\u00a0min`, preset: { seconds: minutes * 60 }, rest: 0, sets: 1 }, parts: ['warmUp', 'intervals', 'coolDown'] }]}
     />
   );

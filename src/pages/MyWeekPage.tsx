@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import plate from '../assets/bar/plate.webp';
@@ -32,6 +32,7 @@ import { PicLink } from '../components/Pic';
 import { Poster } from '../components/Poster';
 import { restChoices } from '../components/RestDay';
 import { WalkDay } from '../components/WalkPace';
+import { RunPad } from '../components/RunPad';
 import { SleepPad } from '../components/SleepPad';
 import { WeekView } from '../components/WeekView';
 import { EASY_WEEKS } from '../lib/progress';
@@ -92,10 +93,11 @@ const ChangeExercises = () => <PicLink colors="own" image={plate} size={170} lab
 const titleOf = (profile: Profile) => t('Java jote, {first_name}', { first_name: profile.first_name });
 
 /** Sleep and a new answer from us belong to every week. The way for days away from the usual place, or with little time, needs a program. */
-const DayPads = ({ travel, careful = false }: { travel?: boolean; /** Someone who has to ask a doctor first can't start a workout here. */ careful?: boolean }) => (
+const DayPads = ({ travel, run, careful = false }: { travel?: boolean; /** Whom to offer the program to 5 km. */ run?: ComponentProps<typeof RunPad>; /** Someone who has to ask a doctor first can't start a workout here. */ careful?: boolean }) => (
   <>
     {!careful && <FreeWorkoutPic />}
     <PicLink colors="calendar" image={mat} size={200} label={t('Shëno')} title={t('Ecje, vrapim ose tjetër')} to="/kalendari/aktivitet" />
+    {run && <RunPad {...run} />}
     <SleepPad />
     {travel && <PicLink colors="travel" image={suitcase} size={220} label={t('Pak kohë')} title={t('Udhëtoj ose kam pak kohë')} to="/udhetim" />}
     <MessagesPad />
@@ -159,7 +161,7 @@ function AerobicsWeek({ profile, health, lastTest, reload, settings, make }: Own
           ? <WalkDay minutes={lesson.minutes} />
           : <ClassPlan lesson={lesson} floor={workout.exercises.filter((e) => e.sets > 0)} />)}
         summary={<WeekSummary minutes={weeklyMinutes(lesson, days)} advice={stage.afterBirth ? cardioAdvice(stage, profile) : walkingAdvice(lesson, days)} />}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{lesson.floor.length > 0 && <ChangeExercises />}{settings}</>}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel run={{ profile, health, workouts: history.workouts }} />} make={make} offer={<TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} />} settings={<><ChangeDays profile={profile} reload={reload} />{lesson.floor.length > 0 && <ChangeExercises />}{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {health?.needs_doctor && <p>{t('Ke konfirmuar se mjeku është pajtuar. Programi yt fillon në nivelin fillestar.')}</p>}
@@ -192,7 +194,7 @@ function HiitWeek({ profile, health, lastTest, reload, settings, make }: OwnWeek
           ? <ClassLink to={`/ora-hiit${lesson.jumps ? '?lloji=plus' : ''}`} />
           : <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />)}
         details={(workout) => (isHiit(workout) ? <HiitPlan lesson={lesson} exercises={workout.exercises} /> : isWalk(workout) ? <WalkDay minutes={profile.minutes} /> : undefined)}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<><PicLink colors="timer" image={stopwatch} size={200} title={t('Kohëmatësi Tabata')} to="/kohematesi" /><DayPads travel /></>} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>} settings={<><ChangeDays profile={profile} reload={reload} />{strength.length > 0 && <ChangeExercises />}{settings}</>}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<><PicLink colors="timer" image={stopwatch} size={200} title={t('Kohëmatësi Tabata')} to="/kohematesi" /><DayPads travel run={{ profile, health, workouts: history.workouts }} /></>} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>} settings={<><ChangeDays profile={profile} reload={reload} />{strength.length > 0 && <ChangeExercises />}{settings}</>}
         notes={<>
           {strength.length > 0 && stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj ditët e forcës kanë një seri më pak te çdo ushtrim.')}</p>}
           {base && <p>{t('Java {week} nga {weeks} me intervale të lehta. Intervalet e forta vijnë pasi trupi të mësohet.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
@@ -222,7 +224,7 @@ function FunctionalWeek({ profile, health, lastTest, reload, settings, make }: O
         advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
         details={(workout) => (isWalk(workout) ? <WalkDay minutes={profile.minutes} /> : <FunctionalPlan workout={workout} />)}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>} settings={<><ChangeDays profile={profile} reload={reload} /><ChangeExercises />{settings}</>}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel run={{ profile, health, workouts: history.workouts }} />} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>} settings={<><ChangeDays profile={profile} reload={reload} /><ChangeExercises />{settings}</>}
         notes={<>
           {stage.easy && <p>{t('Java {week} nga {weeks} të lehta, për ta mësuar trupin me stërvitjen.', { week: stage.week, weeks: EASY_WEEKS })}</p>}
           {stage.tired && <p>{t('Dy stërvitjet e fundit ishin të rënda, prandaj tani ke një seri më pak te çdo ushtrim.')}</p>}
@@ -296,7 +298,7 @@ function FitnessWeek({ profile, health, lastTest, reload, settings, make }: OwnW
       <WeekView sex={profile.sex} days={trainingDaysOf(profile)} workouts={withEdits(fitnessWeek(program.workouts, profile.days_per_week), [profile, health, training])} advice={(workout) => (isWalk(workout) ? AEROBICS_EFFORT : strengthEffort(stage))}
         details={(workout) => (isWalk(workout) ? <WalkDay minutes={profile.minutes} /> : undefined)}
         cardio={cardioAdvice(stage, profile)} rest={rest} start={(workout) => !isWalk(workout) && <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel />} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads travel run={{ profile, health, workouts: history.workouts }} />} make={make} offer={<><FirstDayOffer profile={profile} workouts={history.workouts} /><TestOffer {...{ profile, health, lastTest }} workouts={history.workouts} /></>}
         settings={<><ChangeDays profile={profile} reload={reload} /><ChangeSplit profile={profile} current={program.split} choices={splitChoices(profile, health, training)} reload={reload} /><ChangeExercises />{settings}</>}
         notes={<>
           <p><Rich text="<b>{name}.</b> {info}" values={{ name, info }} /></p>
@@ -332,7 +334,7 @@ function MadeWeek({ profile, health, own, reload, settings }: OwnWeek & { own: O
     <>
       {notices}
       <WeekView own sex={profile.sex} days={days} workouts={workouts} advice={strengthEffort(stage)} cardio={cardioAdvice(stage, profile)} rest={rest} start={(workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} />}
-        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads />} offer={<FirstDayOffer profile={profile} workouts={history.workouts} />} settings={change} make={<PlanNow own={own} careful={stage.careful} reload={reload} />}
+        title={titleOf(profile)} from={profile.program_from} trained={history.workouts} pads={<DayPads run={{ profile, health, workouts: history.workouts }} />} offer={<FirstDayOffer profile={profile} workouts={history.workouts} />} settings={change} make={<PlanNow own={own} careful={stage.careful} reload={reload} />}
       />
     </>
   );

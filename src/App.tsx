@@ -80,6 +80,8 @@ const MyExercisesPage = lazyPart(() => import('./pages/MyExercisesPage').then((p
 const PowerliftingPage = lazyPart(() => import('./pages/PowerliftingPage').then((page) => page.PowerliftingPage));
 const OwnProgramPage = lazyPart(() => import('./pages/OwnProgramPage').then((page) => page.OwnProgramPage));
 const TravelPage = lazyPart(() => import('./pages/TravelPage').then((page) => page.TravelPage));
+const RunPage = lazyPart(() => import('./pages/RunPage').then((page) => page.RunPage));
+const GuidedRunPage = lazyPart(() => import('./pages/GuidedRunPage').then((page) => page.GuidedRunPage));
 const FirstDayPage = lazyPart(() => import('./pages/FirstDayPage').then((page) => page.FirstDayPage));
 const HiitPage = lazyPart(() => import('./pages/HiitPage').then((page) => page.HiitPage));
 const StretchPage = lazyPart(() => import('./pages/StretchPage').then((page) => page.StretchPage));
@@ -155,6 +157,8 @@ export function App() {
               <Route path="/dita-e-pare" element={<MembersOnly><FirstDayPage /></MembersOnly>} />
               <Route path="/ora-hiit" element={<MembersOnly><HiitPage /></MembersOnly>} />
               <Route path="/ecja" element={<MembersOnly><WalkPage /></MembersOnly>} />
+              <Route path="/vrapimi" element={<MembersOnly><RunPage /></MembersOnly>} />
+              <Route path="/vrapo" element={<MembersOnly><GuidedRunPage /></MembersOnly>} />
               <Route path="/kohematesi" element={<MembersOnly><TimerPage /></MembersOnly>} />
               <Route path="/ora-e-aerobise" element={<MembersOnly><AerobicsPage /></MembersOnly>} />
               <Route path="/kalendari" element={<MembersOnly><CalendarPage /></MembersOnly>} />

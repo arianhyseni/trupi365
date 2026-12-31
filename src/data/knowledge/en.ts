@@ -5,6 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
+import { BACK_A_WEEK_DAYS, FROM_START_DAYS, RUNS_A_WEEK, WALK_MINUTES, firstRun, runWeeks } from '../../lib/run5k';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
@@ -82,6 +83,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       active: 'Active rest, for everyone: 15–30 minutes of easy walking, cycling or swimming, effort 2–3 out of 10. Only this is offered after two hard workouts, in an easier week, and when it is the only free day.',
       careful: `Careful members get a brisk walk or aerobics without jumps, effort 5–6. These are beginners, those in the easy weeks, from ${SENIOR_AGE}, with a BMI of ${LOW_IMPACT_BMI} or more, with a doctor’s yes, or with missing answers.`,
       fasterWalk: `Walk with faster minutes: ${FAST_MINUTES} minute fast, then ${EASY_MINUTES} easy, with ${SLOW_START} slow minutes at the start and ${FINISH_MINUTES} at the end, inside the minutes of the walk. A choice for members who walk 30 minutes with no trouble 2–3 times a week. It takes turns with the steady walk, never two days in a row. Not for careful members other than beginners, and not with sore knees, hips, ankles or back.`,
+      run5k: `Program to 5 km in 8 weeks, for beginners: ${RUNS_A_WEEK} runs a week, with at least one day of rest between them. It starts with 1 minute of running and 2 of walking, ${firstRun.times} times, and reaches 5 km in week ${runWeeks.length}. Every run has ${WALK_MINUTES} minutes of walking at the start and at the end. After ${BACK_A_WEEK_DAYS} days without a run, one week back. After ${FROM_START_DAYS} days, from the start. Not in the easy weeks, after two hard workouts or in an easier week. Not from ${SENIOR_AGE}, with a BMI of ${LOW_IMPACT_BMI} or more, with a doctor’s yes, in the first year after a birth, or with sore knees, hips, ankles or back.`,
       middle: 'Intermediate: also cycling, or 1 minute of running and 2 minutes of walking in turns. Once a week a HIIT class without jumps.',
       advanced: 'Advanced: also running. Once a week a harder run or ride at 7–8 out of 10, or a HIIT class without jumps.',
       hard: 'The hard day is never beside a leg day, and 48 hours from another HIIT class. HIIT and functional training members get nothing hard on top.',

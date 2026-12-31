@@ -16,6 +16,8 @@ export interface Activity {
 
 /** A walk with a fast minute now and then. */
 export const FASTER_WALK = 'activity-walk-faster';
+/** A run of the program from walking to 5 km. */
+export const RUN_5K = 'activity-run-5k';
 /** Training that a watch recorded and nobody wrote down. */
 export const WATCH_TRAINING = 'activity-watch';
 
@@ -24,6 +26,7 @@ export const activities: Activity[] = [
   { id: 'activity-walk', name: 'Ecje', like: 'treadmillWalk', distance: true },
   { id: FASTER_WALK, name: 'Ecje me ritëm të ndryshuar', like: 'treadmillWalk', distance: true, guided: true },
   { id: 'activity-run', name: 'Vrapim', like: 'buttKicks', distance: true },
+  { id: RUN_5K, name: 'Vrapim për 5 km', like: 'buttKicks', distance: true, guided: true },
   { id: 'activity-bike', name: 'Biçikletë', like: 'bike', distance: true },
   { id: 'activity-hike', name: 'Ecje në mal', like: 'stairClimber', distance: true },
   { id: 'activity-rope', name: 'Kërcim me litar', like: 'jumpRope' },

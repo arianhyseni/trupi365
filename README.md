@@ -49,6 +49,10 @@ Jumps done one at a time show how to land: softly, with the knees in line with t
 
 The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
 
+### From walking to 5 km
+
+`/vrapimi` is a program of 8 weeks with 3 runs each, offered on "Java ime" to members who may run (`src/lib/run5k.ts` has the weeks, the minutes, who may do it and when). A clock at `/vrapo` leads each run. It is saved as the activity `activity-run-5k` with its number in `run`, and the page reads from the saved workouts alone where the member stands, so deleting a run in the calendar takes it back. A run counts from 80% of its time, the last one from 5 km.
+
 ## Languages
 
 The site is in Albanian, and in English under `/en`. The address decides the language when the page loads (`src/i18n/index.ts`). The language button keeps the choice on the device, and on the account for emails.
