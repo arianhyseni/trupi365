@@ -3,14 +3,16 @@ import { Navigate, useSearchParams } from 'react-router';
 import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
+import { Before, TooSore } from '../components/Before';
 import { ClassPlayer } from '../components/ClassPlayer';
 import { LoadProblem } from '../components/LoadProblem';
 import { moves } from '../data/hiitProgram';
 import { extraClassNames } from '../data/plans';
 import { sportLooks } from '../data/sportLooks';
+import { cautionsFor } from '../lib/cautions';
 import { todayIso } from '../lib/date';
 import { buildHiitProgram, hiitTimeline, type HiitClass } from '../lib/hiit';
-import { extraHiit } from '../lib/restDay';
+import { chosenHiit } from '../lib/restDay';
 import { TRAVEL_CLASS } from '../lib/travel';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
@@ -27,8 +29,13 @@ export function HiitPage() {
   if (problem) return <LoadProblem title={t('Orë HIIT')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (account.profile && params.has('shtese')) {
-    const lesson = extraHiit(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
-    return lesson ? <Class lesson={lesson} sex={account.profile.sex} name={t(extraClassNames.hiit)} /> : <Navigate to="/java-ime" replace />;
+    const training = { today: todayIso(), workouts: history.workouts };
+    const lesson = chosenHiit(account.profile, account.health, training);
+    return (
+      <Before title={t('Orë HIIT')} health={account.health} cautions={lesson ? cautionsFor('hiit', account.profile, account.health, training) : []}>
+        {lesson ? <Class lesson={lesson} sex={account.profile.sex} name={t(extraClassNames.hiit)} /> : <TooSore title={t('Orë HIIT')} />}
+      </Before>
+    );
   }
   if (account.profile?.sport !== 'hiit') return <Navigate to="/java-ime" replace />;
   const profile = params.get('minuta') === String(TRAVEL_CLASS) ? { ...account.profile, minutes: TRAVEL_CLASS } as const : account.profile;

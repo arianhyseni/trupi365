@@ -32,8 +32,8 @@ export const workouts = {
   swim: { name: 'Not', exercises: ['free', 'backs', 'kick', 'easy'] },
 } satisfies Record<string, Workout>;
 
-/** Classes on a rest day, for members of another sport. */
-export const extraClassNames = { aerobics: 'Orë aerobie shtesë', hiit: 'Orë HIIT shtesë' } satisfies Record<string, Text>;
+/** Classes and workouts of another sport, on top of the week. */
+export const extraClassNames = { aerobics: 'Orë aerobie shtesë', hiit: 'Orë HIIT shtesë', functional: 'Stërvitje funksionale shtesë' } satisfies Record<string, Text>;
 
 /** A workout that starts empty. The member adds the exercises. */
 export const FREE_NAME: Text = 'Stërvitje e lirë';

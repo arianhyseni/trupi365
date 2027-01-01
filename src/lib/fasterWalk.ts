@@ -1,12 +1,9 @@
-import type { Profile, SavedHealth } from '../account/options';
 import { FASTER_WALK, activityOf } from '../data/activities';
 import { workoutName } from '../data/plans';
 import { t } from '../i18n';
 import type { Segment } from './aerobics';
 import { addDays } from './date';
-import { stageOf } from './program';
 import type { Training } from './progress';
-import { mayTryFaster } from './restDay';
 
 // From NASM Essentials of Personal Fitness Training, 6th edition, pages 215 to 217. The trainer still has to check the numbers.
 
@@ -19,14 +16,9 @@ export const FINISH_MINUTES = 5;
 /** The shortest and the longest walk that a rest day offers. */
 const LIMITS = [15, 60] as const;
 
-/** Whether the walk of a rest day may have faster minutes: "rest" on the day of one and the day after, when the next walk is a normal one. */
-export function fasterWalk(profile: Profile, health: SavedHealth | null, training: Training, date = training.today): 'yes' | 'rest' | 'no' {
-  if (!mayTryFaster(profile, health, training)) return 'no';
-  const { tired, easierWeek } = stageOf(profile, health, training);
-  if (tired || easierWeek) return 'no';
-  const from = addDays(date, -1);
-  return training.workouts.some((w) => w.performed_on >= from && w.performed_on <= date && w.exercises.some((e) => e.id === FASTER_WALK)) ? 'rest' : 'yes';
-}
+/** Whether the next walk may have faster minutes: not on the day of one or the day after, when it is a normal one. */
+export const mayWalkFaster = ({ workouts }: Training, date: string): boolean =>
+  !workouts.some((w) => w.performed_on >= addDays(date, -1) && w.performed_on <= date && w.exercises.some((e) => e.id === FASTER_WALK));
 
 /** The minutes in the address of the page, or null when no rest day offers such a walk. */
 export function walkMinutes(text: string | null): number | null {

@@ -47,11 +47,17 @@ Jumps done one at a time show how to land: softly, with the knees in line with t
 
 ### A walk with faster minutes
 
-The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has who may do it, the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
+The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
+
+## Activities
+
+`/aktivitetet` shows every sport and activity to every member, at every level. Nothing is hidden for health or level: `cautionsFor` in `src/lib/cautions.ts` lists what speaks against an activity today, `src/components/Before.tsx` shows it before the start, and the member decides. Only pregnancy and a missing doctor's yes stop the start (`mustAsk`), like everywhere on the site. What the site offers by itself on a rest day stays stricter. Classes and workouts started here are saved under the names in `extraClassNames`, on top of the week.
+
+`src/lib/runLoad.ts` counts all runs, with the program, written down or from a watch, and says when it is too much for the level.
 
 ## The running program
 
-`/vrapimi` leads beginners from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K, and then to 5 km. `src/lib/runPlan.ts` has the runs, who may do it, and the days of rest. It is a choice on "Java ime", for the members who may also walk with faster minutes (`mayTryFaster` in `src/lib/restDay.ts`). `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. Step 28 is the 5 km: it has no clock, and the member writes down the minutes on `/vrapimi`. A run that was stopped early has no `step`, so the same one comes again.
+`/vrapimi` leads from zero to 30 minutes of running in nine weeks, after the NHS plan Couch to 5K, and then to 5 km. `src/lib/runPlan.ts` has the runs. Members may start with any of them. `/vrapo` leads one run with a clock. It is saved as the activity `activity-run-plan`, on top of the week, and `step` on the exercise says which of the 27 runs it was. Step 28 is the 5 km: it has no clock, and the member writes down the minutes on `/vrapimi`. A run that was stopped early has no `step`, so the same one comes again.
 
 ## Languages
 

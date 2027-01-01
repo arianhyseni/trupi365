@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Profile, SavedHealth } from '../account/options';
 import { sportLooks } from '../data/sportLooks';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
-import { fasterWalk } from '../lib/fasterWalk';
+import { mayWalkFaster } from '../lib/fasterWalk';
 import { restOffers, type RestChoice, type RestOffer } from '../lib/restDay';
 import { weekStart } from '../lib/streak';
 import type { SavedWorkout } from '../lib/training';
@@ -59,11 +59,11 @@ const minutesText = ({ minutes }: RestOffer) => `${minutes.join('–')}\u00a0min
 const Picture = ({ figure, image }: Look) => (figure ? <ExerciseStill id={figure} /> : <span className="still"><img src={image} alt="" loading="lazy" /></span>);
 
 /** Two or three things a member can do on a day without a workout. None of them has to be done. */
-function RestDay({ offers, today, walk }: { offers: RestOffer[]; today: boolean; walk: ReturnType<typeof fasterWalk> }) {
+function RestDay({ offers, today, mayFaster }: { offers: RestOffer[]; today: boolean; mayFaster: boolean }) {
   const [open, setOpen] = useState<RestOffer | null>(null);
   const [pace, setPace] = useState<'same' | 'faster'>('same');
   const look = open && looks[open.id];
-  const mayBeFaster = open?.id === 'walk' && walk === 'yes';
+  const mayBeFaster = open?.id === 'walk' && mayFaster;
   const faster = mayBeFaster && pace === 'faster';
   return (
     <div className="rest-day">
@@ -84,14 +84,14 @@ function RestDay({ offers, today, walk }: { offers: RestOffer[]; today: boolean;
       </ul>
       {look && (
         <Sheet title={look.name} subtitle={<p className="muted">{minutesText(open)} · {efforts[look.effort].name}</p>} onClose={() => setOpen(null)}>
-          <div className={open.id === 'walk' && walk !== 'no' ? 'rest-day__how rest-day__how--walk' : 'rest-day__how'} data-effort={look.effort}>
+          <div className={open.id === 'walk' ? 'rest-day__how rest-day__how--walk' : 'rest-day__how'} data-effort={look.effort}>
             <Picture {...look} />
             {mayBeFaster && <Choice label={t('Ritmi i ecjes')} hideLabel options={paces} value={pace} onChange={setPace} />}
             {faster ? <FasterWalk minutes={open.minutes[0]} today={today} /> : (
               <>
                 <p><b>{efforts[look.effort].feel}</b></p>
                 <p>{open.noSwim ? t('Zgjidh çfarë të pëlqen: ecje ose biçikletë.') : look.how}</p>
-                {open.id === 'walk' && walk === 'rest' && <p>{t('Ecjen e fundit e bëre me minuta të shpejta. Këtë herë mbaje ritmin të njëjtë.')}</p>}
+                {open.id === 'walk' && !mayFaster && <p>{t('Ecjen e fundit e bëre me minuta të shpejta. Këtë herë mbaje ritmin të njëjtë.')}</p>}
                 {open.id === 'walk' && <WalkPace />}
               </>
             )}
@@ -109,6 +109,5 @@ export const restChoices = (profile: Profile, health: SavedHealth | null, workou
   const today = todayIso();
   const now = weekdayOf(today);
   const offers = day < now ? [] : restOffers(day, week, profile, health, { today, workouts });
-  const walk = fasterWalk(profile, health, { today, workouts }, addDays(weekStart(today), day));
-  return offers.length > 0 && <RestDay key={day} offers={offers} today={day === now} walk={walk} />;
+  return offers.length > 0 && <RestDay key={day} offers={offers} today={day === now} mayFaster={mayWalkFaster({ today, workouts }, addDays(weekStart(today), day))} />;
 };

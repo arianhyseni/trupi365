@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
+import { useWorkouts } from '../account/workouts';
+import { Before } from '../components/Before';
 import { LoadProblem } from '../components/LoadProblem';
 import { SoundSheet } from '../components/SoundSheet';
 import { StopSigns } from '../components/StopSigns';
+import { cautionsFor } from '../lib/cautions';
+import { todayIso } from '../lib/date';
 import { CLASSIC, limits, readTabata, tabataSeconds, tabataTimeline, type Tabata } from '../lib/tabata';
 import { formatClock } from '../lib/training';
 import { segmentAt, useClassClock } from '../lib/useClassClock';
@@ -13,7 +17,6 @@ import { loadKit, readKit, readSoundOn } from '../lib/sounds';
 import { useSoundChoice } from '../lib/useSoundChoice';
 import { useScreenOn } from '../lib/useScreenOn';
 import { useSportColor } from '../lib/useSportColor';
-import { mayTrain } from '../lib/week';
 import { t } from '../i18n';
 
 const SAVED = 'trupi365:tabata';
@@ -24,6 +27,7 @@ function readSaved(): Tabata {
 /** A timer for work and rest in turns. The member chooses the times and does any exercise. */
 export function TimerPage() {
   const { account, error } = useAccount();
+  const history = useWorkouts();
   useSportColor(account?.profile?.sport);
   useRoom('training');
   const [choice, setChoice] = useState(readSaved);
@@ -32,20 +36,25 @@ export function TimerPage() {
   useTopOfPage(open);
   // Ready before the member starts, so the first signal is not missed.
   useEffect(() => { if (readSoundOn()) loadKit(readKit()).catch(() => {}); }, []);
-  if (error) return <LoadProblem title={t('Kohëmatësi Tabata')} message={error} />;
-  if (!account) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
-  // My week says why someone should not train yet.
-  if (account.profile?.sport !== 'hiit' || !mayTrain(account.health)) return <Navigate to="/java-ime" replace />;
+  const problem = error ?? history.error;
+  if (problem) return <LoadProblem title={t('Kohëmatësi Tabata')} message={problem} />;
+  if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
+  const { profile, health } = account;
+  if (!profile) return <Navigate to="/java-ime" replace />;
+  // HIIT members use it for their own training, which already goes by their answers.
+  const cautions = profile.sport === 'hiit' ? [] : cautionsFor('timer', profile, health, { today: todayIso(), workouts: history.workouts });
 
   const change = (next: Tabata) => {
     setChoice(next);
     try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch { /* The choice then lasts while the page is open. */ }
   };
   return (
-    <section className="training timer gutter">
-      <title>{t('Kohëmatësi Tabata') + ', Trupi365'}</title>
-      {open ? <Running choice={choice} onClose={() => setOpen(false)} /> : <Setup choice={choice} onChange={change} onStart={() => setOpen(true)} />}
-    </section>
+    <Before title={t('Kohëmatësi Tabata')} health={health} cautions={cautions}>
+      <section className="training timer gutter">
+        <title>{t('Kohëmatësi Tabata') + ', Trupi365'}</title>
+        {open ? <Running choice={choice} onClose={() => setOpen(false)} /> : <Setup choice={choice} onChange={change} onStart={() => setOpen(true)} />}
+      </section>
+    </Before>
   );
 }
 

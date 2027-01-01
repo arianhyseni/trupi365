@@ -5,6 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
+import { runLimits } from '../../lib/runLoad';
 import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
@@ -82,14 +83,16 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       offer: 'On a day without a workout, the site offers 2 or 3 things. None of them has to be done.',
       active: 'Active rest, for everyone: 15–30 minutes of easy walking, cycling or swimming, effort 2–3 out of 10. Only this is offered after two hard workouts, in an easier week, and when it is the only free day.',
       careful: `Careful members get a brisk walk or aerobics without jumps, effort 5–6. These are beginners, those in the easy weeks, from ${SENIOR_AGE}, with a BMI of ${LOW_IMPACT_BMI} or more, with a doctor’s yes, or with missing answers.`,
-      fasterWalk: `Walk with faster minutes: ${FAST_MINUTES} minute fast, then ${EASY_MINUTES} easy, with ${SLOW_START} slow minutes at the start and ${FINISH_MINUTES} at the end, inside the minutes of the walk. A choice for members who walk 30 minutes with no trouble 2–3 times a week. It takes turns with the steady walk, never two days in a row. Not for careful members other than beginners, and not with sore knees, hips, ankles or back.`,
+      fasterWalk: `Walk with faster minutes: ${FAST_MINUTES} minute fast, then ${EASY_MINUTES} easy, with ${SLOW_START} slow minutes at the start and ${FINISH_MINUTES} at the end, inside the minutes of the walk. A choice for members who walk 30 minutes with no trouble 2–3 times a week. It takes turns with the steady walk, never two days in a row. Every member may choose it. What speaks against it is said before the start.`,
       middle: 'Intermediate: also cycling, or 1 minute of running and 2 minutes of walking in turns. Once a week a HIIT class without jumps.',
       advanced: 'Advanced: also running. Once a week a harder run or ride at 7–8 out of 10, or a HIIT class without jumps.',
       hard: 'The hard day is never beside a leg day, and 48 hours from another HIIT class. HIIT and functional training members get nothing hard on top.',
-      running: `Running: under ${SENIOR_AGE}, BMI under ${LOW_IMPACT_BMI}, no sore knees, hips, ankles or back. It starts at 20 minutes, and the longest run grows by at most 10%.`,
-      runPlan: `Running program, from zero to 5 km: ${runWeeks.length} weeks, ${RUNS_A_WEEK} runs a week, with at least one day of rest between them. It starts with 1 minute of running and 1:30 of walking, eight times, and reaches 30 minutes of running without a stop in the last week. Then comes the goal: 5 km at your own pace, with walking when needed and no time to reach. Every run opens and closes with ${WALK_MINUTES} minutes of walking. It is a choice, also for beginners after the easy weeks. The limits for running above apply, and it is not for the first year after a birth or with a doctor’s yes.`,
+      running: `Runs that the site offers on a rest day: under ${SENIOR_AGE}, BMI under ${LOW_IMPACT_BMI}, no sore knees, hips, ankles or back. It starts at 20 minutes, and the longest run grows by at most 10%.`,
+      runPlan: `Running program, from zero to 5 km: ${runWeeks.length} weeks, ${RUNS_A_WEEK} runs a week, with at least one day of rest between them. It starts with 1 minute of running and 1:30 of walking, eight times, and reaches 30 minutes of running without a stop in the last week. Then comes the goal: 5 km at your own pace, with walking when needed and no time to reach. Every run opens and closes with ${WALK_MINUTES} minutes of walking. It is open to every member at every level, and every week can be chosen.`,
       goal: 'For strength and muscle, cycling and walking come before running. To lose weight, the minutes follow the walking goal, and hard minutes count double.',
       birth: 'First year after a birth: only walking and gentle aerobics. In pregnancy, or without a needed doctor’s yes, nothing is offered.',
+      open: `Every sport and activity is open to every member, on the page "Activities". Before one starts, the member reads what speaks against it: age from ${SENIOR_AGE}, a BMI of ${LOW_IMPACT_BMI} or more, pain, a birth in the last year, a doctor’s yes, the first weeks, or a body that needs rest. Then the member decides. Only pregnancy and a missing doctor’s yes stop the start.`,
+      tooMuch: `Too much running brings a warning, and the member may go on: more than ${runLimits.beginner.week}, ${runLimits.middle.week} or ${runLimits.advanced.week} days with a run in 7 days (beginner, intermediate, advanced), more than ${runLimits.beginner.row}, ${runLimits.middle.row} or ${runLimits.advanced.row} days in a row, two runs in a day, or a run more than 10% longer than the longest of the last 30 days. Careful members have the limits of beginners.`,
     } },
     week: { title: 'Training days and splits', rules: {
       days: 'Members choose their own weekdays: 2 to 4 days in every sport, and up to 6 in Fitness.',

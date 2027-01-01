@@ -3,12 +3,14 @@ import { Navigate, useSearchParams } from 'react-router';
 import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
+import { Before } from '../components/Before';
 import { ClassPlayer, type Outside } from '../components/ClassPlayer';
 import { LoadProblem } from '../components/LoadProblem';
 import { FASTER_WALK } from '../data/activities';
 import { sportLooks } from '../data/sportLooks';
+import { cautionsFor } from '../lib/cautions';
 import { todayIso } from '../lib/date';
-import { fasterWalk, fasterWalkName, walkMinutes, walkTimeline } from '../lib/fasterWalk';
+import { fasterWalkName, walkMinutes, walkTimeline } from '../lib/fasterWalk';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
@@ -25,8 +27,12 @@ export function WalkPage() {
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const minutes = walkMinutes(params.get('minuta'));
   const { profile, health } = account;
-  if (!profile || minutes === null || fasterWalk(profile, health, { today: todayIso(), workouts: history.workouts }) !== 'yes') return <Navigate to="/java-ime" replace />;
-  return <Walk key={minutes} minutes={minutes} profile={profile} />;
+  if (!profile || minutes === null) return <Navigate to="/java-ime" replace />;
+  return (
+    <Before title={fasterWalkName()} health={health} cautions={cautionsFor('walk', profile, health, { today: todayIso(), workouts: history.workouts })}>
+      <Walk key={minutes} minutes={minutes} profile={profile} />
+    </Before>
+  );
 }
 
 const partNames = { warmUp: t('Fillimi'), intervals: t('1 minutë shpejt, 3 lehtë'), coolDown: t('Fundi') };
