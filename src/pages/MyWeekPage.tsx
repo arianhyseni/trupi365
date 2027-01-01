@@ -98,6 +98,7 @@ const DayPads = ({ travel, run, careful = false }: { travel?: boolean; run?: Rea
     {!careful && <FreeWorkoutPic />}
     <PicLink colors="calendar" image={mat} size={200} label={t('Shëno')} title={t('Ecje, vrapim ose tjetër')} to="/kalendari/aktivitet" />
     {run}
+    <PicLink colors="activities" image={sportLooks.crossfit.alone} size={190} label={t('Aktivitetet')} title={t('Provo diçka tjetër')} to="/aktivitetet" />
     <SleepPad />
     {travel && <PicLink colors="travel" image={suitcase} size={220} label={t('Pak kohë')} title={t('Udhëtoj ose kam pak kohë')} to="/udhetim" />}
     <MessagesPad />
@@ -119,7 +120,7 @@ function SampleWeek({ profile, health, reload, settings, make }: OwnWeek) {
       <WeekView
         title={titleOf(profile)} from={profile.program_from} sex={profile.sex} days={trainingDaysOf(profile)} workouts={sampleWeek(profile.place, profile.days_per_week)} trained={trained ?? undefined}
         start={mayTrain(health) ? (workout) => <StartButton workout={{ ...workout, plans: workout.exercises.map((e) => e.plan) }} /> : undefined}
-        pads={<DayPads careful={!mayTrain(health)} run={trained && <RunOffer {...{ profile, health }} workouts={trained} />} />} make={make} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
+        pads={<DayPads careful={!mayTrain(health)} run={<RunOffer {...{ profile, health }} workouts={trained ?? undefined} />} />} make={make} settings={<><ChangeDays profile={profile} reload={reload} />{settings}</>}
       />
     </>
   );
@@ -273,7 +274,7 @@ const PlainWeek = ({ profile, title = titleOf(profile), health, settings, childr
     <Poster title={title} image={sportLooks[profile.sport ?? 'fitness'].alone} size={[210, 340]} />
     <div className="week-part my-week__plain">
       {children}
-      <div className="pics"><DayPads careful={!mayTrain(health)} />{settings}</div>
+      <div className="pics"><DayPads careful={!mayTrain(health)} run={<RunOffer {...{ profile, health }} />} />{settings}</div>
     </div>
   </section>
 );

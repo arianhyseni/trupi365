@@ -5,6 +5,7 @@ import { FIRST_ROUNDS, MOST_ROUNDS, roundReps } from '../functionalProgram';
 import { liftRhythm } from '../liftRhythm';
 import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTest';
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
+import { runLimits } from '../../lib/runLoad';
 import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
@@ -88,14 +89,16 @@ export const knowledge = () => ({
       offer: 'Në një ditë pa stërvitje, faqja ofron 2 ose 3 gjëra. Asnjëra nuk është e detyrueshme.',
       active: 'Pushim aktiv, për të gjithë: 15–30 minuta ecje, çiklizëm ose not i lehtë, lodhje 2–3 nga 10. Vetëm ky ofrohet pas dy stërvitjeve të rënda, në një javë më të lehtë dhe kur është e vetmja ditë e lirë.',
       careful: `Anëtarët që duhet të kenë kujdes marrin ecje të shpejtë ose aerobi pa kërcime, lodhje 5–6. Këta janë fillestarët, ata në javët e lehta, nga ${SENIOR_AGE} vjeç, me BMI ${LOW_IMPACT_BMI} ose më shumë, me miratimin e mjekut, ose me përgjigje që mungojnë.`,
-      fasterWalk: `Ecje me ritëm të ndryshuar: ${FAST_MINUTES} minutë shpejt, pastaj ${EASY_MINUTES} lehtë, me ${SLOW_START} minuta të ngadalta në fillim dhe ${FINISH_MINUTES} në fund, brenda minutave të ecjes. Zgjedhje për ata që ecin pa vështirësi 30 minuta, 2–3 herë në javë. Alternohet me ecjen me ritëm të njëjtë, kurrë dy ditë radhazi. Jo për anëtarët që duhet të kenë kujdes, përveç fillestarëve, dhe jo me dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina.`,
+      fasterWalk: `Ecje me ritëm të ndryshuar: ${FAST_MINUTES} minutë shpejt, pastaj ${EASY_MINUTES} lehtë, me ${SLOW_START} minuta të ngadalta në fillim dhe ${FINISH_MINUTES} në fund, brenda minutave të ecjes. Zgjedhje për ata që ecin pa vështirësi 30 minuta, 2–3 herë në javë. Alternohet me ecjen me ritëm të njëjtë, kurrë dy ditë radhazi. Çdo anëtar mund ta zgjedhë. Para nisjes i thuhet çfarë duhet të ketë parasysh.`,
       middle: 'Mesatar: edhe çiklizëm, ose 1 minutë vrapim dhe 2 minuta ecje me radhë. Një herë në javë një orë HIIT pa kërcime.',
       advanced: 'I avancuar: edhe vrapim. Një herë në javë vrapim ose çiklizëm më i fortë, 7–8 nga 10, ose një orë HIIT pa kërcime.',
       hard: 'Dita e fortë nuk është kurrë pranë një dite për këmbët dhe është 48 orë larg një ore tjetër HIIT. Anëtarët e HIIT dhe të stërvitjes funksionale nuk marrin asgjë të fortë shtesë.',
-      running: `Vrapimi: nën ${SENIOR_AGE} vjeç, BMI nën ${LOW_IMPACT_BMI}, pa dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina. Nis me 20 minuta, dhe vrapimi më i gjatë rritet më së shumti 10%.`,
-      runPlan: `Programi i vrapimit, nga zero në 5 km: ${runWeeks.length} javë, ${RUNS_A_WEEK} vrapime në javë, me të paktën një ditë pushim mes tyre. Nis me 1 minutë vrap dhe 1:30 ecje, tetë herë, dhe në javën e fundit arrin 30 minuta vrap pa ndalur. Pastaj vjen synimi: 5 km me ritmin tënd, edhe me ecje kur duhet, pa kohë për t’u arritur. Çdo vrapim hapet dhe mbyllet me ${WALK_MINUTES} minuta ecje. Është zgjedhje, edhe për fillestarët pas javëve të lehta. Vlejnë kufijtë e vrapimit më sipër, dhe jo në vitin e parë pas lindjes ose me miratimin e mjekut.`,
+      running: `Vrapimi që faqja e ofron në ditë pushimi: nën ${SENIOR_AGE} vjeç, BMI nën ${LOW_IMPACT_BMI}, pa dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina. Nis me 20 minuta, dhe vrapimi më i gjatë rritet më së shumti 10%.`,
+      runPlan: `Programi i vrapimit, nga zero në 5 km: ${runWeeks.length} javë, ${RUNS_A_WEEK} vrapime në javë, me të paktën një ditë pushim mes tyre. Nis me 1 minutë vrap dhe 1:30 ecje, tetë herë, dhe në javën e fundit arrin 30 minuta vrap pa ndalur. Pastaj vjen synimi: 5 km me ritmin tënd, edhe me ecje kur duhet, pa kohë për t’u arritur. Çdo vrapim hapet dhe mbyllet me ${WALK_MINUTES} minuta ecje. Është i hapur për çdo anëtar në çdo nivel, dhe mund të zgjidhet çdo javë.`,
       goal: 'Për forcë dhe muskuj, çiklizmi dhe ecja vijnë para vrapimit. Për rënie në peshë, minutat ndjekin synimin e ecjes, dhe minutat e forta numërohen dyfish.',
       birth: 'Viti i parë pas lindjes: vetëm ecje dhe aerobi e lehtë. Gjatë shtatzënisë, ose pa miratimin e nevojshëm të mjekut, nuk ofrohet asgjë.',
+      open: `Çdo sport dhe aktivitet është i hapur për çdo anëtar, te faqja "Aktivitetet". Para nisjes anëtari lexon çfarë duhet të ketë parasysh: mosha nga ${SENIOR_AGE} vjeç, BMI ${LOW_IMPACT_BMI} ose më shumë, dhimbje, lindje gjatë vitit të fundit, miratimi i mjekut, javët e para, ose trup që ka nevojë për pushim. Pastaj vendos vetë. Vetëm shtatzënia dhe miratimi i mjekut që mungon e ndalin nisjen.`,
+      tooMuch: `Kur vrapon tepër, anëtari merr paralajmërim dhe mund të vazhdojë: më shumë se ${runLimits.beginner.week}, ${runLimits.middle.week} ose ${runLimits.advanced.week} ditë me vrapim në 7 ditë (fillestar, mesatar, i avancuar), më shumë se ${runLimits.beginner.row}, ${runLimits.middle.row} ose ${runLimits.advanced.row} ditë radhazi, dy vrapime në një ditë, ose një vrapim mbi 10% më i gjatë se më i gjati i 30 ditëve të fundit. Anëtarët që duhet të kenë kujdes kanë kufijtë e fillestarëve.`,
     }),
     week: section('Ditët e stërvitjes dhe ndarjet', {
       days: 'Anëtarët i zgjedhin vetë ditët e javës: 2 deri në 4 në çdo sport, dhe deri në 6 në Fitnes.',

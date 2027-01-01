@@ -3,13 +3,16 @@ import { Navigate, useSearchParams } from 'react-router';
 import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
+import { Before } from '../components/Before';
 import { ClassPlayer, type Outside } from '../components/ClassPlayer';
 import { LoadProblem } from '../components/LoadProblem';
 import { RunStrip } from '../components/RunStrip';
 import { RUN_PLAN } from '../data/activities';
 import { sportLooks } from '../data/sportLooks';
+import { pages } from '../data/pages';
+import { cautionsFor } from '../lib/cautions';
 import { todayIso } from '../lib/date';
-import { LAST_RUN, askedRun, isRunDone, placeOf, runMinutes, runPlan, runPlanName, runTimeline } from '../lib/runPlan';
+import { LAST_RUN, askedRun, isRunDone, placeOf, runMinutes, runPlanName, runTimeline } from '../lib/runPlan';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { t } from '../i18n';
@@ -25,10 +28,13 @@ export function RunPage() {
   if (problem) return <LoadProblem title={runPlanName()} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   const { profile, health } = account;
-  const plan = profile && runPlan(profile, health, { today: todayIso(), workouts: history.workouts });
-  const step = plan && askedRun(params.get('vrapimi'), plan);
-  if (!profile || !step || plan.status !== 'ready') return <Navigate to="/vrapimi" replace />;
-  return <Run key={step} step={step} profile={profile} />;
+  const step = askedRun(params.get('vrapimi'));
+  if (!profile || !step) return <Navigate to="/vrapimi" replace />;
+  return (
+    <Before title={runPlanName()} health={health} back={pages.run} cautions={cautionsFor('run', profile, health, { today: todayIso(), workouts: history.workouts })}>
+      <Run key={step} step={step} profile={profile} />
+    </Before>
+  );
 }
 
 const partNames = { warmUp: t('Fillimi'), intervals: t('Vrapimi'), coolDown: t('Fundi') };

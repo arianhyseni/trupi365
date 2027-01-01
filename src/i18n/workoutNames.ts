@@ -81,6 +81,7 @@ export const workoutNames = {
   'Stërvitje gati: gjithë trupi': 'Ready workout: full body',
   'Orë aerobie shtesë': 'Extra aerobics class',
   'Orë HIIT shtesë': 'Extra HIIT class',
+  'Stërvitje funksionale shtesë': 'Extra functional workout',
   'Stërvitje e lirë': 'Free workout',
   'Ecje': 'Walking',
   'Ecje me ritëm të ndryshuar': 'Walk with faster minutes',

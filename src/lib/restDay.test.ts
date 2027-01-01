@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth } from '../account/options';
 import { en } from '../i18n/en';
 import { extraClassNames, isExtra } from '../data/plans';
-import { extraAerobics, extraHiit, hardDay, restOffers } from './restDay';
+import { chosenHiit, extraAerobics, extraHiit, hardDay, restOffers } from './restDay';
 import type { SavedWorkout } from './training';
 import type { WeekWorkout } from './week';
 import { planWeek } from './weekDone';
@@ -72,6 +72,12 @@ describe('choices for a rest day', () => {
     expect(offers({ level: 'advanced', goal: 'muscle' }, answers(), 1)[1]).toBe('bike');
     expect(offers({}, answers(), 1)[1]).toBe('walkRun');
   });
+  it('offers no run to members who ran enough', () => {
+    const runs = (...days: string[]) => ({ today, workouts: days.map((day) => saved(day, 'Vrapim', 'activity-run')) });
+    expect(offers({}, answers(), 1)).toContain('walkRun');
+    expect(offers({ level: 'advanced' }, answers(), 3, runs('2026-12-23', '2026-12-22', '2026-12-21')).filter((id) => /[rR]un/.test(id))).toEqual([]);
+    expect(offers({ level: 'advanced' }, answers(), 3, runs('2026-12-22'))).toContain('hardRun');
+  });
   it('leaves swimming out with sore shoulders', () => {
     expect(restOffers(3, week, member, answers({ sore_areas: ['shoulders'] }), none)[0].noSwim).toBe(true);
   });
@@ -91,7 +97,9 @@ describe('a class on a rest day', () => {
     expect(hiit?.jumps).toBe(false);
     expect(hiit?.minutes).toBeLessThanOrEqual(20);
     expect(extraAerobics(member, answers(), none)).toMatchObject({ hiLo: false, minutes: 30 });
-    expect(extraAerobics({ ...member, sport: 'aerobics' }, answers(), none)).toBeNull();
+    for (const day of [1, 3, 5, 6]) expect(offers({ sport: 'aerobics' }, answers(), day)).not.toContain('aerobics');
+    // Members who choose a class themselves get it, also when the site would not offer it.
+    for (const change of [{ sport: 'hiit' }, { level: 'beginner' }, { birth_year: 1955 }] as Partial<Profile>[]) expect(chosenHiit({ ...member, ...change }, answers(), none)).toMatchObject({ jumps: false });
   });
   it('comes on top of the week and takes no workout away', () => {
     for (const name of Object.values(extraClassNames)) {

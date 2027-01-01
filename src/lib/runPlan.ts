@@ -1,12 +1,7 @@
-import type { Profile, SavedHealth } from '../account/options';
 import { RUN_PLAN, activityOf } from '../data/activities';
 import { workoutName } from '../data/plans';
 import { t } from '../i18n';
 import type { Segment } from './aerobics';
-import { addDays } from './date';
-import { stageOf } from './program';
-import type { Training } from './progress';
-import { mayTryFaster } from './restDay';
 import type { SavedWorkout } from './training';
 
 // The runs of the NHS plan Couch to 5K, and 5 km as the last goal. The trainer still has to check them.
@@ -14,8 +9,6 @@ import type { SavedWorkout } from './training';
 /** The walk before and after every run, in minutes. */
 export const WALK_MINUTES = 5;
 export const RUNS_A_WEEK = 3;
-/** At most this many runs in any seven days. */
-const DAYS_OF_WEEK = 7;
 /** Skipping a little still counts as done. */
 const DONE_SHARE = 0.9;
 
@@ -55,45 +48,28 @@ export const runMinutes = (step: number) => sum(turnsOf(step)) + 2 * WALK_MINUTE
 export const longestRun = (week: number) => Math.max(...runWeeks[week - 1].flatMap((turns) => turns.filter((_, i) => i % 2 === 0)));
 
 export interface RunPlan {
-  /** "easier": in an easier week, or after two hard workouts, there is nothing but rest. */
-  status: 'ready' | 'rest' | 'easier';
   /** The last run that was finished, or 0. GOAL_STEP after the 5 km. */
   last: number;
-  /** The run to do next. After the 5 km, they stay open to do again. */
+  /** The run that comes next. After the 5 km, they stay open to do again. */
   next: number;
-  /** Day of the next run, as yyyy-mm-dd. */
-  opens: string;
 }
 
 /** The last run of the program that was done to its end. After repeating a week, the member goes on from there. */
 export const lastRun = (workouts: SavedWorkout[]) => workouts.flatMap((w) => w.exercises.flatMap((e) => (e.id === RUN_PLAN && e.step) || []))[0] ?? 0;
 
-/** One day of rest after every run, and no more than three in seven days. Runs outside the program count too. */
-function opensOn({ today, workouts }: Training): string {
-  const days = [...new Set(workouts.filter((w) => w.performed_on <= today && w.exercises.some((e) => e.id === RUN_PLAN || e.id === 'activity-run')).map((w) => w.performed_on))].sort().reverse();
-  const after = [days[0] && addDays(days[0], 2), days[RUNS_A_WEEK - 1] && addDays(days[RUNS_A_WEEK - 1], DAYS_OF_WEEK), today];
-  return after.filter((day) => day !== undefined).sort().at(-1)!;
-}
-
 /** The time of the newest 5 km, in seconds. */
 export const goalSeconds = (workouts: SavedWorkout[]) => workouts.flatMap((w) => w.exercises).find((e) => e.id === RUN_PLAN && e.step === GOAL_STEP)?.sets[0]?.seconds;
 
-/** Where the member is in the program. Null when running is not for them. */
-export function runPlan(profile: Profile, health: SavedHealth | null, training: Training): RunPlan | null {
-  if (!mayTryFaster(profile, health, training)) return null;
-  const { tired, easierWeek } = stageOf(profile, health, training);
-  const last = lastRun(training.workouts);
-  const opens = opensOn(training);
-  return { status: tired || easierWeek ? 'easier' : opens > training.today ? 'rest' : 'ready', last, next: Math.min(last + 1, GOAL_STEP), opens };
+/** Where the member is in the program. */
+export function runPlan(workouts: SavedWorkout[]): RunPlan {
+  const last = lastRun(workouts);
+  return { last, next: Math.min(last + 1, GOAL_STEP) };
 }
 
-/** Advanced members already run, so "Java ime" offers the program only to the others, or once they began it. */
-export const isOffered = ({ level }: Pick<Profile, 'level'>, { last }: RunPlan) => level !== 'advanced' || last > 0;
-
-/** The run in the address of the page, or null. Only those up to the next one are open, and the 5 km have no clock. */
-export function askedRun(text: string | null, { next }: RunPlan): number | null {
+/** The run in the address of the page, or null. The 5 km have no clock. */
+export function askedRun(text: string | null): number | null {
   const step = Number(text);
-  return Number.isInteger(step) && step >= 1 && step <= Math.min(next, LAST_RUN) ? step : null;
+  return Number.isInteger(step) && step >= 1 && step <= LAST_RUN ? step : null;
 }
 
 /** The whole time on the feet: a walk, the run with its pauses, and a walk. */

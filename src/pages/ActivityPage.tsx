@@ -4,7 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { readConnection } from '../account/watch';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
-import { deleteWithUndo, saveWorkout } from '../account/workouts';
+import { deleteWithUndo, saveWorkout, useWorkouts } from '../account/workouts';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { ExerciseStill } from '../components/ExerciseStill';
@@ -15,8 +15,10 @@ import { Tape } from '../components/Tape';
 import { FARTHEST_ACTIVITY, LONGEST_ACTIVITY, activities, activityOf, type Activity } from '../data/activities';
 import { pages } from '../data/pages';
 import { nameToSave, workoutName } from '../data/plans';
+import { runCaution, runLevel } from '../lib/cautions';
 import { inApp } from '../lib/app';
 import { todayIso } from '../lib/date';
+import { isTooLong } from '../lib/runLoad';
 import type { TapeScale } from '../lib/tape';
 import { formatNumber } from '../lib/text';
 import type { SavedWorkout } from '../lib/training';
@@ -41,7 +43,7 @@ export function ActivityPage() {
   const { account } = useAccount();
   const { user } = useAuth();
   const [params] = useSearchParams();
-  const [picked, setPicked] = useState<Activity | null>(null);
+  const [picked, setPicked] = useState<Activity | null>(() => activities.find((a) => !a.guided && a.id === params.get('lloji')) ?? null);
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
   const asked = params.get('data') ?? '';
@@ -67,6 +69,24 @@ export function ActivityPage() {
 export function EditActivity({ saved }: { saved: SavedWorkout }) {
   const activity = activityOf(saved.exercises[0]?.id ?? '');
   return activity ? <ActivityForm activity={activity} date={saved.performed_on} saved={saved} /> : <Navigate to="/kalendari" replace />;
+}
+
+/** Says when this run, or the days with a run around it, are too much. The member can save it all the same. */
+function RunNote({ date, id, seconds, meters }: { date: string; id: string; seconds: number; meters?: number }) {
+  const { account } = useAccount();
+  const { workouts } = useWorkouts();
+  if (!account?.profile || !workouts) return null;
+  const others = workouts.filter((w) => w.id !== id);
+  const training = { today: todayIso(), workouts: others };
+  const often = runCaution(training, runLevel(account.profile, account.health, training), date);
+  const long = isTooLong({ seconds, meters }, date, others);
+  if (!often && !long) return null;
+  return (
+    <div className="cautions" role="status">
+      {long && <p><Rich text="<b>Ky vrapim është shumë më i gjatë se ata të 30 ditëve të fundit.</b> Herën tjetër shto më së shumti 10%." /></p>}
+      {often && <p>{often.text}</p>}
+    </div>
+  );
 }
 
 function ActivityForm({ activity, date: first, saved, onBack }: { activity: Activity; date: string; saved?: SavedWorkout; onBack?: () => void }) {
@@ -108,6 +128,7 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
         {activity.distance && (
           <div className="weigh"><Tape scale={KM} text={km} value={far} unit="km" label={t('Kilometra, nëse i di')} format={formatNumber} inputMode="decimal" wrong={wrong === 'km'} onChange={(text) => { setKm(text); setWrong(null); }} /></div>
         )}
+        {activity.id === 'activity-run' && date && <RunNote date={date} id={id} seconds={(time ?? 0) * 60} meters={far === null ? undefined : far * 1000} />}
         <DateField label={t('Data')} min={FIRST_DAY} max={todayIso()} required value={date} onChange={setDate} />
         <button className="button button--accent button--big" disabled={save.busy}>{save.busy ? t('Po ruhet…') : t('Ruaj')}</button>
         <FormError message={wrong ? (wrong === 'km' ? t('Shkruaji kilometrat, p.sh. 5,2, ose lëri bosh.') : t('Rrëshqit te minutat e tua.')) : save.error} />

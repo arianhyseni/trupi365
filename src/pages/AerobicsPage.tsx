@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router';
 import type { Profile } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useWorkouts } from '../account/workouts';
+import { Before } from '../components/Before';
 import { ClassPlayer } from '../components/ClassPlayer';
 import { LoadProblem } from '../components/LoadProblem';
 import { steps } from '../data/aerobicsProgram';
@@ -28,7 +29,7 @@ export function AerobicsPage() {
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   if (account.profile && params.has('shtese')) {
     const lesson = extraAerobics(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
-    return lesson ? <Class lesson={lesson} sex={account.profile.sex} name={t(extraClassNames.aerobics)} /> : <Navigate to="/java-ime" replace />;
+    return <Before title={t('Orë aerobie')} health={account.health} cautions={[]}>{lesson && <Class lesson={lesson} sex={account.profile.sex} name={t(extraClassNames.aerobics)} />}</Before>;
   }
   if (account.profile?.sport !== 'aerobics') return <Navigate to="/java-ime" replace />;
   const profile = params.get('minuta') === String(TRAVEL_CLASS) ? { ...account.profile, minutes: TRAVEL_CLASS } as const : account.profile;

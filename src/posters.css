@@ -13,6 +13,7 @@
 :is(:root[data-page='travel'], [data-colors='travel']) { --pc: #0b5f70; --pd: #063f4b; --pt: #7fe3ee; }
 :is(:root[data-page='firstDay'], [data-colors='firstDay']) { --pc: #44650a; --pd: #2a4006; --pt: #cdeb86; }
 :is(:root[data-page='run'], [data-colors='run']) { --pc: #8a4a06; --pd: #552b02; --pt: #ffc98a; }
+:is(:root[data-page='activities'], [data-colors='activities']) { --pc: #0b5c99; --pd: #063a63; --pt: #8fd0ff; }
 :is(:root[data-page='test'], [data-colors='test']) { --pc: #55657c; --pd: #2f3a4a; --pt: #d5dbe6; }
 :is(:root[data-page='chat'], [data-colors='chat']) { --pc: #1a4fc4; --pd: #0f3385; --pt: #a8c6ff; }
 :is(:root[data-page='profile'], [data-colors='profile']) { --pc: #3b4250; --pd: #262b35; --pt: #dfe5ee; }
@@ -28,12 +29,13 @@
 :root[data-page='travel'] { --h: 205 !important; }
 :root[data-page='firstDay'] { --h: 126 !important; }
 :root[data-page='run'] { --h: 62 !important; }
+:root[data-page='activities'] { --h: 243 !important; }
 :root[data-page='chat'] { --h: 262 !important; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) { --h: 250 !important; }
 
 /* The page below the poster: the same color, nearly black. */
 :root[data-page] { --black: #090b0f; --hero: 84px; --dock: 0px; --foot: var(--bg); --light: none; }
-:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='run'], [data-page='chat']) {
+:root:is([data-page='week'], [data-page='calendar'], [data-page='progress'], [data-page='food'], [data-page='sleep'], [data-page='year'], [data-page='travel'], [data-page='firstDay'], [data-page='run'], [data-page='activities'], [data-page='chat']) {
   --bg: oklch(0.155 0.032 var(--ph)); --card: oklch(0.225 0.05 var(--ph)); --tint: oklch(0.275 0.06 var(--ph)); --glow: oklch(0.33 0.085 var(--ph)); --line: oklch(0.31 0.05 var(--ph)); --edge: oklch(0.4 0.07 var(--ph));
 }
 :root[data-page='week'] { --bg: #0b0d11; --card: #191d24; --tint: #242931; --glow: #30363f; --line: #2c313a; --edge: #434a55; }
@@ -45,6 +47,7 @@
 :root[data-page='travel'] { --ph: 212; }
 :root[data-page='firstDay'] { --ph: 126; }
 :root[data-page='run'] { --ph: 62; }
+:root[data-page='activities'] { --ph: 243; }
 :root[data-page='chat'] { --ph: 263; }
 :root:is([data-page='exercises'], [data-page='own'], [data-page='test'], [data-page='account'], [data-page='join'], [data-page='legal']) {
   --bg: #12151a; --card: #1d222a; --tint: #272d37; --glow: #343c49; --line: #323946; --edge: #465061;
@@ -101,8 +104,7 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .more-veil[data-open='true'] { opacity: 1; visibility: visible; }
 .more { --ink: #f3f5f7; --tint: #151a22; --glow: #0b0e13; --edge: transparent; position: fixed; z-index: 39; inset: auto 0 calc(76px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)); padding: 16px 12px 12px; border-radius: 26px 26px 0 0; background: #262d39; box-shadow: 0 0 80px rgb(0 0 0 / 0.6); color: #f3f5f7; overflow-y: auto; scrollbar-width: none; opacity: 0; visibility: hidden; translate: 0 40px; transition: opacity 0.28s, visibility 0.28s, translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .more[data-open='true'] { opacity: 1; visibility: visible; translate: 0 0; }
-.more__tiles { display: grid; grid-template: 'sleep sleep sleep year year year' 132px 'food food food food trip trip' 108px 'own own own own own own' 108px 'test test test chat chat chat' 96px / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.more[data-timer='true'] .more__tiles { grid-template-areas: 'sleep sleep sleep year year year' 'food food food food timer timer' 'trip trip own own own own' 'test test test chat chat chat'; }
+.more__tiles { display: grid; grid-template: 'sleep sleep sleep year year year' 132px 'all all all food food food' 108px 'timer timer trip trip own own' 108px 'test test test chat chat chat' 96px / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .more__tile { position: relative; display: flex; align-items: flex-end; padding: 13px 14px; border-radius: 18px; background: linear-gradient(150deg, var(--pc), var(--pd)); color: #fff; overflow: hidden; transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s; }
 .more__tile:hover { color: #fff; filter: brightness(1.12); }
 .more__tile:active { scale: 0.97; }
@@ -111,10 +113,11 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .more__tile:hover img { scale: 1.06; rotate: -2deg; }
 .more__tile[data-colors='sleep'] { grid-area: sleep; } .more__tile[data-colors='sleep'] img { width: 180px; right: -50px; top: -40px; }
 .more__tile[data-colors='year'] { grid-area: year; } .more__tile[data-colors='year'] img { width: 180px; right: -44px; top: -46px; }
-.more__tile[data-colors='food'] { grid-area: food; } .more__tile[data-colors='food'] img { width: 200px; right: -66px; top: -28px; }
+.more__tile[data-colors='activities'] { grid-area: all; } .more__tile[data-colors='activities'] img { width: 130px; right: -30px; top: -18px; }
+.more__tile[data-colors='food'] { grid-area: food; } .more__tile[data-colors='food'] img { width: 150px; right: -58px; top: -34px; }
 .more__tile[data-colors='timer'] { grid-area: timer; } .more__tile[data-colors='timer'] img { right: -44px; top: -36px; }
 .more__tile[data-colors='travel'] { grid-area: trip; } .more__tile[data-colors='travel'] img { right: -40px; top: -30px; }
-.more__tile[data-colors='own'] { grid-area: own; } .more__tile[data-colors='own'] img { width: 204px; right: -34px; top: -14px; }
+.more__tile[data-colors='own'] { grid-area: own; } .more__tile[data-colors='own'] img { width: 150px; right: -44px; top: -16px; }
 .more__tile[data-colors='test'] { grid-area: test; } .more__tile[data-colors='test'] img { right: -10px; top: 12px; }
 .more__tile[data-colors='chat'] { grid-area: chat; } .more__tile[data-colors='chat'] img { width: 118px; right: -22px; top: -16px; }
 .more__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -171,13 +174,13 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
   .dock { display: none; }
   :root:has(.dock) { --dock: 0px; }
   .more { inset: var(--header) 0 auto; max-height: calc(100dvh - var(--header)); padding: 32px var(--side) 28px; border-radius: 0; translate: 0 -14px; }
-  .more__tiles, .more[data-timer='true'] .more__tiles { grid-template: 'year own own test' 206px 'year trip trip chat' 206px / 1.25fr 0.85fr 1fr 1.05fr; gap: 12px; }
-  .more[data-timer='true'] .more__tiles { grid-template-areas: 'year own own test' 'year timer trip chat'; }
+  .more__tiles { grid-template: 'year all own test' 206px 'year timer trip chat' 206px / 1.25fr 1fr 1fr 1.05fr; gap: 12px; }
   .more__tile { padding: 20px; border-radius: 20px; }
   .more__tile b { font-size: 20px; }
   .more__tile:is([data-colors='sleep'], [data-colors='food']) { display: none; }
   .more__tile[data-colors='year'] img { width: 470px; right: -130px; top: -70px; }
   .more__tile[data-colors='own'] img { width: 370px; right: -40px; top: -14px; }
+  .more__tile[data-colors='activities'] img { width: 230px; right: -40px; top: -20px; }
   .more__tile[data-colors='timer'] img { width: 215px; right: -62px; top: -34px; }
   .more__tile[data-colors='travel'] img { width: 230px; right: -34px; top: -20px; }
   .more__tile[data-colors='test'] img { width: 226px; right: -26px; top: 22px; transform: rotate(8deg); }
@@ -1179,6 +1182,15 @@ main { overflow-x: clip; }
   .site-header:has(.site-header__in) .brand__name { position: absolute; clip-path: inset(50%); }
 }
 
+/* What to know before an activity */
+.cautions { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid #ff9a5c; border-radius: 18px; background: color-mix(in oklab, #ff7a2e 16%, var(--bg)); }
+.cautions > * { margin: 0; }
+.cautions ul { display: grid; gap: 8px; margin: 0; padding-left: 1.1em; list-style: disc; }
+.form-page > .cautions { margin-bottom: 18px; }
+.form-page > .cautions ~ .form__buttons { margin-top: 18px; }
+@media (min-width: 900px) { .all-activities .pics > * { flex-basis: 220px; } }
+.all-activities__plan { display: grid; gap: 14px; }
+
 /* The running program */
 .running__grid { display: grid; gap: 28px; }
 @media (max-width: 699px) { .running .poster--page > p { max-width: 41vw; } }
@@ -1207,6 +1219,8 @@ main { overflow-x: clip; }
 .running__goal .running__dots { margin: 0; }
 .running__steps { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; list-style: decimal; }
 .running__sheet { display: grid; gap: 18px; }
+.running__own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 20px; border-radius: 22px; background: var(--card); }
+.running__own p { margin: 6px 0 0; }
 .running__help { display: grid; gap: 14px; align-content: start; }
 .running .folds--cards { grid-template-columns: 1fr; }
 /* Seen at a glance while running. */

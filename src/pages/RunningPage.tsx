@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
+import type { Profile, SavedHealth } from '../account/options';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { saveWorkout, useWorkouts, workoutsChanged } from '../account/workouts';
 import medal from '../assets/objects/medal.webp';
 import track from '../assets/objects/track.webp';
+import { AskFirst, CautionList, sure } from '../components/Before';
 import { Choice } from '../components/Choice';
 import { ClassLink } from '../components/ClassLink';
 import { FormError } from '../components/FormParts';
@@ -20,7 +22,10 @@ import { pages } from '../data/pages';
 import { nameToSave } from '../data/plans';
 import { toast } from '../lib/toast';
 import { t } from '../i18n';
+import { cautionsFor, mustAsk, runLevel } from '../lib/cautions';
 import { formatDate, todayIso } from '../lib/date';
+import type { Training } from '../lib/progress';
+import { nextRunDay, runLimits, runLoad } from '../lib/runLoad';
 import { GOAL_METERS, GOAL_STEP, RUNS_A_WEEK, WALK_MINUTES, clock, goalSeconds, longestRun, placeOf, runMinutes, runPlan, runPlanName, runText, runWeeks, stepOf, type RunPlan } from '../lib/runPlan';
 import type { TapeScale } from '../lib/tape';
 import { formatNumber } from '../lib/text';
@@ -37,14 +42,16 @@ export function RunningPage() {
   const problem = error ?? history.error;
   if (problem) return <LoadProblem title={t('Vrapimi')} message={problem} />;
   if (!account || !history.workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
-  const plan = account.profile && runPlan(account.profile, account.health, { today: todayIso(), workouts: history.workouts });
-  if (!plan) return <Navigate to="/java-ime" replace />;
-  return <Weeks key={plan.last} plan={plan} seconds={goalSeconds(history.workouts)} />;
+  if (!account.profile) return <Navigate to="/java-ime" replace />;
+  const plan = runPlan(history.workouts);
+  return <Weeks key={plan.last} plan={plan} seconds={goalSeconds(history.workouts)} runner={{ profile: account.profile, health: account.health, training: { today: todayIso(), workouts: history.workouts } }} />;
 }
 
 const runs = Array.from({ length: RUNS_A_WEEK }, (_, i) => ({ value: i + 1, label: t('Vrapimi {run}', { run: i + 1 }) }));
 
-function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ seconds?: number }) {
+interface Runner { profile: Profile; health: SavedHealth | null; training: Training }
+
+function Weeks({ plan, seconds, runner }: { plan: RunPlan; runner: Runner; /** Of the newest 5 km. */ seconds?: number }) {
   const [step, setStep] = useState(plan.next);
   const { week, run } = placeOf(step);
   const goal = step === GOAL_STEP;
@@ -52,7 +59,7 @@ function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ se
     <section className="running">
       <title>{t('Vrapimi, Trupi365')}</title>
       <Poster title={t('Nga zero në 5 km')} image={track} size={[180, 400]} out={[8, 0]} back={pages.week}>
-        <p>{t('Për fillestarë: 9 javë, 3 vrapime në javë. Në fund, 5 km.')}</p>
+        <p>{t('9 javë, 3 vrapime në javë. Në fund, 5 km.')}</p>
       </Poster>
       <div className="week-part running__grid">
         <div className="running__run">
@@ -72,7 +79,7 @@ function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ se
             </>
           )}
           {goal && plan.last === GOAL_STEP && seconds !== undefined && <p className="running__wait"><b>{t('E mbarove programin: 5 km në {minutes} minuta. Bravo!', { minutes: Math.round(seconds / 60) })}</b> {t('Mund ta bësh përsëri çdo vrapim.')}</p>}
-          <Start plan={plan} step={step} />
+          <Start plan={plan} step={step} runner={runner} />
         </div>
         <div className="running__weeks">
           <h2>{t('9 javët')}</h2>
@@ -101,7 +108,9 @@ function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ se
           </ol>
         </div>
         <div className="running__help">
+          <OwnRuns {...runner} />
           <div className="folds folds--cards">
+            <More title={t('Vrapon tashmë?')}><p>{t('Nis nga java që të përshtatet. Çdo vrapim është i hapur, edhe 5 km në fund.')}</p></More>
             <More title={t('Sa shpejt të vrapoj?')}><p>{t('Ngadalë. Duhet të mund të flasësh gjatë vrapimit. Nëse nuk mundesh, ngadalëso.')}</p></More>
             <More title={t('Java ishte e rëndë?')}><p>{t('Bëje përsëri. Zgjidh një javë që e ke bërë dhe vazhdo prej saj. Askush nuk e mat kohën.')}</p></More>
             <More title={t('Në cilat ditë?')}><p>{t('Lëre një ditë pushim mes vrapimeve. Më mirë vrapo në ditë pa stërvitje për këmbët.')}</p></More>
@@ -115,18 +124,43 @@ function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ se
   );
 }
 
-/** The button, or why there is none today. */
-function Start({ plan: { status, last, next, opens }, step }: { plan: RunPlan; step: number }) {
+/** The button, and before it what speaks against running today. */
+function Start({ plan: { last, next }, step, runner: { profile, health, training } }: { plan: RunPlan; step: number; runner: Runner }) {
   const [marking, setMarking] = useState(false);
-  if (step > next) return <p className="running__wait">{t('Ky vrapim hapet kur të mbarosh ata para tij.')}</p>;
-  if (status === 'easier') return <p className="running__wait"><b>{t('Tani trupi ka nevojë për pushim.')}</b> {t('Je në një javë më të lehtë, ose dy stërvitjet e fundit ishin të rënda. Ec lirshëm dhe vrapo më vonë.')}</p>;
-  if (status === 'rest') return <p className="running__wait"><b>{t('Sot pusho nga vrapimi.')}</b> {t('Vrapimi tjetër hapet më {date}.', { date: formatDate(opens) })}</p>;
-  if (step < GOAL_STEP) return <ClassLink to={`/vrapo?vrapimi=${step}`} label={step <= last ? t('Bëje përsëri') : t('Fillo vrapimin')} />;
+  const reason = mustAsk(health);
+  if (reason) return <AskFirst reason={reason} />;
+  const level = runLevel(profile, health, training);
+  const cautions = cautionsFor('run', profile, health, training);
+  const opens = nextRunDay(training, level);
+  const skipped = step > next && level === 'beginner';
+  const warnings = (cautions.length > 0 || skipped) && (
+    <>
+      {cautions.length > 0 && <CautionList cautions={cautions} />}
+      {opens > training.today && <p>{t('Më mirë prit deri më {date}.', { date: formatDate(opens) })}</p>}
+      {skipped && <p>{t('Ky vrapim vjen pas disa të tjerëve. Nëse është i rëndë, kthehu te java {week}.', placeOf(next))}</p>}
+    </>
+  );
+  if (step < GOAL_STEP) return <>{warnings}<ClassLink to={`/vrapo?vrapimi=${step}`} state={sure} label={cautions.length ? t('Vrapo gjithsesi') : step <= last ? t('Bëje përsëri') : t('Fillo vrapimin')} /></>;
   return (
     <>
+      {warnings}
       <div className="start"><button type="button" className="button button--accent button--big" onClick={() => setMarking(true)}>{t('I vrapova 5 km')}</button></div>
       {marking && <SaveGoal onClose={() => setMarking(false)} />}
     </>
+  );
+}
+
+/** How much the member has run lately, with the program and without it, and the way to write down another run. */
+function OwnRuns({ profile, health, training }: Runner) {
+  const { today, week } = runLoad(training.workouts, training.today);
+  return (
+    <div className="running__own">
+      <div>
+        <h2>{t('Vrapimet e tua')}</h2>
+        <p>{t('{runs} ditë me vrapim në 7 ditët e fundit. Për nivelin tënd, deri në {most} mjaftojnë.', { runs: week + Number(today), most: runLimits[runLevel(profile, health, training)].week })}</p>
+      </div>
+      <Link className="button button--quiet" to="/kalendari/aktivitet?lloji=activity-run">{t('Shëno një vrapim tjetër')}</Link>
+    </div>
   );
 }
 

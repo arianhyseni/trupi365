@@ -7,6 +7,7 @@ import { addDays } from './date';
 import { buildHiitProgram, type HiitClass } from './hiit';
 import { stageOf } from './program';
 import type { Training } from './progress';
+import { runLoad, tooMuch } from './runLoad';
 import { weekStart } from './streak';
 import { isHiit, type WeekWorkout } from './week';
 
@@ -43,16 +44,8 @@ export function isCareful(profile: Profile, health: Health, training: Training):
 
 export const mayRun = ({ sore_areas }: SavedHealth) => !sore_areas.some((area) => ['knees', 'hips', 'ankles', 'back'].includes(area));
 
-/** Faster minutes and the running program are also for beginners. The rules for pain, a birth, a doctor's yes, age, weight and the easy weeks keep the other careful members at a steady pace. */
-export function mayTryFaster(profile: Profile, health: Health, training: Training): boolean {
-  if (!health || health.pregnancy || health.recent_birth || health.needs_doctor || !mayRun(health)) return false;
-  if (profile.birth_year === null || bmiOf(profile) >= LOW_IMPACT_BMI) return false;
-  const { easy, gentle, senior } = stageOf(profile, health, training);
-  return !easy && !gentle && !senior;
-}
-
 /** HIIT and functional training are hard enough on their own. */
-const mayGoHard = ({ sport }: Profile) => sport !== 'hiit' && sport !== 'crossfit';
+export const mayGoHard = ({ sport }: Profile) => sport !== 'hiit' && sport !== 'crossfit';
 
 const isAerobics = ({ exercises }: WeekWorkout) => exercises[0]?.plan.id === 'aerobics';
 /** Legs, HIIT and classes with jumps need an easy day before and after them. */
@@ -66,9 +59,8 @@ function trainingFor(kind: keyof typeof extraClassNames, { today, workouts }: Tr
   return { today, workouts: workouts.filter((w) => workoutName(w.name) === workoutName(name)).map((w) => ({ ...w, name: 'extra' })) };
 }
 
-/** The aerobics class for a rest day. Null when the member should not have one. */
+/** The aerobics class on top of the week. Null when a doctor has to agree first. */
 export function extraAerobics(profile: Profile, health: Health, training: Training): AerobicsClass | null {
-  if (profile.sport === 'aerobics') return null;
   const minutes = profile.minutes > AEROBICS_MINUTES ? AEROBICS_MINUTES : profile.minutes;
   const own = trainingFor('aerobics', training);
   // Classes stay in their first, gentle form for the whole year after a birth.
@@ -76,9 +68,12 @@ export function extraAerobics(profile: Profile, health: Health, training: Traini
   return program.status === 'ready' ? program.class : null;
 }
 
-/** The HIIT class for a rest day, always without jumps. */
-export function extraHiit(profile: Profile, health: Health, training: Training): HiitClass | null {
-  if (!mayGoHard(profile) || isCareful(profile, health, training)) return null;
+/** The HIIT class that the site offers on a rest day, or null when it should not offer one. */
+export const extraHiit = (profile: Profile, health: Health, training: Training): HiitClass | null =>
+  (!mayGoHard(profile) || isCareful(profile, health, training) ? null : chosenHiit(profile, health, training));
+
+/** The HIIT class for members who choose one themselves, always without jumps. Null when pain leaves too few moves. */
+export function chosenHiit(profile: Profile, health: Health, training: Training): HiitClass | null {
   const minutes = profile.minutes > HIIT_MINUTES ? HIIT_MINUTES : profile.minutes;
   const program = buildHiitProgram({ ...profile, minutes }, health, trainingFor('hiit', training));
   return program.status === 'ready' ? program.class : null;
@@ -123,7 +118,7 @@ export function restOffers(day: number, week: Week, profile: Profile, health: He
   const careful = isCareful(profile, health, training);
   const minutes = minutesFor(profile, stage.week, free.length, careful);
   const offers: RestOffer[] = [{ id: 'activeRest', minutes: ACTIVE_REST, ...(!swim && { noSwim: true }) }];
-  const aerobics = extraAerobics(profile, health, training);
+  const aerobics = profile.sport === 'aerobics' ? null : extraAerobics(profile, health, training);
   const addAerobics = () => { if (aerobics) offers.push({ id: 'aerobics', minutes: [aerobics.minutes] }); };
   if (careful) {
     offers.push({ id: 'walk', minutes: [minutes] });
@@ -132,9 +127,10 @@ export function restOffers(day: number, week: Week, profile: Profile, health: He
   }
 
   const advanced = stage.level === 'advanced';
-  const running = mayRun(health!);
-  const strong = profile.goal === 'strength' || profile.goal === 'muscle';
   const date = addDays(weekStart(training.today), day);
+  // Runs outside the program count too, so nobody gets one more when they have run enough.
+  const running = mayRun(health!) && !tooMuch(runLoad(training.workouts, date), stage.level);
+  const strong = profile.goal === 'strength' || profile.goal === 'muscle';
   const hard = mayGoHard(profile) && day === hardDay(week) && !hadHiit(date, training);
   // A sore knee, hip, ankle or back is no place for a hard run or ride.
   if (hard && advanced && running) offers.push({ id: !strong ? 'hardRun' : 'hardBike', minutes: [toFive(minutes / 2, 10, 20)] });

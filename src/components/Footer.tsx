@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
-import { useMember } from '../account/member';
 import chat from '../assets/objects/chat.webp';
 import chatSmall from '../assets/objects/chat-small.webp';
 import { contactEmail } from '../data/contact';
@@ -12,15 +11,14 @@ import { Icon } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
-const memberPages: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.exercises, pages.own, pages.year, pages.timer, pages.travel, pages.test, pages.food, pages.sleep, pages.profile];
+const memberPages: PageLink[] = [pages.week, pages.calendar, pages.progress, pages.activities, pages.run, pages.exercises, pages.own, pages.year, pages.timer, pages.travel, pages.test, pages.food, pages.sleep, pages.profile];
 const visitorPages: PageLink[] = [pages.exercises, pages.signIn, pages.join];
 const equipment = [sportLooks.fitness, sportLooks.aerobics, sportLooks.hiit, sportLooks.crossfit, sportLooks.other];
 
 export function Footer() {
   const { pathname } = useLocation();
   const isMember = useAuth().status === 'in';
-  const sport = useMember()?.sport;
-  const shown = isMember ? memberPages.filter((link) => link !== pages.timer || sport === 'hiit') : visitorPages;
+  const shown = isMember ? memberPages : visitorPages;
   // Nothing to press by accident under a workout.
   if (isMember && isFocused(pathname)) return null;
   return (
