@@ -17,6 +17,7 @@ import { MuscleSets, PanelTitle } from '../components/MuscleSets';
 import { BackTo, Poster } from '../components/Poster';
 import { recordText } from '../components/RecordNote';
 import { pages } from '../data/pages';
+import { isLight } from '../data/activities';
 import { workoutName } from '../data/plans';
 import { addMonths, formatDate, monthNames, partsOf, todayIso } from '../lib/date';
 import { bestMax, exerciseHistories, kgOf, recordsIn, type Best, type ExerciseHistory, type RecordKind, type Session } from '../lib/records';
@@ -295,7 +296,7 @@ function OneMonth({ workouts, sex }: { workouts: SavedWorkout[]; sex?: Profile['
   ];
   return (
     <>
-      <Poster title={`${name(first)} ${partsOf(first).year}`} image={calendar} hero={month.workouts.length} className="report__poster" size={[250, 480]} out={[118, 20]}>
+      <Poster title={`${name(first)} ${partsOf(first).year}`} image={calendar} hero={month.workouts.filter((w) => !isLight(w)).length} className="report__poster" size={[250, 480]} out={[118, 20]}>
         <p>{t('stërvitje në muaj')}</p>
         <div className="report__months">
           <BackTo page={pages.progress} />

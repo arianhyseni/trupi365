@@ -1,3 +1,4 @@
+import { isLight } from '../data/activities';
 import { musclesOf } from '../data/logging';
 import type { Muscle } from '../data/muscles';
 import { addDays, addMonths } from './date';
@@ -64,7 +65,7 @@ export interface Month {
 /** `first` is the first day of the month. */
 export function monthOf(workouts: SavedWorkout[], first: string): Month {
   const own = between(workouts, first, addDays(addMonths(first, 1), -1));
-  return { workouts: own, days: new Set(own.map((w) => w.performed_on)).size, minutes: own.reduce((sum, w) => sum + (w.minutes ?? 0), 0), kg: totalKg(own), sets: setsIn(own) };
+  return { workouts: own, days: new Set(own.filter((w) => !isLight(w)).map((w) => w.performed_on)).size, minutes: own.reduce((sum, w) => sum + (w.minutes ?? 0), 0), kg: totalKg(own), sets: setsIn(own) };
 }
 
 /** The last record of each exercise in these workouts, newest first. `history` holds all workouts, newest first. */

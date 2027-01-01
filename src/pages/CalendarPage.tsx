@@ -8,7 +8,7 @@ import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
 import { feelingNames } from '../data/aerobicsProgram';
-import { isActivity } from '../data/activities';
+import { isActivity, isLight } from '../data/activities';
 import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
 import { addDays, addMonths, formatDate, monthNames, partsOf, todayIso, toIso, weekdayOf } from '../lib/date';
 import { trainedDays, weekStart, weekStreak } from '../lib/streak';
@@ -72,7 +72,7 @@ function History({ workouts, start, children }: { workouts: SavedWorkout[]; star
 
   return (
     <div className="cal">
-      <Poster title={t('Kalendari')} image={calendar} hero={inMonth.length} className="cal__poster" size={[370, 760]} out={[160, 330]}>
+      <Poster title={t('Kalendari')} image={calendar} hero={inMonth.filter((w) => !isLight(w)).length} className="cal__poster" size={[370, 760]} out={[160, 330]}>
         <p>{t('stërvitje në muaj')}</p>
         {children}
         <Link className="cal__year" to="/viti"><img src={yearRing} alt="" />{t('Viti')}: {inYear}</Link>

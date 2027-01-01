@@ -42,6 +42,10 @@ export const LONGEST_ACTIVITY = 600;
 /** The farthest one, in meters. */
 export const FARTHEST_ACTIVITY = 500_000;
 
+const light = ['activity-walk', FASTER_WALK, 'activity-yoga'];
+/** Walks and yoga are rest. They stay in the calendar, but are never counted as workouts. */
+export const isLight = ({ exercises }: { exercises: { id: string }[] }) => exercises.length > 0 && exercises.every((e) => light.includes(e.id));
+
 const byId = new Map(activities.map((a) => [a.id, a]));
 export const activityOf = (id: string) => byId.get(id);
 export const isActivityId = (id: string) => byId.has(id);

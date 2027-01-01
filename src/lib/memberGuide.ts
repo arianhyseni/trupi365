@@ -1,5 +1,5 @@
 import type { Profile, SavedHealth } from '../account/options';
-import { FASTER_WALK } from '../data/activities';
+import { isLight } from '../data/activities';
 import { isExtra } from '../data/plans';
 import { addDays } from './date';
 import { daysBetween, liftsOf, targetOf, type WeightNote } from './goal';
@@ -79,9 +79,8 @@ const dayOf = (w: SavedWorkout) => w.performed_on;
 const upTo = (workouts: SavedWorkout[], day: string) => workouts.filter((w) => w.performed_on <= day);
 const datesOf = (workouts: SavedWorkout[]) => workouts.filter((w) => !isExtra(w.name)).map(dayOf);
 
-const LIGHT = ['activity-walk', FASTER_WALK, 'activity-yoga'];
-/** Walks and yoga are rest. */
-const isLight = ({ exercises }: SavedWorkout) => exercises.length > 0 && exercises.every((e) => LIGHT.includes(e.id));
+/** Days with real training. A watch brings every walk by itself, so walks must not count. */
+const trainingDates = (workouts: SavedWorkout[]) => workouts.filter((w) => !isLight(w)).map(dayOf);
 
 /** Days in a row with a demanding workout, up to today or yesterday. */
 export function daysInARow({ today, workouts }: Training): { days: number; today: boolean } {
@@ -149,7 +148,7 @@ function goalOn(day: string, { profile, health, training, notes }: GuideInput, s
     return { unit: 'percent', done: Math.max(0, Math.floor((Math.max(...main.points) / main.points[0] - 1) * 100 + 1e-9)), of: GOAL_LIFT };
   }
   const perWeek = new Map<string, Set<string>>();
-  for (const date of workouts.map(dayOf)) if (date >= start.since) perWeek.set(weekStart(date), (perWeek.get(weekStart(date)) ?? new Set()).add(date));
+  for (const date of trainingDates(workouts)) if (date >= start.since) perWeek.set(weekStart(date), (perWeek.get(weekStart(date)) ?? new Set()).add(date));
   return { unit: 'weeks', done: [...perWeek.values()].filter((days) => days.size >= TRAINED_DAYS).length, of: profile.goal === 'muscle' ? GOAL_WEEKS.muscle : GOAL_WEEKS.other };
 }
 const shareOf = (goal: GoalProgress | null) => (goal ? goal.done / goal.of : 0);
@@ -163,9 +162,9 @@ export function winsOf(input: GuideInput, start = goalStart(input)): Win[] {
   if (now >= 1 && then < 1) wins.push({ kind: 'goal', id: `goal ${start.key} ${start.since}`, from: start.since });
   else if (now >= 0.5 && now < 1 && then < 0.5) wins.push({ kind: 'half', id: `half ${start.key} ${start.since}`, from: start.since });
 
-  const dates = upTo(workouts, today).map(dayOf).sort();
+  const dates = trainingDates(upTo(workouts, today)).sort();
   const count = highest(countMarks(dates.length), dates.length, dates.filter((d) => d <= before).length);
-  if (count) wins.push({ kind: 'count', id: `count ${count}`, count, from: dates[0] });
+  if (count) wins.push({ kind: 'count', id: `done ${count}`, count, from: dates[0] });
 
   if (planned > 0) {
     const counted = datesOf(upTo(workouts, today));
@@ -180,7 +179,7 @@ export function winsOf(input: GuideInput, start = goalStart(input)): Win[] {
 /** Whether four weeks of regular training changed nothing. */
 function isStuck({ profile, health, training: { today, workouts }, notes }: GuideInput): boolean {
   const monday = weekStart(today);
-  const dates = workouts.map(dayOf);
+  const dates = trainingDates(workouts);
   for (let week = 1; week <= USUAL_WEEKS; week++) if (trainedDays(dates, addDays(monday, -7 * week)) < TRAINED_DAYS) return false;
   const since = addDays(monday, -7 * USUAL_WEEKS);
   if (targetOf(profile, health) !== null) {
@@ -234,5 +233,5 @@ export function messageFor(input: GuideInput): Message {
       if (offer) return { kind: 'stuck', offer };
     }
   }
-  return { kind: 'next', left: Math.max(0, planned - trainedDays(dates, weekStart(today))), first: !workouts.length, goal };
+  return { kind: 'next', left: Math.max(0, planned - trainedDays(dates, weekStart(today))), first: workouts.every(isLight), goal };
 }

@@ -1251,7 +1251,8 @@ main { overflow-x: clip; }
 @media (max-width: 899px) {
   .guide__do > * { flex: 1 1 0; padding-inline: 8px; }
   .guide + .week-poster { min-height: clamp(440px, calc(100svh - var(--header) - var(--dock) - 112px), 700px); }
-  .guide:has(.guide__do) + .week-poster { min-height: clamp(420px, calc(100svh - var(--header) - var(--dock) - 150px), 700px); --body: 190px; }
+  .guide:has(.guide__do) + .week-poster { min-height: clamp(420px, calc(100svh - var(--header) - var(--dock) - 150px), 700px); --body: 216px; }
+  .guide:has(.guide__do) + .week-poster h1 { margin-top: 12px; }
 }
 /* On a short phone the button to start stays above the bar. */
 @media (max-width: 899px) and (max-height: 640px) {

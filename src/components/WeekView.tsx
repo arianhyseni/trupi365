@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { useAuth } from '../account/AuthProvider';
 import { trackedMuscles, type Muscle, type Sex } from '../data/muscles';
 import { isCardio } from '../data/ownExtras';
-import { weekdays } from '../data/plans';
+import { isLight } from '../data/activities';
+import { isExtra, weekdays } from '../data/plans';
 import { inApp } from '../lib/app';
 import { addDays, todayIso, weekdayOf } from '../lib/date';
 import { lightSetAt } from '../lib/warmUp';
@@ -80,8 +81,8 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The weekdays of this week with a saved workout. 0 is Monday. */
-function trainedDays(trained: SavedWorkout[]): Set<number> {
+/** The weekdays of this week with one of these workouts. 0 is Monday. */
+function weekdaysOf(trained: SavedWorkout[]): Set<number> {
   const today = todayIso();
   const monday = addDays(today, -weekdayOf(today));
   return new Set(trained.filter((w) => w.performed_on >= monday && w.performed_on <= today).map((w) => weekdayOf(w.performed_on)));
@@ -97,7 +98,10 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, from, trained, notes, guide, make, pads, offer, settings, children }: Props) {
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
-  const done = trainedDays(trained ?? []);
+  /** Walks get no mark, like rest. */
+  const done = weekdaysOf((trained ?? []).filter((w) => !isLight(w)));
+  /** Only these count for the plan, like in the calendar. */
+  const counted = weekdaysOf((trained ?? []).filter((w) => !isExtra(w.name)));
   const today = todayIso();
   const monday = addDays(today, -weekdayOf(today));
   const week = planWeek(days, workouts, trained ?? [], today, from);
@@ -132,7 +136,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const next = complete ? null : nextWorkout(days, workouts, trained ?? [], today, lit, from);
 
   /** Done and not to be started again. A ready workout on the same day does not count. */
-  const finished = day !== null && done.has(day) && day !== week.next;
+  const finished = day !== null && counted.has(day) && day !== week.next;
 
   const ownDetails = selected && details?.(selected);
   const hero = day === null ? t('Gjithë java') : selected?.name ?? t('Pushim');
@@ -144,7 +148,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         <div className="week-poster__say" aria-live="polite">
           <h1>{title}</h1>
           <h2 className="poster__hero" data-long={hero.length > 9} data-longest={hero.length > 16}>{hero}</h2>
-          <p><Icon name={complete ? 'check' : 'calendar'} />{complete ? t('Java e plotë') : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days: Math.min(done.size, days.length), daysPerWeek: days.length })}</p>
+          <p><Icon name={complete ? 'check' : 'calendar'} />{complete ? t('Java e plotë') : t('Këtë javë: {days} nga {daysPerWeek} ditë', { days: Math.min(counted.size, days.length), daysPerWeek: days.length })}</p>
           <div className="week-poster__do my-week__day">
             {children}
             {selected && (finished ? <div className="week-poster__done"><Icon name="check" />{complete ? t('I bëre të gjitha stërvitjet e kësaj jave. Tani pusho.') : t('E kryer')}</div> : start?.(selected))}
