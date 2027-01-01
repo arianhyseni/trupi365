@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import medal from '../assets/objects/medal.webp';
 import { recordsIn, type NewRecord } from '../lib/records';
 import type { SavedWorkout } from '../lib/training';
 import { weightText } from '../lib/units';
 import { t } from '../i18n';
+import { posterOfRecord, type Poster } from '../lib/successPoster';
 import { exerciseName } from './ExerciseName';
+import { SuccessPoster } from './SuccessPoster';
 
 /** The record in words, such as "62,5 kg × 8". */
 export function recordText({ kind, set }: Pick<NewRecord, 'kind' | 'set'>): string {
@@ -30,12 +33,15 @@ export function RecordNote({ record, name }: { record: NewRecord; name?: string 
 
 /** The records of a finished workout, or nothing. `history` is newest first and may hold the workout itself. */
 export function NewRecords({ workout, history }: { workout: SavedWorkout; history: SavedWorkout[] }) {
+  const [poster, setPoster] = useState<Poster | null>(null);
   const records = recordsIn(workout, history);
   if (!records.length) return null;
   return (
     <section className="records">
       <h2>{t('Rekorde të reja')}</h2>
       <ul>{records.map((r) => <li key={r.id}><RecordNote record={r} name={exerciseName(r.id, r.name)} /></li>)}</ul>
+      <button type="button" className="button button--quiet" onClick={() => setPoster(posterOfRecord(records[0]))}>{t('Shpërndaje')}</button>
+      {poster && <SuccessPoster poster={poster} onClose={() => setPoster(null)} />}
     </section>
   );
 }

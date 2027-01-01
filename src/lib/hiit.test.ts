@@ -21,7 +21,10 @@ const before = (days: number) => new Date(Date.UTC(2026, 11, 25 - days)).toISOSt
 const trained = (id: string, ...classes: [number, Feeling?][]): Training => ({
   today, workouts: classes.map(([days, feeling], i) => ({ id: String(i), name: 'A', performed_on: before(days), minutes: 30, feeling, exercises: [{ id, name: id, kind: 'clock', perSide: false, sets: [] } as unknown as LoggedExercise] })),
 });
-const inWeek = (week: number, ...more: [number, Feeling?][]) => trained('hiit', ...more, [(week - 1) * 7]);
+/** A workout every five days from the first one on, so there is no break. */
+const steady = (first: number, ...more: [number, Feeling?][]): [number, Feeling?][] =>
+  [...more, ...Array.from({ length: Math.floor(first / 5) + 1 }, (_, i): [number] => [first - 5 * i])].filter(([days], i) => days > 0 || i < more.length || first === 0).sort(([a], [b]) => a - b);
+const inWeek = (week: number, ...more: [number, Feeling?][]) => trained('hiit', ...steady((week - 1) * 7, ...more));
 function ready(profile: Partial<Member> = {}, health: Health = well(), training = trained('hiit')) {
   const program = buildHiitProgram({ ...member, ...profile }, health, training);
   if (program.status !== 'ready') throw new Error(program.status);

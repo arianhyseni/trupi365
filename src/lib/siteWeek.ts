@@ -5,7 +5,7 @@ import { buildAerobicsProgram } from './aerobics';
 import { buildFunctionalProgram } from './functional';
 import { buildHiitProgram } from './hiit';
 import { isHeld, mayAdd, suggestedDose, type OwnDay, type OwnExercise } from './ownProgram';
-import { buildFitnessProgram, stageOf } from './program';
+import { buildFitnessProgram, isLighter, stageOf } from './program';
 import { isClass, withEdits } from './programEdits';
 import type { Training } from './progress';
 import { trainingDaysOf } from './trainingDays';
@@ -48,7 +48,7 @@ export function copyOfWeek(profile: Profile, health: SavedHealth | null, trainin
   const week = !program ? sampleWeek(profile.place, profile.days_per_week) : program.status === 'ready' ? program.workouts : [];
   if (!approved && !mayTrain(health)) return [];
   // An easier week has one set less only for now.
-  const less = stage.easierWeek || stage.tired ? 1 : 0;
+  const less = isLighter(stage) ? 1 : 0;
   return week.flatMap((workout, i): OwnDay[] => {
     if (isClass(workout)) return [];
     const exercises = workout.exercises.filter((e) => mayAdd(e.plan.id, stage, health)).map(({ plan, sets }): OwnExercise => {

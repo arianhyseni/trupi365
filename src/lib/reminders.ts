@@ -26,6 +26,8 @@ export interface Training {
   /** The week that "Java ime" showed last, by its Monday, and the dates still open in it. A missed workout moves, so they can differ from the usual days. */
   week?: string;
   left?: string[];
+  /** The time of the reminders that are planned now. Empty when there are none. */
+  time?: string;
 }
 
 /** Kept, because the time is chosen on a page that does not know the week. */
@@ -50,6 +52,18 @@ export function reminderDays({ days, trained, week, left }: Training, time: stri
     return days.includes(weekdayOf(day)) && trainedDays(trained, monday) < days.length;
   };
   return Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).filter((day) => isPlanned(day) && !trained.includes(day) && (day !== today || clock < time));
+}
+
+/** After this many days without a workout comes one friendly word each, and nothing more about the break. */
+const AWAY_DAYS = [7, 14] as const;
+
+/** The days of those two words, as yyyy-mm-dd. */
+export function awayDays({ trained }: Pick<Training, 'trained'>, time: string, now: Date): { day: string; away: (typeof AWAY_DAYS)[number] }[] {
+  const last = [...trained].sort().at(-1);
+  if (!last) return [];
+  const today = todayIso(now);
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return AWAY_DAYS.map((away) => ({ day: addDays(last, away), away })).filter(({ day }) => day > today || (day === today && clock < time));
 }
 
 /** The next day with a reminder at this time, or null while the week is not known yet or nothing is left to remind of. */

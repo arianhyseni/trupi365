@@ -6,7 +6,7 @@ import { nameToSave } from '../data/plans';
 import { doseOf } from '../data/splits';
 import { FLOOR, floorChoices } from './aerobics';
 import { mayAdd, meantFor, missingEquipment, ownExercise, ownLibrary, suggestedDose } from './ownProgram';
-import { earned, secondsFor, stageOf, swapChoices, withDose, type ProgramItem, type Stage } from './program';
+import { earned, isLighter, secondsFor, stageOf, swapChoices, withDose, type ProgramItem, type Stage } from './program';
 import type { Training } from './progress';
 import { setsPerMuscle } from './volume';
 import { floorExercise, introOf, isHiit, weekExercise, type WeekExercise, type WeekWorkout } from './week';
@@ -69,7 +69,7 @@ function added(id: string, workout: WeekWorkout, stage: Stage): WeekExercise {
   const free = (other: string) => !workout.exercises.some((e) => e.plan.id === other);
   // The slot makes no difference to these.
   const dose = suggestedDose(id in programExercises ? earned({ id: id as ProgramExerciseId, slot: 'hold' }, stage, free) : id, stage);
-  const less = stage.easierWeek || stage.tired ? 1 : 0;
+  const less = isLighter(stage) ? 1 : 0;
   const e: WeekExercise = { ...ownExercise({ ...dose, sets: Math.max(1, dose.sets - less) }), spot: { added: id } };
   const last = workout.exercises.at(-1)!;
   if (!inCircuit(workout, last) || isCardio(id)) return e;

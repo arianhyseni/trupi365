@@ -129,10 +129,10 @@ describe('buildFitnessProgram', () => {
     const rested: Member = { ...member, level: 'advanced', goal: 'strength', trained_lately: false };
     const easy = build({ ...rested, level: 'beginner', trained_lately: true });
     expect(build(rested)).toEqual(easy);
-    expect(buildAt(trainedOn('2026-12-01'), rested)).toEqual(easy);
-    expect(buildAt(trainedOn('2026-11-30', '2026-11-20'), { ...rested, program_from: '2026-11-20' })).not.toEqual(easy);
+    expect(buildAt(trainedOn('2026-12-22', '2026-12-16', '2026-12-10', '2026-12-04'), rested)).toEqual(easy);
+    expect(buildAt(trainedOn('2026-12-22', '2026-12-16', '2026-12-10', '2026-12-04', '2026-11-30', '2026-11-26', '2026-11-20'), { ...rested, program_from: '2026-11-20' })).not.toEqual(easy);
     // Workouts from before the answers don't count.
-    expect(buildAt(trainedOn('2026-10-01'), rested)).toEqual(easy);
+    expect(buildAt(trainedOn('2026-12-22', '2026-11-20'), { ...rested, program_from: '2026-12-22' })).toEqual(buildAt(trainedOn('2026-12-22', '2026-11-20'), { ...rested, level: 'beginner', program_from: '2026-12-22' }));
   });
 
   it('protects members after a birth: no program without a doctor, then light weeks', () => {
@@ -158,7 +158,7 @@ describe('buildFitnessProgram', () => {
     const older: Member = { ...member, birth_year: 1980, goal: 'strength', program_from: '2026-11-01' };
     const squat = (at: Training) => itemsOf(buildAt(at, older))[0].amount;
     expect(squat(training)).toEqual([10, 15]);
-    expect(squat(trainedOn('2026-11-25'))).toEqual([5, 6]);
+    expect(squat(trainedOn('2026-12-22', '2026-12-16', '2026-12-10', '2026-12-04', '2026-11-30', '2026-11-25'))).toEqual([5, 6]);
   });
 
   it('gives one set less in the week after 4 normal ones, but not to beginners', () => {

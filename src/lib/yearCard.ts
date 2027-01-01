@@ -31,14 +31,28 @@ export const cardLines = ({ kg, top }: YearSummary): string[] => [
   ...(top.length ? [top.slice(0, 2).map((e) => exerciseName(e.id, e.name).replace(/ \([^)]*\)$/, '')).join(', ')] : []),
 ];
 
+export const font = (weight: number, size: number) => `${weight} ${size}px "Geologica Variable", "Segoe UI", sans-serif`;
+
 const LOGO = {
   lit: 'M52.4 3.3L89.1 24.6L70.1 35.6L52.4 25.3Z',
   rest: 'M91.5 28.7L91.5 71.2L72.5 60.2L72.5 39.7ZM89.1 75.3L52.4 96.6L52.4 74.6L70.1 64.3ZM47.6 96.6L10.8 75.3L29.8 64.3L47.6 74.6ZM8.4 71.2L8.4 28.7L27.4 39.7L27.4 60.2ZM10.8 24.6L47.6 3.3L47.6 25.3L29.8 35.6Z',
 };
 
+/** Our sign with its left top corner here. At scale 1 it is about 84 wide and 95 high. */
+export function drawLogo(c: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.translate(-8, -2);
+  c.fillStyle = '#e0641c';
+  c.fill(new Path2D(LOGO.lit));
+  c.fillStyle = '#fff';
+  c.fill(new Path2D(LOGO.rest));
+  c.restore();
+}
+
 /** Draws the picture of the year in the color of the sport. */
 export async function drawYearCard(canvas: HTMLCanvasElement, title: string, days: YearDay[], summary: YearSummary): Promise<void> {
-  const font = (weight: number, size: number) => `${weight} ${size}px "Geologica Variable", "Segoe UI", sans-serif`;
   await Promise.all([500, 600].map((weight) => document.fonts.load(font(weight, 40), title)));
   Object.assign(canvas, CARD);
   const c = canvas.getContext('2d');
@@ -96,15 +110,7 @@ export async function drawYearCard(canvas: HTMLCanvasElement, title: string, day
     c.fillText(line, EDGE, 1056 + i * 56, width - 2 * EDGE);
   });
 
-  c.save();
-  c.translate(EDGE, 1200);
-  c.scale(0.68, 0.68);
-  c.translate(-8, -2);
-  c.fillStyle = '#e0641c';
-  c.fill(new Path2D(LOGO.lit));
-  c.fillStyle = '#fff';
-  c.fill(new Path2D(LOGO.rest));
-  c.restore();
+  drawLogo(c, EDGE, 1200, 0.68);
   c.fillStyle = '#fff';
   c.font = font(600, 45);
   c.letterSpacing = '-0.9px';

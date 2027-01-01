@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isTime, nextReminder, reminderDays } from './reminders';
+import { awayDays, isTime, nextReminder, reminderDays } from './reminders';
 
 // 28/12/2026 is a Monday.
 const at = (hour: number, minute = 0) => new Date(2026, 11, 28, hour, minute);
@@ -33,4 +33,10 @@ it('follows a missed workout to the day where the week shows it', () => {
   expect(reminderDays({ ...moved, left: [] }, '18:00', tuesday)[0]).toBe('2027-01-04');
   // A week from before says nothing about this one.
   expect(reminderDays({ ...moved, week: '2026-12-21', left: ['2026-12-22'] }, '18:00', at(9))[0]).toBe('2026-12-28');
+});
+it('says a word after 7 and 14 days away, and then no more about it', () => {
+  expect(awayDays({ trained: ['2026-12-20', '2026-12-24'] }, '18:00', at(9))).toEqual([{ day: '2026-12-31', away: 7 }, { day: '2027-01-07', away: 14 }]);
+  expect(awayDays({ trained: ['2026-12-16'] }, '18:00', at(9)).map((a) => a.away)).toEqual([14]);
+  expect(awayDays({ trained: ['2026-12-01'] }, '18:00', at(9))).toEqual([]);
+  expect(awayDays({ trained: [] }, '18:00', at(9))).toEqual([]);
 });

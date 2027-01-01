@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { buildAerobicsProgram, type AerobicsClass } from './aerobics';
 import { addDays } from './date';
 import { buildHiitProgram, type HiitClass } from './hiit';
-import { stageOf } from './program';
+import { isLighter, stageOf } from './program';
 import type { Training } from './progress';
 import { runLoad, tooMuch } from './runLoad';
 import { weekStart } from './streak';
@@ -112,7 +112,7 @@ export function restOffers(day: number, week: Week, profile: Profile, health: He
   const free = [0, 1, 2, 3, 4, 5, 6].filter((d) => !week.days.includes(d));
   const swim = !health?.sore_areas.some((area) => area === 'shoulders' || area === 'neck');
   // After two hard workouts, in an easier week, or when it is the only free day, there is nothing but rest.
-  if (stage.tired || stage.easierWeek || free.length === 1) {
+  if (isLighter(stage) || free.length === 1) {
     return (['easyWalk', 'easyBike', ...(swim ? ['easySwim' as const] : [])] as const).map((id) => ({ id, minutes: ACTIVE_REST }));
   }
   const careful = isCareful(profile, health, training);

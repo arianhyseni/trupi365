@@ -86,6 +86,8 @@ function classFor(stage: Stage, suiting: MoveId[][], base: boolean, jumps: boole
   const fromRounds = beginner ? Math.min(BEGINNER_ROUNDS, all) : all;
   parts.rounds = Math.min(all, Math.max(1, fromRounds + (beginner ? progress : Math.min(0, progress))));
   if (afterBirth) parts.rounds = Math.min(parts.rounds, BEGINNER_ROUNDS);
+  // Coming back from a break, one round less.
+  if (stage.returning) parts.rounds = Math.max(1, parts.rounds - 1);
   // The easy weeks come before the first extra seconds.
   const easyBlocks = beginner || trained_lately === false || stage.easy ? EASY_WEEKS / CHANGE_WEEKS : 0;
   const steps = Math.max(0, progress - Math.max(easyBlocks, all - fromRounds));

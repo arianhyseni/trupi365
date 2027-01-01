@@ -18,6 +18,7 @@ import { Choice } from './Choice';
 import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
 import { ExerciseStill } from './ExerciseStill';
+import { Guide, type GuideProps } from './Guide';
 import { Icon } from './Icon';
 import { More } from './More';
 import { StopSigns } from './StopSigns';
@@ -65,6 +66,8 @@ interface Props {
   trained?: SavedWorkout[];
   /** What to know about this week, closed behind one line with the other advice. */
   notes?: ReactNode;
+  /** What the message at the top needs to know. */
+  guide?: GuideProps;
   /** The way to a program of their own. */
   make?: ReactNode;
   /** Ways to other pages, as pictures. */
@@ -91,7 +94,7 @@ function workingWithoutSets(exercises: WeekWorkout['exercises'], muscle: Muscle)
 }
 
 /** A training week drawn on the body, with one button per day. */
-export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, from, trained, notes, make, pads, offer, settings, children }: Props) {
+export function WeekView({ sex, days, workouts, advice, cardio, rest, details, summary, own, start, title, from, trained, notes, guide, make, pads, offer, settings, children }: Props) {
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   const done = trainedDays(trained ?? []);
@@ -136,6 +139,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
 
   return (
     <section className="my-week">
+      {guide && trained && <Guide {...guide} planned={workouts.filter((w) => w.exercises.length > 0).length} workouts={trained} />}
       <div className="poster week-poster" data-view={view}>
         <div className="week-poster__say" aria-live="polite">
           <h1>{title}</h1>
