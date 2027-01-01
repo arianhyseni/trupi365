@@ -12,7 +12,7 @@ import { lastWasTooLong, runLoad, tooMuch } from './runLoad';
 // Every activity is open to every member. What speaks against it is said before the start, and the member decides.
 
 export type Demanding = 'run' | 'walk' | 'hiit' | 'timer';
-export type CautionId = 'answers' | 'age' | 'weight' | 'birth' | 'doctor' | 'sore' | 'easy' | 'rest' | 'walked' | 'hiit' | 'sport' | 'today' | 'row' | 'week' | 'long';
+export type CautionId = 'answers' | 'age' | 'weight' | 'birth' | 'doctor' | 'sore' | 'easy' | 'rest' | 'back' | 'walked' | 'hiit' | 'sport' | 'today' | 'row' | 'week' | 'long';
 export interface Caution { id: CautionId; text: string }
 
 /** Pregnancy, or a health answer that a doctor has to see first. Then no activity starts, like everywhere on the site. */
@@ -49,6 +49,7 @@ export function cautionsFor(activity: Demanding, profile: Profile, health: Saved
   add(activity === 'walk' && didWithin(training, FASTER_WALK, 1), 'walked', () => t('Ecjen e fundit e bëre me minuta të shpejta. Këtë herë mbaje ritmin të njëjtë.'));
   add(activity === 'hiit' && didWithin(training, HIIT, 1), 'hiit', () => t('Ke bërë HIIT dje ose sot. Mes dy orëve duhen së paku 48 orë.'));
   add(activity === 'hiit' && !mayGoHard(profile), 'sport', () => t('Programi yt ka tashmë stërvitje të forta. Një orë HIIT më shumë mund të jetë tepër.'));
+  add(stage.returning !== null, 'back', () => t('Po kthehesh pas një pushimi. Nis më lehtë se zakonisht.'));
   add(stage.tired || stage.easierWeek, 'rest', () => t('Je në një javë më të lehtë, ose dy stërvitjet e fundit ishin të rënda. Trupi ka nevojë për pushim.'));
   add(health?.recent_birth, 'birth', () => t('Ke lindur gjatë vitit të fundit. Pyet mjekun a je gati për këtë aktivitet.'));
   add(health?.needs_doctor && !health.recent_birth, 'doctor', () => t('Mjeku është pajtuar që të stërvitesh. Pyete edhe për këtë aktivitet.'));

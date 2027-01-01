@@ -1,7 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { partsOf } from './date';
 import { t } from '../i18n';
-import { isTime, keepTraining, readReminder, readTraining, reminderDays } from './reminders';
+import { awayDays, isTime, keepTraining, readReminder, readTraining, reminderDays, type Training } from './reminders';
 
 // The reminders of the phone app. Only that build loads this file.
 
@@ -32,13 +32,29 @@ async function plan(userId: string) {
   await clearReminders();
   const time = readReminder(userId);
   const training = readTraining();
-  if (!isTime(time) || !training || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  const may = isTime(time) && (await LocalNotifications.checkPermissions()).display === 'granted';
+  if (!training) return;
+  const planned = { ...training, time: may ? time : undefined };
+  keepTraining(planned);
+  await schedule(planned);
+}
+
+/** Sets the reminders of the training days, and the two words after 7 and 14 days away. On such a day there is only one of them. */
+async function schedule(training: Training) {
+  const { time } = training;
+  if (!time) return;
   await openChannel();
+  const now = new Date();
+  const away = awayDays(training, time, now);
+  const all = [
+    ...away.map(({ day, away: days }) => ({ day, title: t('Stërvitja të pret'), body: days === 7 ? t('Kthehu kur të duash. Nisim lehtë.') : t('Kthehu kur të duash. Java e parë është e lehtë.') })),
+    ...reminderDays(training, time, now).filter((day) => !away.some((a) => a.day === day)).map((day) => ({ day, title: t('Sot është ditë stërvitjeje'), body: t('Plani yt është gati. Hape dhe fillo kur të duash.') })),
+  ];
   const [hour, minute] = time.split(':').map(Number);
-  const notifications = reminderDays(training, time, new Date()).map((day) => {
+  const notifications = all.map(({ day, title, body }) => {
     const { year, month, day: date } = partsOf(day);
     return {
-      id: idOf(day), channelId: CHANNEL, title: t('Sot është ditë stërvitjeje'), body: t('Plani yt është gati. Hape dhe fillo kur të duash.'),
+      id: idOf(day), channelId: CHANNEL, title, body,
       // An exact alarm needs a permission that only alarm clocks should ask for. Without it Android may bring the reminder up to an hour late, and the profile says so.
       isExactNotification: false, schedule: { at: new Date(year, month, date, hour, minute), allowWhileIdle: true },
     };
@@ -50,12 +66,15 @@ let planning = Promise.resolve();
 /** One at a time, so two plans never mix. */
 export const planReminders = (userId: string) => (planning = planning.then(() => plan(userId)).catch(() => {}));
 
-/** Takes out the reminder of a day that has a workout now, without waiting for the next look at the week. */
-export async function trainedOn(day: string) {
+/** Plans again once a day has a workout, without waiting for the next look at the week. */
+export const trainedOn = (day: string) => (planning = planning.then(async () => {
   const training = readTraining();
-  if (training) keepTraining({ ...training, trained: [...training.trained, day] });
-  await LocalNotifications.cancel({ notifications: [{ id: idOf(day) }] });
-}
+  if (!training) return;
+  const planned = { ...training, trained: [...training.trained, day] };
+  keepTraining(planned);
+  await clearReminders();
+  await schedule(planned);
+}).catch(() => {}));
 
 /** A tap on a reminder opens the week. */
 export const onReminderTap = (open: () => void) => LocalNotifications.addListener('localNotificationActionPerformed', open);

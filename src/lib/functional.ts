@@ -6,7 +6,7 @@ import {
 import { CHANGE_WEEKS } from '../data/aerobicsProgram';
 import { SPREAD, mayJump } from './aerobics';
 import { coolDownFor } from './guide';
-import { earned, secondsFor, stageOf, suits, tooEasy, withDose, type ProgramItem, type Stage } from './program';
+import { earned, isLighter, secondsFor, stageOf, suits, tooEasy, withDose, type ProgramItem, type Stage } from './program';
 import { blockOf, type Training } from './progress';
 
 type Member = Parameters<typeof mayJump>[0];
@@ -54,7 +54,7 @@ function weekFor(stage: Stage, jumps: boolean): FunctionalWorkout[] {
   const coolDown = coolDownFor(parts.coolDown, stage.senior);
   const count = functionalDays(stage.days_per_week);
   const inRound: Stage = { ...stage, round: true };
-  const less = stage.easierWeek || stage.tired ? 1 : 0;
+  const less = isLighter(stage) ? 1 : 0;
 
   const strengths = Array.from({ length: count }, (_, day) => strengthFor(strengthSlots[day], strengthMinutes * 60, stage, digit));
   // Where each member starts in every line. The days of a week take different exercises from there.

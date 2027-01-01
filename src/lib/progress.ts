@@ -35,11 +35,61 @@ const daysOfProgram = ({ today, workouts }: Training) => daysTrained({ today, wo
 
 const weekSince = (start: string | undefined, today: string) => (start ? Math.floor(daysBetween(start, today) / 7) + 1 : 1);
 
+/** Days without any workout, after which the member comes back more easily. */
+const AWAY = { first: 7, week: BREAK_DAYS, weeks: 28 } as const;
+
+export interface Break {
+  /** The last day with a workout before it. */
+  last: string;
+  /** The first day with one after it, or today. */
+  back: string;
+  days: number;
+}
+
+/** Every break so far, oldest first, also one that goes on today. */
+function breaksOf(training: Training): Break[] {
+  const days = [...new Set([...daysTrained(training), training.today])];
+  const gaps = days.slice(1).map((back, i) => ({ last: days[i], back, days: daysBetween(days[i], back) }));
+  // Someone who always trains once a week has no break.
+  return gaps.filter((gap, i) => gap.days >= (i > 0 && gaps[i - 1].days >= AWAY.first ? AWAY.week : AWAY.first));
+}
+
+export interface Comeback extends Break {
+  /** How long everything has one set less: in the first workout, for one week or for two. */
+  easy: 'first' | 'week' | 'weeks';
+}
+
+/** The break the member is coming back from, the longest one that still counts. */
+export function comebackOf(training: Training): Comeback | null {
+  const since = (day: string) => daysBetween(day, training.today);
+  const open = breaksOf(training).flatMap((gap): Comeback[] => {
+    if (gap.days >= AWAY.weeks) return since(gap.back) < 14 ? [{ ...gap, easy: 'weeks' }] : [];
+    if (gap.days >= AWAY.week) return since(gap.back) < 7 ? [{ ...gap, easy: 'week' }] : [];
+    return gap.back === training.today && !training.workouts.some((w) => w.performed_on === gap.back) ? [{ ...gap, easy: 'first' }] : [];
+  });
+  return open.sort((a, b) => b.days - a.days)[0] ?? null;
+}
+
 /** The week of the program, from 1. It starts with the first workout on or after `from`, not with the answers. */
-export function programWeekNumber(training: Training, from: string): number {
+export const programWeekNumber = (training: Training, from: string): number => programWeek(training, from).week;
+
+/**
+ * The same, and whether it started again. After a long break, beginners and those still in their first weeks start again,
+ * except after the breaks in `skip`, by their last day.
+ */
+export function programWeek(training: Training, from: string, beginner = false, skip: string[] = []): { week: number; again: boolean } {
   // The database keeps the date in UTC, which can be a day ahead of the member.
   const first = addDays(from, -1);
-  return weekSince(daysOfProgram(training).find((d) => d >= first), training.today);
+  const days = daysOfProgram(training).filter((d) => d >= first);
+  let start = days.at(0);
+  let again = false;
+  for (const gap of breaksOf(training)) {
+    if (!start || gap.days < AWAY.weeks || gap.last < start || skip.includes(gap.last)) continue;
+    if (!beginner && weekSince(start, gap.last) > EASY_WEEKS) continue;
+    start = days.find((d) => d >= gap.back) ?? training.today;
+    again = true;
+  }
+  return { week: weekSince(start, training.today), again };
 }
 
 /** Every fifth week in a row is an easier one. A break starts the count again. */

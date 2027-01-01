@@ -73,7 +73,8 @@ function classFor(stage: Stage, hiLo: boolean): AerobicsClass {
   const { level, minutes: chosen, week, senior, afterBirth, goal, training, program_from } = stage;
   const block = Math.floor((week - 1) / CHANGE_WEEKS);
   // First more minutes, then bigger steps, and speed last.
-  const progress = Math.max(-1, block - setbacks(training, program_from));
+  // Coming back from a break, the class is as short and slow as it gets.
+  const progress = stage.returning ? -1 : Math.max(-1, block - setbacks(training, program_from));
   const beginner = level === 'beginner';
   const minutesToAdd = beginner ? Math.max(0, chosen - START_MINUTES) / MORE_MINUTES : 0;
   let minutes: number = chosen;

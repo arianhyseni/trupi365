@@ -30,7 +30,10 @@ function ready(profile: Partial<Member> = {}, health: Health = well(), training 
   return program;
 }
 const classOf = (...args: Parameters<typeof ready>): AerobicsClass => ready(...args).class;
-const inWeek = (week: number, ...more: [number, Feeling?][]) => trained(...more, [(week - 1) * 7]);
+/** A workout every five days from the first one on, so there is no break. */
+const steady = (first: number, ...more: [number, Feeling?][]): [number, Feeling?][] =>
+  [...more, ...Array.from({ length: Math.floor(first / 5) + 1 }, (_, i): [number] => [first - 5 * i])].filter(([days], i) => days > 0 || i < more.length || first === 0).sort(([a], [b]) => a - b);
+const inWeek = (week: number, ...more: [number, Feeling?][]) => trained(...steady((week - 1) * 7, ...more));
 
 describe('buildAerobicsProgram', () => {
   it('fills the minutes of every member, with 4 different steps in each combination', () => {

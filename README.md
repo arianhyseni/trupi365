@@ -49,6 +49,16 @@ Jumps done one at a time show how to land: softly, with the knees in line with t
 
 The window of "Ecje e shpejtë" lets members choose a walk with 1 minute fast and 3 easy, led by a clock at `/ecja` (`src/lib/fasterWalk.ts` has the minutes and the timeline). It is saved as the activity `activity-walk-faster`, so it comes on top of the week. It takes turns with the steady walk: on the day of one and the day after, only the steady walk is offered.
 
+## The guide on "Java ime"
+
+One short message at the top of "Java ime" follows the member from the first workout to the goal: too much training, back after a break, something reached, nothing changing, or the next step. `messageFor` in `src/lib/memberGuide.ts` has the order and every number, approved by the trainer on 01/01/2027 in [the rules](https://claude.ai/artifact/UsoY24eAfL96fyWVxdp27g): change both together. It never stops a workout.
+
+- **Back after a break.** `comebackOf` in `src/lib/progress.ts` finds the break, and `stage.returning` takes one set off everything: 7 days away, the first workout; 14 days, one week; 28 days, two weeks. Classes get one round less, or their shortest and slowest form. After 28 days, beginners and those who had not finished them start their four easy weeks again (`programWeek`). Programs that members made stay as they are. Someone who always trains once a week has no break.
+- **"Si zakonisht"** brings the normal workout back, but not from 65, after a birth or with a doctor's yes (`mayTrainAsUsual`).
+- What was answered, and the day the goal started, is kept on the device only (`src/lib/guideMemory.ts`). On another device a message can come once more, and the lighter start counts there again. No weight is kept there.
+- Something reached is praised for a week. A weight goal counts from the first note, strength from the exercise done in most weeks (after four weeks with it), the others by weeks with two workouts.
+- **Posters** (`src/lib/successPoster.ts`, `src/components/SuccessPoster.tsx`) are drawn on the device in two sizes, and only the member shares them. Never put a name, the weight of the body or health on them. The scenes in `src/assets/success` are 3D renders. A new number of weeks needs a new one; workouts without their own number use the cup.
+
 ## Activities
 
 `/aktivitetet` shows every sport and activity to every member, at every level. Nothing is hidden for health or level: `cautionsFor` in `src/lib/cautions.ts` lists what speaks against an activity today, `src/components/Before.tsx` shows it before the start, and the member decides. Only pregnancy and a missing doctor's yes stop the start (`mustAsk`), like everywhere on the site. What the site offers by itself on a rest day stays stricter. Classes and workouts started here are saved under the names in `extraClassNames`, on top of the week.
@@ -115,7 +125,7 @@ The app is this site inside an Android shell made with Capacitor, in `android`. 
 - By hand instead, `scripts/app.ps1` (PowerShell 7) does the whole build from `main` and signs it: `.\scripts\app.ps1 -SetupSigning` once makes the key, then `.\scripts\app.ps1` writes the `.aab` to `release`. The key and its password are on the owner's computer and in that GitHub environment, nowhere else.
 - `android/keystore.properties` names the signing key and is never in git. Android only updates an app with the same key.
 - Without internet the app shows copies of what it last read (`src/account/offline.ts`), and keeps workouts until they can be sent (`src/account/unsent.ts`, `change` in `src/account/workouts.ts`). Everything else that is saved still needs internet. The copies go when the member signs out. The website has none of this, because a computer may be shared.
-- Reminders come from the phone itself (`src/lib/reminders.ts`, `src/lib/phoneReminders.ts`), with no server. They are planned again whenever "Java ime" opens, for 28 days.
+- Reminders come from the phone itself (`src/lib/reminders.ts`, `src/lib/phoneReminders.ts`), with no server. They are planned again whenever "Java ime" opens and after a workout, for 28 days. After 7 and 14 days without a workout, that day's reminder is a friendly word about coming back.
 - `./gradlew assembleRelease -PtryOut …` makes a second app (`com.trupi365.app.test`, green icon) that lives next to the one from Google Play, to try something out. Google sign-in doesn't work in it.
 - Never show prices or ways to pay in the app: packages are sold on the website.
 

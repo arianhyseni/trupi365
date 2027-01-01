@@ -11,7 +11,8 @@ import { levelOrder, type PushStart } from '../data/startTest';
 import { isSplit, splitOf, splits, strengthDays, suggestions, type SplitId, type WorkoutPlan } from '../data/splits';
 import { partsOf } from './date';
 import { coolDownFor } from './guide';
-import { EASY_WEEKS, blockOf, isEasierWeek, isMastered, isTired, isTooHard, programWeekNumber, type Training } from './progress';
+import { readGuide } from './guideMemory';
+import { EASY_WEEKS, blockOf, comebackOf, isEasierWeek, isMastered, isTired, isTooHard, programWeek, type Comeback, type Training } from './progress';
 import { setsPerMuscle } from './volume';
 import { t } from '../i18n';
 
@@ -68,6 +69,8 @@ export interface Stage extends Answers {
   easierWeek: boolean;
   /** The same, after two hard workouts in a row. */
   tired: boolean;
+  /** The same, while the member comes back from a break. */
+  returning: Comeback | null;
   /** Results alone decide when these members move up, not how easy it felt. */
   careful: boolean;
   /** Doses changed in the admin panel leave too few exercises in these minutes, so the member keeps the first ones. */
@@ -75,29 +78,44 @@ export interface Stage extends Answers {
   training: Training;
 }
 
+/** From 65, after a birth and with a doctor's yes, nobody skips the lighter workouts. */
+export const mayTrainAsUsual = (senior: boolean, health: Pick<SavedHealth, 'needs_doctor' | 'recent_birth'> | null) => !senior && !health?.needs_doctor && !health?.recent_birth;
+
+/** The hard workout that made the next one lighter. */
+export const tiredBy = ({ today, workouts }: Training) => `hard ${workouts.find((w) => w.performed_on <= today)?.performed_on}`;
+
+/** One set less of everything, for whatever reason. */
+export const isLighter = (stage: Pick<Stage, 'easierWeek' | 'tired' | 'returning'>) => stage.easierWeek || stage.tired || stage.returning !== null;
+
 export function stageOf(profile: Answers, health: Health | null, training: Training): Stage {
   const { birth_year, trained_lately, program_from } = profile;
   const birth = health?.recent_birth === true;
   // After a birth, the first weeks count from the doctor's yes.
   const agreed = birth ? health.doctor_agreed_on : null;
   const from = agreed && agreed > program_from ? agreed : program_from;
-  const week = programWeekNumber(training, from);
-  const starting = week <= EASY_WEEKS;
-  const easy = starting && (birth || trained_lately === false);
   const age = birth_year === null ? 0 : partsOf(training.today).year - birth_year;
+  const senior = age >= SENIOR_AGE;
+  // The same members keep the lighter start, whatever they pressed.
+  const normal = mayTrainAsUsual(senior, health) ? readGuide(profile.member_number).normal ?? [] : [];
+  const beginner = profile.level === 'beginner' || health?.needs_doctor === true;
+  const { week, again } = programWeek(training, from, beginner, normal);
+  const starting = week <= EASY_WEEKS;
+  const easy = starting && (birth || trained_lately === false || (again && beginner));
   // Members who needed a doctor's yes stay beginners, whatever level they chose.
   const level = health?.needs_doctor || easy ? 'beginner' : profile.level;
   // The same members don't start with full push-ups because of an earlier test.
   const push_start = profile.push_start === 'full' && (health?.needs_doctor || easy) ? 'knee' : profile.push_start;
   const gentle = starting && age >= GENTLE_AGE;
-  const senior = age >= SENIOR_AGE;
   const easierWeek = level !== 'beginner' && isEasierWeek(training);
+  const comeback = comebackOf(training);
+  const returning = comeback && !normal.includes(comeback.last) ? comeback : null;
   return {
     ...profile, level, push_start,
     sore: health?.sore_areas ?? [], week, easy, training,
     afterBirth: starting && birth,
     gentle, senior, easierWeek,
-    tired: !easierWeek && isTired(training),
+    tired: !easierWeek && !returning && isTired(training) && !normal.includes(tiredBy(training)),
+    returning,
     careful: easy || gentle || senior || health?.needs_doctor === true,
   };
 }
@@ -244,7 +262,7 @@ function progress(week: ProgramItem[][], stages: Stage[]): ProgramItem[][] {
       const harder = withDose({ id: earned(item, stage, free), slot: item.slot }, item.sets, stage);
       if (fits(items, i, harder, stage)) items[i] = harder;
     });
-    return stage.easierWeek || stage.tired ? items.map((item) => ({ ...item, sets: Math.max(1, item.sets - 1) })) : items;
+    return isLighter(stage) ? items.map((item) => ({ ...item, sets: Math.max(1, item.sets - 1) })) : items;
   });
 }
 
