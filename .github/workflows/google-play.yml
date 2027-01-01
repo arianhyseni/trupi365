@@ -1,5 +1,6 @@
 # Builds the Android app and sends it to the closed test on Google Play.
-# By hand only: Actions > Google Play > Run workflow, or Claude starts it. It then waits for the owner's approval.
+# Starts when android/release-notes.txt changes on main, and sends that version to the testers.
+# By hand for the rest: Actions > Google Play > Run workflow. Both wait for the owner's approval.
 #
 # This repository is public, so the work is split:
 # - "build" installs packages and builds. It gets no key and no password, so no package can read them.
@@ -8,9 +9,12 @@
 # Google gets no stored password either: it trusts this repository's own short-lived token.
 name: Google Play
 # The owner sees this name when they approve.
-run-name: "Google Play: ${{ inputs.what || 'only build' }}"
+run-name: "Google Play: ${{ inputs.what || (github.event_name == 'push' && 'send to the testers') || 'only build' }}"
 
 on:
+  push:
+    branches: [main]
+    paths: ['android/release-notes.txt']
   workflow_dispatch:
     inputs:
       what:
@@ -70,7 +74,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: google-play
@@ -99,7 +103,7 @@ jobs:
           echo 'Signed.'
       - name: Google Play
         env:
-          WHAT: ${{ inputs.what }}
+          WHAT: ${{ inputs.what || 'send to the testers' }}
           VERSION_NAME: ${{ needs.build.outputs.name }}
           VERSION_CODE: ${{ needs.build.outputs.code }}
         run: node scripts/play-upload.mjs app/app-release.aab
