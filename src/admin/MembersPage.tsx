@@ -4,6 +4,7 @@ import { goals, labelOf, sports, toSport } from '../account/options';
 import { useSubmit } from '../account/useSubmit';
 import { Field } from '../components/FormParts';
 import { placeOptions } from '../data/plans';
+import { fileReady } from './download';
 import { t } from '../i18n';
 import { todayIso } from '../lib/date';
 import { AdminIcon } from './AdminIcon';
@@ -64,7 +65,11 @@ export function MembersPage({ isSuper }: { isSuper: boolean }) {
   const [typed, setTyped] = useState(search.search);
   const { data, error, reload } = useLoad(() => loadMembers(search, (pageOf(params) - 1) * PAGE, PAGE), params.toString());
   const { data: more } = useLoad(loadCounts);
-  const saveFile = useSubmit(async () => saveCsv(`${t('anëtarët')}-${todayIso()}.csv`, membersCsv(await loadAll(search))));
+  const saveFile = useSubmit(async () => {
+    const name = `${t('anëtarët')}-${todayIso()}.csv`;
+    saveCsv(name, membersCsv(await loadAll(search)));
+    fileReady(name);
+  });
   // Beside the list there is room for one member from the start.
   const shown = id ?? (isWide ? data?.members[0]?.id : undefined);
 

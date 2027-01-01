@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import plate from '../assets/bar/plate.webp';
 import medal from '../assets/objects/medal.webp';
 import program from '../assets/objects/program.webp';
-import { deleteOwnProgram, saveOwnProgram, trainWith, type Account } from '../account/data';
+import { deleteProgramWithUndo, nowTraining, saveOwnProgram, trainWith, type Account } from '../account/data';
 import { keepOwnDraft, readOwnDraft, type OwnDraft } from '../account/ownDraft';
 import { errorMessage } from '../account/messages';
 import type { Profile } from '../account/options';
@@ -34,6 +34,7 @@ import { copyOfWeek } from '../lib/siteWeek';
 import { trainingDaysOf } from '../lib/trainingDays';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { NEW_PROGRAM, foldersOf } from './OwnProgramPage';
 
@@ -144,7 +145,7 @@ interface CardProps {
 }
 
 function Card({ id, name, meta, days, used, program: own, onUsed, onMore }: CardProps) {
-  const use = useSubmit(async () => { await trainWith(id); await onUsed(); });
+  const use = useSubmit(async () => { await trainWith(id); await onUsed(); nowTraining(name); });
   return (
     <li className="program-card" data-used={used}>
       <div><b>{name}</b><small>{meta}</small></div>
@@ -162,15 +163,15 @@ function Card({ id, name, meta, days, used, program: own, onUsed, onMore }: Card
 }
 
 /** One task at a time, chosen when a button is pressed. */
-function useSubmitWith(action: (task: () => Promise<unknown>) => Promise<void>) {
+function useSubmitWith(action: (task: () => Promise<unknown>, says?: string) => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const submit = async (task: () => Promise<unknown>) => {
+  const submit = async (task: () => Promise<unknown>, says?: string) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await action(task);
+      await action(task, says);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -183,19 +184,24 @@ function useSubmitWith(action: (task: () => Promise<unknown>) => Promise<void>) 
 function MoreSheet({ program: own, folders, reload, onClose }: { program: OwnProgram; folders: string[]; reload: () => Promise<void>; onClose: () => void }) {
   const [asking, setAsking] = useState<'name' | 'delete' | null>(null);
   const { name, folder, days, plan } = own;
-  const does = useSubmitWith(async (task: () => Promise<unknown>) => { await task(); await reload(); onClose(); });
-  if (asking === 'name') return <ProgramNameSheet name={name} folder={folder} folders={folders} busy={does.busy} onClose={onClose} onSave={(newName, newFolder) => does.submit(() => saveOwnProgram(own.id, { name: newName, folder: newFolder }))} />;
+  const does = useSubmitWith(async (task, says) => {
+    await task();
+    await reload();
+    onClose();
+    if (says) toast({ look: 'saved', title: says });
+  });
+  if (asking === 'name') return <ProgramNameSheet name={name} folder={folder} folders={folders} busy={does.busy} onClose={onClose} onSave={(newName, newFolder) => does.submit(() => saveOwnProgram(own.id, { name: newName, folder: newFolder }), t('U ruajt'))} />;
   return (
     <Sheet title={programName(own)} onClose={onClose}>
       {asking === 'delete' ? (
-        <ConfirmBox label={t('Fshije programin')} no={t('Jo, mbaje')} yes={does.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={does.busy} onNo={() => setAsking(null)} onYes={() => does.submit(() => deleteOwnProgram(own.id))}>
+        <ConfirmBox label={t('Fshije programin')} no={t('Jo, mbaje')} yes={does.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={does.busy} onNo={() => setAsking(null)} onYes={() => does.submit(() => deleteProgramWithUndo(own))}>
           <Rich text="<b>Ta fshijmë këtë program?</b> Stërvitjet e bëra mbeten te kalendari." />
         </ConfirmBox>
       ) : (
         <div className="program-more">
           <button type="button" onClick={() => setAsking('name')}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.pen} /></svg>{t('Emri dhe dosja')}</button>
-          <button type="button" disabled={does.busy} onClick={() => does.submit(() => saveOwnProgram(null, { name: t('{name}, kopje', { name: programName(own) }).slice(0, LONGEST_NAME), folder, days, plan }))}><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 16h24v24H16zM32 16V8H8v24h8" /></svg>{t('Bëj një kopje')}</button>
-          {own.in_use && plan && plan.phases.length > 0 && <button type="button" disabled={does.busy} onClick={() => does.submit(() => saveOwnProgram(own.id, { started_on: todayIso() }))}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.undo} /></svg>{t('Nise nga java 1')}</button>}
+          <button type="button" disabled={does.busy} onClick={() => does.submit(() => saveOwnProgram(null, { name: t('{name}, kopje', { name: programName(own) }).slice(0, LONGEST_NAME), folder, days, plan }), t('Kopja u ruajt'))}><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 16h24v24H16zM32 16V8H8v24h8" /></svg>{t('Bëj një kopje')}</button>
+          {own.in_use && plan && plan.phases.length > 0 && <button type="button" disabled={does.busy} onClick={() => does.submit(() => saveOwnProgram(own.id, { started_on: todayIso() }), t('Plani nisi nga java 1'))}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.undo} /></svg>{t('Nise nga java 1')}</button>}
           <button type="button" onClick={() => setAsking('delete')}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={padIcons.minus} /></svg>{t('Fshije programin')}</button>
         </div>
       )}

@@ -8,6 +8,7 @@ import { Field, FormError } from '../components/FormParts';
 import { GatePage } from '../components/GatePage';
 import { linkTo } from '../i18n/address';
 import { MIN_PASSWORD } from './SignUpPage';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -45,6 +46,7 @@ export function NewPasswordPage() {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
     navigate('/java-ime', { replace: true });
+    toast({ look: 'saved', title: t('Fjalëkalimi u ndryshua') });
   });
 
   // An open mailbox is not enough for a new password when the second step is on.

@@ -17,6 +17,7 @@ import { formatDate, todayIso, weekdayOf } from '../lib/date';
 import { averageNight, clockOf, lengthText, minutesOf, nightTimes, nowLocal, sleepAdvice, sleepRange, sleepWeek, trainsOn, wokeOn, type AdviceId, type SleepDay, type SleepNote } from '../lib/sleep';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 const advice: Record<AdviceId, [title: string, text: string]> = {
@@ -212,6 +213,7 @@ function DeleteAll({ reload }: Pick<NightsProps, 'reload'>) {
   const { busy, error, submit } = useSubmit(async () => {
     await deleteSleep(userId);
     await reload();
+    toast({ look: 'saved', title: t('Të gjitha shënimet u fshinë') });
   });
   return (
     <div className="sleep__delete">

@@ -5,6 +5,7 @@ import { useUserId } from '../account/useUserId';
 import { NotAllowed, agreeToWatch, deleteWatchData, keepConnection, lookForWorkouts, readConnection } from '../account/watch';
 import { formatDate, todayIso } from '../lib/date';
 import { inApp } from '../lib/app';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { ConfirmBox } from './ConfirmBox';
 import { Checkbox, FormError } from './FormParts';
@@ -61,6 +62,7 @@ export function WatchForm({ agreed, reload, close }: { agreed: boolean; reload: 
     keepConnection(userId, null);
     await reload();
     close();
+    toast({ look: 'saved', title: t('Të dhënat e orës u fshinë') });
   });
   const disconnect = () => { keepConnection(userId, null); setConnection(null); setFound(null); setProblem(null); };
   const busy = connect.busy || again.busy || remove.busy;

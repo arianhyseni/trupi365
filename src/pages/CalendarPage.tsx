@@ -7,7 +7,6 @@ import yearRing from '../assets/objects/year.webp';
 import { LoadProblem } from '../components/LoadProblem';
 import { Icon } from '../components/Icon';
 import { Poster } from '../components/Poster';
-import { Rich } from '../components/Rich';
 import { feelingNames } from '../data/aerobicsProgram';
 import { isActivity } from '../data/activities';
 import { isExtra, shortWeekdays, weekdays, workoutName } from '../data/plans';
@@ -18,20 +17,21 @@ import { isFromWatch } from '../lib/watch';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { daysToTrain } from '../lib/ownProgram';
+import { useSavedToast } from '../lib/useSavedToast';
 import { t } from '../i18n';
 
 export function CalendarPage() {
   const { account } = useAccount({ remembered: true });
   const { workouts, error } = useWorkouts({ remembered: true });
-  const { state } = useLocation() as { state: { saved?: string; month?: string } | null };
+  const { state } = useLocation() as { state: { /** The id of a class that was just done. */ saved?: string; month?: string } | null };
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
+  useSavedToast(workouts?.find((w) => w.id === state?.saved), workouts, account);
   if (error) return <LoadProblem title={t('Kalendari')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
   return (
     <>
       <title>{t('Kalendari, Trupi365')}</title>
-      <p role="status" className={state?.saved ? 'history__saved' : 'visually-hidden'}>{state?.saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved: state.saved }} />}</p>
       <History workouts={workouts} start={state?.month ?? todayIso()}>
         {account?.profile && <Streak dates={workouts.filter((w) => !isExtra(w.name)).map((w) => w.performed_on)} daysPerWeek={daysToTrain(account.own, account.profile, account.health, { today: todayIso(), workouts })} />}
       </History>

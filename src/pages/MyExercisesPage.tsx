@@ -17,6 +17,8 @@ import { MOST_HELPING, MOST_MAIN, memberExercise, memberExercises, newExerciseId
 import { muscleNames, type Muscle } from '../data/muscles';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
+import { offerUndo } from '../account/undo';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 const kinds = [{ value: 'weight', label: t('Peshë dhe përsëritje') }, { value: 'reps', label: t('Përsëritje') }, { value: 'time', label: t('Kohë') }] as const;
@@ -78,8 +80,8 @@ function ExerciseForm({ exercise, onSaved, onCancel }: { exercise: MemberExercis
   const { name, kind, tool, per_side, main, helping } = now;
   const isOld = memberExercise(exercise.id) !== undefined;
   const change = (part: Partial<MemberExercise>) => { setNow({ ...now, ...part }); setProblem(null); };
-  const save = useSubmit(async () => { await saveMemberExercise({ ...now, name: name.trim(), tool: kind === 'weight' ? tool ?? 'dumbbell' : null }); onSaved(); });
-  const remove = useSubmit(async () => { await saveMemberExercise({ ...exercise, hidden: true }); onSaved(); });
+  const save = useSubmit(async () => { await saveMemberExercise({ ...now, name: name.trim(), tool: kind === 'weight' ? tool ?? 'dumbbell' : null }); onSaved(); toast({ look: 'saved', title: t('U ruajt'), text: name.trim() }); });
+  const remove = useSubmit(async () => { await saveMemberExercise({ ...exercise, hidden: true }); onSaved(); offerUndo(t('U hoq nga lista'), exercise.name, () => saveMemberExercise(exercise)); });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (name.trim().length < 2) return setProblem(t('Shkruaj emrin e ushtrimit.'));

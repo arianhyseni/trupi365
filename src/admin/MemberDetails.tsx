@@ -9,6 +9,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { FormError } from '../components/FormParts';
 import { Rich } from '../components/Rich';
 import { placeOptions, workoutName } from '../data/plans';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { linkTo } from '../i18n/address';
 import { formatDate } from '../lib/date';
@@ -83,29 +84,31 @@ const texts: Record<Action, { icon: AdminIconName; button: string; question: str
 function Actions({ member, isSuper, reload, onDeleted }: { member: MemberDetail; isSuper: boolean; reload: () => Promise<void>; onDeleted: () => Promise<void> }) {
   const navigate = useNavigate();
   const [asked, setAsked] = useState<Action | null>(null);
-  const [done, setDone] = useState<string | null>(null);
 
   const { busy, error, submit } = useSubmit(async () => {
+    let say: string;
     if (asked === 'password') {
       const { error } = await supabase.auth.resetPasswordForEmail(member.email!, { redirectTo: linkTo('/fjalekalim-i-ri') });
       if (error) throw error;
-      setDone(t('Email-i u dërgua.'));
+      say = t('Email-i u dërgua.');
     } else if (asked === 'second_step') {
       await removeSecondStep(member.id);
-      setDone(t('Hapi i dytë u hoq.'));
+      say = t('Hapi i dytë u hoq.');
     } else if (asked === 'delete') {
       await deleteMember(member.id);
       navigate('/admin/anetaret', { replace: true });
+      toast({ look: 'saved', title: t('Llogaria u fshi') });
       return onDeleted();
     } else if (asked === 'block' || asked === 'unblock') {
       await setBlocked(member.id, asked === 'block');
-      setDone(asked === 'block' ? t('Llogaria u bllokua.') : t('Llogaria u zhbllokua.'));
+      say = (asked === 'block' ? t('Llogaria u bllokua.') : t('Llogaria u zhbllokua.'));
     } else {
       await setAdmin(member.id, asked === 'make_admin');
-      setDone(asked === 'make_admin' ? t('Anëtari u bë admin.') : t('Anëtari nuk është më admin.'));
+      say = (asked === 'make_admin' ? t('Anëtari u bë admin.') : t('Anëtari nuk është më admin.'));
     }
     setAsked(null);
     await reload();
+    toast({ look: 'saved', title: say, text: member.profile?.first_name ?? member.email ?? undefined });
   });
 
   // The database refuses the same things. An admin loses the role before being blocked or deleted.
@@ -128,10 +131,9 @@ function Actions({ member, isSuper, reload, onDeleted }: { member: MemberDetail;
       ) : (
         <div>
           <Link className="button button--accent" to={`/admin/mesazhet/${member.id}`}><AdminIcon name="chat" />{t('Shkruaji')}</Link>
-          {actions.map((a) => <button key={a} type="button" className="button button--quiet" data-action={a} onClick={() => { setDone(null); setAsked(a); }}><AdminIcon name={texts[a].icon} />{texts[a].button}</button>)}
+          {actions.map((a) => <button key={a} type="button" className="button button--quiet" data-action={a} onClick={() => setAsked(a)}><AdminIcon name={texts[a].icon} />{texts[a].button}</button>)}
         </div>
       )}
-      <p role="status">{done}</p>
       <FormError message={error} />
     </section>
   );

@@ -13,6 +13,7 @@ import { useFacts } from './facts';
 import { isShown } from './format';
 import { Chips } from './Parts';
 import { useLoad } from './useLoad';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 export function AnnouncementPage() {
@@ -32,7 +33,6 @@ function AnnouncementForm({ saved }: { saved: Announcement }) {
   const [english, setEnglish] = useState(saved.english);
   const [active, setActive] = useState(saved.active && !over);
   const [endsOn, setEndsOn] = useState(over ? null : saved.ends_on);
-  const [done, setDone] = useState<string | null>(null);
   /** What is on the page differs from what members see. */
   const [changed, setChanged] = useState(false);
   const [language, setLanguage] = useState<'sq' | 'en'>('sq');
@@ -41,14 +41,13 @@ function AnnouncementForm({ saved }: { saved: Announcement }) {
   const shown = isShown(next, today);
 
   const { busy, error, submit } = useSubmit(async () => {
-    setDone(null);
     await saveAnnouncement(next);
-    setDone(t('U ruajt.'));
     setChanged(false);
     await refresh();
+    toast({ look: 'saved', title: t('U ruajt') });
   });
 
-  const touch = () => { setDone(null); setChanged(true); };
+  const touch = () => setChanged(true);
 
   return (
     <div className="adm-split adm-split--announcement">
@@ -73,7 +72,6 @@ function AnnouncementForm({ saved }: { saved: Announcement }) {
         <DateField label={t('Deri kur? (lëre bosh nëse nuk ka datë)')} min={today} value={endsOn} onChange={(v) => { setEndsOn(v); touch(); }} />
         <div className="adm-switch"><Checkbox role="switch" checked={active} onChange={(e) => setActive(e.target.checked)}><b>{t('Shfaqe për anëtarët')}</b></Checkbox></div>
         <div className="adm-save">
-          <p role="status">{done}</p>
           <FormError message={error} />
           <button className="button button--accent" disabled={busy || !text.trim()}><AdminIcon name="tick" />{busy ? t('Po ruhet…') : t('Ruaje')}</button>
         </div>

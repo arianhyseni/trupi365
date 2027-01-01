@@ -7,6 +7,7 @@ import { useMember } from '../account/member';
 import { useAdminRole } from '../account/useAdminRole';
 import { isFocused, pageOf, pages, type PageLink, type PageName } from '../data/pages';
 import { t } from '../i18n';
+import { usePing } from '../lib/usePing';
 import { useFit } from '../lib/useFit';
 import { Brand } from './Brand';
 import { Face } from './Face';
@@ -25,7 +26,9 @@ export function Header() {
   const { status } = useAuth();
   const member = useMember();
   const adminRole = useAdminRole();
-  const { members, answers } = useNewMessages();
+  const news = useNewMessages();
+  const { members, answers } = news;
+  usePing(news, pathname);
   /** The address on which "Më shumë" was opened. On another page it is closed again. */
   const [moreAt, setMoreAt] = useState<string | null>(null);
   const open = moreAt === pathname;

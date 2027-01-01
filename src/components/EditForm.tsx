@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSubmit } from '../account/useSubmit';
 import { FormError } from './FormParts';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 interface Props {
@@ -20,6 +21,7 @@ export function EditForm({ check, save, reload, close, className = 'form', child
     await save();
     await reload();
     close();
+    toast({ look: 'saved', title: t('U ruajt') });
   });
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();

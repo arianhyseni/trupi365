@@ -123,7 +123,7 @@ export function ClassPlayer({ name, segments, groups, partNames, log, sex, hue, 
       .filter((e) => e.sets[0].seconds > 0);
     await saveWorkout({ id, name, performed_on: date, minutes: Math.max(1, Math.round(played() / 60)), exercises, feeling: feeling.current });
     close();
-    navigate('/kalendari', { replace: true, state: { saved: name } });
+    navigate('/kalendari', { replace: true, state: { saved: id } });
   });
   const feeling = useRef<Feeling>(null);
   const title = <title>{`${name}, Trupi365`}</title>;

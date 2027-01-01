@@ -5,6 +5,7 @@ import { WEIGHT_PROBLEM, parseWeight } from '../lib/body';
 import { addDays, formatDate, todayIso } from '../lib/date';
 import type { WeightNote } from '../lib/goal';
 import { formatNumber } from '../lib/text';
+import { offerUndo } from '../account/undo';
 import { t } from '../i18n';
 import { Choice } from './Choice';
 import { ConfirmBox } from './ConfirmBox';
@@ -31,13 +32,14 @@ export function WeightSheet({ saved, first, onSaved, onClose }: WeightProps) {
     await deleteWeightNote(saved!);
     await onSaved();
     onClose();
+    offerUndo(t('Shënimi u fshi'), formatDate(saved!.noted_on), () => saveWeightNote(saved!));
   });
   return (
     <Sheet title={t('Shëno peshën')} subtitle={saved && <p>{formatDate(saved.noted_on)}</p>} keepOpen onClose={onClose}>
       {deleting ? (
         <>
           <ConfirmBox label={t('Fshije shënimin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-            <Rich text="<b>Ta fshijmë këtë shënim?</b> Kjo nuk kthehet mbrapa." />
+            <Rich text="<b>Ta fshijmë këtë shënim?</b> Pastaj ke pak sekonda për ta kthyer." />
           </ConfirmBox>
           <FormError message={remove.error} />
         </>

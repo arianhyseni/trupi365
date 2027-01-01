@@ -51,14 +51,16 @@ export async function deleteMyChat(userId: string) {
   if (error) throw error;
 }
 
-interface NewMessages {
+export interface NewMessages {
   /** Answers that the member has not opened. */
   answers: number;
   /** For admins, how many members wrote something nobody has opened. */
   members: number;
+  /** The database has answered. */
+  known: boolean;
 }
 
-const none: NewMessages = { answers: 0, members: 0 };
+const none: NewMessages = { answers: 0, members: 0, known: false };
 
 /** Counted again on every page. Without an answer from the database there is simply no dot. */
 export function useNewMessages(): NewMessages {
@@ -68,7 +70,7 @@ export function useNewMessages(): NewMessages {
   useEffect(() => {
     if (!userId) return setFound(none);
     let current = true;
-    const count = () => supabase.rpc('new_messages').then(({ data }) => { if (current) setFound((data as NewMessages | null) ?? none); });
+    const count = () => supabase.rpc('new_messages').then(({ data }) => { if (current) setFound(data ? { ...(data as NewMessages), known: true } : none); });
     count();
     window.addEventListener(SEEN, count);
     return () => { current = false; window.removeEventListener(SEEN, count); };

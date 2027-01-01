@@ -19,6 +19,8 @@ import { formatDate, todayIso } from '../lib/date';
 import { formatNumber } from '../lib/text';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
+import { offerUndo } from '../account/undo';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 /** Half a centimeter per mark. Finer numbers can be typed. */
@@ -111,6 +113,7 @@ function OnePart({ part, own, reload }: { part: MeasuredPart; own: Measurement[]
     await deleteMeasurement(removing!);
     await reload();
     setRemoving(null);
+    offerUndo(t('Shënimi u fshi'), `${name}, ${cmText(removing!.cm)}`, () => saveMeasurement(removing!));
   });
   return (
     <div className="report__parts">
@@ -128,7 +131,7 @@ function OnePart({ part, own, reload }: { part: MeasuredPart; own: Measurement[]
             <More title={t('Shënimet: {name}', { name: name.toLowerCase() })}>
               {removing && (
                 <ConfirmBox label={t('Fshije shënimin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setRemoving(null)} onYes={() => remove.submit()}>
-                  <Rich text="<b>Ta fshijmë këtë shënim?</b> Kjo nuk kthehet mbrapa." />
+                  <Rich text="<b>Ta fshijmë këtë shënim?</b> Pastaj ke pak sekonda për ta kthyer." />
                 </ConfirmBox>
               )}
               <FormError message={remove.error} />
@@ -162,6 +165,7 @@ function DeleteAll({ reload }: { reload: () => Promise<void> }) {
   const { busy, error, submit } = useSubmit(async () => {
     await deleteMeasurements(userId);
     await reload();
+    toast({ look: 'saved', title: t('Të gjitha masat u fshinë') });
   });
   return (
     <>

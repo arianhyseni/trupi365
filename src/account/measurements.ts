@@ -3,6 +3,7 @@ import type { MeasuredPart } from '../data/measurements';
 import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
 import { supabase } from './supabase';
+import { onRestored } from './undo';
 
 export interface Measurement {
   part: MeasuredPart;
@@ -80,6 +81,7 @@ export function useMeasurements() {
   useEffect(() => {
     if (userId) reload();
   }, [userId, reload]);
+  useEffect(() => onRestored(reload), [reload]);
 
   return { measurements, error, reload };
 }

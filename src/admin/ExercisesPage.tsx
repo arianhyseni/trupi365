@@ -19,6 +19,7 @@ import { exerciseCount } from './format';
 import { PAGE } from './Pager';
 import { BackToList, Chips, ExercisePicture, Nothing, Split, State, useWide } from './Parts';
 import { useLoad } from './useLoad';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { wordingOf } from '../i18n/wording';
 import { Rich } from '../components/Rich';
@@ -51,7 +52,6 @@ export function ExercisesPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [limit, setLimit] = useState(PAGE);
-  const [message, setMessage] = useState('');
   const searched = searchExercises(library.map((e) => withEdit(e, edits.get(e.id))), query);
   const found = searched.filter((e) => matches[filter](edits.get(e.id)));
   const approved = library.filter((e) => edits.get(e.id)?.approved).length;
@@ -59,7 +59,7 @@ export function ExercisesPage() {
   const everything = found.length === library.length;
   const shown = id ?? (isWide ? found[0]?.id : undefined);
 
-  const choose = (ids: Iterable<string>) => { setChosen(new Set(ids)); setMessage(''); };
+  const choose = (ids: Iterable<string>) => setChosen(new Set(ids));
   const toggle = (one: string) => choose(chosen.has(one) ? [...chosen].filter((other) => other !== one) : [...chosen, one]);
   // A new search starts a new choice, so nobody approves an exercise that is out of sight.
   const start = () => { choose([]); setLimit(PAGE); };
@@ -68,7 +68,7 @@ export function ExercisesPage() {
     <>
       <div className="adm-search"><Field label={t('Kërko ushtrim ose muskul')} placeholder={t('Kërko ushtrim ose muskul')} icon="search" type="search" value={query} onChange={(e) => { setQuery(e.target.value); start(); }} /></div>
       <Chips label={t('Filtro')} options={filters.map((f) => ({ ...f, count: searched.filter((e) => matches[f.value](edits.get(e.id))).length }))} value={filter} onChange={(value) => { setFilter(value); start(); }} />
-      <p className="adm-message" role="status">{message || (found.length === 0 && exerciseCount(0))}</p>
+      <p className="adm-message" role="status">{found.length === 0 && exerciseCount(0)}</p>
       {found.length > 0 && (
         <div className="adm-panel adm-panel--list">
           <div className="adm-exercises__all">
@@ -95,7 +95,7 @@ export function ExercisesPage() {
           {found.length > limit && <button type="button" className="button button--quiet adm-next" onClick={() => setLimit(limit + PAGE)}>{t('Shfaq edhe {n}', { n: Math.min(PAGE, found.length - limit) })}</button>}
         </div>
       )}
-      {chosen.size > 0 && <ApproveBar ids={[...chosen]} edits={edits} onClear={() => choose([])} onDone={(text) => { choose([]); setMessage(text); }} />}
+      {chosen.size > 0 && <ApproveBar ids={[...chosen]} edits={edits} onClear={() => choose([])} onDone={(text) => { choose([]); toast({ look: 'saved', title: text }); }} />}
     </>
   );
 
@@ -166,11 +166,9 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
   const [englishSteps, setEnglishSteps] = useState(edit?.english_steps ?? writtenEnglish);
   const [hidden, setHidden] = useState(edit?.hidden ?? false);
   const [approved, setApproved] = useState(edit?.approved ?? false);
-  const [saved, setSaved] = useState(false);
   const stepsId = useId();
 
   const { busy, error, submit } = useSubmit(async () => {
-    setSaved(false);
     // A text that is the same as in the code is not saved, so later changes in the code still show.
     const changed = (text: string, original: string) => (text.trim() === original.trim() ? '' : text);
     // The name is one of the texts of the site, so it changes on every page and in the list "Fjalët" too.
@@ -180,12 +178,12 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
       steps: changed(steps, writtenAlbanian), englishSteps: changed(englishSteps, writtenEnglish), hidden, approved,
     });
     await reload();
-    setSaved(true);
+    toast({ look: 'saved', title: t('U ruajt'), text: t('Anëtarët e shohin herën tjetër që e hapin faqen.') });
   });
 
   const shown = withEdit(exercise, edit);
   return (
-    <form className="adm-edit" onSubmit={submit} onChange={() => setSaved(false)}>
+    <form className="adm-edit" onSubmit={submit}>
       <ExercisePicture exercise={exercise} />
       <div className="adm-edit__names">
         <header>
@@ -208,7 +206,6 @@ function EditForm({ exercise, edit, reload }: { exercise: LibraryExercise; edit?
       <div className="adm-switch"><Checkbox role="switch" checked={approved} onChange={(e) => setApproved(e.target.checked)}><b>{t('E miratoj')}</b><small>{t('E kam kontrolluar. Anëtarët nuk e shohin këtë.')}</small></Checkbox></div>
       <div className="adm-switch"><Checkbox role="switch" checked={hidden} onChange={(e) => setHidden(e.target.checked)}><b>{t('Fshihe nga biblioteka')}</b><small>{t('Programet që e përdorin nuk ndryshojnë.')}</small></Checkbox></div>
       <div className="adm-save">
-        <p role="status">{saved && t('U ruajt. Anëtarët e shohin herën tjetër që e hapin faqen.')}</p>
         <FormError message={error} />
         <button className="button button--accent" disabled={busy}><AdminIcon name="tick" />{busy ? t('Po ruhet…') : t('Ruaje')}</button>
       </div>

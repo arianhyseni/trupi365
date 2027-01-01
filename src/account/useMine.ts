@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './AuthProvider';
 import { errorMessage } from './messages';
-import { loadAndKeep, recall } from './remembered';
+import { forget, loadAndKeep, recall } from './remembered';
+import { onRestored } from './undo';
 
 /** Loads something of the signed-in member. With `remembered`, it starts with what the last page knew. Pages with a form must not use that. */
 export function useMine<T>(name: string, load: (userId: string) => Promise<T>, remembered: boolean) {
@@ -20,6 +21,7 @@ export function useMine<T>(name: string, load: (userId: string) => Promise<T>, r
   }, [userId, name, load]);
 
   useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => onRestored(() => { forget(); void reload(); }), [reload]);
 
   return { value, error, reload };
 }

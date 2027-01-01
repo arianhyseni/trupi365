@@ -4,6 +4,7 @@ import { useSubmit } from '../account/useSubmit';
 import { Rich } from '../components/Rich';
 import { Checkbox, Field, FormError } from '../components/FormParts';
 import { library } from '../data/library';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { parts } from '../i18n/en';
 import type { Wording } from '../i18n/wording';
@@ -60,6 +61,7 @@ const partNames: Record<Part, string> = {
   equipment: t('Pajisjet'),
   figures: t('Fjalët te figura që lëviz'),
   gobletSquat: t('Udhëzimet e uljes me peshë në gjoks'),
+  alerts: t('Njoftimet mbi faqe'),
   errors: t('Mesazhet e gabimeve'),
   legal: t('Privatësia dhe kushtet'),
   notFound: t('Faqja që nuk ekziston'),
@@ -90,21 +92,29 @@ const EVERYWHERE = 'kudo';
 /** Long lists open a piece at a time. */
 const PIECE = 40;
 
-/** What was saved last, so that it can be taken back. */
-interface Saved { count: number; before: TextChange[] }
 
 export function TextsPage() {
   const { data: wording, error, reload } = useLoad(loadWording);
   const { params, change } = useAddress();
   const [query, setQuery] = useState('');
-  const [saved, setSaved] = useState<Saved | null>(null);
   if (!wording) return <AdminPage title={t('Fjalët')} error={error} loading />;
 
   const save = async (changes: TextChange[]) => {
     const before = changes.map(({ original }) => ({ original, albanian: wording[original] ?? '' }));
     const count = await saveTexts(changes);
     await reload();
-    setSaved({ count, before });
+    if (!count) return void toast({ look: 'saved', title: t('Asgjë nuk ndryshoi.') });
+    toast({
+      look: 'undo', changed: true, title: t('U ruajt: {texts}', { texts: textCount(count) }), text: t('Anëtarët e shohin herën tjetër që e hapin faqen.'),
+      action: {
+        label: t('Ktheje'),
+        run: async () => {
+          await saveTexts(before);
+          await reload();
+          toast({ look: 'saved', title: t('U kthye') });
+        },
+      },
+    });
   };
 
   const chosen = params.get('pjesa');
@@ -129,10 +139,9 @@ export function TextsPage() {
   return (
     <AdminPage title={shownPart || t('Fjalët')} more={shownPart ? toParts : textCount(texts.length)} error={error}>
       <div className="adm-search">
-        <Field label={t('Kërko një fjalë ose fjali')} placeholder={t('Kërko një fjalë ose fjali')} icon="search" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSaved(null); }} />
-        {!shownPart && <button type="button" className="button button--accent" onClick={() => { setSaved(null); change('pjesa', EVERYWHERE); }}><AdminIcon name="edit" />{wanted ? t('Ndrysho “{word}” kudo', { word: wanted }) : t('Ndrysho një fjalë kudo')}</button>}
+        <Field label={t('Kërko një fjalë ose fjali')} placeholder={t('Kërko një fjalë ose fjali')} icon="search" type="search" value={query} onChange={(e) => { setQuery(e.target.value); }} />
+        {!shownPart && <button type="button" className="button button--accent" onClick={() => change('pjesa', EVERYWHERE)}><AdminIcon name="edit" />{wanted ? t('Ndrysho “{word}” kudo', { word: wanted }) : t('Ndrysho një fjalë kudo')}</button>}
       </div>
-      <SavedMessage saved={saved} onUndo={save} />
       {wanted || shownPart
         ? <Found key={wanted || chosen} texts={found} wording={wording} word={wanted} onSave={save} />
         : (
@@ -147,23 +156,6 @@ export function TextsPage() {
 
 function PartLink({ id, name, count, onOpen }: { id: string; name: string; count: number; onOpen: (name: string, value: string) => void }) {
   return <li><Link to={`/admin/fjalet?pjesa=${id}`} onClick={(e) => { e.preventDefault(); onOpen('pjesa', id); }}><b>{name}</b><span className="muted">{textCount(count)}</span></Link></li>;
-}
-
-function SavedMessage({ saved, onUndo }: { saved: Saved | null; onUndo: (before: TextChange[]) => Promise<void> }) {
-  const { busy, error, submit } = useSubmit(async () => { if (saved) await onUndo(saved.before); });
-  return (
-    <>
-      <div className="knowledge__message texts__saved" role="status">
-        {saved && (
-          <>
-            <span>{saved.count ? t('U ruajt: {texts}. Anëtarët e shohin herën tjetër që e hapin faqen.', { texts: textCount(saved.count) }) : t('Asgjë nuk ndryshoi.')}</span>
-            {saved.count > 0 && <button type="button" className="button button--quiet" disabled={busy} onClick={() => submit()}>{t('Ktheje mbrapsht')}</button>}
-          </>
-        )}
-      </div>
-      <FormError message={error} />
-    </>
-  );
 }
 
 interface FoundProps {

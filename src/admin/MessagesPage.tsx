@@ -7,6 +7,7 @@ import { Chat } from '../components/Chat';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { FormError } from '../components/FormParts';
 import { Rich } from '../components/Rich';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { AdminIcon } from './AdminIcon';
 import { AdminPage } from './AdminPages';
@@ -89,6 +90,7 @@ function Stop({ id, name, stopped, onChange }: { id: string; name: string; stopp
   const { busy, error, submit } = useSubmit(async () => {
     await stopMessages(id, !stopped);
     await onChange();
+    toast({ look: 'saved', title: stopped ? t('Mesazhet u lejuan') : t('Mesazhet u ndalën'), text: name });
   });
   const label = stopped ? t('Lejo mesazhet') : t('Ndal mesazhet');
   return (

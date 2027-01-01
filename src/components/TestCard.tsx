@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import clipboard from '../assets/objects/test.webp';
 import { Link } from 'react-router';
-import { deleteTest } from '../account/tests';
+import { deleteTest, saveTest } from '../account/tests';
 import { useSubmit } from '../account/useSubmit';
+import { updateProfile } from '../account/data';
 import { useUserId } from '../account/useUserId';
 import { formatDate } from '../lib/date';
-import type { TestResult } from '../lib/startTest';
+import { pushStartOf, type TestResult } from '../lib/startTest';
 import { formatNumber } from '../lib/text';
 import { pushFigures, testTexts } from '../data/testSteps';
+import { offerUndo } from '../account/undo';
 import { t } from '../i18n';
 import { ConfirmBox } from './ConfirmBox';
 import { exerciseName } from './ExerciseName';
@@ -37,9 +39,16 @@ export function TestCard({ tests, reload }: { tests: TestResult[]; reload: () =>
   const userId = useUserId();
   const [asking, setAsking] = useState<string | null>(null);
   const remove = useSubmit(async () => {
-    await deleteTest(userId, asking!, tests);
+    const gone = tests.find((test) => test.taken_on === asking)!;
+    const newest = tests.find((test) => test.push_kind !== null);
+    await deleteTest(userId, gone.taken_on, tests);
     await reload();
     setAsking(null);
+    offerUndo(t('Testi u fshi'), formatDate(gone.taken_on), async () => {
+      await saveTest(gone);
+      // The program starts with the push-up of the newest test again.
+      if (newest) await updateProfile(userId, { push_start: pushStartOf(newest) });
+    });
   });
   return (
     <div className="progress__part progress__part--test" data-colors="test">
@@ -58,7 +67,7 @@ export function TestCard({ tests, reload }: { tests: TestResult[]; reload: () =>
           <More title={t('Testet e bëra')}>
             {asking && (
               <ConfirmBox label={t('Fshije testin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setAsking(null)} onYes={() => remove.submit()}>
-                {t('Ta fshijmë testin e datës {date}? Kjo nuk kthehet mbrapa.', { date: formatDate(asking) })}
+                {t('Ta fshijmë testin e datës {date}? Pastaj ke pak sekonda për ta kthyer.', { date: formatDate(asking) })}
               </ConfirmBox>
             )}
             <FormError message={remove.error} />
