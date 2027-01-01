@@ -30,6 +30,7 @@ import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
 import { muscleLevels } from '../lib/volume';
 import { workedSets } from '../lib/weekDone';
+import { useSavedToast } from '../lib/useSavedToast';
 import { t } from '../i18n';
 
 /** Sets in one workout that give a muscle its full color. */
@@ -40,16 +41,17 @@ const LONGEST_DIARY = 1000;
 /** What a workout was: right after it, and later from the calendar. */
 export function SummaryPage() {
   const { id } = useParams();
-  const { state } = useLocation() as { state: { saved?: true } | null };
+  const { state } = useLocation() as { state: { saved?: true; /** It was there before. */ changed?: boolean } | null };
   const { account } = useAccount();
   const { workouts, error } = useWorkouts();
   useSportColor(account?.profile?.sport);
   useRoom('calendar');
   // The weights change with the unit.
   useUnit();
+  const workout = workouts?.find((w) => w.id === id);
+  useSavedToast(state?.saved && !state.changed ? workout : undefined, workouts, account);
   if (error) return <LoadProblem title={t('Përmbledhja')} message={error} />;
   if (!workouts) return <p className="page-status" role="status">{t('Po hapet…')}</p>;
-  const workout = workouts.find((w) => w.id === id);
   if (!workout) return <Navigate to="/kalendari" replace />;
   return <Summary key={workout.id} workout={workout} history={workouts} account={account} justSaved={state?.saved ?? false} />;
 }

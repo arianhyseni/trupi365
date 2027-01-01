@@ -4,7 +4,7 @@ import { useAuth } from '../account/AuthProvider';
 import { readConnection } from '../account/watch';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
-import { deleteWorkout, saveWorkout } from '../account/workouts';
+import { deleteWithUndo, saveWorkout } from '../account/workouts';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
 import { ExerciseStill } from '../components/ExerciseStill';
@@ -22,6 +22,7 @@ import { formatNumber } from '../lib/text';
 import type { SavedWorkout } from '../lib/training';
 import { useRoom } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 const FIRST_DAY = '2000-01-01';
@@ -85,10 +86,12 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
     if (!date || time === null) return;
     const set = { seconds: time * 60, ...(far !== null && { meters: Math.round(far * 1000) }) };
     await saveWorkout({ id, name: nameToSave(name), performed_on: date, minutes: time, exercises: [{ id: activity.id, name, kind: 'clock', perSide: false, ...(step && { step }), sets: [set] }] });
-    navigate('/kalendari', { state: { saved: name, month: date } });
+    navigate('/kalendari', { state: { month: date } });
+    toast({ look: 'saved', title: t('U ruajt'), text: name });
   });
   const remove = useSubmit(async () => {
-    await deleteWorkout(id);
+    if (!saved) return;
+    await deleteWithUndo(saved);
     navigate('/kalendari', { replace: true, state: { month: first } });
   });
   const submit = (event: FormEvent) => {
@@ -112,7 +115,7 @@ function ActivityForm({ activity, date: first, saved, onBack }: { activity: Acti
       {onBack && <button type="button" className="button button--quiet" onClick={onBack}>{t('Zgjidh tjetër')}</button>}
       {saved && (deleting ? (
         <ConfirmBox label={t('Fshi aktivitetin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-          <Rich text="<b>Ta fshijmë këtë aktivitet?</b> Kjo nuk kthehet mbrapa." />
+          <Rich text="<b>Ta fshijmë këtë aktivitet?</b> Pastaj ke pak sekonda për ta kthyer." />
         </ConfirmBox>
       ) : (
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi aktivitetin')}</button>

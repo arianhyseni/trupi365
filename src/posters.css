@@ -395,7 +395,6 @@ body:has(.dock) .site-footer { padding-bottom: calc(24px + var(--dock)); }
 .cal__more { display: grid; grid-template-columns: auto 1fr; gap: 10px; order: 3; }
 .cal__day { order: 4; }
 .cal__more [data-colors] { background: var(--pc); color: #fff; }
-.history__saved { margin: 0; padding: 14px var(--side); border-radius: 0; background: #0a7a42; color: #fff; }
 
 /* Progress: the best lift, the goal, and three columns */
 .poster--page.progress__poster { min-height: 390px; justify-content: flex-start; padding-bottom: 96px; }

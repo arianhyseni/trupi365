@@ -1,11 +1,15 @@
 import type { HealthAnswers, Profile, ProfileAnswers, SavedHealth } from './options';
 import { loadProgramChanges } from './programChanges';
 import { rememberMember } from './member';
+import { offerUndo } from './undo';
+import program from '../assets/objects/program.webp';
+import { t } from '../i18n';
+import { toast } from '../lib/toast';
 import { supabase } from './supabase';
 import { loadMemberExercises } from './memberExercises';
 import { todayIso } from '../lib/date';
 import { readPlan } from '../lib/ownPlan';
-import { readOwnDays, type OwnProgram } from '../lib/ownProgram';
+import { programName, readOwnDays, type OwnProgram } from '../lib/ownProgram';
 import type { Competition } from '../lib/powerlifting';
 import { withAllowedDays } from '../lib/trainingDays';
 
@@ -80,12 +84,12 @@ export async function saveOwnProgram(id: string | null, program: Partial<Pick<Ow
 }
 
 /** Trains with one of the member's programs from now on, or with the one of the site when it is null. */
-export async function trainWith(program: string | null) {
-  const { error } = await supabase.rpc('use_own_program', { program, today: todayIso() });
+export async function trainWith(id: string | null) {
+  const { error } = await supabase.rpc('use_own_program', { program: id, today: todayIso() });
   if (error) throw error;
 }
 
-export async function deleteOwnProgram(id: string) {
+async function deleteOwnProgram(id: string) {
   const { error } = await supabase.from('own_programs').delete().eq('id', id);
   if (error) throw error;
 }
@@ -127,3 +131,15 @@ export async function deleteAccount() {
   // The account is gone, so only this device's session is left to clear.
   await supabase.auth.signOut({ scope: 'local' });
 }
+
+/** Deletes a program and offers to bring it back. It comes back under a new id, in use when it was. */
+export async function deleteProgramWithUndo({ id, name, folder, days, plan, started_on, in_use }: OwnProgram) {
+  await deleteOwnProgram(id);
+  offerUndo(t('Programi u fshi'), programName({ name }), async () => {
+    const back = await saveOwnProgram(null, { name, folder, days, plan, started_on });
+    if (in_use) await trainWith(back);
+  });
+}
+
+/** Says which program the week follows from now on. */
+export const nowTraining = (name: string) => toast({ look: 'ready', image: program, title: t('Programi u ndërrua'), text: t('Tani stërvitesh me: {name}', { name }) });

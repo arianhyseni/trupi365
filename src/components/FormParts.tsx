@@ -1,7 +1,9 @@
-import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { objectOf } from '../data/pageObjects';
 import { pageOf, type PageLink } from '../data/pages';
+import { toast } from '../lib/toast';
+import { t } from '../i18n';
 import { Icon, type IconName } from './Icon';
 import { Poster } from './Poster';
 import { Rich } from './Rich';
@@ -62,8 +64,17 @@ export function MultiChoice<T extends string>({ label, hint, options, values, on
   );
 }
 
+/** What went wrong, beside the button. When that place is out of sight, an alert says it too. */
 export function FormError({ message }: { message: string | null }) {
-  return <div role="alert">{message && <p className="form-error">{message}</p>}</div>;
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const own = place.current;
+    if (!message || !own?.offsetParent) return;
+    const { top, bottom } = own.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) return;
+    toast({ look: 'error', title: message, silent: true, action: { label: t('Shihe'), run: () => own.scrollIntoView({ block: 'center' }) } });
+  }, [message]);
+  return <div role="alert" ref={place}>{message && <p className="form-error">{message}</p>}</div>;
 }
 
 /** The narrow page that holds a single form. */

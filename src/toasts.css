@@ -1,0 +1,84 @@
+/* Alerts: a pane of glass over the page, on a phone over the menu, so it hides nothing of the page, and on a computer at the top right.
+   The colors come from the page, so they follow the light and the dark version. */
+.toasts {
+  --good: oklch(0.7 0.16 155); --bad: oklch(0.66 0.21 22); --gold: #e9b949;
+  position: fixed; z-index: 60; inset: calc(4px + env(safe-area-inset-top)) 8px auto; display: grid; width: auto; max-width: 440px; height: auto; margin: 0 auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; pointer-events: none;
+}
+.toasts[popover]:not(:popover-open) { display: none; }
+@supports not selector(:popover-open) { .toasts[popover]:not(:empty) { display: grid; } }
+
+.toast { position: relative; grid-area: 1 / 1; align-self: start; z-index: calc(10 - var(--place)); opacity: var(--fade, 1); translate: var(--dx, 0) calc(var(--place) * 9px); scale: calc(1 - var(--place) * 0.05); pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.3s, opacity 0.22s; animation: toast-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
+.toast[data-moving='true'] { transition: none; }
+.toast[data-leaving] { opacity: 0; scale: 0.94; }
+.toast__card {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 6px 10px 12px; border-radius: 20px; overflow: hidden;
+  background: color-mix(in oklab, var(--card) 72%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent), inset 0 1px 0 color-mix(in oklab, #fff 28%, transparent), 0 18px 44px rgb(0 0 0 / 0.42);
+}
+[data-theme='light'] .toast__card { background: color-mix(in oklab, #fff 78%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent), 0 16px 40px rgb(20 30 50 / 0.24); }
+/* The ones behind are only an edge, as tall as the one in front. */
+.toast[data-behind] { position: absolute; inset: 0; }
+.toast[data-behind] .toast__card { height: 100%; }
+.toast[data-behind] :is(.toast__card > *, .toast__object, .toast__gold) { visibility: hidden; }
+
+.toast__mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in oklab, var(--ink) 12%, transparent); font-size: var(--t-small); font-weight: 650; font-variant-numeric: tabular-nums; }
+.toast__mark .icon { width: 22px; height: 22px; }
+.toast__image { flex: none; width: 46px; height: 46px; object-fit: contain; }
+.toast__words { flex: 1; display: grid; gap: 1px; color: var(--ink); text-align: left; }
+.toast__words b { font-size: var(--t-body); font-weight: 600; line-height: 1.25; }
+.toast__words small { font-size: var(--t-small); line-height: 1.35; color: var(--soft); }
+.toast__words :is(b, small) { overflow-wrap: anywhere; }
+.toast__do { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: var(--t-small); font-weight: 600; transition: scale 0.15s; }
+.toast__do:active { scale: 0.95; }
+.toast__do:disabled { opacity: 0.6; }
+.toast__close { flex: none; display: grid; place-items: center; width: 40px; height: 44px; margin-left: -6px; color: var(--soft); }
+.toast__close:hover { color: var(--ink); }
+.toast__close .icon { width: 18px; height: 18px; }
+
+/* Saved: the tick draws itself. */
+:is([data-look='saved'], [data-look='ready']) .toast__mark { background: color-mix(in oklab, var(--good) 24%, transparent); color: var(--good); }
+[data-theme='light'] .toasts { --good: oklch(0.5 0.14 155); --bad: oklch(0.53 0.21 25); }
+[data-look='saved'] .toast__mark path { stroke-dasharray: 90; animation: toast-draw 0.7s 0.15s ease-out backwards; }
+
+/* Deleted: the bar is the time left to take it back. */
+[data-look='undo'] .toast__card::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--main); transform-origin: left; animation: toast-run var(--time) linear forwards; }
+[data-look='undo'][data-waits] .toast__card::after { animation-play-state: paused; }
+
+/* Not done: a red light that catches, like a neon tube. */
+[data-look='error'] .toast__card { box-shadow: inset 0 0 0 1.5px var(--bad), inset 0 0 22px color-mix(in oklab, var(--bad) 26%, transparent), 0 0 26px color-mix(in oklab, var(--bad) 42%, transparent), 0 18px 44px rgb(0 0 0 / 0.42); animation: toast-light 0.7s linear; }
+[data-look='error'] .toast__mark { background: color-mix(in oklab, var(--bad) 22%, transparent); color: var(--bad); }
+
+/* Ready: the object rises from behind the glass. */
+[data-look='ready']:has(.toast__object) { padding-top: 46px; }
+.toast__object { position: absolute; z-index: -1; top: -6px; left: 50%; width: 104px; height: 104px; margin-left: -52px; object-fit: contain; filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.45)); animation: toast-rise 0.75s 0.12s cubic-bezier(0.2, 1.3, 0.35, 1) backwards; }
+
+/* The week fills the alert. */
+[data-look='progress'] .toast__card::before { content: ''; position: absolute; z-index: -1; inset: 0; background: color-mix(in oklab, var(--main) 34%, transparent); transform-origin: left; scale: var(--done) 1; animation: toast-fill 1.1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+[data-look='progress'] .toast__card { isolation: isolate; }
+
+/* A message has the corner of a speech bubble, and its mark rings twice. */
+[data-look='ping'] .toast__card { border-bottom-left-radius: 5px; }
+[data-look='ping'] .toast__image { animation: toast-ring 0.6s 0.35s 2; }
+
+/* A full week or a record: a short throw of gold behind the glass. */
+[data-look='win'] .toast__card { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 80%, transparent), 0 0 30px color-mix(in oklab, var(--gold) 30%, transparent), 0 18px 44px rgb(0 0 0 / 0.42); }
+[data-look='win'] .toast__image { animation: toast-medal 0.8s cubic-bezier(0.2, 1.2, 0.35, 1); }
+.toast__gold { position: absolute; z-index: -1; top: 50%; left: 50%; pointer-events: none; }
+.toast__gold i { position: absolute; width: 7px; height: 12px; border-radius: 2px; background: linear-gradient(135deg, #fff3c9, var(--gold) 45%, #8d6414); opacity: 0; animation: toast-gold 1.7s var(--wait) cubic-bezier(0.15, 0.7, 0.4, 1); }
+.toast__gold i:nth-child(3n) { width: 9px; height: 9px; background: linear-gradient(135deg, #fff, #b9c2cf 50%, #69727f); }
+
+@keyframes toast-in { from { opacity: 0; translate: 0 -40px; } }
+@keyframes toast-draw { from { stroke-dashoffset: 90; } }
+@keyframes toast-run { to { scale: 0 1; } }
+@keyframes toast-fill { from { scale: var(--before) 1; } }
+@keyframes toast-light { 0% { opacity: 0.35; } 22% { opacity: 1; } 34% { opacity: 0.5; } 52%, 100% { opacity: 1; } }
+@keyframes toast-rise { from { translate: 0 74px; scale: 0.8; } }
+@keyframes toast-ring { 50% { rotate: -9deg; scale: 1.1; } }
+@keyframes toast-medal { from { rotate: -160deg; scale: 0.3; } }
+@keyframes toast-gold { 0% { opacity: 0; translate: 0 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; translate: var(--x) var(--y); rotate: var(--turn); } }
+
+@media (min-width: 900px) { .toasts { inset: calc(var(--header) + 16px) 20px auto auto; width: 400px; } body:has(.admin) .toasts { top: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast *, .toast *::before, .toast *::after { animation: none !important; }
+  [data-look='undo'] .toast__card::after, .toast__gold { display: none; }
+}

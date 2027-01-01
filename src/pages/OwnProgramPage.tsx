@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import program from '../assets/objects/program.webp';
 import { Poster } from '../components/Poster';
 import { pages } from '../data/pages';
-import { deleteOwnProgram, saveMax, saveOwnProgram, trainWith } from '../account/data';
+import { deleteProgramWithUndo, nowTraining, saveMax, saveOwnProgram, trainWith } from '../account/data';
 import { errorMessage } from '../account/messages';
 import { keepOwnDraft, readOwnDraft, type OwnDraft } from '../account/ownDraft';
 import type { Profile, SavedHealth } from '../account/options';
@@ -35,6 +35,7 @@ import { stageOf, type Stage } from '../lib/program';
 import { checks, missingMuscles, reviewOwn } from '../lib/review';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 /** The address of a program that is not saved yet. */
@@ -129,17 +130,20 @@ function Builder({ profile, health, saved, programs, stage, ...props }: Props) {
     const started_on = saved?.in_use && plan?.phases.length && (!began || !saved.plan?.phases.length) ? todayIso() : began;
     const savedId = await saveOwnProgram(id, { name: draft.name, folder: draft.folder, days: sorted, plan, started_on });
     keepOwnDraft(userId, id, null);
+    if (saved) toast({ look: 'saved', title: t('Programi u ruajt'), text: programName(draft) });
     if (saved) return leave(saved.in_use ? '/java-ime' : undefined);
     if (programs.some((p) => p.in_use)) return setMade(savedId);
     await trainWith(savedId);
     leave('/java-ime');
+    nowTraining(programName(draft));
   });
   const use = useSubmit(async () => {
     await trainWith(made);
     navigate('/java-ime');
+    nowTraining(programName(draft));
   });
   const remove = useSubmit(async () => {
-    await deleteOwnProgram(id!);
+    await deleteProgramWithUndo(saved!);
     leave();
   });
 

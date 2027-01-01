@@ -66,6 +66,15 @@ The site is in Albanian, and in English under `/en`. The address decides the lan
 
 Classes and the starting test play the kind of sound the member chose under "Zëri" (`src/lib/sounds.ts`, kept on the device). Each kind has four short files in `src/assets/sounds`: `first` (the first of 8 beats), `beat`, `countdown` and `signal`. `src/lib/beat.ts` plays them at the speed of the class. They are our own, made with code, so they need no licence.
 
+## Alerts
+
+`toast()` in `src/lib/toast.ts` shows a short alert over any page, also over an open window (`src/components/Toaster.tsx`, `src/toasts.css`). Its looks: `saved`, `undo`, `error`, `ready` (an object rises behind the card), `progress` (the card fills up), `ping` (a message) and `win`.
+
+- After saving a workout or an activity, use `useSavedToast`: it picks between a win, the progress of the week and a plain "U ruajt".
+- What a member deletes can be taken back for 10 seconds, through `offerUndo` in `src/account/undo.ts`. Nothing waits: the row is deleted at once and saved again with the same id. A deletion that can't be taken back must keep saying so before it happens.
+- An error stays beside its form. `FormError` shows an alert as well only when that place is out of sight.
+- No alert for a new message comes during a workout, a class or the questions.
+
 ## Help balloons
 
 New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.

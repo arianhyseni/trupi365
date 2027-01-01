@@ -8,6 +8,7 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { FormError, FormPage } from '../components/FormParts';
 import { LoadProblem } from '../components/LoadProblem';
 import { useRoom } from '../lib/useRoom';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -20,6 +21,7 @@ export function MessagesPage() {
     await deleteMyChat(userId);
     setAsked(false);
     await reload();
+    toast({ look: 'saved', title: t('Mesazhet u fshinë') });
   });
   useRoom('account');
   if (!data) return error ? <LoadProblem title={t('Na shkruaj')} message={error} /> : <p className="page-status" role="status">{t('Po hapet…')}</p>;

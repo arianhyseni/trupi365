@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
 import { saveWorkout, useWorkouts, workoutsChanged } from '../account/workouts';
+import medal from '../assets/objects/medal.webp';
 import track from '../assets/objects/track.webp';
 import { Choice } from '../components/Choice';
 import { ClassLink } from '../components/ClassLink';
@@ -10,7 +11,6 @@ import { FormError } from '../components/FormParts';
 import { LoadProblem } from '../components/LoadProblem';
 import { More } from '../components/More';
 import { Poster } from '../components/Poster';
-import { Rich } from '../components/Rich';
 import { RunStrip } from '../components/RunStrip';
 import { Sheet } from '../components/Sheet';
 import { StopSigns } from '../components/StopSigns';
@@ -18,6 +18,7 @@ import { Tape } from '../components/Tape';
 import { RUN_PLAN } from '../data/activities';
 import { pages } from '../data/pages';
 import { nameToSave } from '../data/plans';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { formatDate, todayIso } from '../lib/date';
 import { GOAL_METERS, GOAL_STEP, RUNS_A_WEEK, WALK_MINUTES, clock, goalSeconds, longestRun, placeOf, runMinutes, runPlan, runPlanName, runText, runWeeks, stepOf, type RunPlan } from '../lib/runPlan';
@@ -45,14 +46,11 @@ const runs = Array.from({ length: RUNS_A_WEEK }, (_, i) => ({ value: i + 1, labe
 
 function Weeks({ plan, seconds }: { plan: RunPlan; /** Of the newest 5 km. */ seconds?: number }) {
   const [step, setStep] = useState(plan.next);
-  const location = useLocation() as { state: { saved?: string } | null };
-  const saved = location.state?.saved;
   const { week, run } = placeOf(step);
   const goal = step === GOAL_STEP;
   return (
     <section className="running">
       <title>{t('Vrapimi, Trupi365')}</title>
-      <p role="status" className={saved ? 'history__saved' : 'visually-hidden'}>{saved && <Rich text="<b>U ruajt:</b> {saved}" values={{ saved }} />}</p>
       <Poster title={t('Nga zero në 5 km')} image={track} size={[180, 400]} out={[8, 0]} back={pages.week}>
         <p>{t('Për fillestarë: 9 javë, 3 vrapime në javë. Në fund, 5 km.')}</p>
       </Poster>
@@ -134,7 +132,6 @@ function Start({ plan: { status, last, next, opens }, step }: { plan: RunPlan; s
 
 /** Asks for the minutes of the 5 km and saves them. */
 function SaveGoal({ onClose }: { onClose: () => void }) {
-  const navigate = useNavigate();
   const [id] = useState(() => crypto.randomUUID());
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -147,7 +144,7 @@ function SaveGoal({ onClose }: { onClose: () => void }) {
     onClose();
     // The page stays open, so it has to read the workouts again.
     workoutsChanged();
-    navigate('/vrapimi', { replace: true, state: { saved: '5 km' } });
+    toast({ look: 'win', image: medal, title: t('Bravo, 5 km!'), text: t('{minutes} minuta', { minutes }) });
     window.scrollTo(0, 0);
   });
   return (

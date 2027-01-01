@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { lang, type Language } from '../i18n';
+import { lang, t, type Language } from '../i18n';
+import { workoutName } from '../data/plans';
 import { inApp } from '../lib/app';
 import type { GuideMinutes } from '../lib/guide';
 import { inUnit, type Draft, type SavedWorkout } from '../lib/training';
@@ -10,6 +11,7 @@ import { loadMemberExercises } from './memberExercises';
 import { loadProgramChanges } from './programChanges';
 import { forget } from './remembered';
 import { supabase } from './supabase';
+import { offerUndo } from './undo';
 import { useMine } from './useMine';
 
 const COLUMNS = 'id, name, performed_on, minutes, exercises, feeling, note, tiredness, recovery';
@@ -107,6 +109,24 @@ export async function saveWorkout(workout: SavedWorkout) {
 export const saveDiary = (id: string, diary: Diary) => change({ id, diary });
 
 export const deleteWorkout = (id: string) => change({ id, gone: true });
+
+/** The parts of a watch workout that the database empties when its workout is deleted. */
+const MEASURED = 'id, meters, steps, kcal, heart';
+
+/** Deletes a workout and offers to bring it back, with what a watch measured. */
+export async function deleteWithUndo(workout: SavedWorkout) {
+  // Without internet nothing was deleted yet, so the measurements are still there.
+  const { data: measured } = await supabase.from('watch_workouts').select(MEASURED).eq('workout_id', workout.id)
+    .overrideTypes<{ id: string }[], { merge: false }>();
+  await deleteWorkout(workout.id);
+  offerUndo(t('U fshi'), workoutName(workout.name), async () => {
+    await saveWorkout(workout);
+    for (const { id, ...rest } of measured ?? []) {
+      const { error } = await supabase.from('watch_workouts').update({ workout_id: workout.id, ...rest }).eq('id', id);
+      if (error) throw error;
+    }
+  });
+}
 
 const CHANGED = 'trupi365:stervitjet';
 /** Tells open pages to load the workouts again, after the watch brought new ones. */

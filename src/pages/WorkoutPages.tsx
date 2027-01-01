@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAccount } from '../account/useAccount';
 import { useSubmit } from '../account/useSubmit';
-import { deleteWorkout, saveWorkout, useWorkouts } from '../account/workouts';
+import { deleteWithUndo, saveWorkout, useWorkouts } from '../account/workouts';
 import { Choice } from '../components/Choice';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { DateField } from '../components/DateField';
@@ -108,11 +108,11 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
   const save = useSubmit(async () => {
     if (!date) return;
     await saveWorkout(toSaved({ ...draft, date }, saved?.minutes ?? null));
-    navigate(`/kalendari/${draft.id}/permbledhja`, { replace: true, state: { saved: true } });
+    navigate(`/kalendari/${draft.id}/permbledhja`, { replace: true, state: { saved: true, changed: saved !== undefined } });
   });
   const remove = useSubmit(async () => {
     if (!saved) return;
-    await deleteWorkout(saved.id);
+    await deleteWithUndo(saved);
     navigate('/kalendari', { replace: true, state: { month: saved.performed_on } });
   });
 
@@ -147,7 +147,7 @@ function WorkoutForm({ title, start, saved, history, children }: FormProps) {
       {noting !== null && <NoteSheet exercise={draft.exercises[noting]} before={last(draft.exercises[noting].id)?.note} onChange={(note) => change(noting, { note: note || undefined })} onClose={() => setNoting(null)} />}
       {saved && (deleting ? (
         <ConfirmBox label={t('Fshi stërvitjen')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-          <Rich text="<b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa." />
+          <Rich text="<b>Ta fshijmë këtë stërvitje?</b> Pastaj ke pak sekonda për ta kthyer." />
         </ConfirmBox>
       ) : (
         <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshi stërvitjen')}</button>

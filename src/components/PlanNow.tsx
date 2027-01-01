@@ -4,6 +4,7 @@ import { useSubmit } from '../account/useSubmit';
 import { addDays, todayIso } from '../lib/date';
 import { phaseNames, planWeekOf, repsIn } from '../lib/ownPlan';
 import type { OwnProgram } from '../lib/ownProgram';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { FormError } from './FormParts';
 import { PlanStrip } from './PlanStrip';
@@ -16,8 +17,8 @@ export function PlanNow({ own, careful, reload }: { own: OwnProgram; careful: bo
   const { plan, started_on } = own;
   const today = todayIso();
   const now = planWeekOf(plan, started_on, today);
-  const start = useSubmit(async () => { await saveOwnProgram(own.id, { started_on: today }); await reload(); setOpen(false); });
-  const repeat = useSubmit(async () => { await saveOwnProgram(own.id, { started_on: addDays(started_on ?? today, 7) }); await reload(); setOpen(false); });
+  const start = useSubmit(async () => { await saveOwnProgram(own.id, { started_on: today }); await reload(); setOpen(false); toast({ look: 'saved', title: t('Plani nisi nga java 1') }); });
+  const repeat = useSubmit(async () => { await saveOwnProgram(own.id, { started_on: addDays(started_on ?? today, 7) }); await reload(); setOpen(false); toast({ look: 'saved', title: t('Java përsëritet') }); });
   if (!plan || !now) return null;
   const busy = start.busy || repeat.busy;
   return (

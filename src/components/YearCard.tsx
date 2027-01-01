@@ -5,6 +5,8 @@ import type { YearDay, YearSummary } from '../lib/year';
 import { cardFacts, cardLines, drawYearCard, pictureOf } from '../lib/yearCard';
 import { FormError } from './FormParts';
 import { Sheet } from './Sheet';
+import year3d from '../assets/objects/year.webp';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 /** Known before the picture is ready, so the buttons don't change place. */
@@ -46,6 +48,7 @@ export function YearCard({ days, summary, onClose }: { days: YearDay[]; summary:
     link.download = picture!.name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+    toast({ look: 'ready', image: year3d, title: t('Fotoja u ruajt'), text: t('E gjen te shkarkimet.') });
   };
 
   return (

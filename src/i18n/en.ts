@@ -609,7 +609,6 @@ const training = {
 // Calendar
 const calendar = {
   'Kalendari, Trupi365': 'Calendar, Trupi365',
-  '<b>U ruajt:</b> {saved}': '<b>Saved:</b> {saved}',
   'javë e plotë': 'full week',
   'javë të plota radhazi': 'full weeks in a row',
   'Këtë javë: {days} nga {daysPerWeek} ditë. E plotë!': 'This week: {days} of {daysPerWeek} days. Full!',
@@ -627,12 +626,12 @@ const calendar = {
   'Ruaje stërvitjen': 'Save workout',
   'Shëno së paku një seri.': 'Tick at least one set.',
   'Fshi stërvitjen': 'Delete workout',
-  '<b>Ta fshijmë këtë stërvitje?</b> Kjo nuk kthehet mbrapa.': '<b>Delete this workout?</b> This can\'t be undone.',
+  '<b>Ta fshijmë këtë stërvitje?</b> Pastaj ke pak sekonda për ta kthyer.': '<b>Delete this workout?</b> You then have a few seconds to undo it.',
   'Bravo, u ruajt!': 'Well done, it\'s saved!',
   'Ecje, vrapim ose tjetër': 'Walk, run or other',
   'Energjia para stërvitjes': 'Energy before the workout',
   'Fshi aktivitetin': 'Delete the activity',
-  '<b>Ta fshijmë këtë aktivitet?</b> Kjo nuk kthehet mbrapa.': '<b>Delete this activity?</b> This can\'t be undone.',
+  '<b>Ta fshijmë këtë aktivitet?</b> Pastaj ke pak sekonda për ta kthyer.': '<b>Delete this activity?</b> You then have a few seconds to undo it.',
   'Kilometra, nëse i di': 'Kilometers, if you know them',
   'Lodhja pas stërvitjes': 'Tiredness after the workout',
   'Me fjalët e tua': 'In your own words',
@@ -1228,7 +1227,6 @@ const admin = {
   'Emri anglisht': 'English name',
   'Si bëhet, shqip': 'How to do it, in Albanian',
   'Si bëhet, anglisht': 'How to do it, in English',
-  'U ruajt. Anëtarët e shohin herën tjetër që e hapin faqen.': 'Saved. Members see it the next time they open the site.',
   'Te lista': 'To the list',
   'Bllokoi një llogari': 'Blocked an account',
   'Zhbllokoi një llogari': 'Unblocked an account',
@@ -1480,7 +1478,6 @@ const knowledge = {
   'Hapet në çdo shfletues dhe mund të printohet': 'Opens in any browser and can be printed',
   'Për një faqe tjetër': 'For another site',
   'Të njëjtat njohuri si të dhëna (JSON)': 'The same knowledge as data (JSON)',
-  'U shkarkua: {name}. E gjen te shkarkimet e pajisjes.': 'Downloaded: {name}. You find it in the downloads of your device.',
   'Të gjitha rregullat e stërvitjes dhe propozimet e miratuara, me arsyet dhe burimet.': 'All training rules and the approved proposals, with their reasons and sources.',
 };
 
@@ -2037,7 +2034,7 @@ const sleep = {
   'Keq': 'Bad',
   'Më mori shumë kohë të më zinte gjumi': 'It took me long to fall asleep',
   'Fshije shënimin': 'Delete this note',
-  '<b>Ta fshijmë këtë shënim?</b> Kjo nuk kthehet mbrapa.': '<b>Delete this note?</b> This can\'t be undone.',
+  '<b>Ta fshijmë këtë shënim?</b> Pastaj ke pak sekonda për ta kthyer.': '<b>Delete this note?</b> You then have a few seconds to undo it.',
   'Gjumë dite': 'Nap',
   'Kur fjete?': 'When did you sleep?',
   'Sot': 'Today',
@@ -2211,6 +2208,7 @@ const texts = {
   'Pajisjet': 'Equipment',
   'Fjalët te figura që lëviz': 'Words next to the moving figure',
   'Udhëzimet e uljes me peshë në gjoks': 'Instructions of the goblet squat',
+  'Njoftimet mbi faqe': 'Alerts over the page',
   'Mesazhet e gabimeve': 'Error messages',
   'Privatësia dhe kushtet': 'Privacy and terms',
   'Faqja që nuk ekziston': 'Page that does not exist',
@@ -2219,9 +2217,7 @@ const texts = {
   'Të ndryshuarat': 'Changed',
   'Te të gjitha pjesët': 'To all parts',
   'Kërko një fjalë ose fjali': 'Search for a word or sentence',
-  'U ruajt: {texts}. Anëtarët e shohin herën tjetër që e hapin faqen.': 'Saved: {texts}. Members see it the next time they open the site.',
   'Asgjë nuk ndryshoi.': 'Nothing changed.',
-  'Ktheje mbrapsht': 'Undo',
   'Ndrysho një fjalë kudo': 'Change a word everywhere',
   'Ndrysho “{word}” kudo': 'Change “{word}” everywhere',
   'Cilën fjalë do të ndryshosh?': 'Which word do you want to change?',
@@ -2468,7 +2464,7 @@ const startTest = {
   'Fshije': 'Delete',
   'Fshije testin': 'Delete the test',
   'Fshije testin e datës {date}': 'Delete the test of {date}',
-  'Ta fshijmë testin e datës {date}? Kjo nuk kthehet mbrapa.': 'Delete the test of {date}? This can\'t be undone.',
+  'Ta fshijmë testin e datës {date}? Pastaj ke pak sekonda për ta kthyer.': 'Delete the test of {date}? You then have a few seconds to undo it.',
 };
 
 // Messages between members and Trupi365
@@ -2800,10 +2796,53 @@ const warmUp = {
   'Tani një seri e lehtë, me më pak se gjysmën e peshës që do të përdorësh.': 'Now one light set, with less than half of the weight you will use.',
 };
 
+// Alerts over the page
+const alerts = {
+  'Njoftime': 'Alerts',
+  'U ruajt': 'Saved',
+  'U fshi': 'Deleted',
+  'U kthye': 'Restored',
+  'Ktheje': 'Undo',
+  'Shihe': 'Show me',
+  'Prit pak para se të ruash.': 'Wait a little before you save.',
+  'Interneti u kthye': 'The internet is back',
+  'Shënimi u fshi': 'Note deleted',
+  'Testi u fshi': 'Test deleted',
+  'Përgjigjet u fshinë': 'Answers deleted',
+  'Të gjitha masat u fshinë': 'All measurements deleted',
+  'Të gjitha shënimet u fshinë': 'All notes deleted',
+  'Të dhënat e orës u fshinë': 'Watch data deleted',
+  'Mesazhet u fshinë': 'Messages deleted',
+  'U hoq nga lista': 'Taken off the list',
+  'Gara u hoq': 'Competition removed',
+  'Programi u fshi': 'Program deleted',
+  'Programi u ndërrua': 'Program changed',
+  'Tani stërvitesh me: {name}': 'You now train with: {name}',
+  'Kopja u ruajt': 'Copy saved',
+  'Plani nisi nga java 1': 'The plan started from week 1',
+  'Java përsëritet': 'The week repeats',
+  'Java u mbyll': 'Week complete',
+  '{days} nga {planned} ditë. Bravo!': '{days} of {planned} days. Well done!',
+  'Këtë javë: {days} nga {planned} ditë': 'This week: {days} of {planned} days',
+  'Bravo, 5 km!': 'Well done, 5 km!',
+  'Kujtesa u fik': 'Reminder turned off',
+  'Fjalëkalimi u ndryshua': 'Password changed',
+  'Fotoja u ruajt': 'Picture saved',
+  'E gjen te shkarkimet.': 'You find it in your downloads.',
+  'Mesazh i ri': 'New message',
+  'Një anëtar të ka shkruar': 'A member wrote to you',
+  'Mesazhet u lejuan': 'Messages allowed',
+  'Mesazhet u ndalën': 'Messages stopped',
+  'Llogaria u fshi': 'Account deleted',
+  'Skedari u shkarkua': 'File downloaded',
+  'Anëtarët e shohin herën tjetër që e hapin faqen.': 'Members see it the next time they open the site.',
+  'U ruajt: {texts}': 'Saved: {texts}',
+};
+
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, yourProgram, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, running, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, running, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp, alerts,
 };
 
 export const en = {
@@ -2851,5 +2890,6 @@ export const en = {
   ...restDay,
   ...watch,
   ...warmUp,
+  ...alerts,
   ...swimming,
 };

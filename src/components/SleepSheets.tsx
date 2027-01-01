@@ -4,6 +4,7 @@ import { useSubmit } from '../account/useSubmit';
 import { weekdays } from '../data/plans';
 import { addDays, formatDate, todayIso, weekdayOf } from '../lib/date';
 import { clockOf, lengthText, minutesOf, moveClock, napTimes, nightTimes, nowLocal, readClock, sleepProblem, wokeOn, type Feeling, type SleepNote } from '../lib/sleep';
+import { offerUndo } from '../account/undo';
 import { t } from '../i18n';
 import { Choice } from './Choice';
 import { ConfirmBox } from './ConfirmBox';
@@ -55,7 +56,7 @@ export function NightSheet({ day, saved, first, onSaved, onClose }: SheetProps &
   return (
     <NoteSheet
       title={day === todayIso() ? t('Si fjete mbrëmë?') : t('Si fjete?')} subtitle={`${weekdays[weekdayOf(day)]}, ${formatDate(day)}`}
-      note={{ id, kind: 'night', ...times, feeling, slow_start: slow }} isSaved={saved !== null} {...{ onSaved, onClose }}
+      note={{ id, kind: 'night', ...times, feeling, slow_start: slow }} {...{ saved, onSaved, onClose }}
     >
       <div>
         <ClockStepper name={t('Më zuri gjumi')} value={asleep} onChange={setAsleep} />
@@ -86,7 +87,7 @@ export function NapSheet({ saved, onSaved, onClose }: SheetProps) {
   return (
     <NoteSheet
       title={t('Gjumë dite')} subtitle={saved ? `${weekdays[weekdayOf(wokeOn(saved))]}, ${formatDate(wokeOn(saved))}` : undefined}
-      note={{ id, kind: 'nap', ...napTimes(day, from, minutes), feeling: null, slow_start: false }} isSaved={saved !== null} {...{ onSaved, onClose }}
+      note={{ id, kind: 'nap', ...napTimes(day, from, minutes), feeling: null, slow_start: false }} {...{ saved, onSaved, onClose }}
     >
       {!saved && <div className="halves-choice"><Choice label={t('Kur fjete?')} options={[{ value: today, label: t('Sot') }, { value: addDays(today, -1), label: t('Dje') }]} value={day} onChange={setDay} /></div>}
       <ClockStepper name={t('Fillova në')} value={from} onChange={setFrom} />
@@ -99,12 +100,13 @@ interface NoteSheetProps extends Omit<SheetProps, 'saved'> {
   title: string;
   subtitle?: string;
   note: SleepNote;
-  isSaved: boolean;
+  /** The note as it is in the database, or null for a new one. */
+  saved: SleepNote | null;
   children: ReactNode;
 }
 
 /** What a night and a nap share: saving, deleting and wrong times. */
-function NoteSheet({ title, subtitle, note, isSaved, onSaved, onClose, children }: NoteSheetProps) {
+function NoteSheet({ title, subtitle, note, saved, onSaved, onClose, children }: NoteSheetProps) {
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const save = useSubmit(async () => {
@@ -116,16 +118,18 @@ function NoteSheet({ title, subtitle, note, isSaved, onSaved, onClose, children 
     onClose();
   });
   const remove = useSubmit(async () => {
-    await deleteSleepNote(note.id);
+    if (!saved) return;
+    await deleteSleepNote(saved.id);
     await onSaved(null);
     onClose();
+    offerUndo(t('Shënimi u fshi'), formatDate(wokeOn(saved)), () => saveSleepNote(saved));
   });
   return (
     <Sheet title={title} subtitle={subtitle && <p>{subtitle}</p>} keepOpen className="sheet--sleep" onClose={onClose}>
       {deleting ? (
         <>
           <ConfirmBox label={t('Fshije shënimin')} no={t('Jo, mbaje')} yes={remove.busy ? t('Po fshihet…') : t('Po, fshije')} danger busy={remove.busy} onNo={() => setDeleting(false)} onYes={() => remove.submit()}>
-            <Rich text="<b>Ta fshijmë këtë shënim?</b> Kjo nuk kthehet mbrapa." />
+            <Rich text="<b>Ta fshijmë këtë shënim?</b> Pastaj ke pak sekonda për ta kthyer." />
           </ConfirmBox>
           <FormError message={remove.error} />
         </>
@@ -134,7 +138,7 @@ function NoteSheet({ title, subtitle, note, isSaved, onSaved, onClose, children 
           {children}
           <FormError message={problem ?? save.error} />
           <div className="form__buttons">
-            {isSaved && <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshije shënimin')}</button>}
+            {saved && <button type="button" className="button button--quiet" onClick={() => setDeleting(true)}>{t('Fshije shënimin')}</button>}
             <button className="button button--accent" disabled={save.busy}>{save.busy ? t('Po ruhet…') : t('Ruaj')}</button>
           </div>
         </form>

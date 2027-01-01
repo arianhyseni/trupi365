@@ -5,6 +5,7 @@ import { hasSavedSession } from './account/supabase';
 import { Connection } from './components/Connection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { Toaster } from './components/Toaster';
 import { MayStartOver } from './components/LoadProblem';
 import { PageProblem } from './components/PageProblem';
 import { inApp } from './lib/app';
@@ -128,6 +129,7 @@ export function App() {
     <AuthProvider>
       <a className="skip-link" href="#content">{t('Kalo te përmbajtja')}</a>
       <Header />
+      <Toaster />
       {inApp && <Connection />}
       <main id="content" tabIndex={-1}>
         <PageProblem page={pathname}>

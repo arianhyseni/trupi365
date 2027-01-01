@@ -14,12 +14,14 @@ import { AdminPage } from './AdminPages';
 import { canBuild, followBuilds, isStuck, startBuild, stepOf, type BuildProblem, type BuildStep } from './building';
 import { MAX_FILE_MB, addFile, addLink, addNote, decideProposal, deleteSource, fileAddress, loadKnowledge, type Proposal, type ProposalStatus, type ReadingProblem, type Source } from './data';
 import { AdminIcon } from './AdminIcon';
-import { download } from './download';
+import { download, fileReady } from './download';
 import { formatDay, formatMoment } from './format';
 import { Nothing, State, type Tone } from './Parts';
 import { checkReadings, startReading, type Pages } from './reading';
 import { Cancelled } from './upload';
 import { useLoad } from './useLoad';
+import program from '../assets/objects/program.webp';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 
 const icons = {
@@ -106,22 +108,15 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
     return () => { gone = true; clearInterval(timer); };
   }, [isSuper, building, reload]);
 
-  const [message, setMessage] = useState('');
   // Says it when a source was read while the page was open.
   const wasReading = useRef<string[]>([]);
   useEffect(() => {
     if (!data) return;
     const ready = data.sources.filter((s) => wasReading.current.includes(s.id) && s.read_at);
     wasReading.current = data.sources.filter(isReading).map((s) => s.id);
-    if (ready.length) setMessage(ready.map(({ title, proposals }) => t('Claude e lexoi "{title}": {n} {n:propozim|propozime}.', { title, n: proposals })).join(' '));
+    if (ready.length) toast({ look: 'ready', image: program, title: ready.map(({ title, proposals }) => t('Claude e lexoi "{title}": {n} {n:propozim|propozime}.', { title, n: proposals })).join(' ') });
   }, [data]);
-  // It floats over the page, so it goes away by itself.
-  useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(''), 8000);
-    return () => clearTimeout(timer);
-  }, [message]);
-  const done = async (text: string) => { await reload(); setMessage(text); };
+  const done = async (text: string) => { await reload(); if (text) toast({ look: 'saved', title: text }); };
 
   const [saving, setSaving] = useState(false);
   // A long book is cut into parts here first, which takes a moment.
@@ -167,7 +162,6 @@ export function KnowledgePage({ isSuper }: { isSuper: boolean }) {
         <button type="button" className="button button--quiet button--small" onClick={() => setSaving(true)}><AdminIcon name="down" />{t('Shkarko njohuritë')}</button>
       </>
     )} error={error} loading={!data}>
-      <p className="knowledge__message" role="status">{message}</p>
       <div className="adm-split adm-split--knowledge">
         <div>
           <section className="adm-panel">
@@ -233,16 +227,14 @@ const fileKinds = {
 /** One file with the rules in the code and the approved proposals together. */
 function SaveKnowledge({ onClose }: { onClose: () => void }) {
   const kind = useRef<keyof typeof fileKinds>('page');
-  const [saved, setSaved] = useState('');
   const { busy, error, submit } = useSubmit(async () => {
-    setSaved('');
     // The newest decisions count, also when another admin made them. The rules in words are only loaded here.
     const [{ knowledgeJson, knowledgePage }, { proposals, sources }] = await Promise.all([import('./knowledgeFile'), loadKnowledge(), reloadProgramChanges()]);
     const today = todayIso();
     const asPage = kind.current === 'page';
     const name = `trupi365-${t('njohurite')}-${today}.${asPage ? 'html' : 'json'}`;
     download(name, (asPage ? knowledgePage : knowledgeJson)({ proposals, sources, today }), asPage ? 'text/html' : 'application/json');
-    setSaved(t('U shkarkua: {name}. E gjen te shkarkimet e pajisjes.', { name }));
+    fileReady(name);
   });
   return (
     <Sheet title={t('Shkarko njohuritë')} onClose={onClose}>
@@ -255,7 +247,7 @@ function SaveKnowledge({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <p role="status">{busy ? t('Po shkarkohet…') : saved}</p>
+      <p role="status">{busy && t('Po shkarkohet…')}</p>
       <FormError message={error} />
     </Sheet>
   );

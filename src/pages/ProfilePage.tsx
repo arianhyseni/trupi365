@@ -38,6 +38,7 @@ import { trainingDaysOf } from '../lib/trainingDays';
 import { keepUnit, useUnit } from '../lib/units';
 import { useRoom, type Room } from '../lib/useRoom';
 import { useSportColor } from '../lib/useSportColor';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { Rich } from '../components/Rich';
 
@@ -336,6 +337,7 @@ function SportForm({ sport, onPick, reload, close }: Omit<PartProps, 'profile'> 
     await updateProfile(userId, { sport });
     await reload();
     close();
+    toast({ look: 'saved', title: t('U ruajt') });
   });
   return (
     <SportPicker sport={sport} onChange={onPick}>
@@ -373,6 +375,7 @@ function Health({ profile, health, reload, close }: PartProps & { health: SavedH
     await deleteHealth(userId);
     await reload();
     close();
+    toast({ look: 'saved', title: t('Përgjigjet u fshinë') });
   });
 
   if (step === 'delete') {

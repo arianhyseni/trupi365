@@ -6,6 +6,7 @@ import { useUserId } from '../account/useUserId';
 import { weekdays } from '../data/plans';
 import { formatDate, todayIso, weekdayOf } from '../lib/date';
 import { isTime, keepReminder, keepTraining, nextReminder, readReminder, readTraining } from '../lib/reminders';
+import { toast } from '../lib/toast';
 import { t } from '../i18n';
 import { Field, FormError } from './FormParts';
 import { Icon } from './Icon';
@@ -63,6 +64,7 @@ export function ReminderForm({ close }: { close: () => void }) {
     keepReminder(userId, 'off');
     await (await phone()).planReminders(userId);
     close();
+    toast({ look: 'saved', title: t('Kujtesa u fik') });
   });
   const busy = save.busy || test.busy || turnOff.busy;
   return (

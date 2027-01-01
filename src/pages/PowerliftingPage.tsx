@@ -32,6 +32,7 @@ import { formatNumber } from '../lib/text';
 import { useUnit, weightText } from '../lib/units';
 import { useSportColor } from '../lib/useSportColor';
 import { mayTrain } from '../lib/week';
+import { offerUndo } from '../account/undo';
 import { t } from '../i18n';
 import { NEW_PROGRAM } from './OwnProgramPage';
 
@@ -142,6 +143,7 @@ function CompetitionCard({ competition, style, maxOf, stage, health, onChange }:
     setError(null);
     try {
       await saveCompetition(userId, next);
+      if (!next && before) offerUndo(t('Gara u hoq'), formatDate(before.held_on), async () => { await saveCompetition(userId, before); onChange(before); });
     } catch (e) {
       onChange(before);
       setError(errorMessage(e));
