@@ -119,11 +119,17 @@ describe('the days that fit', () => {
 describe('praise', () => {
   const ids = (...args: Parameters<typeof input>) => winsOf(input(...args)).map((w) => w.id);
   it('praises the first, the 10th and every 100th workout, for a week', () => {
-    expect(ids(all(0))).toEqual(['count 1']);
+    expect(ids(all(0))).toEqual(['done 1']);
     expect(ids(all(8))).toEqual([]);
     const many = (count: number) => Array.from({ length: count }, (_, i) => ago(3 * i));
     expect([10, 12, 13, 25, 100, 300, 301, 250].map((n) => winsOf(input(many(n), { planned: 0, profile: { ...profile, program_from: today } })).map((w) => (w.kind === 'count' ? w.count : w.kind))))
       .toEqual([[10], [10], [], [25], [100], [300], [300], []]);
+  });
+  it('never counts walks and yoga, which a watch brings by itself', () => {
+    const walks = Array.from({ length: 9 }, (_, i) => ago(i % 4, { id: 'activity-walk', name: 'Ecje' }));
+    expect(ids([...walks, ago(3)])).toEqual(['done 1']);
+    expect(ids(walks)).toEqual([]);
+    expect(say(walks)).toMatchObject({ kind: 'next', left: 3, first: true, goal: { done: 0 } });
   });
   it('praises full weeks in a row', () => {
     expect(ids(regular(4), { profile: { ...profile, goal: 'muscle' } })).toContain(`weeks 4 ${addDays(today, -25)}`);
@@ -131,7 +137,7 @@ describe('praise', () => {
   });
   it('tells each one once', () => {
     expect(say(all(0))).toMatchObject({ kind: 'win', win: { kind: 'count', count: 1 } });
-    expect(say(all(0), { memory: { praised: ['count 1'] } })).toEqual({ kind: 'next', left: 2, first: false, goal: { unit: 'weeks', done: 0, of: 12 } });
+    expect(say(all(0), { memory: { praised: ['done 1'] } })).toEqual({ kind: 'next', left: 2, first: false, goal: { unit: 'weeks', done: 0, of: 12 } });
   });
   it('follows the weight from the first note to the target', () => {
     const light = { ...profile, goal: 'weight' as const, target_weight_kg: 70, program_from: '2026-12-01' };
