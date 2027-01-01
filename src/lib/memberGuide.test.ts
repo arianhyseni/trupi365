@@ -49,6 +49,12 @@ describe('coming back', () => {
     expect([at(7, 14, 21), at(7, 14, 17)]).toEqual([null, null]);
     expect(at(7, 10, 13)).toBe('first');
   });
+  it('takes weeks with only walks for a break, also with a walk today', () => {
+    const walks = [0, 1, 2, 5, 9, 14, 20, 26, 30].map((d) => ago(d, { id: 'activity-walk', name: 'Ecje' }));
+    const back = (...days: number[]) => comebackOf({ today, workouts: [...walks, ...all(...days)] })?.easy ?? null;
+    expect([back(6), back(7), back(20), back(35), back(1, 35), back()]).toEqual([null, 'first', 'week', 'weeks', 'weeks', null]);
+    expect(stageOf(profile, health(), { today, workouts: [...walks, ...all(35)] }).returning?.easy).toBe('weeks');
+  });
   it('gives beginners their four easy weeks again after 28 days, also those who had not finished them', () => {
     const beginner = { ...profile, level: 'beginner' as const };
     const stage = (of: Profile, ...days: number[]) => stageOf(of, health(), { today, workouts: all(...days) });

@@ -1,5 +1,5 @@
 import type { Range } from '../data/fitnessProgram';
-import { isActivity } from '../data/activities';
+import { isActivity, isLight } from '../data/activities';
 import { isExtra, isTravel } from '../data/plans';
 import { addDays, partsOf } from './date';
 import { isClass, type LoggedSet, type SavedWorkout } from './training';
@@ -35,7 +35,7 @@ const daysOfProgram = ({ today, workouts }: Training) => daysTrained({ today, wo
 
 const weekSince = (start: string | undefined, today: string) => (start ? Math.floor(daysBetween(start, today) / 7) + 1 : 1);
 
-/** Days without any workout, after which the member comes back more easily. */
+/** Days without training, after which the member comes back more easily. */
 const AWAY = { first: 7, week: BREAK_DAYS, weeks: 28 } as const;
 
 export interface Break {
@@ -46,9 +46,12 @@ export interface Break {
   days: number;
 }
 
+/** Walks and yoga don't keep anyone trained, so weeks with nothing else are a break. */
+const withoutLight = ({ today, workouts }: Training): Training => ({ today, workouts: workouts.filter((w) => !isLight(w)) });
+
 /** Every break so far, oldest first, also one that goes on today. */
 function breaksOf(training: Training): Break[] {
-  const days = [...new Set([...daysTrained(training), training.today])];
+  const days = [...new Set([...daysTrained(withoutLight(training)), training.today])];
   const gaps = days.slice(1).map((back, i) => ({ last: days[i], back, days: daysBetween(days[i], back) }));
   // Someone who always trains once a week has no break.
   return gaps.filter((gap, i) => gap.days >= (i > 0 && gaps[i - 1].days >= AWAY.first ? AWAY.week : AWAY.first));
@@ -65,7 +68,7 @@ export function comebackOf(training: Training): Comeback | null {
   const open = breaksOf(training).flatMap((gap): Comeback[] => {
     if (gap.days >= AWAY.weeks) return since(gap.back) < 14 ? [{ ...gap, easy: 'weeks' }] : [];
     if (gap.days >= AWAY.week) return since(gap.back) < 7 ? [{ ...gap, easy: 'week' }] : [];
-    return gap.back === training.today && !training.workouts.some((w) => w.performed_on === gap.back) ? [{ ...gap, easy: 'first' }] : [];
+    return gap.back === training.today && !withoutLight(training).workouts.some((w) => w.performed_on === gap.back) ? [{ ...gap, easy: 'first' }] : [];
   });
   return open.sort((a, b) => b.days - a.days)[0] ?? null;
 }

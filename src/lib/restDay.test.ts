@@ -61,7 +61,7 @@ describe('choices for a rest day', () => {
   });
   it('gives no second HIIT class in a week or within 48 hours', () => {
     for (const date of ['2026-12-21', '2026-12-22', '2026-12-23']) expect(offers({}, answers(), 3, { today, workouts: [saved(date, 'Orë HIIT shtesë', 'hiit')] })).not.toContain('hiit');
-    expect(offers({}, answers(), 3, { today, workouts: [saved('2026-12-20', 'Ecje', 'activity-walk'), saved('2026-12-17', 'Orë HIIT shtesë', 'hiit')] })).toContain('hiit');
+    expect(offers({}, answers(), 3, { today, workouts: [saved('2026-12-20', 'Biçikletë', 'activity-bike'), saved('2026-12-17', 'Orë HIIT shtesë', 'hiit')] })).toContain('hiit');
   });
   it('gives HIIT and functional members nothing hard on top', () => {
     for (const sport of ['hiit', 'crossfit'] as const) for (const day of [1, 3, 5, 6]) expect(offers({ sport, level: 'advanced' }, answers(), day).filter((id) => /hard|hiit/.test(id))).toEqual([]);
