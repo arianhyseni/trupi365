@@ -1,5 +1,5 @@
-E re: programi i vrapimit
-• Nga zero në 5 km, për fillestarë: 9 javë, 3 vrapime në javë.
-• Një orë me tinguj të tregon kur të vraposh dhe kur të ecësh.
-• Në fund vjen vrapimi yt i parë 5 km.
-• E gjen te "Java ime", nëse vrapimi është i përshtatshëm për ty.
+E re në këtë version:
+• «Aktivitetet»: vrapimi dhe të gjitha aktivitetet janë hapur për çdo nivel
+• Kur vrapon shumë, aplikacioni të paralajmëron, por vendos ti
+• Nëse fshin diçka gabimisht, e kthen brenda 10 sekondave
+• Njoftime të reja kur ruan një stërvitje, me progresin e javës dhe medalje për javën e plotë
