@@ -99,7 +99,8 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const userId = useAuth().user?.id;
   const tour = useTour('week', { isNew: trained?.length === 0, ready: trained !== undefined });
   /** Walks get no mark, like rest. */
-  const done = weekdaysOf((trained ?? []).filter((w) => !isLight(w)));
+  const real = trained?.filter((w) => !isLight(w));
+  const done = weekdaysOf(real ?? []);
   /** Only these count for the plan, like in the calendar. */
   const counted = weekdaysOf((trained ?? []).filter((w) => !isExtra(w.name)));
   const today = todayIso();
@@ -170,7 +171,7 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
         />
       </div>
       <div className="week-part">
-        {inApp && start && <Reminders days={days} trained={trained?.map((w) => w.performed_on)} week={monday} left={complete ? [] : week.days.map((d) => addDays(monday, d)).filter((d) => d >= today)} />}
+        {inApp && start && <Reminders days={days} trained={real?.map((w) => w.performed_on)} week={monday} left={complete ? [] : week.days.map((d) => addDays(monday, d)).filter((d) => d >= today)} />}
         {make}
         <div className="week-tiles">
           <div className="week-day">

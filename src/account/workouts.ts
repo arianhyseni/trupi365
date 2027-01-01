@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { lang, t, type Language } from '../i18n';
+import { isLight } from '../data/activities';
 import { workoutName } from '../data/plans';
 import { inApp } from '../lib/app';
 import type { GuideMinutes } from '../lib/guide';
@@ -101,8 +102,8 @@ export function sendUnsent(userId: string): Promise<void> {
 
 export async function saveWorkout(workout: SavedWorkout) {
   await change({ id: workout.id, workout });
-  // Nobody is reminded of a workout that is already done.
-  if (import.meta.env.MODE === 'app') void import('../lib/phoneReminders').then((phone) => phone.trainedOn(workout.performed_on)).catch(() => {});
+  // Nobody is reminded of a workout that is already done. After a walk the reminder still comes.
+  if (import.meta.env.MODE === 'app' && !isLight(workout)) void import('../lib/phoneReminders').then((phone) => phone.trainedOn(workout.performed_on)).catch(() => {});
 }
 
 /** Saves only the diary of a workout that is already saved. */
