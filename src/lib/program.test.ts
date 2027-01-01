@@ -188,6 +188,15 @@ describe('two hard workouts in a row', () => {
   });
 });
 
+describe('back after a break', () => {
+  it('takes one set off every exercise until the easy time is over', () => {
+    const sets = (...days: string[]) => itemsOf(buildAt(trainedOn(...days), { ...member, program_from: '2026-12-01' })).map((i) => i.sets);
+    const usual = sets('2026-12-23', '2026-12-21');
+    expect(sets('2026-12-17', '2026-12-15')).toEqual(usual.map((n) => Math.max(1, n - 1)));
+    expect(sets('2026-12-24', '2026-12-10')).toEqual(usual.map((n) => Math.max(1, n - 1)));
+  });
+});
+
 describe('cardioAdvice', () => {
   const stage = { goal: 'weight' as const, week: 1, afterBirth: false, easy: false };
   const body = { height_cm: 170, weight_kg: 70 };
