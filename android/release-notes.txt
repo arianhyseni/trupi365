@@ -1,5 +1,4 @@
-E re në këtë version:
-• «Aktivitetet»: vrapimi dhe të gjitha aktivitetet janë hapur për çdo nivel
-• Kur vrapon shumë, aplikacioni të paralajmëron, por vendos ti
-• Nëse fshin diçka gabimisht, e kthen brenda 10 sekondave
-• Njoftime të reja kur ruan një stërvitje, me progresin e javës dhe medalje për javën e plotë
+E re: udhërrëfyesi drejt qëllimit
+• Te «Java ime» sheh hapin tjetër, një fjalë të mirë ose një paralajmërim kur e tepron
+• Postera të suksesit, p.sh. 50 stërvitje ose rekord i ri, që i ndan në story, reels ose postime
+• Nëse mungon disa ditë, kthehesh më lehtë. Me kujtesat e ndezura, telefoni të shkruan pas 7 dhe 14 ditësh
