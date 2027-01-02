@@ -1293,3 +1293,26 @@ main { overflow-x: clip; }
   .success-poster.success-poster canvas { height: min(40dvh, 400px); }
 }
 @media (max-width: 899px) and (max-height: 700px) { .success-poster.success-poster canvas { height: 30dvh; } }
+
+/* One exercise on a phone: one part at a time, and the muscles beside their names. */
+.exercise-parts__switch { display: none; }
+.exercise-stop { padding-bottom: 24px; }
+@media (max-width: 899px) {
+  .exercise-parts__switch { display: block; padding-top: 20px; }
+  .exercise-parts__switch .choice__options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 4px; border-radius: 18px; background: var(--card); }
+  .exercise-parts__switch .choice button { min-width: 0; min-height: 48px; padding: 0 6px; border: 0; border-radius: 14px; background: none; font-weight: 600; }
+  .exercise-parts__switch .choice button[aria-pressed='true'] { background: var(--main); }
+  .exercise-parts[data-part='how'] > [data-of]:not([data-of='how']),
+  .exercise-parts[data-part='mistakes'] > [data-of]:not([data-of='mistakes']),
+  .exercise-parts[data-part='switch'] > [data-of]:not([data-of='switch']) { display: none; }
+  .exercise-parts { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .exercise-parts > .section { padding-block: 24px; }
+  .exercise-stop { order: 1; }
+  .exercise-parts > section:has(> .invite) { order: 2; margin-top: 20px; }
+  .exercise-parts > .week-part { padding-top: 20px; }
+  .exercise-hero__columns { gap: 22px; }
+  .exercise-muscles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px 16px; }
+  .exercise-muscles h2 { grid-column: 1 / -1; }
+  .exercise-muscles .choice__options { flex-wrap: nowrap; }
+  .exercise-muscles .choice button { min-width: 0; min-height: 44px; padding-inline: 12px; }
+}

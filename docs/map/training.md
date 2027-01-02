@@ -64,3 +64,7 @@ What the member replaces, takes out or adds is kept in `profiles.program_edits`,
 The page `/testi` holds a test that members can do alone at home. It is never required, and "Java ime" offers it to those who may do it, again after four weeks. The numbers are in `src/data/startTest.ts`, the instructions in `src/data/testSteps.ts` and the rules in `src/lib/startTest.ts`: who may do which part, the level, and the push-up to start with. The approved draft is https://claude.ai/artifact/4VBoLNo9YhZiVL8NyaVF8f, so keep it the same as the code.
 
 Saving a test writes `fitness_tests` (one row a day at most) and, when they change, `profiles.level` and `profiles.push_start`. The level only goes down by itself. With `push_start`, the program gives no harder push-up than the test showed, until the workouts move the member up. A HIIT class has no wall push-up, so it gives knee push-ups instead. No admin function reads the tests, and the privacy page says so: change both together.
+
+## The page of one exercise
+
+`src/pages/ExercisePage.tsx`. On a phone one part shows at a time: "Si bëhet", "Gabimet" and "Ndërro" (`data-of` on each section, hidden in `src/posters.css`, so the text stays in the written page for search engines). "Gabimet" shows only for exercises with an entry in `src/data/exerciseDetails.ts`. The line about sharp pain shows with every part. On a computer all parts stand one under the other.

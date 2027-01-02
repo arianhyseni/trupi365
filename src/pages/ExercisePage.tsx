@@ -59,6 +59,9 @@ function useSimilar({ id, main }: LibraryExercise) {
   return [...same.slice(at + 1), ...same.slice(0, Math.max(at, 0))].slice(0, 4).map((e) => withEdit(e, edits.get(e.id)));
 }
 
+/** On a phone one of these parts shows at a time. On a computer all of them show, one under the other. */
+type Part = 'how' | 'mistakes' | 'switch';
+
 /** Every exercise shows its movement and muscles. Steps from the admin panel replace the written ones. */
 function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; detail?: ExerciseDetail; steps: string[] }) {
   const [sex, setSex] = useState<Sex>('f');
@@ -69,6 +72,12 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
   const area = areaOf(exercise.main);
   const path = `/ushtrimet/${exercise.slug}`;
   const others = useSimilar(exercise);
+  const [part, setPart] = useState<Part>('how');
+  const parts = [
+    ...(detail || steps.length > 0 ? [{ value: 'how' as Part, label: t('Si bëhet') }] : []),
+    ...(detail ? [{ value: 'mistakes' as Part, label: t('Gabimet') }] : []),
+    ...(detail || others.length > 0 ? [{ value: 'switch' as Part, label: t('Ndërro') }] : []),
+  ];
 
   return (
     <>
@@ -105,17 +114,20 @@ function ExerciseView({ exercise, detail, steps }: { exercise: LibraryExercise; 
         </div>
       </section>
 
-      {detail ? <Details detail={detail} steps={steps} /> : steps.length > 0 && (
-        <section className="section gutter"><div className="container"><Steps steps={steps} /></div></section>
-      )}
-      {!detail && <Invite />}
+      <div className="exercise-parts" data-part={parts.length > 1 ? part : undefined}>
+        {parts.length > 1 && <div className="exercise-parts__switch gutter"><Choice hideLabel label={t('Pjesët e ushtrimit')} options={parts} value={part} onChange={setPart} /></div>}
+        {detail ? <Details detail={detail} steps={steps} /> : steps.length > 0 && (
+          <section className="section gutter" data-of="how"><div className="container"><Steps steps={steps} /></div></section>
+        )}
+        {!detail && <Invite />}
 
-      {others.length > 0 && (
-        <section className="week-part similar">
-          <h2 className="title">{t('Ushtrime të ngjashme')}</h2>
-          <ExerciseCards exercises={others} />
-        </section>
-      )}
+        {others.length > 0 && (
+          <section className="week-part similar" data-of="switch">
+            <h2 className="title">{t('Ushtrime të ngjashme')}</h2>
+            <ExerciseCards exercises={others} />
+          </section>
+        )}
+      </div>
     </>
   );
 }
@@ -152,7 +164,7 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
   const dose = detail.doses[level];
   return (
     <>
-      <section className="section gutter">
+      <section className="section gutter" data-of="how">
         <div className="container columns">
           <div className="columns__wide">
             {steps.length > 0 ? <Steps steps={steps} /> : (
@@ -178,17 +190,23 @@ function Details({ detail, steps }: { detail: ExerciseDetail; steps: string[] })
       </section>
       <Invite />
 
-      <section className="section gutter">
+      <section className="section gutter" data-of="mistakes">
         <div className="container">
           <h2 className="title">{t('Tri gabimet që shohim më shpesh')}</h2>
           <ul className="mistakes">
             {detail.mistakes.map((m) => <li key={m.title}><h3>{m.title}</h3><p><b className="accent-text">{t('Rregullo:')}</b> {m.fix}</p></li>)}
           </ul>
+        </div>
+      </section>
+
+      {/* Shown with every part, because it is about safety. */}
+      <section className="exercise-stop gutter">
+        <div className="container">
           <p className="lead"><Rich text="<b>Nëse ndien dhimbje të mprehtë, ndalo.</b> Lodhja e muskulit është normale, dhimbja në gju ose në shpinë jo. Nëse vazhdon, shko te mjeku." /></p>
         </div>
       </section>
 
-      <section className="section gutter">
+      <section className="section gutter" data-of="switch">
         <div className="container">
           <h2 className="title">{t('Nuk të përshtatet? Ndërroje')}</h2>
           <ul className="swaps">
