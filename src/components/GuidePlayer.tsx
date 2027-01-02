@@ -50,7 +50,7 @@ export function GuidePlayer({ name, about, segments, sex, hue, skipLabel, onEnd 
   const back = () => jump(inside > 3 || index === 0 ? start : start - segments[index - 1].seconds);
 
   return (
-    <section className="training lesson guide gutter">
+    <section className="training lesson guided gutter">
       <title>{`${name}, Trupi365`}</title>
       <div className="training__top">
         <div className="lesson__line">
