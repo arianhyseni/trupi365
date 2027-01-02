@@ -812,6 +812,8 @@ const library = {
   'Ndihmës:': 'Helping:',
   'Trupi': 'Body',
   'Si bëhet': 'How to do it',
+  'Gabimet': 'Mistakes',
+  'Pjesët e ushtrimit': 'Parts of the exercise',
   'Sa duhet të bësh': 'How much to do',
   'Niveli': 'Level',
   'Pushim mes serive: <b>{rest}</b>': 'Rest between sets: <b>{rest}</b>',
