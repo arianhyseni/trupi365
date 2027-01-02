@@ -2717,6 +2717,48 @@ const running = {
   'Nesër pusho. Pastaj vjen java {week}, vrapimi {run}.': 'Rest tomorrow. Next comes week {week}, run {run}.',
 };
 
+// The swimming program. It is open under "Aktivitetet", also while swimming is hidden as a sport.
+const swimPlan = {
+  'Noti': 'Swimming',
+  'Noti, Trupi365': 'Swimming, Trupi365',
+  '6 javë në pishinë': '6 weeks in the pool',
+  '18 minuta not pa ndalur': 'Swim 18 minutes without stopping',
+  '6 javë, 3 seanca në javë në pishinë.': '6 weeks, 3 swims a week in the pool.',
+  'Java {week}, seanca {swim}': 'Week {week}, swim {swim}',
+  'Seanca {swim}': 'Swim {swim}',
+  'Seancat e javës': 'Swims of the week',
+  '6 javët': 'The 6 weeks',
+  '{done} nga {all} seanca': '{done} of {all} swims',
+  'Numri tregon sa noton pa ndalur në seancën e tretë.': 'The number shows how long you swim without stopping in the third swim.',
+  'Noto lehtë për ngrohje.': 'Swim easily to warm up.',
+  'Vetëm me këmbë, me dërrasë noti.': 'Legs only, with a kickboard.',
+  'Ritëm i qetë, i njëjtë nga fillimi në fund.': 'A calm pace, the same from start to end.',
+  'Çdo herë pak më shpejt se herën e kaluar.': 'A little faster each time.',
+  'Pa ndalur dhe ngadalë. Ndiqe kohën në orën e pishinës.': 'Slowly and without stopping. Follow the time on the pool clock.',
+  'Noto lehtë për qetësim.': 'Swim easily to cool down.',
+  'Pusho {seconds} sekonda pas çdo {meters} m.': 'Rest {seconds} seconds after every {meters} m.',
+  'Rreth {minutes} minuta': 'About {minutes} minutes',
+  '{meters} m, rreth {minutes} minuta': '{meters} m, about {minutes} minutes',
+  'E mbarove programin. Bravo!': 'You finished the program. Well done!',
+  'Mund ta bësh përsëri çdo seancë.': 'You can do any swim again.',
+  'Kjo seancë vjen pas disa të tjerave. Nëse është e rëndë, kthehu te java {week}.': 'This swim comes after some others. If it is hard, go back to week {week}.',
+  'E mbarova seancën': 'I finished the swim',
+  'Shtype pas notit, dhe ruhet te kalendari.': 'Press it after the swim, and it is saved to your calendar.',
+  'Sa minuta ishe në ujë?': 'How many minutes were you in the water?',
+  'Bravo, 18 minuta pa ndalur!': 'Well done, 18 minutes without stopping!',
+  'E mbarove programin e notit.': 'You finished the swimming program.',
+  'Nesër pusho nga noti. Pastaj vjen java {week}, seanca {swim}.': 'No swimming tomorrow. Next comes week {week}, swim {swim}.',
+  '<b>Noto vetëm në pishinë me roje uji.</b> Nëse ende nuk noton 100 m pa ndalur, mëso së pari me një instruktor.': '<b>Only swim in a pool with a lifeguard.</b> If you can\'t swim 100 m without stopping yet, learn with an instructor first.',
+  'A është për mua?': 'Is it for me?',
+  'Po, nëse noton 100 m pa ndalur në rreth {minutes} minuta e {seconds} sekonda. Nëse je më i shpejtë, nis nga një javë më e vonshme.': 'Yes, if you swim 100 m without stopping in about {minutes} minutes and {seconds} seconds. If you are faster, start with a later week.',
+  'Cilin stil të zgjedh?': 'Which stroke should I choose?',
+  'Kroll, ose stilin që e di më mirë. Mund ta ndërrosh kur lodhesh.': 'Front crawl, or the stroke you know best. You can change it when you get tired.',
+  'Lëre një ditë mes dy seancave. Atë ditë bëj zgjatje ose stërvitjen tënde.': 'Leave a day between two swims. Use it for stretches or your own workout.',
+  'Syze noti dhe dërrasë noti. Lexoje seancën para se të futesh, sepse telefoni mbetet jashtë ujit.': 'Goggles and a kickboard. Read the swim before you get in, because the phone stays out of the water.',
+  'Ke notuar dje ose sot. Lëre një ditë mes dy seancave.': 'You swam yesterday or today. Leave a day between two swims.',
+  'Programi i notit': 'The swimming program',
+};
+
 // What to expect on the first day at the gym
 const firstDay = {
   'Dita e parë në palestër': 'Your first day at the gym',
@@ -2955,7 +2997,7 @@ const alerts = {
 export const parts = {
   everywhere, header, errors, choices, health, firstPage, account, questions, dates,
   myWeek, yourProgram, workoutNames, splits, training, calendar, year, muscles, library, figures, gobletSquat, equipment,
-  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, running, activities, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp, alerts, guide,
+  legal, notFound, admin, knowledge, texts, aerobics, hiit, afterWorkout, travel, firstDay, running, swimPlan, activities, ownProgram, programs, sleep, nutrition, goalPage, records, startTest, messages, tour, restDay, watch, warmUp, alerts, guide,
 };
 
 export const en = {
@@ -3000,6 +3042,7 @@ export const en = {
   ...messages,
   ...tour,
   ...running,
+  ...swimPlan,
   ...activities,
   ...restDay,
   ...watch,

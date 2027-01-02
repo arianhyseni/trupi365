@@ -7,6 +7,7 @@ import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTe
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
 import { runLimits } from '../../lib/runLoad';
 import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
+import { LAST_SWIM, SWIMS_A_WEEK, longestSwim, swimWeeks } from '../../lib/swimPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
@@ -95,6 +96,7 @@ export const knowledge = () => ({
       hard: 'Dita e fortë nuk është kurrë pranë një dite për këmbët dhe është 48 orë larg një ore tjetër HIIT. Anëtarët e HIIT dhe të stërvitjes funksionale nuk marrin asgjë të fortë shtesë.',
       running: `Vrapimi që faqja e ofron në ditë pushimi: nën ${SENIOR_AGE} vjeç, BMI nën ${LOW_IMPACT_BMI}, pa dhimbje te gjunjët, ijet, kyçet e këmbëve ose shpina. Nis me 20 minuta, dhe vrapimi më i gjatë rritet më së shumti 10%.`,
       runPlan: `Programi i vrapimit, nga zero në 5 km: ${runWeeks.length} javë, ${RUNS_A_WEEK} vrapime në javë, me të paktën një ditë pushim mes tyre. Nis me 1 minutë vrap dhe 1:30 ecje, tetë herë, dhe në javën e fundit arrin 30 minuta vrap pa ndalur. Pastaj vjen synimi: 5 km me ritmin tënd, edhe me ecje kur duhet, pa kohë për t’u arritur. Çdo vrapim hapet dhe mbyllet me ${WALK_MINUTES} minuta ecje. Është i hapur për çdo anëtar në çdo nivel, dhe mund të zgjidhet çdo javë.`,
+      swimPlan: `Programi i notit, te "Aktivitetet": ${swimWeeks.length} javë, ${SWIMS_A_WEEK} seanca në javë, me një ditë mes tyre, ${LAST_SWIM} seanca gjithsej. Seanca e parë ka këmbë me dërrasë dhe 50 m, e dyta pjesë nga 100 deri në 300 m, e treta not pa ndalur, nga ${longestSwim(1)} deri në ${longestSwim(swimWeeks.length)} minuta. Është për ata që notojnë 100 m në rreth 2:45, por është i hapur për çdo anëtar. Para nisjes paralajmërohet dhimbja te qafa, supet ose shpina.`,
       goal: 'Për forcë dhe muskuj, çiklizmi dhe ecja vijnë para vrapimit. Për rënie në peshë, minutat ndjekin synimin e ecjes, dhe minutat e forta numërohen dyfish.',
       birth: 'Viti i parë pas lindjes: vetëm ecje dhe aerobi e lehtë. Gjatë shtatzënisë, ose pa miratimin e nevojshëm të mjekut, nuk ofrohet asgjë.',
       open: `Çdo sport dhe aktivitet është i hapur për çdo anëtar, te faqja "Aktivitetet". Para nisjes anëtari lexon çfarë duhet të ketë parasysh: mosha nga ${SENIOR_AGE} vjeç, BMI ${LOW_IMPACT_BMI} ose më shumë, dhimbje, lindje gjatë vitit të fundit, miratimi i mjekut, javët e para, ose trup që ka nevojë për pushim. Pastaj vendos vetë. Vetëm shtatzënia dhe miratimi i mjekut që mungon e ndalin nisjen.`,
@@ -193,6 +195,7 @@ export const knowledge = () => ({
       ['ACSM: shpejtësia e muzikës për stërvitje', 'https://www.acsm.org/wp-content/uploads/2025/02/Music-Tempo-Guidelines-for-Exercise-PDF.pdf'],
       ['Përmbledhje studimesh për stërvitjen funksionale', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7728805/'],
       ['NHS, plani Couch to 5K: javët e programit të vrapimit', 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan'],
+      ['U.S. Masters Swimming, plani për nivelin mesatar: ideja e programit të notit', 'https://www.usms.org/graphics/fitness/TrainingPlansFitnessSeriesIntermediate.pdf'],
     ] as [name: string, url: string][],
     books: [
       'NSCA Essentials of Personal Training, botimi 2: përsëritjet dhe pushimi sipas qëllimit, shtimi i peshës, javët më të lehta, kërcimet',

@@ -38,6 +38,8 @@ Swimming is hidden, but its exercises, sample week, pictures and texts are still
 - Add `swimming` to `parts` in `src/i18n/en.ts`, with a name in `src/admin/TextsPage.tsx`, so admins can word its texts.
 - Mention it again in the description of the site (`index.html` and `src/main.tsx`) and in the walking advice (`cardioAdvice` in `src/lib/program.ts`), if wanted.
 
+The swimming program under "Aktivitetet" does not depend on the switch (see `training.md`).
+
 The database still accepts swimming as a sport, a goal and a place.
 
 ## Light and dark
