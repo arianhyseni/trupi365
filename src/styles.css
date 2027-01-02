@@ -205,7 +205,9 @@ img { max-width: none; }
 /* Right above the number, whose digits start a tenth of the way down its picture. */
 .age-hero__ask { position: absolute; z-index: 1; inset: auto 0 min(calc(50cqh - 24px + 0.26 * var(--wide) + 18px), 100cqh - 56px); text-align: center; font-size: var(--t-small); color: var(--soft); }
 .age-hero__ask b { display: block; font-size: var(--t-head); line-height: 1.25; color: var(--ink); }
-.age-hero__what { position: relative; z-index: 2; max-width: 24ch; margin: 4px auto 0; text-align: center; font-size: var(--t-body); font-weight: 600; line-height: 1.3; text-wrap: balance; color: var(--ink); }
+.age-hero__what { position: relative; z-index: 2; margin-top: 10px; }
+.age-hero__what h1 { font-size: var(--t-title); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.age-hero__what p { max-width: 34ch; margin-top: 8px; line-height: 1.35; text-wrap: balance; color: var(--soft); }
 .age-hero__number, .age-hero h2 { font-weight: var(--weight); font-variation-settings: 'CRSV' var(--letter); }
 .age-hero__number { position: absolute; left: 50%; top: calc(50% + 24px); padding-right: 0.075em; font-size: min(82vw, 44svh); line-height: 0.8; letter-spacing: -0.075em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--main); translate: -50% -52%; }
 /* On a fast connection the picture is there before the plain number would show. */
@@ -224,8 +226,8 @@ img { max-width: none; }
 .age-hero__texts { display: grid; margin: 2px 0 14px; }
 .age-hero__text { grid-area: 1 / 1; }
 .age-hero__text[data-shown='false'] { visibility: hidden; }
-.age-hero h2 { font-size: var(--t-number); line-height: 1.04; }
-.age-hero__text p { max-width: 36ch; margin-top: 8px; color: var(--soft); }
+.age-hero h2 { font-size: var(--t-head); line-height: 1.15; }
+.age-hero__text p { max-width: 36ch; margin-top: 3px; color: var(--soft); }
 .age-hero__go { display: grid; justify-items: center; }
 .age-hero__go .button { width: 100%; }
 .age-hero .button--glass { background: color-mix(in oklab, var(--main) 36%, transparent); }
@@ -1038,7 +1040,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* One set at a time: tapes to slide, and a round button with the sets around it */
 .workout { padding-block: 0 24px; }
 .workout__steps, .workout__columns { width: 100%; max-width: 1100px; margin-inline: auto; }
-.workout__steps { display: flex; gap: 6px; }
+.workout__steps { position: relative; z-index: 1; display: flex; gap: 6px; }
 .workout__steps li { flex: 1; }
 .workout__steps button { display: grid; align-items: center; width: 100%; height: 44px; touch-action: manipulation; }
 .workout__steps span { display: block; height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1); }
@@ -1046,7 +1048,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .workout__steps [aria-current] span { box-shadow: 0 0 0 2px var(--main); }
 .workout__steps i { display: block; height: 100%; border-radius: 4px; background: var(--main); transition: width 0.4s; }
 .workout__figure { position: relative; min-height: 64px; }
-.workout .exercise-figure { --tall: clamp(130px, 100svh - 606px, 300px); height: var(--tall); margin: 0; }
+.workout .exercise-figure { --tall: clamp(130px, 100svh - 570px, 330px); height: var(--tall); margin: 0; }
 .workout .exercise-figure .movement__stage { width: calc(var(--tall) * 0.8); height: var(--tall); margin-inline: auto; translate: 0 0; }
 .workout .exercise-figure .body-map { height: var(--tall); }
 .workout .exercise-figure__side .button { gap: 0; width: 48px; padding: 0; font-size: 0; }
@@ -1059,7 +1061,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .workout__line { margin-top: 5px; line-height: 1.35; color: var(--soft); }
 .workout__line.is-wrong { color: #ffb4a8; }
 .workout__line b { display: block; margin-bottom: 2px; font-size: var(--t-title); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
-.workout__act { display: grid; grid-template-columns: 1fr 176px 1fr; align-items: center; margin-top: 10px; }
+.workout__act { --ring: 152px; display: grid; grid-template-columns: 1fr 152px 1fr; align-items: center; margin-top: 10px; }
 .workout__act .pad { gap: 7px; }
 .workout__act .pad span { width: 66px; border-radius: 22px; }
 .workout__seconds { justify-self: center; width: 62px; height: 62px; border: 1.5px solid var(--edge); border-radius: 50%; background: var(--tint); font-weight: 550; font-variant-numeric: tabular-nums; touch-action: manipulation; transition: scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1); }
@@ -1089,12 +1091,24 @@ html:has(.sheet[open]) { overflow: hidden; }
 .tape.is-wrong::after { background: #ffb4a8; }
 @keyframes tape-hint { 25% { translate: -14px 0; } 75% { translate: 14px 0; } }
 
+/* On a phone the figure is as large as it can be: its buttons stand in the corners, and it may use the empty edge of its picture. */
+@media (max-width: 899px) {
+  .workout .exercise-figure .movement__stage > * { pointer-events: none; transform: scale(1.16); transform-origin: 50% 88%; }
+  .workout .exercise-figure__side { z-index: 1; inset: 0 0 8px auto; align-content: space-between; }
+  .workout .workout__tools { top: 0; bottom: auto; }
+  /* Arms and bars can reach behind these words. */
+  .workout .exercise-figure__side > span { padding: 7px 12px; border-radius: 14px; background: color-mix(in oklab, var(--card) 84%, transparent); text-align: right; }
+  .workout .record { top: 56px; }
+}
+
 @media (max-width: 899px) and (max-height: 700px) {
+  .workout__line { font-size: var(--t-small); text-wrap: balance; }
   .workout__steps button { height: 32px; }
   .tape { height: 79px; margin-top: 4px; }
   .tape label { top: 0; }
   :not(.weigh, .birth-year) > .tape:nth-last-child(1 of .tape):nth-child(1 of .tape) { margin-block: 45px 52px; }
-  .workout__act { grid-template-columns: 1fr 148px 1fr; --ring: 148px; }
+  .workout__act { grid-template-columns: 1fr 128px 1fr; --ring: 128px; margin-top: 6px; }
+  .set-ring__button svg { width: 28px; height: 28px; }
 }
 
 .set-ring { position: relative; border-radius: 50%; width: var(--ring, 176px); height: var(--ring, 176px); }
@@ -1348,7 +1362,9 @@ body:has(.timer__columns:is([data-phase='work'], [data-phase='rest'])) :is(.site
 }
 
 @media (max-height: 740px) and (max-width: 899px) {
-  .age-hero h2 { font-size: var(--t-title); }
+  .age-hero__what { margin-top: 2px; }
+  .age-hero__what h1 { font-size: 23px; }
+  .age-hero__what p { margin-top: 5px; font-size: var(--t-small); }
 }
 
 @media (max-height: 690px) {
@@ -1395,7 +1411,9 @@ body:has(.timer__columns:is([data-phase='work'], [data-phase='rest'])) :is(.site
     padding-bottom: 24px;
     background: radial-gradient(60% 60% at 70% 48%, var(--glow), transparent), var(--bg);
   }
-  .age-hero__what { grid-area: 1 / 1; align-self: end; margin: 0 0 18px; max-width: none; font-size: var(--t-head); text-align: left; }
+  .age-hero__what { grid-area: 1 / 1; align-self: end; margin: 0 0 32px; }
+  .age-hero__what h1 { font-size: 46px; }
+  .age-hero__what p { margin-top: 14px; }
   .age-hero__stage { grid-area: 1 / 2 / 5 / 3; margin: 0 0 72px; }
   .age-hero__scale { grid-area: 4 / 2; align-self: end; margin: 0; }
   .age-hero__texts { grid-area: 2 / 1; margin: 0 0 28px; }
