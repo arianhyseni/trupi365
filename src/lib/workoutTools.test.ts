@@ -192,7 +192,8 @@ describe('rest', () => {
 
 describe('activities', () => {
   it('have a picture, come on top of the week and are no class', () => {
-    const known = new Set(library.map((e) => e.id));
+    // Front crawl is hidden in the library, and Still.tsx has a picture for it.
+    const known = new Set([...library.map((e) => e.id), 'free']);
     for (const { id, name, like } of activities) {
       expect(known, like).toContain(like);
       expect(isExtra(name)).toBe(true);

@@ -1,4 +1,4 @@
-import { FASTER_WALK, RUN_PLAN, WATCH_TRAINING, activityOf } from '../data/activities';
+import { FASTER_WALK, RUN_PLAN, SWIM_PLAN, WATCH_TRAINING, activityOf } from '../data/activities';
 import { isNameOf } from '../i18n/workoutNames';
 import { todayIso } from './date';
 import type { SavedWorkout } from './training';
@@ -87,6 +87,8 @@ function kindOf(workout: SavedWorkout): string {
   const activity = activityOf(workout.exercises[0]?.id ?? '')?.id;
   if (activity === FASTER_WALK || isNameOf('Ecje e shpejtë', workout.name)) return 'activity-walk';
   if (activity === RUN_PLAN) return 'activity-run';
+  // Swims from a watch come in as another activity.
+  if (activity === SWIM_PLAN) return 'activity-other';
   return activity ?? WATCH_TRAINING;
 }
 

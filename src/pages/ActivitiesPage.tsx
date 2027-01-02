@@ -55,6 +55,7 @@ function Activities({ profile, health, workouts }: { profile: Profile; health: A
         <div className="pics">
           <RunOffer {...{ profile, health, workouts }} />
           <PicLink colors="travel" image={bottle} size={130} label={t('Ecje')} title={t('1 minutë shpejt, 3 lehtë')} to={`/ecja?minuta=${Math.max(LEAST_WALK, profile.minutes)}`} />
+          <PicLink colors="swim" image={sportLooks.swimming.alone} size={190} label={t('Noti')} title={t('6 javë në pishinë')} to="/noti" />
           <PicLink colors="year" image={sportLooks.aerobics.alone} size={220} label={t('Aerobi')} title={t('Orë pa kërcime')} to="/ora-e-aerobise?shtese=1" />
           <PicLink colors="sleep" image={sportLooks.hiit.alone} size={190} label="HIIT" title={t('Orë pa kërcime')} to="/ora-hiit?shtese=1" />
           <Pic colors="activities" image={sportLooks.crossfit.alone} size={190} label={t('Stërvitje funksionale')} title={t('Forcë dhe rrethe')} aria-haspopup="dialog" onClick={() => setFunctional(true)} />

@@ -7,6 +7,7 @@ import { FULL_START, KNEE_START, TEST_AGAIN_DAYS, waistLimits } from '../startTe
 import { EASY_MINUTES, FAST_MINUTES, FINISH_MINUTES, START_MINUTES as SLOW_START } from '../../lib/fasterWalk';
 import { runLimits } from '../../lib/runLoad';
 import { RUNS_A_WEEK, WALK_MINUTES, runWeeks } from '../../lib/runPlan';
+import { LAST_SWIM, SWIMS_A_WEEK, longestSwim, swimWeeks } from '../../lib/swimPlan';
 import { lightSetReps, warmUpSteps } from '../../lib/warmUp';
 import { sleepRules } from '../../lib/sleep';
 import { EASY_WEEKS } from '../../lib/progress';
@@ -89,6 +90,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       hard: 'The hard day is never beside a leg day, and 48 hours from another HIIT class. HIIT and functional training members get nothing hard on top.',
       running: `Runs that the site offers on a rest day: under ${SENIOR_AGE}, BMI under ${LOW_IMPACT_BMI}, no sore knees, hips, ankles or back. It starts at 20 minutes, and the longest run grows by at most 10%.`,
       runPlan: `Running program, from zero to 5 km: ${runWeeks.length} weeks, ${RUNS_A_WEEK} runs a week, with at least one day of rest between them. It starts with 1 minute of running and 1:30 of walking, eight times, and reaches 30 minutes of running without a stop in the last week. Then comes the goal: 5 km at your own pace, with walking when needed and no time to reach. Every run opens and closes with ${WALK_MINUTES} minutes of walking. It is open to every member at every level, and every week can be chosen.`,
+      swimPlan: `Swimming program, under "Activities": ${swimWeeks.length} weeks, ${SWIMS_A_WEEK} swims a week with a day between them, ${LAST_SWIM} swims in all. The first swim has kicking with a board and 50 m pieces, the second pieces of 100 to 300 m, the third swimming without a stop, from ${longestSwim(1)} to ${longestSwim(swimWeeks.length)} minutes. It is for those who swim 100 m in about 2:45, but open to every member. Pain in the neck, shoulders or back brings a warning before the start.`,
       goal: 'For strength and muscle, cycling and walking come before running. To lose weight, the minutes follow the walking goal, and hard minutes count double.',
       birth: 'First year after a birth: only walking and gentle aerobics. In pregnancy, or without a needed doctor’s yes, nothing is offered.',
       open: `Every sport and activity is open to every member, on the page "Activities". Before one starts, the member reads what speaks against it: age from ${SENIOR_AGE}, a BMI of ${LOW_IMPACT_BMI} or more, pain, a birth in the last year, a doctor’s yes, the first weeks, or a body that needs rest. Then the member decides. Only pregnancy and a missing doctor’s yes stop the start.`,
@@ -187,6 +189,7 @@ export const knowledge = (): ReturnType<typeof albanian> => ({
       ['ACSM music speed for exercise', 'https://www.acsm.org/wp-content/uploads/2025/02/Music-Tempo-Guidelines-for-Exercise-PDF.pdf'],
       ['A review of functional training', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7728805/'],
       ['NHS, the Couch to 5K plan: the weeks of the running program', 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan'],
+      ['U.S. Masters Swimming, intermediate plan: the idea of the swimming program', 'https://www.usms.org/graphics/fitness/TrainingPlansFitnessSeriesIntermediate.pdf'],
     ],
     books: [
       'NSCA Essentials of Personal Training, 2nd edition: repetitions and rest by goal, adding weight, easier weeks, jumps',

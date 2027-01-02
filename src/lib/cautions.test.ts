@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile, SavedHealth } from '../account/options';
-import { FASTER_WALK, RUN_PLAN } from '../data/activities';
+import { FASTER_WALK, RUN_PLAN, SWIM_PLAN } from '../data/activities';
 import { cautionsFor, mustAsk, runLevel, type Demanding } from './cautions';
 import { addDays } from './date';
 import { isTooLong, nextRunDay, runLoad, tooMuch } from './runLoad';
@@ -20,7 +20,7 @@ const ids = (activity: Demanding, change: Partial<Profile> = {}, health: SavedHe
 
 describe('what members hear before an activity', () => {
   it('is nothing for healthy members of every level and sport', () => {
-    for (const level of ['beginner', 'middle', 'advanced'] as const) for (const activity of ['run', 'walk', 'hiit', 'timer'] as const) expect(ids(activity, { level })).toEqual([]);
+    for (const level of ['beginner', 'middle', 'advanced'] as const) for (const activity of ['run', 'walk', 'hiit', 'timer', 'swim'] as const) expect(ids(activity, { level })).toEqual([]);
   });
   it('names age, weight, pain, a birth, the doctor, the first weeks and missing answers', () => {
     expect(ids('run', { birth_year: 1955 })).toContain('age');
@@ -44,6 +44,16 @@ describe('what members hear before an activity', () => {
     expect(mustAsk(answers({ pregnancy: true, needs_doctor: true }))).toBe('pregnancy');
     expect(mustAsk(answers({ needs_doctor: true }))).toBe('doctor');
     expect([mustAsk(null), mustAsk(answers()), mustAsk(answers({ needs_doctor: true, doctor_agreed: true }))]).toEqual([null, null, null]);
+  });
+});
+
+describe('before a swim', () => {
+  it('sore shoulders count and sore knees do not', () => {
+    for (const area of ['neck', 'shoulders', 'back'] as const) expect(ids('swim', {}, answers({ sore_areas: [area] }))).toEqual(['sore']);
+    expect(ids('swim', { weight_kg: 90 }, answers({ sore_areas: ['knees'] }))).toEqual([]);
+  });
+  it('a day of rest belongs between two', () => {
+    expect([0, 1, 2].map((n) => ids('swim', {}, answers(), [did(n, SWIM_PLAN)]))).toEqual([['swam'], ['swam'], []]);
   });
 });
 
