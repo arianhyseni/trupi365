@@ -15,6 +15,9 @@ import { muscleLevels, setsPerMuscle } from '../lib/volume';
 import type { WeekWorkout } from '../lib/week';
 import { litMuscles, nextWorkout, planWeek, savedThisWeek, workedSets, type NextWorkout } from '../lib/weekDone';
 import legs from '../assets/objects/legs.webp';
+import moon from '../assets/objects/moon.webp';
+import suitcase from '../assets/objects/suitcase.webp';
+import dumbbell from '../assets/sports/fitness-tiny.webp';
 import { Choice } from './Choice';
 import { DayColumns } from './DayColumns';
 import { ExerciseName } from './ExerciseName';
@@ -117,6 +120,8 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
   const view = chosenView ?? (complete ? 'done' : 'plan');
   const [changing, setChanging] = useState(false);
   const settingsId = useId();
+  const [showsMore, setShowsMore] = useState(false);
+  const padsId = useId();
   // New training days show the next workout again.
   const [shownDays, setShownDays] = useState(days);
   if (days.join() !== shownDays.join()) {
@@ -199,7 +204,14 @@ export function WeekView({ sex, days, workouts, advice, cardio, rest, details, s
               </More>
             </div>
           </div>
-          <div className="pics">{offer}{pads}</div>
+          <div className="week-more">
+            {offer && <div className="pics week-offer">{offer}</div>}
+            <button type="button" className="week-more__open" aria-expanded={showsMore} aria-controls={padsId} onClick={() => setShowsMore(!showsMore)}>
+              <span className="week-more__looks" aria-hidden="true">{[dumbbell, moon, suitcase].map((image) => <img key={image} src={image} alt="" loading="lazy" />)}</span>
+              <b>{t('Diçka tjetër sot?')}</b><Icon name={showsMore ? 'close' : 'more'} />
+            </button>
+            <div className="pics week-more__pads" id={padsId} data-open={showsMore}>{pads}</div>
+          </div>
         </div>
         <div className="my-week__settings">
           <div>

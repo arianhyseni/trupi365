@@ -22,6 +22,10 @@ Classes and the starting test play the kind of sound the member chose under "Zë
 - An error stays beside its form. `FormError` shows an alert as well only when that place is out of sight.
 - No alert for a new message comes during a workout, a class or the questions.
 
+## Java ime on a phone
+
+On a phone, the ways to other pages on "Java ime" (`pads` in `src/components/WeekView.tsx`) wait behind one line, "Diçka tjetër sot?", so the workout of the day stands alone. On a computer they stand beside it.
+
 ## Help balloons
 
 New members are led over "Java ime", their first workout and their first class. The steps are in `src/data/tours.ts`, each with the selector of what it points at, so change it there when that part of the page gets another class. A step whose target is not on the page is left out. A tour opens once by itself, on this device, for members without a saved workout (`src/lib/help.ts`), and "Si funksionon?" on "Java ime" starts all of them again.
